@@ -24,15 +24,22 @@ constexpr AudioObjectPropertyAddress DefaultDeviceAddress = {
 // The data source changes when headphones are plugged into the built-in jack,
 // which changes how spatial audio has to be rendered. The stream configuration
 // and the speaker layout change the speaker count that decides between spatial
-// audio and the SDL renderer.
+// audio and the SDL renderer. The buffer size and sample rate set the most
+// frames the output unit renders at once.
 constexpr AudioObjectPropertyAddress DeviceAddresses[] = {
     { kAudioDevicePropertyDeviceIsAlive, kAudioObjectPropertyScopeGlobal,
+      kAudioObjectPropertyElementMain },
+    { kAudioDevicePropertyIOStoppedAbnormally, kAudioObjectPropertyScopeGlobal,
       kAudioObjectPropertyElementMain },
     { kAudioDevicePropertyDataSource, kAudioDevicePropertyScopeOutput,
       kAudioObjectPropertyElementMain },
     { kAudioDevicePropertyStreamConfiguration, kAudioDevicePropertyScopeOutput,
       kAudioObjectPropertyElementMain },
     { kAudioDevicePropertyPreferredChannelLayout, kAudioDevicePropertyScopeOutput,
+      kAudioObjectPropertyElementMain },
+    { kAudioDevicePropertyBufferFrameSize, kAudioObjectPropertyScopeWildcard,
+      kAudioObjectPropertyElementMain },
+    { kAudioDevicePropertyNominalSampleRate, kAudioObjectPropertyScopeGlobal,
       kAudioObjectPropertyElementMain },
 };
 
@@ -43,6 +50,13 @@ bool getDeviceProperty(AudioObjectID object, AudioObjectPropertySelector selecto
     AudioObjectPropertyAddress addr{ selector, scope, kAudioObjectPropertyElementMain };
     UInt32 size = sizeof(out);
     return AudioObjectGetPropertyData(object, &addr, 0, nullptr, &size, &out) == noErr;
+}
+
+// Property selectors are four-character codes such as 'fsiz'
+QByteArray fourCharCode(UInt32 code)
+{
+    const char chars[] = { char(code >> 24), char(code >> 16), char(code >> 8), char(code) };
+    return QByteArray(chars, sizeof(chars));
 }
 
 QString deviceName(AudioDeviceID device)
@@ -91,36 +105,58 @@ UInt32 outputSpeakerCount(AudioDeviceID device, UInt32 channelCount)
                                      kAudioDevicePropertyScopeOutput,
                                      kAudioObjectPropertyElementMain };
     UInt32 size = 0;
-    if (AudioObjectGetPropertyDataSize(device, &addr, 0, nullptr, &size) != noErr ||
-        size < offsetof(AudioChannelLayout, mChannelDescriptions)) {
-        return qMin(channelCount, 2U);
+    std::vector<unsigned char> storage;
+    if (AudioObjectGetPropertyDataSize(device, &addr, 0, nullptr, &size) == noErr &&
+        size >= offsetof(AudioChannelLayout, mChannelDescriptions)) {
+        storage.resize(size);
+        if (AudioObjectGetPropertyData(device, &addr, 0, nullptr, &size, storage.data()) != noErr) {
+            storage.clear();
+        }
     }
 
-    std::vector<unsigned char> storage(size);
-    auto layout = reinterpret_cast<AudioChannelLayout*>(storage.data());
-    if (AudioObjectGetPropertyData(device, &addr, 0, nullptr, &size, layout) != noErr) {
-        return qMin(channelCount, 2U);
+    // Spell out a layout given as a tag or a bitmap
+    auto layout = reinterpret_cast<const AudioChannelLayout*>(storage.data());
+    if (!storage.empty() &&
+        layout->mChannelLayoutTag != kAudioChannelLayoutTag_UseChannelDescriptions) {
+        bool bitmap = layout->mChannelLayoutTag == kAudioChannelLayoutTag_UseChannelBitmap;
+        AudioFormatPropertyID property = bitmap ? kAudioFormatProperty_ChannelLayoutForBitmap
+                                                : kAudioFormatProperty_ChannelLayoutForTag;
+        const void* specifier =
+            bitmap ? (const void*)&layout->mChannelBitmap : (const void*)&layout->mChannelLayoutTag;
+        UInt32 specifierSize =
+            bitmap ? sizeof(layout->mChannelBitmap) : sizeof(layout->mChannelLayoutTag);
+
+        std::vector<unsigned char> expanded;
+        if (AudioFormatGetPropertyInfo(property, specifierSize, specifier, &size) == noErr &&
+            size >= offsetof(AudioChannelLayout, mChannelDescriptions)) {
+            expanded.resize(size);
+            if (AudioFormatGetProperty(property, specifierSize, specifier, &size,
+                                       expanded.data()) != noErr) {
+                expanded.clear();
+            }
+        }
+        storage = std::move(expanded);
+        layout = reinterpret_cast<const AudioChannelLayout*>(storage.data());
     }
 
     UInt32 speakers = 0;
-    if (layout->mChannelLayoutTag == kAudioChannelLayoutTag_UseChannelDescriptions) {
+    if (!storage.empty()) {
         UInt32 descriptions =
             qMin(layout->mNumberChannelDescriptions,
                  (UInt32)((size - offsetof(AudioChannelLayout, mChannelDescriptions)) /
                           sizeof(AudioChannelDescription)));
         for (UInt32 i = 0; i < descriptions; i++) {
+            // Labels from Discrete up (Discrete_N, HOA, Unknown) number or encode
+            // channels without placing a speaker
             AudioChannelLabel label = layout->mChannelDescriptions[i].mChannelLabel;
-            if (label != kAudioChannelLabel_Unknown && label != kAudioChannelLabel_Unused) {
+            if (label != kAudioChannelLabel_Unused && label < kAudioChannelLabel_Discrete) {
                 speakers++;
             }
         }
-    } else if (layout->mChannelLayoutTag == kAudioChannelLayoutTag_UseChannelBitmap) {
-        speakers = (UInt32)__builtin_popcount(layout->mChannelBitmap);
-    } else {
-        speakers = AudioChannelLayoutTag_GetNumberOfChannels(layout->mChannelLayoutTag);
     }
 
-    // A device nobody has set up has no labels. macOS plays stereo on those.
+    // A device nobody has set up has no speaker positions. macOS plays stereo
+    // on those.
     if (speakers == 0) {
         speakers = 2;
     }
@@ -176,11 +212,14 @@ std::vector<unsigned char> streamChannelLayout(int channelCount)
 CoreAudioRenderer::CoreAudioRenderer()
     : m_OutputUnit(nullptr), m_OutputDevice(kAudioObjectUnknown), m_NeedsReinit(false),
       m_ListenerQueue(dispatch_queue_create("CoreAudioRenderer", DISPATCH_QUEUE_SERIAL)),
-      m_ListenerBlock(Block_copy(^(UInt32, const AudioObjectPropertyAddress*) {
+      m_ListenerBlock(Block_copy(^(UInt32 count, const AudioObjectPropertyAddress* addresses) {
+        for (UInt32 i = 0; i < count; i++) {
+            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "CoreAudio property '%s' changed",
+                        fourCharCode(addresses[i].mSelector).constData());
+        }
         m_NeedsReinit = true;
       })),
-      m_OriginalBufferFrames(0), m_FrameSize(0), m_MaxFrames(0), m_Starved(true),
-      m_SpatialMixer(nullptr)
+      m_FrameSize(0), m_MaxFrames(0), m_Starved(true), m_SpatialMixer(nullptr)
 {
 }
 
@@ -191,15 +230,6 @@ CoreAudioRenderer::~CoreAudioRenderer()
         AudioOutputUnitStop(m_OutputUnit);
         AudioUnitUninitialize(m_OutputUnit);
         AudioComponentInstanceDispose(m_OutputUnit);
-    }
-
-    // Give the device back the buffer size it had before we asked for ours
-    if (m_OriginalBufferFrames != 0) {
-        AudioObjectPropertyAddress addr{ kAudioDevicePropertyBufferFrameSize,
-                                         kAudioObjectPropertyScopeOutput,
-                                         kAudioObjectPropertyElementMain };
-        AudioObjectSetPropertyData(m_OutputDevice, &addr, 0, nullptr,
-                                   sizeof(m_OriginalBufferFrames), &m_OriginalBufferFrames);
     }
 
     removeListeners();
@@ -235,7 +265,7 @@ bool CoreAudioRenderer::prepareForPlayback(const OPUS_MULTISTREAM_CONFIGURATION*
         return false;
     }
 
-    // The data source isn't present on every device, so failures are ignored
+    // Not every device has every property, so failures are ignored
     for (const AudioObjectPropertyAddress& addr : DeviceAddresses) {
         AudioObjectAddPropertyListenerBlock(m_OutputDevice, &addr, m_ListenerQueue,
                                             m_ListenerBlock);
@@ -251,10 +281,11 @@ bool CoreAudioRenderer::prepareForPlayback(const OPUS_MULTISTREAM_CONFIGURATION*
                    outputType != kSpatialMixerOutputType_ExternalSpeakers &&
                    prefs->spatialAudioConfig != StreamingPreferences::SAC_DISABLED;
 
-    if (!spatial && opusConfig->channelCount > 2) {
+    if (!spatial &&
+        (opusConfig->channelCount > 2 || deviceSpeakers < (UInt32)opusConfig->channelCount)) {
         // AUHAL only plays a channel on a speaker with exactly its label, and
         // devices label the same surround speakers differently, so leave
-        // surround speakers to the SDL renderer as before
+        // surround speakers and mono devices to the SDL renderer as before
         SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                     "Leaving the %d-channel stream on %u speakers to SDL", opusConfig->channelCount,
                     deviceSpeakers);
@@ -267,32 +298,6 @@ bool CoreAudioRenderer::prepareForPlayback(const OPUS_MULTISTREAM_CONFIGURATION*
 
     if (!openOutputUnit()) {
         return false;
-    }
-
-    // Ask for a device buffer of one packet to keep latency down. The device
-    // may not allow it, which only costs latency. The destructor puts the old
-    // size back, including after a capability probe or a failed setup.
-    Float64 deviceRate = 0.0;
-    AudioValueRange range = {};
-    UInt32 originalFrames = 0;
-    if (getDeviceProperty(m_OutputDevice, kAudioDevicePropertyNominalSampleRate,
-                          kAudioObjectPropertyScopeGlobal, deviceRate) &&
-        getDeviceProperty(m_OutputDevice, kAudioDevicePropertyBufferFrameSizeRange,
-                          kAudioObjectPropertyScopeOutput, range) &&
-        getDeviceProperty(m_OutputDevice, kAudioDevicePropertyBufferFrameSize,
-                          kAudioObjectPropertyScopeOutput, originalFrames)) {
-        Float64 packetFrames = opusConfig->samplesPerFrame * deviceRate / opusConfig->sampleRate;
-        UInt32 bufferFrames = (UInt32)qBound(range.mMinimum, packetFrames, range.mMaximum);
-        AudioObjectPropertyAddress addr{ kAudioDevicePropertyBufferFrameSize,
-                                         kAudioObjectPropertyScopeOutput,
-                                         kAudioObjectPropertyElementMain };
-        if (AudioObjectSetPropertyData(m_OutputDevice, &addr, 0, nullptr, sizeof(bufferFrames),
-                                       &bufferFrames) != noErr) {
-            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
-                        "Unable to set the audio device buffer to %u frames", bufferFrames);
-        } else if (bufferFrames != originalFrames) {
-            m_OriginalBufferFrames = originalFrames;
-        }
     }
 
     // The spatial mixer outputs non-interleaved stereo, otherwise we pass the
@@ -375,11 +380,18 @@ bool CoreAudioRenderer::prepareForPlayback(const OPUS_MULTISTREAM_CONFIGURATION*
         return false;
     }
 
-    SDL_LogInfo(
-        SDL_LOG_CATEGORY_APPLICATION,
-        "CoreAudio output: %s (%u channels, %u speakers, output type %u), %s for %d-channel stream",
-        qUtf8Printable(deviceName(m_OutputDevice)), deviceChannels, deviceSpeakers,
-        (unsigned int)outputType, spatial ? "spatial audio" : "stereo", opusConfig->channelCount);
+    Float64 deviceRate = 0.0;
+    UInt32 deviceBufferFrames = 0;
+    getDeviceProperty(m_OutputDevice, kAudioDevicePropertyNominalSampleRate,
+                      kAudioObjectPropertyScopeGlobal, deviceRate);
+    getDeviceProperty(m_OutputDevice, kAudioDevicePropertyBufferFrameSize,
+                      kAudioObjectPropertyScopeGlobal, deviceBufferFrames);
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                "CoreAudio output: %s (%u channels, %u speakers, output type %u, %u frames at "
+                "%.0f Hz), %s for %d-channel stream, up to %u frames per callback",
+                qUtf8Printable(deviceName(m_OutputDevice)), deviceChannels, deviceSpeakers,
+                (unsigned int)outputType, deviceBufferFrames, deviceRate,
+                spatial ? "spatial audio" : "stereo", opusConfig->channelCount, m_MaxFrames);
     return true;
 }
 
@@ -469,7 +481,7 @@ OSStatus CoreAudioRenderer::renderCallback(void* inRefCon,
     me->m_Starved = !ready;
 
     if (inNumberFrames > me->m_MaxFrames) {
-        // The device buffer grew past what we sized everything for
+        // AUHAL shouldn't ask for this many, but our buffers couldn't take it
         me->m_NeedsReinit = true;
     } else if (me->m_SpatialMixer != nullptr) {
         // Keep the mixer running through an underrun so its output stays
