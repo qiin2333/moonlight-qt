@@ -23,3 +23,6 @@ CONFIG += debug_and_release
 load(configure)
 qtCompileTest(SL)
 qtCompileTest(EGL)
+!config_SL:!disable-pyrowave:if(win32|packagesExist(pyrowave-shared)) {
+    qtCompileTest(pyrowave)
+}
