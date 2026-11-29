@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts 1.3
 import QtQuick.Window 2.2
 import QtQuick.Controls.Material as MaterialStyle
+import Qt.labs.platform 1.1 as Platform
 
 import ComputerManager 1.0
 import AutoUpdateChecker 1.0
@@ -20,6 +21,11 @@ ApplicationWindow {
     property bool revealAfterFirstFrame: false
     property bool configurationChecksStarted: false
     property bool initialBackgroundChoiceHandled: false
+    property bool minimizedToTray: false
+    property bool exiting: false
+    property int visibilityBeforeTray: Window.Windowed
+    readonly property bool trayIntegrationAvailable: runConfigChecks &&
+                                                        SystemProperties.hasDesktopEnvironment && trayIcon.available
     readonly property var settingsItem: stackView.currentItem instanceof SettingsView
                                          ? stackView.currentItem : null
 
@@ -176,7 +182,162 @@ ApplicationWindow {
         }
     }
 
-    onClosing: windowPlacement.flush()
+    function exitApplication() {
+        exiting = true
+        windowPlacement.flush()
+        trayIcon.hide()
+        Qt.quit()
+    }
+
+    function minimizeToTray() {
+        if (!trayIntegrationAvailable || exiting || minimizedToTray) {
+            return
+        }
+
+        visibilityBeforeTray = window.visibility
+        windowPlacement.flush()
+        // Register the tray icon before hiding the only visible window.
+        minimizedToTray = true
+        window.hide()
+    }
+
+    function restoreFromTray() {
+        if (!minimizedToTray || exiting) {
+            return
+        }
+
+        if (visibilityBeforeTray === Window.Maximized) {
+            window.showMaximized()
+        }
+        else if (visibilityBeforeTray === Window.FullScreen) {
+            window.showFullScreen()
+        }
+        else {
+            window.showNormal()
+        }
+        minimizedToTray = false
+        window.raise()
+        window.requestActivate()
+        stackView.forceActiveFocus()
+    }
+
+    function chooseCloseAction(action, remember) {
+        if (remember) {
+            StreamingPreferences.closeAction = action
+            StreamingPreferences.save()
+        }
+        if (action === StreamingPreferences.CA_MINIMIZE_TO_TRAY) {
+            Qt.callLater(window.minimizeToTray)
+        }
+        else if (action === StreamingPreferences.CA_EXIT) {
+            Qt.callLater(window.exitApplication)
+        }
+    }
+
+    onClosing: function(close) {
+        // CLI invocations and desktops without a tray keep the original exit
+        // behavior. Never hide a window the user cannot restore.
+        if (exiting || !trayIntegrationAvailable || portableUpdateDialog.visible ||
+                StreamingPreferences.closeAction === StreamingPreferences.CA_EXIT) {
+            windowPlacement.flush()
+            return
+        }
+
+        close.accepted = false
+        if (StreamingPreferences.closeAction === StreamingPreferences.CA_MINIMIZE_TO_TRAY) {
+            Qt.callLater(window.minimizeToTray)
+        }
+        else if (!closeActionDialog.visible) {
+            closeActionDialog.open()
+        }
+    }
+
+    Platform.SystemTrayIcon {
+        id: trayIcon
+        visible: window.trayIntegrationAvailable && window.minimizedToTray && !window.exiting
+        tooltip: Qt.application.displayName
+        icon.source: "qrc:/res/moonlight.svg"
+
+        onActivated: function(reason) {
+            // Some Linux tray hosts expose only Trigger, not DoubleClick.
+            if (reason === Platform.SystemTrayIcon.DoubleClick || reason === Platform.SystemTrayIcon.Trigger) {
+                window.restoreFromTray()
+            }
+        }
+
+        menu: Platform.Menu {
+            Platform.MenuItem {
+                text: qsTr("Show Moonlight")
+                onTriggered: window.restoreFromTray()
+            }
+            Platform.MenuSeparator {}
+            Platform.MenuItem {
+                text: qsTr("Exit Moonlight")
+                onTriggered: window.exitApplication()
+            }
+        }
+    }
+
+    NavigableDialog {
+        id: closeActionDialog
+        title: qsTr("Close Moonlight")
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(520, Overlay.overlay.width - Theme.spaceLg * 2)
+
+        onOpened: {
+            rememberCloseAction.checked = false
+            cancelCloseButton.forceActiveFocus(Qt.TabFocusReason)
+        }
+
+        ColumnLayout {
+            width: parent ? parent.width : 0
+            spacing: Theme.spaceMd
+
+            Text {
+                Layout.fillWidth: true
+                color: Theme.text
+                font.family: Theme.fontSans
+                font.pointSize: Theme.fontRowTitle
+                wrapMode: Text.Wrap
+                text: qsTr("Do you want to minimize Moonlight to the system tray or exit the application?")
+            }
+            HardCheckBox {
+                id: rememberCloseAction
+                Layout.fillWidth: true
+                text: qsTr("Remember my choice")
+            }
+        }
+
+        footer: DialogButtonBox {
+            padding: Theme.spaceXl
+            topPadding: Theme.spaceMd
+            spacing: Theme.spaceSm
+            alignment: Qt.AlignRight
+            background: Item {}
+
+            HardButton {
+                id: cancelCloseButton
+                text: qsTr("Cancel")
+                onClicked: closeActionDialog.close()
+            }
+            HardButton {
+                text: qsTr("Minimize to tray")
+                onClicked: {
+                    closeActionDialog.close()
+                    window.chooseCloseAction(StreamingPreferences.CA_MINIMIZE_TO_TRAY,
+                                             rememberCloseAction.checked)
+                }
+            }
+            HardButton {
+                text: qsTr("Exit")
+                onClicked: {
+                    closeActionDialog.close()
+                    window.chooseCloseAction(StreamingPreferences.CA_EXIT,
+                                             rememberCloseAction.checked)
+                }
+            }
+        }
+    }
 
     function hasHardwareAccelerationChanged() {
         if (!SystemProperties.hasHardwareAcceleration && StreamingPreferences.videoDecoderSelection !== StreamingPreferences.VDS_FORCE_SOFTWARE) {
@@ -915,7 +1076,7 @@ ApplicationWindow {
         standardButtons: Dialog.Yes | Dialog.No
         text: qsTr("Are you sure you want to quit?")
         // For keyboard/gamepad navigation
-        onAccepted: Qt.quit()
+        onAccepted: window.exitApplication()
     }
 
     // HACK: This belongs in StreamSegue but keeping a dialog around after the parent
@@ -932,7 +1093,7 @@ ApplicationWindow {
 
         onClosed: {
             if (quitAfter) {
-                Qt.quit()
+                window.exitApplication()
             }
 
             // StreamSegue assumes its dialog will be re-created each time we

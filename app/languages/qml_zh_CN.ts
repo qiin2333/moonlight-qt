@@ -1405,6 +1405,26 @@
 <context>
     <name>LegacySettingsPage</name>
     <message>
+        <source>When closing the window</source>
+        <translation>关闭窗口时</translation>
+    </message>
+    <message>
+        <source>Choose whether the close button asks what to do, minimizes Moonlight to the system tray, or exits.</source>
+        <translation>选择点击关闭按钮时询问、最小化到系统托盘或直接退出。</translation>
+    </message>
+    <message>
+        <source>Ask each time</source>
+        <translation>每次询问</translation>
+    </message>
+    <message>
+        <source>Minimize to tray</source>
+        <translation>最小化到托盘</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>退出</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="412"/>
         <source>Absolute mouse mode</source>
         <translation>绝对鼠标模式</translation>
@@ -4020,6 +4040,38 @@
 </context>
 <context>
     <name>main</name>
+    <message>
+        <source>Show Moonlight</source>
+        <translation>显示 Moonlight</translation>
+    </message>
+    <message>
+        <source>Exit Moonlight</source>
+        <translation>退出 Moonlight</translation>
+    </message>
+    <message>
+        <source>Close Moonlight</source>
+        <translation>关闭 Moonlight</translation>
+    </message>
+    <message>
+        <source>Do you want to minimize Moonlight to the system tray or exit the application?</source>
+        <translation>你想将 Moonlight 最小化到系统托盘，还是直接退出应用？</translation>
+    </message>
+    <message>
+        <source>Remember my choice</source>
+        <translation>记住我的选择</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Minimize to tray</source>
+        <translation>最小化到托盘</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>退出</translation>
+    </message>
     <message>
         <source>Settings</source>
         <translation>设置</translation>
