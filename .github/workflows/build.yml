@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   BUILD_NUMBER: ${{ github.run_number }}
 
@@ -217,11 +217,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x64
-            qt_arch: win64_msvc2022_64
-          - arch: arm64
-            qt_arch: win64_msvc2022_arm64_cross_compiled
+        arch: [x64, arm64]
     env:
       CI_VERSION: ${{ needs.version-tests.outputs.artifact-version }}
       LINK: /INCREMENTAL:NO
@@ -231,27 +227,10 @@ jobs:
       with:
         submodules: recursive
 
-    - name: Cache Windows dependencies
-      id: deps
-      uses: actions/cache@v4
+    - name: Set up Windows build environment
+      uses: ./.github/actions/setup-windows
       with:
-        path: libs/windows
-        key: windows-2022-msvc-${{ matrix.arch }}-${{ hashFiles('setup-deps.ps1', 'scripts/pyrowave-granite-msvc-arm64.patch') }}
-
-    - name: Prepare Windows dependencies
-      if: steps.deps.outputs.cache-hit != 'true'
-      shell: pwsh
-      run: ./setup-deps.ps1 -Architecture ${{ matrix.arch }}
-
-    - name: Install Qt
-      uses: jdpurcell/install-qt-action@v5
-      with:
-        arch: ${{ matrix.qt_arch }}
-        host: windows
-        target: desktop
-        version: '6.12.0'
-        modules: 'qtmultimedia qtimageformats'
-        use-naqt: true
+        arch: ${{ matrix.arch }}
 
     - name: Build Windows ${{ matrix.arch }}
       shell: cmd
@@ -266,8 +245,49 @@ jobs:
       run: |
         ./scripts/verify-pe-machine.ps1 -Path "build/installer-arm64-release/Moonlight-VPlus-Portable-arm64-$env:CI_VERSION.zip" -ExpectedMachine '0xAA64'
 
+    - name: Upload MSI for universal installer
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-${{ matrix.arch }}-release
+        path: build/build-${{ matrix.arch }}-release/Moonlight.msi
+        compression-level: 0
+        if-no-files-found: error
+        overwrite: true
+
+    - name: Upload portable artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Moonlight-VPlus-Portable-${{ matrix.arch }}-r${{ env.BUILD_NUMBER }}
+        path: build/installer-${{ matrix.arch }}-release/Moonlight-VPlus-Portable-${{ matrix.arch }}-*.zip
+        compression-level: 0
+        if-no-files-found: error
+
+    - name: Upload legacy portable artifact
+      if: github.event_name != 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: MoonlightPortable-${{ matrix.arch }}-r${{ env.BUILD_NUMBER }}
+        path: build/installer-${{ matrix.arch }}-release/MoonlightPortable-${{ matrix.arch }}-*.zip
+        compression-level: 0
+        if-no-files-found: error
+
+  windows-tests:
+    runs-on: windows-2022
+    env:
+      LINK: /INCREMENTAL:NO
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Fetch test dependencies
+      run: git submodule update --init --recursive --depth 1 --jobs 4 moonlight-common-c/moonlight-common-c third-party/AMF
+
+    - name: Set up Windows build environment
+      uses: ./.github/actions/setup-windows
+      with:
+        arch: x64
+
     - name: Test input & overlay logic
-      if: matrix.arch == 'x64'
       shell: cmd
       run: |
         setlocal EnableDelayedExpansion
@@ -298,7 +318,6 @@ jobs:
         if errorlevel 1 exit /b %ERRORLEVEL%
 
     - name: Test compiled Chinese translations and settings navigation layout
-      if: matrix.arch == 'x64'
       shell: cmd
       run: |
         rem qmltestrunner 流程与普通测试不同,不走 run-test.bat。
@@ -310,7 +329,6 @@ jobs:
 
     - name: Test clipboard / cursor / file-mapping / overlay layout logic
       timeout-minutes: 5
-      if: matrix.arch == 'x64'
       shell: cmd
       run: |
         setlocal EnableDelayedExpansion
@@ -334,7 +352,6 @@ jobs:
         )
 
     - name: Test USB forwarding logic
-      if: matrix.arch == 'x64'
       shell: cmd
       run: |
         setlocal EnableDelayedExpansion
@@ -349,41 +366,15 @@ jobs:
         rem usb_forwarding_tunnel 是需要真实 USB/IP 会话的手动联调探针,不进 CI,
         rem 用法见 tests/README.md。
 
-    - name: Upload MSI for universal installer
-      uses: actions/upload-artifact@v4
-      with:
-        name: build-${{ matrix.arch }}-release
-        path: build/build-${{ matrix.arch }}-release/Moonlight.msi
-        compression-level: 0
-        if-no-files-found: error
-        overwrite: true
-
-    - name: Upload portable artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: Moonlight-VPlus-Portable-${{ matrix.arch }}-r${{ env.BUILD_NUMBER }}
-        path: build/installer-${{ matrix.arch }}-release/Moonlight-VPlus-Portable-${{ matrix.arch }}-*.zip
-        compression-level: 0
-        if-no-files-found: error
-
-    - name: Upload legacy portable artifact
-      if: github.event_name != 'pull_request'
-      uses: actions/upload-artifact@v4
-      with:
-        name: MoonlightPortable-${{ matrix.arch }}-r${{ env.BUILD_NUMBER }}
-        path: build/installer-${{ matrix.arch }}-release/MoonlightPortable-${{ matrix.arch }}-*.zip
-        compression-level: 0
-        if-no-files-found: error
-
   build-windows:
-    needs: [version-tests, build-windows-arch]
+    needs: [version-tests, build-windows-arch, windows-tests]
     if: ${{ !cancelled() }}
     runs-on: windows-2022
     env:
       CI_VERSION: ${{ needs.version-tests.outputs.artifact-version }}
     steps:
     - name: Require both Windows architectures and their tests
-      if: needs.build-windows-arch.result != 'success'
+      if: needs.build-windows-arch.result != 'success' || needs.windows-tests.result != 'success'
       run: exit 1
 
     - name: Checkout code
@@ -445,9 +436,26 @@ jobs:
         cache: true
         aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@073e34d7c2ab4ae6961ed7cca690b3abd5ba5a7e'
 
+    - name: Identify macOS dependency toolchain
+      id: toolchain
+      shell: bash
+      run: |
+        fingerprint=$({ xcodebuild -version; xcrun --sdk macosx --show-sdk-build-version; pwd; } | shasum -a 256)
+        echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
+
+    - name: Cache macOS dependencies
+      id: deps
+      uses: actions/cache@v4
+      with:
+        path: libs/mac
+        key: macos-15-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ hashFiles('setup-deps.py', 'scripts/build-pyrowave-runtime.sh', 'scripts/pyrowave-granite-darwin.patch', 'app/Info.plist') }}
+
+    - name: Prepare macOS dependencies
+      if: steps.deps.outputs.cache-hit != 'true'
+      run: python3 setup-deps.py
+
     - name: Test macOS overlay event wakeups
       run: |
-        python3 setup-deps.py
         pushd tests/overlay_button_native_wake
         qmake overlay_button_native_wake.pro
         make -j"$(sysctl -n hw.ncpu)"
@@ -815,7 +823,24 @@ jobs:
         sudo ldconfig
         cd ..
 
+    - name: Identify FFmpeg build dependencies
+      id: ffmpeg-toolchain
+      shell: bash
+      run: |
+        versions=$(pkg-config --modversion libva libdrm vulkan dav1d vdpau)
+        fingerprint=$({ gcc -dumpfullversion; getconf GNU_LIBC_VERSION; echo "$versions"; } | sha256sum)
+        echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
+
+    # This workflow pins the FFmpeg sources, configure flags and source-built dependencies.
+    - name: Cache FFmpeg installation
+      id: ffmpeg
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/ffmpeg-install
+        key: ffmpeg-${{ matrix.runner }}-${{ matrix.arch }}-${{ steps.ffmpeg-toolchain.outputs.id }}-${{ hashFiles('.github/workflows/build.yml') }}
+
     - name: Build FFmpeg
+      if: steps.ffmpeg.outputs.cache-hit != 'true'
       run: |
         export FFMPEG_REV=ce8f11b9fac4cd7ccfb41ca7c01bc17f5cda8cc3 # n9.0.2
         export FFMPEG_CONFIGURE_ARGS="--enable-pic --enable-lto --disable-static --enable-shared --disable-all --disable-autodetect --enable-avcodec --enable-avformat --enable-swscale --enable-decoder=h264 --enable-decoder=hevc --enable-decoder=av1 --enable-vaapi --enable-hwaccel=h264_vaapi --enable-hwaccel=hevc_vaapi --enable-hwaccel=av1_vaapi --enable-vdpau --enable-hwaccel=h264_vdpau --enable-hwaccel=hevc_vdpau --enable-hwaccel=av1_vdpau --enable-libdrm --enable-vulkan --enable-hwaccel=h264_vulkan --enable-hwaccel=hevc_vulkan --enable-hwaccel=av1_vulkan --enable-libdav1d --enable-decoder=libdav1d --enable-decoder=h264_v4l2m2m --enable-decoder=hevc_v4l2m2m --enable-pthreads --enable-v4l2-m2m"
@@ -826,9 +851,22 @@ jobs:
         grep -qxF '#define CONFIG_H264_V4L2M2M_DECODER 1' config_components.h || { echo "H.264 V4L2 M2M decoder is not enabled" >&2; exit 1; }
         grep -qxF '#define CONFIG_HEVC_V4L2M2M_DECODER 1' config_components.h || { echo "HEVC V4L2 M2M decoder is not enabled" >&2; exit 1; }
         make -j$(nproc)
-        sudo make install
+        make install DESTDIR="$RUNNER_TEMP/ffmpeg-install"
+
+    - name: Install and check FFmpeg for AppImage packaging
+      run: |
+        sudo cp -a "$RUNNER_TEMP/ffmpeg-install/usr/local/." /usr/local/
         sudo ldconfig
-        cd ..
+        test "$(pkg-config --variable=prefix libavcodec)" = /usr/local
+        cc -x c - -o "$RUNNER_TEMP/check-ffmpeg" $(pkg-config --cflags --libs libavcodec) <<'EOF'
+        #include <libavcodec/avcodec.h>
+        int main(void) {
+            return !(avcodec_find_decoder_by_name("h264_v4l2m2m") &&
+                     avcodec_find_decoder_by_name("hevc_v4l2m2m") &&
+                     avcodec_find_decoder_by_name("libdav1d"));
+        }
+        EOF
+        "$RUNNER_TEMP/check-ffmpeg"
 
     - name: Show ccache stats
       run: ccache --show-stats
