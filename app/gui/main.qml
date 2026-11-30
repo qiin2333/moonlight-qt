@@ -183,7 +183,7 @@ ApplicationWindow {
     function exitApplication() {
         exiting = true
         windowPlacement.flush()
-        trayIcon.hide()
+        trayState.releaseTray()
         Qt.quit()
     }
 
@@ -263,32 +263,36 @@ ApplicationWindow {
         enabled: runConfigChecks && SystemProperties.hasDesktopEnvironment && !window.exiting
         // Track all visibility changes, including StreamSegue.sessionFinished().
         windowVisible: window.visible
-        queryAvailable: function() { return SystemProperties.isSystemTrayAvailable() }
+        queryBackend: function() { return SystemProperties.systemTrayBackend() }
+        trayFactory: trayIconComponent
         onRecoveryRequested: window.restoreFromTray()
     }
 
-    Platform.SystemTrayIcon {
-        id: trayIcon
-        visible: trayState.available && trayState.minimizedToTray && !window.exiting
-        tooltip: Qt.application.displayName
-        icon.source: "qrc:/res/moonlight.svg"
+    Component {
+        id: trayIconComponent
 
-        onActivated: function(reason) {
-            // Some Linux tray hosts expose only Trigger, not DoubleClick.
-            if (reason === Platform.SystemTrayIcon.DoubleClick || reason === Platform.SystemTrayIcon.Trigger) {
-                window.restoreFromTray()
-            }
-        }
+        Platform.SystemTrayIcon {
+            visible: false
+            tooltip: Qt.application.displayName
+            icon.source: "qrc:/res/moonlight.svg"
 
-        menu: Platform.Menu {
-            Platform.MenuItem {
-                text: qsTr("Show Moonlight")
-                onTriggered: window.restoreFromTray()
+            onActivated: function(reason) {
+                // Some Linux tray hosts expose only Trigger, not DoubleClick.
+                if (reason === Platform.SystemTrayIcon.DoubleClick || reason === Platform.SystemTrayIcon.Trigger) {
+                    window.restoreFromTray()
+                }
             }
-            Platform.MenuSeparator {}
-            Platform.MenuItem {
-                text: qsTr("Exit Moonlight")
-                onTriggered: window.exitApplication()
+
+            menu: Platform.Menu {
+                Platform.MenuItem {
+                    text: qsTr("Show Moonlight")
+                    onTriggered: window.restoreFromTray()
+                }
+                Platform.MenuSeparator {}
+                Platform.MenuItem {
+                    text: qsTr("Exit Moonlight")
+                    onTriggered: window.exitApplication()
+                }
             }
         }
     }

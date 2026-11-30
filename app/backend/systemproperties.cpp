@@ -5,6 +5,14 @@
 #include <QLibraryInfo>
 #include <QSystemTrayIcon>
 
+#if defined(Q_OS_LINUX) && !defined(QT_NO_SYSTEMTRAYICON)
+#include <QScopedPointer>
+#include <private/qguiapplication_p.h>
+#include <qpa/qplatformnativeinterface.h>
+#include <qpa/qplatformsystemtrayicon.h>
+#include <qpa/qplatformtheme.h>
+#endif
+
 #include "streaming/session.h"
 #include "streaming/streamutils.h"
 #include "streaming/video/videoenhancement.h"
@@ -188,13 +196,33 @@ int SystemProperties::getRefreshRate(int displayIndex)
     return monitorRefreshRates.value(displayIndex);
 }
 
-bool SystemProperties::isSystemTrayAvailable() const
+QString SystemProperties::systemTrayBackend() const
 {
 #ifndef QT_NO_SYSTEMTRAYICON
-    return QSystemTrayIcon::isSystemTrayAvailable();
-#else
-    return false;
+#ifdef Q_OS_LINUX
+    if (QGuiApplication::platformName() == QStringLiteral("xcb")) {
+        // Qt selects a platform tray (normally StatusNotifier) at icon
+        // construction time. Otherwise its widget fallback uses XEmbed.
+        // Do not conflate these with QSystemTrayIcon's union availability.
+        QScopedPointer<QPlatformSystemTrayIcon> backend(
+            QGuiApplicationPrivate::platformTheme()->createPlatformSystemTrayIcon());
+        if (backend) {
+            return backend->isSystemTrayAvailable() ? QStringLiteral("platform") : QString();
+        }
+
+        auto* nativeInterface = QGuiApplication::platformNativeInterface();
+        if (nativeInterface && nativeInterface->nativeResourceForScreen(
+                QByteArrayLiteral("traywindow"), QGuiApplication::primaryScreen())) {
+            return QStringLiteral("xembed");
+        }
+        return QString();
+    }
 #endif
+    if (QSystemTrayIcon::isSystemTrayAvailable()) {
+        return QStringLiteral("native");
+    }
+#endif
+    return QString();
 }
 
 void SystemProperties::startAsyncLoad()

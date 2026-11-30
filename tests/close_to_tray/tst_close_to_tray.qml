@@ -10,18 +10,43 @@ TestCase {
     height: 480
     when: windowShown
 
-    property bool fakeTrayAvailable: true
+    property string fakeTrayBackend: "native"
+    property bool fakeIconAvailable: true
+    property string backendOnCreate: ""
+    property string backendOnShow: ""
+    property int createdIcons: 0
+    property int hiddenIcons: 0
     property int queries: 0
     property int recoveries: 0
+
+    Component {
+        id: fakeIconFactory
+        QtObject {
+            readonly property bool available: testCase.fakeIconAvailable
+            Component.onCompleted: {
+                testCase.createdIcons += 1
+                if (testCase.backendOnCreate !== "") {
+                    testCase.fakeTrayBackend = testCase.backendOnCreate
+                }
+            }
+            function show() {
+                if (testCase.backendOnShow !== "") {
+                    testCase.fakeTrayBackend = testCase.backendOnShow
+                }
+            }
+            function hide() { testCase.hiddenIcons += 1 }
+        }
+    }
 
     Component {
         id: stateComponent
         TrayCloseState {
             enabled: true
             windowVisible: true
-            queryAvailable: function() {
+            trayFactory: fakeIconFactory
+            queryBackend: function() {
                 testCase.queries += 1
-                return testCase.fakeTrayAvailable
+                return testCase.fakeTrayBackend
             }
             onRecoveryRequested: {
                 testCase.recoveries += 1
@@ -31,7 +56,12 @@ TestCase {
     }
 
     function init() {
-        fakeTrayAvailable = true
+        fakeTrayBackend = "native"
+        fakeIconAvailable = true
+        backendOnCreate = ""
+        backendOnShow = ""
+        createdIcons = 0
+        hiddenIcons = 0
         queries = 0
         recoveries = 0
     }
@@ -39,7 +69,7 @@ TestCase {
     function test_trayRemovedBeforeMinimize() {
         var state = createTemporaryObject(stateComponent, testCase)
         verify(state.available)
-        fakeTrayAvailable = false
+        fakeTrayBackend = ""
         verify(!state.beginMinimize())
         verify(!state.minimizedToTray)
         verify(!state.available)
@@ -51,12 +81,12 @@ TestCase {
         verify(state.beginMinimize())
         verify(state.minimizedToTray)
         state.windowVisible = false
-        fakeTrayAvailable = false
+        fakeTrayBackend = ""
         // Exercise the production polling timer and recovery signal.
         tryCompare(testCase, "recoveries", 1, 2500)
         verify(!state.minimizedToTray)
         verify(!state.available)
-        fakeTrayAvailable = true
+        fakeTrayBackend = "native"
         verify(state.beginMinimize())
     }
 
@@ -74,12 +104,63 @@ TestCase {
     }
 
     function test_trayAppearsBeforeMinimize() {
-        fakeTrayAvailable = false
+        fakeTrayBackend = ""
         var state = createTemporaryObject(stateComponent, testCase)
         verify(!state.available)
-        fakeTrayAvailable = true
+        compare(createdIcons, 0)
+        fakeTrayBackend = "platform"
         verify(state.beginMinimize())
         verify(state.available)
+        compare(createdIcons, 1)
+        compare(state.trayBackend, "platform")
+    }
+
+    function test_iconUnavailableDespiteGlobalAvailability() {
+        var state = createTemporaryObject(stateComponent, testCase)
+        fakeIconAvailable = false
+        verify(!state.beginMinimize())
+        verify(!state.minimizedToTray)
+        compare(state.trayIcon, null)
+        compare(createdIcons, 1)
+        compare(hiddenIcons, 1)
+    }
+
+    function test_backendChangesDuringCreation() {
+        fakeTrayBackend = "xembed"
+        var state = createTemporaryObject(stateComponent, testCase)
+        backendOnCreate = "platform"
+        verify(!state.beginMinimize())
+        verify(!state.minimizedToTray)
+        compare(state.trayIcon, null)
+        compare(createdIcons, 1)
+    }
+
+    function test_backendChangesDuringShow() {
+        fakeTrayBackend = "xembed"
+        var state = createTemporaryObject(stateComponent, testCase)
+        backendOnShow = "platform"
+        verify(!state.beginMinimize())
+        verify(!state.minimizedToTray)
+        compare(state.trayIcon, null)
+        compare(hiddenIcons, 1)
+        backendOnShow = ""
+        verify(state.beginMinimize())
+        compare(state.trayBackend, "platform")
+        compare(createdIcons, 2)
+    }
+
+    function test_backendChangesWhileHidden() {
+        fakeTrayBackend = "xembed"
+        var state = createTemporaryObject(stateComponent, testCase)
+        verify(state.beginMinimize())
+        state.windowVisible = false
+        fakeTrayBackend = "platform"
+        tryCompare(testCase, "recoveries", 1, 2500)
+        verify(!state.minimizedToTray)
+        compare(state.trayIcon, null)
+        verify(state.beginMinimize())
+        compare(state.trayBackend, "platform")
+        compare(createdIcons, 2)
     }
 
     function test_disabledTrayDoesNotHideWindow() {
