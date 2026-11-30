@@ -408,7 +408,9 @@ jobs:
         path: build/installer-Release/MoonlightSetup-*.exe
 
   build-macos:
-    runs-on: macos-15
+    # GitHub 的 macOS ARM runner 在 PR 高峰期可能长时间无容量。
+    # PR 只需要完成构建验证，发布和 master 构建仍使用 ARM64 runner。
+    runs-on: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-15' }}
 
     steps:
     - name: Checkout code
