@@ -60,11 +60,21 @@ jobs:
     permissions:
       contents: read
 
+    outputs:
+      artifact-version: ${{ steps.version.outputs.version }}
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
         persist-credentials: false
+        fetch-depth: 0
+
+    - name: Derive Windows artifact version
+      id: version
+      run: |
+        version=$(python3 scripts/derive-version.py --field artifact)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
 
     - name: Test version derivation
       run: python3 -m unittest discover -s tests/derive_version -p 'test_*.py'
@@ -201,94 +211,63 @@ jobs:
         fi
 
 
-  build-windows:
+  build-windows-arch:
+    needs: version-tests
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            qt_arch: win64_msvc2022_64
+          - arch: arm64
+            qt_arch: win64_msvc2022_arm64_cross_compiled
+    env:
+      CI_VERSION: ${{ needs.version-tests.outputs.artifact-version }}
+      LINK: /INCREMENTAL:NO
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
         submodules: recursive
-        fetch-depth: 0
 
-    - name: Get version
-      shell: cmd
-      run: |
-        rem 在源码污染（setup-deps、构建过程会改 tracked 文件）之前固化版本号，
-        rem 写入 CI_VERSION 让后续 derive-version.py 调用直接采用此值，避免出现 .dirty 后缀。
-        for /f "delims=" %%i in ('python scripts\derive-version.py --field artifact') do echo VERSION=%%i >> %GITHUB_ENV%
-        for /f "delims=" %%i in ('python scripts\derive-version.py --field artifact') do echo CI_VERSION=%%i >> %GITHUB_ENV%
+    - name: Cache Windows dependencies
+      id: deps
+      uses: actions/cache@v4
+      with:
+        path: libs/windows
+        key: windows-2022-msvc-${{ matrix.arch }}-${{ hashFiles('setup-deps.ps1', 'scripts/pyrowave-granite-msvc-arm64.patch') }}
 
-    - name: Download dependencies
+    - name: Prepare Windows dependencies
+      if: steps.deps.outputs.cache-hit != 'true'
       shell: pwsh
-      run: ./setup-deps.ps1
+      run: ./setup-deps.ps1 -Architecture ${{ matrix.arch }}
 
     - name: Install Qt
       uses: jdpurcell/install-qt-action@v5
       with:
-        arch: win64_msvc2022_64
+        arch: ${{ matrix.qt_arch }}
         host: windows
         target: desktop
         version: '6.12.0'
         modules: 'qtmultimedia qtimageformats'
         use-naqt: true
 
-    - name: Setup build environment
+    - name: Build Windows ${{ matrix.arch }}
       shell: cmd
       run: |
-        echo Setting up optimized build environment...
-        set NUMBER_OF_PROCESSORS=2
-        set JOM_MAX_CPUS=%NUMBER_OF_PROCESSORS%
-        echo JOM_MAX_CPUS=%JOM_MAX_CPUS% >> %GITHUB_ENV%
-        rem Increase virtual memory to prevent out-of-memory issues
-        where wmic >nul 2>nul
-        if %ERRORLEVEL% EQU 0 (
-          wmic pagefileset where name="C:\\pagefile.sys" set InitialSize=4096,MaximumSize=8192 || echo Failed to set pagefile size
-          wmic computersystem where name="%computername%" set AutomaticManagedPagefile=False || echo Failed to disable automatic pagefile management
-        ) else (
-          echo wmic is not available; skipping pagefile tuning.
-        )
+        rem Use the target Qt tools and the same bundled jom used by the tests.
+        set "PATH=%QT_ROOT_DIR%\bin;%GITHUB_WORKSPACE%\scripts;%PATH%"
+        call scripts\build-arch.bat release ${{ matrix.arch }}
 
-    - name: Configure build environment
-      shell: cmd
+    - name: Verify ARM64 portable package
+      if: matrix.arch == 'arm64'
+      shell: pwsh
       run: |
-        echo Configuring build environment for stability...
-        rem Set environment variables for stable build
-        set CL=/MP2 /Zm500
-        set LINKER=/OPT:REF,ICF=5
-        rem Disable incremental linking to reduce memory usage
-        set LINK=/INCREMENTAL:NO
-        rem Disable problematic features during configure
-        set QMAKE_CXXFLAGS=-DWIN32_LEAN_AND_MEAN
-        echo CL=%CL% >> %GITHUB_ENV%
-        echo LINK=%LINK% >> %GITHUB_ENV%
-        echo QMAKE_CXXFLAGS=%QMAKE_CXXFLAGS% >> %GITHUB_ENV%
-        rem Don't set MAKEFLAGS as it interferes with jom
-
-    - name: Prepare CI build environment
-      shell: cmd
-      run: |
-        echo Preparing CI-specific build configuration...
-        rem Create a CI-specific environment variable
-        echo MOONLIGHT_CI_BUILD=1 >> %GITHUB_ENV%
-        echo CI build environment prepared
-
-    - name: Build Windows x64
-      shell: cmd
-      run: |
-        echo Starting CI-optimized build...
-
-        rem Clear any problematic environment variables
-        set MAKEFLAGS=
-        set _CL_=
-
-        rem Build with standard configuration and correct architecture
-        echo Building with CI optimizations...
-        call scripts\build-arch.bat release x64
-        if errorlevel 1 exit /b %ERRORLEVEL%
-
-        echo Build Windows x64 completed successfully!
+        ./scripts/verify-pe-machine.ps1 -Path "build/installer-arm64-release/Moonlight-VPlus-Portable-arm64-$env:CI_VERSION.zip" -ExpectedMachine '0xAA64'
 
     - name: Test input & overlay logic
+      if: matrix.arch == 'x64'
       shell: cmd
       run: |
         rem 统一入口 scripts\run-test.bat:qmake -> jom release -> 运行,法规约见脚本头注释。
@@ -321,6 +300,7 @@ jobs:
         if errorlevel 1 exit /b %ERRORLEVEL%
 
     - name: Test compiled Chinese translations and settings navigation layout
+      if: matrix.arch == 'x64'
       shell: cmd
       run: |
         rem qmltestrunner 流程与普通测试不同,不走 run-test.bat。
@@ -332,6 +312,7 @@ jobs:
 
     - name: Test clipboard / cursor / file-mapping / overlay layout logic
       timeout-minutes: 5
+      if: matrix.arch == 'x64'
       shell: cmd
       run: |
         rem 剪贴板回归使用 offscreen GUI 和本地 TLS，其余为独立逻辑测试。
@@ -361,6 +342,7 @@ jobs:
         if errorlevel 1 exit /b %ERRORLEVEL%
 
     - name: Test USB forwarding logic
+      if: matrix.arch == 'x64'
       shell: cmd
       run: |
         call scripts\run-test.bat usb_forwarding_capability usb_forwarding_capability_test
@@ -372,67 +354,62 @@ jobs:
         rem usb_forwarding_tunnel 是需要真实 USB/IP 会话的手动联调探针,不进 CI,
         rem 用法见 tests/README.md。
 
-    - name: Install Qt arm64
-      uses: jdpurcell/install-qt-action@v5
+    - name: Upload MSI for universal installer
+      uses: actions/upload-artifact@v4
       with:
-        arch: win64_msvc2022_arm64_cross_compiled
-        dir: ${{ github.workspace }}\arm64\
-        host: windows
-        target: desktop
-        version: '6.12.0'
-        modules: 'qtmultimedia qtimageformats'
-        use-naqt: true
+        name: build-${{ matrix.arch }}-release
+        path: build/build-${{ matrix.arch }}-release/Moonlight.msi
+        compression-level: 0
+        if-no-files-found: error
+        overwrite: true
 
-    - name: Build Windows arm64
-      shell: cmd
-      run: |
-        rem Force the ARM64 Qt bin to the front of PATH so that build-arch.bat's
-        rem `where qmake.bat` / `where qmake.exe` resolves to the cross-compiled
-        rem ARM64 Qt instead of the x64 Qt installed earlier in this job. Without
-        rem this, windeployqt would deploy x64 Qt DLLs into the ARM64 portable
-        rem package, producing 0xc000007b on launch (qiin2333/moonlight-qt#71).
-        set "PATH=%Qt6_DIR%\bin;%PATH%"
-        call scripts\build-arch.bat release arm64
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        for %%f in (build\installer-arm64-release\Moonlight-VPlus-Portable-arm64-*.zip) do powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-pe-machine.ps1 -Path "%%f" -ExpectedMachine 0xAA64
-        if errorlevel 1 exit /b %ERRORLEVEL%
+    - name: Upload portable artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Moonlight-VPlus-Portable-${{ matrix.arch }}-r${{ env.BUILD_NUMBER }}
+        path: build/installer-${{ matrix.arch }}-release/Moonlight-VPlus-Portable-${{ matrix.arch }}-*.zip
+        compression-level: 0
+        if-no-files-found: error
+
+    - name: Upload legacy portable artifact
+      if: github.event_name != 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: MoonlightPortable-${{ matrix.arch }}-r${{ env.BUILD_NUMBER }}
+        path: build/installer-${{ matrix.arch }}-release/MoonlightPortable-${{ matrix.arch }}-*.zip
+        compression-level: 0
+        if-no-files-found: error
+
+  build-windows:
+    needs: [version-tests, build-windows-arch]
+    if: ${{ !cancelled() }}
+    runs-on: windows-2022
+    env:
+      CI_VERSION: ${{ needs.version-tests.outputs.artifact-version }}
+    steps:
+    - name: Require both Windows architectures and their tests
+      if: needs.build-windows-arch.result != 'success'
+      run: exit 1
+
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Download both MSIs
+      uses: actions/download-artifact@v4
+      with:
+        pattern: build-*-release
+        path: build
 
     - name: Generate universal installer
       shell: cmd
-      run: |
-        call scripts\generate-bundle.bat release
-        if errorlevel 1 exit /b %ERRORLEVEL%
-
-    - name: Upload portable artifact x64
-      uses: actions/upload-artifact@v4
-      with:
-        name: Moonlight-VPlus-Portable-x64-r${{ env.BUILD_NUMBER }}
-        path: build/installer-x64-release/Moonlight-VPlus-Portable-x64-*.zip
-
-    - name: Upload legacy portable artifact x64
-      if: github.event_name != 'pull_request'
-      uses: actions/upload-artifact@v4
-      with:
-        name: MoonlightPortable-x64-r${{ env.BUILD_NUMBER }}
-        path: build/installer-x64-release/MoonlightPortable-x64-*.zip
-
-    - name: Upload portable artifact arm64
-      uses: actions/upload-artifact@v4
-      with:
-        name: Moonlight-VPlus-Portable-arm64-r${{ env.BUILD_NUMBER }}
-        path: build/installer-arm64-release/Moonlight-VPlus-Portable-arm64-*.zip
-
-    - name: Upload legacy portable artifact arm64
-      if: github.event_name != 'pull_request'
-      uses: actions/upload-artifact@v4
-      with:
-        name: MoonlightPortable-arm64-r${{ env.BUILD_NUMBER }}
-        path: build/installer-arm64-release/MoonlightPortable-arm64-*.zip
+      run: scripts\generate-bundle.bat release
 
     - name: Upload executable artifact
       uses: actions/upload-artifact@v4
       with:
         name: Moonlight-VPlus-Setup-r${{ env.BUILD_NUMBER }}.exe
+        compression-level: 0
+        if-no-files-found: error
         path: build/installer-Release/Moonlight-VPlus-Setup-*.exe
 
     - name: Upload legacy executable artifact
@@ -440,6 +417,8 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: MoonlightSetup-r${{ env.BUILD_NUMBER }}.exe
+        compression-level: 0
+        if-no-files-found: error
         path: build/installer-Release/MoonlightSetup-*.exe
 
   build-macos:
@@ -1008,8 +987,10 @@ jobs:
         RELEASE_TAG: ${{ github.ref_name }}
       run: gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
 
-    - name: Download all artifacts
+    - name: Download release artifacts
       uses: actions/download-artifact@v4
+      with:
+        pattern: Moonlight*
 
     - name: Upload release assets
       uses: softprops/action-gh-release@v1
