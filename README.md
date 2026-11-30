@@ -114,10 +114,10 @@ pkg-config --modversion pyrowave-shared
 
 ### Windows
 
-如需启用可选的 PyroWave 支持，先运行 `setup-deps.ps1`，再将 AlkaidLab 的
-`pyrowave.h` 放入 `libs/windows/include/<arch>/pyrowave/`，将配套 MSVC 导入库
-`pyrowave-shared.lib` 和运行时 DLL 放入 `libs/windows/lib/<arch>/`，然后运行 qmake。
-`<arch>` 与目标架构一致，可取 `x64` 或 `arm64`。
+如需启用可选的 PyroWave 支持，运行 `setup-deps.ps1` 即可。脚本会固定拉取
+AlkaidLab PyroWave revision `cc91cbf6363721d19d135d05ca8e3d8665ea6afd`，分别构建
+`x64` 和 `arm64` 的头文件、MSVC 导入库和运行时 DLL，然后运行 qmake。
+如果不需要 PyroWave，可在构建时传入 `CONFIG+=disable-pyrowave`。
 
 要求：
 

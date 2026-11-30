@@ -167,8 +167,17 @@ set LDFLAGS=/LTCG
 
 echo Configuring the project
 pushd %BUILD_FOLDER%
-%QMAKE_CMD% %SOURCE_ROOT%\moonlight-qt.pro
-if !ERRORLEVEL! NEQ 0 goto Error
+%QMAKE_CMD% %SOURCE_ROOT%\moonlight-qt.pro > qmake.log 2>&1
+if !ERRORLEVEL! NEQ 0 (
+    type qmake.log
+    goto Error
+)
+type qmake.log
+findstr /C:"test pyrowave succeeded" config.log >nul
+if !ERRORLEVEL! NEQ 0 (
+    echo PyroWave compile/link probe did not succeed in the Windows build.
+    goto Error
+)
 popd
 
 rem Locate jom.exe or fall back to nmake.exe
@@ -196,6 +205,11 @@ echo Compiling Moonlight in %BUILD_CONFIG% configuration
 pushd %BUILD_FOLDER%
 !JOM_CMD! %BUILD_CONFIG%
 if !ERRORLEVEL! NEQ 0 goto Error
+dumpbin /imports %BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonlight.exe | findstr /I "pyrowave" >nul
+if !ERRORLEVEL! NEQ 0 (
+    echo Windows binary is not linked to PyroWave runtime.
+    goto Error
+)
 popd
 
 echo Saving PDBs
@@ -233,6 +247,10 @@ if "%ML_SYMBOL_ARCHIVE%" NEQ "" (
 echo Copying DLL dependencies
 copy %SOURCE_ROOT%\libs\windows\lib\%ARCH%\*.dll %DEPLOY_FOLDER%
 if !ERRORLEVEL! NEQ 0 goto Error
+if not exist %DEPLOY_FOLDER%\pyrowave-shared.dll (
+    echo Missing PyroWave runtime DLL for %ARCH%.
+    goto Error
+)
 
 echo Copying AntiHooking.dll
 copy %BUILD_FOLDER%\AntiHooking\%BUILD_CONFIG%\AntiHooking.dll %DEPLOY_FOLDER%

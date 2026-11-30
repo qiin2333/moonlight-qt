@@ -18,6 +18,19 @@ INSTALLER_FOLDER=$BUILD_ROOT/installer-$BUILD_CONFIG
 
 VERSION=$(python3 "$SOURCE_ROOT/scripts/derive-version.py" --source-root "$SOURCE_ROOT" --field artifact)
 
+# Determine target architecture before preparing dependencies so the PyroWave
+# runtime is built for the same slice as the application.
+if [ -z "$MOONLIGHT_ARCH" ]; then
+  MOONLIGHT_ARCH=$(uname -m)
+  # Normalise: Apple Silicon reports arm64, Rosetta reports x86_64
+  if [ "$MOONLIGHT_ARCH" = "arm64" ]; then
+    MOONLIGHT_ARCH="arm64"
+  else
+    MOONLIGHT_ARCH="x86_64"
+  fi
+fi
+export PYROWAVE_ARCH="$MOONLIGHT_ARCH"
+
 if [ "$SIGNING_PROVIDER_SHORTNAME" == "" ]; then
   SIGNING_PROVIDER_SHORTNAME=$SIGNING_IDENTITY
 fi
@@ -28,7 +41,12 @@ fi
 [ "$SIGNING_IDENTITY" == "" ] || git diff-index --quiet HEAD -- || fail "Signed release builds must not have unstaged changes!"
 
 echo Updating dependencies
-python3 $SOURCE_ROOT/setup-deps.py
+if [ "${MOONLIGHT_SKIP_DEPS:-0}" = "1" ]; then
+  echo "Using dependencies prepared by the caller"
+else
+  python3 "$SOURCE_ROOT/setup-deps.py"
+fi
+export PKG_CONFIG_PATH="$SOURCE_ROOT/libs/mac/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 
 echo Cleaning output directories
 rm -rf $BUILD_FOLDER
@@ -37,21 +55,6 @@ mkdir $BUILD_ROOT
 mkdir $BUILD_FOLDER
 mkdir $INSTALLER_FOLDER
 
-# Determine target architecture.
-# If MOONLIGHT_ARCH is set (e.g. by CI), build only that arch.
-# Otherwise detect the native arch to avoid universal binaries,
-# which cause multiple macOS TCC permission dialogs due to each
-# architecture slice having a different CDHash.
-if [ -z "$MOONLIGHT_ARCH" ]; then
-  MOONLIGHT_ARCH=$(uname -m)
-  # Normalise: Apple Silicon reports arm64, Rosetta reports x86_64
-  if [ "$MOONLIGHT_ARCH" = "arm64" ]; then
-    MOONLIGHT_ARCH="arm64"
-  else
-    MOONLIGHT_ARCH="x86_64"
-  fi
-fi
-
 # Enable LTO for official builds
 export CFLAGS=-flto=thin
 export CXXFLAGS=-flto=thin
@@ -59,12 +62,21 @@ export LDFLAGS=-flto=thin
 
 echo "Configuring the project for architecture: $MOONLIGHT_ARCH"
 pushd $BUILD_FOLDER
-qmake $SOURCE_ROOT/moonlight-qt.pro QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH" || fail "Qmake failed!"
+QMAKE_LOG=$BUILD_FOLDER/qmake.log
+if ! qmake $SOURCE_ROOT/moonlight-qt.pro QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH" >"$QMAKE_LOG" 2>&1; then
+  cat "$QMAKE_LOG"
+  fail "Qmake failed!"
+fi
+cat "$QMAKE_LOG"
+grep -q "test pyrowave succeeded" "$BUILD_FOLDER/config.log" || fail "PyroWave compile/link probe did not succeed in the macOS build!"
 popd
 
 echo Compiling Moonlight in $BUILD_CONFIG configuration
 pushd $BUILD_FOLDER
 make -j$(sysctl -n hw.logicalcpu) $(echo "$BUILD_CONFIG" | tr '[:upper:]' '[:lower:]') || fail "Make failed!"
+MAIN_BINARY=$BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/Moonlight
+nm -gU "$MAIN_BINARY" | grep -q "PyrowaveVideoDecoder" || fail "macOS binary does not contain PyrowaveVideoDecoder!"
+otool -L "$MAIN_BINARY" | grep -q "libpyrowave-shared" || fail "macOS binary is not linked to libpyrowave-shared!"
 popd
 
 # USB 转发 helper（usbipdcpp + libusb 静态构建，见 usb-helper/README.md）。

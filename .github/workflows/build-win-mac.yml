@@ -46,6 +46,16 @@ jobs:
         if: runner.os == 'Windows'
         run: powershell ./setup-deps.ps1
 
+      - name: Verify PyroWave runtime (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($arch in @('x64', 'arm64')) {
+            if (!(Test-Path "libs/windows/include/$arch/pyrowave/pyrowave.h")) { throw "Missing PyroWave header for $arch" }
+            if (!(Test-Path "libs/windows/lib/$arch/pyrowave-shared.lib")) { throw "Missing PyroWave import library for $arch" }
+            if (!(Test-Path "libs/windows/lib/$arch/pyrowave-shared.dll")) { throw "Missing PyroWave runtime DLL for $arch" }
+          }
+
       - name: Install create-dmg (macOS)
         if: runner.os == 'macOS'
         run: |
