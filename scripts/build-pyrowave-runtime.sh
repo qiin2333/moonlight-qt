@@ -11,7 +11,10 @@ PYROWAVE_ARCH=${PYROWAVE_ARCH:-$(uname -m)}
 
 CMAKE_PLATFORM_ARGS=
 if [ "$(uname -s)" = "Darwin" ]; then
-    CMAKE_PLATFORM_ARGS="-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_OSX_ARCHITECTURES=$PYROWAVE_ARCH"
+    # Keep the runtime compatible with the minimum macOS version advertised
+    # by the application, even when building on a newer CI runner.
+    MOONLIGHT_MACOS_MIN_VERSION=$(plutil -extract LSMinimumSystemVersion raw "$SCRIPT_DIR/../app/Info.plist")
+    CMAKE_PLATFORM_ARGS="-DCMAKE_OSX_DEPLOYMENT_TARGET=$MOONLIGHT_MACOS_MIN_VERSION -DCMAKE_OSX_ARCHITECTURES=$PYROWAVE_ARCH"
 fi
 
 if [ ! -f "$SOURCE_DIR/CMakeLists.txt" ]; then

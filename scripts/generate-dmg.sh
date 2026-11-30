@@ -207,6 +207,56 @@ if [ -d "$APPEX" ]; then
   fi
 fi
 
+echo Verifying bundled PyroWave minimum macOS version
+python3 - "$APP_BUNDLE" <<'PY' || fail "PyroWave runtime compatibility check failed!"
+import pathlib
+import plistlib
+import re
+import subprocess
+import sys
+
+
+def version(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", value):
+        raise SystemExit(f"Invalid minimum macOS version: {value!r}")
+    parts = [int(part) for part in value.split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+bundle = pathlib.Path(sys.argv[1])
+with (bundle / "Contents/Info.plist").open("rb") as info:
+    declared = plistlib.load(info).get("LSMinimumSystemVersion")
+app_version = version(declared)
+libraries = sorted((bundle / "Contents/Frameworks").glob("libpyrowave*.dylib"))
+if not libraries:
+    raise SystemExit("App bundle is missing the PyroWave runtime")
+for library in libraries:
+    if not library.is_file():
+        raise SystemExit(f"Missing PyroWave runtime file: {library}")
+    commands = subprocess.check_output(["otool", "-arch", "all", "-l", str(library)], text=True)
+    # otool prints one unindented file header for each architecture slice.
+    slices = re.split(r"(?m)^\S.*:\s*$", commands)[1:]
+    if not slices:
+        raise SystemExit(f"Unable to parse otool output for {library.name}")
+    for index, image in enumerate(slices):
+        versions = []
+        for command in re.split(r"(?m)^Load command [0-9]+\s*$", image)[1:]:
+            kind = re.search(r"(?m)^\s*cmd (LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX)\s*$", command)
+            if not kind:
+                continue
+            field = "minos" if kind[1] == "LC_BUILD_VERSION" else "version"
+            minimum = re.search(rf"(?m)^\s*{field}\s+(\S+)\s*$", command)
+            if not minimum:
+                raise SystemExit(f"Missing {field} in {library.name} slice {index}")
+            versions.append(minimum[1])
+        if not versions:
+            raise SystemExit(f"No minimum macOS version in {library.name} slice {index}")
+        for minimum in versions:
+            if version(minimum) > app_version:
+                raise SystemExit(f"{library.name} requires macOS {minimum}; app declares {declared}")
+        print(f"{library.name} slice {index}: minimum macOS {', '.join(versions)} <= {declared}")
+PY
+
 echo Creating DMG
 if [ "$SIGNING_IDENTITY" != "" ]; then
   create-dmg $BUILD_FOLDER/app/Moonlight.app $INSTALLER_FOLDER --identity="$SIGNING_IDENTITY" --no-version-in-filename || fail "create-dmg failed!"
