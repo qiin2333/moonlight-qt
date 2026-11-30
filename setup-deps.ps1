@@ -46,6 +46,12 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 git -c core.longpaths=true -C $PyrowaveSource submodule update --init --recursive
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+# MSVC ARM64 uses Granite's scalar math paths, which are incomplete in this pin.
+$GraniteSource = Join-Path $PyrowaveSource "third_party\Granite"
+$GranitePatch = Join-Path $PSScriptRoot "scripts\pyrowave-granite-msvc-arm64.patch"
+git -C $GraniteSource apply $GranitePatch
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 foreach ($Architecture in @(@{ Name = "x64"; CMake = "x64" }, @{ Name = "arm64"; CMake = "ARM64" })) {
     $BuildDir = Join-Path $PyrowaveBuildRoot $Architecture.Name
     $InstallDir = Join-Path $PyrowaveInstallRoot $Architecture.Name
