@@ -270,30 +270,28 @@ jobs:
       if: matrix.arch == 'x64'
       shell: cmd
       run: |
-        rem 统一入口 scripts\run-test.bat:qmake -> jom release -> 运行,法规约见脚本头注释。
-        rem 新增测试时在这里加一对 call + errorlevel 检查即可。
-        call scripts\run-test.bat ds5_ir_renderer ds5_ir_renderer_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat ds5_haptics_worker ds5_haptics_worker_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat pen_history_selection pen_history_selection_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat stylus_replay stylus_replay_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat keyboard_state keyboard_state
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat mouse_mode mouse_mode
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat cli_mouse_mode cli_mouse_mode
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat gamepad_sensor_rate gamepad_sensor_rate
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat overlay_event_wake_state overlay_event_wake_state
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat overlay_button_native_wake overlay_button_native_wake
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat overlay_toast_event_state overlay_toast_event_state
-        if errorlevel 1 exit /b %ERRORLEVEL%
+        setlocal EnableDelayedExpansion
+        for %%T in (
+          ds5_ir_renderer
+          ds5_haptics_worker
+          pen_history_selection
+          stylus_replay
+        ) do (
+          call scripts\run-test.bat %%T %%T_test
+          if errorlevel 1 exit /b !ERRORLEVEL!
+        )
+        for %%T in (
+          keyboard_state
+          mouse_mode
+          cli_mouse_mode
+          gamepad_sensor_rate
+          overlay_event_wake_state
+          overlay_button_native_wake
+          overlay_toast_event_state
+        ) do (
+          call scripts\run-test.bat %%T %%T
+          if errorlevel 1 exit /b !ERRORLEVEL!
+        )
         rem overlay_menu_navigation 用 QTest 合成鼠标事件,CI 无桌面会话,必须 offscreen
         set QT_QPA_PLATFORM=offscreen
         call scripts\run-test.bat overlay_menu_navigation overlay_menu_navigation
@@ -315,42 +313,39 @@ jobs:
       if: matrix.arch == 'x64'
       shell: cmd
       run: |
+        setlocal EnableDelayedExpansion
         rem 剪贴板回归使用 offscreen GUI 和本地 TLS，其余为独立逻辑测试。
-        call scripts\run-test.bat cursor_shape_classification cursor_shape_classification
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat reconnect_video_callbacks reconnect_video_callbacks
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat clipboard_payload_routing clipboard_payload_routing
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat clipboard_helper_lifecycle clipboard_helper_lifecycle
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat virtual_file_clipboard virtual_file_clipboard
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat overlay_button_position overlay_button_position
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat file_mapping_websocket_framing file_mapping_websocket_framing
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat shared_helpers shared_helpers
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat amf_lifecycle amf_lifecycle
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat video_texture_sampling video_texture_sampling
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat file_mapping_transport file_mapping_transport
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat file_mapping_mirror_e2e file_mapping_mirror_e2e
-        if errorlevel 1 exit /b %ERRORLEVEL%
+        for %%T in (
+          cursor_shape_classification
+          reconnect_video_callbacks
+          clipboard_payload_routing
+          clipboard_helper_lifecycle
+          virtual_file_clipboard
+          overlay_button_position
+          file_mapping_websocket_framing
+          shared_helpers
+          amf_lifecycle
+          video_texture_sampling
+          file_mapping_transport
+          file_mapping_mirror_e2e
+        ) do (
+          call scripts\run-test.bat %%T %%T
+          if errorlevel 1 exit /b !ERRORLEVEL!
+        )
 
     - name: Test USB forwarding logic
       if: matrix.arch == 'x64'
       shell: cmd
       run: |
-        call scripts\run-test.bat usb_forwarding_capability usb_forwarding_capability_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat usb_forwarding_environment usb_forwarding_environment_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat usb_forwarding_backend_list usb_forwarding_backend_list_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
+        setlocal EnableDelayedExpansion
+        for %%T in (
+          usb_forwarding_capability
+          usb_forwarding_environment
+          usb_forwarding_backend_list
+        ) do (
+          call scripts\run-test.bat %%T %%T_test
+          if errorlevel 1 exit /b !ERRORLEVEL!
+        )
         rem usb_forwarding_tunnel 是需要真实 USB/IP 会话的手动联调探针,不进 CI,
         rem 用法见 tests/README.md。
 
