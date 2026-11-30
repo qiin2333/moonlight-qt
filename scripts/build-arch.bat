@@ -168,11 +168,12 @@ set LDFLAGS=/LTCG
 echo Configuring the project
 pushd %BUILD_FOLDER%
 %QMAKE_CMD% %SOURCE_ROOT%\moonlight-qt.pro > qmake.log 2>&1
-if !ERRORLEVEL! NEQ 0 (
-    type qmake.log
-    goto Error
-)
+set "QMAKE_EXITCODE=!ERRORLEVEL!"
 type qmake.log
+if !QMAKE_EXITCODE! NEQ 0 (
+    echo Qmake failed.
+    exit /b !QMAKE_EXITCODE!
+)
 findstr /C:"test pyrowave succeeded" config.log >nul
 if !ERRORLEVEL! NEQ 0 (
     echo PyroWave compile/link probe did not succeed in the Windows build.
@@ -205,10 +206,16 @@ echo Compiling Moonlight in %BUILD_CONFIG% configuration
 pushd %BUILD_FOLDER%
 !JOM_CMD! %BUILD_CONFIG%
 if !ERRORLEVEL! NEQ 0 goto Error
-dumpbin /imports %BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonlight.exe | findstr /I "pyrowave" >nul
+dumpbin /dependents "%BUILD_FOLDER%\app\%BUILD_CONFIG%\Moonlight.exe" > "%BUILD_FOLDER%\imports.log" 2>&1
+if !ERRORLEVEL! NEQ 0 (
+    type "%BUILD_FOLDER%\imports.log"
+    echo Unable to inspect Windows binary dependencies.
+    exit /b 1
+)
+findstr /I /R /C:"pyrowave.*[.]dll$" "%BUILD_FOLDER%\imports.log" > "%BUILD_FOLDER%\pyrowave-runtime-dlls.txt"
 if !ERRORLEVEL! NEQ 0 (
     echo Windows binary is not linked to PyroWave runtime.
-    goto Error
+    exit /b 1
 )
 popd
 
@@ -247,9 +254,12 @@ if "%ML_SYMBOL_ARCHIVE%" NEQ "" (
 echo Copying DLL dependencies
 copy %SOURCE_ROOT%\libs\windows\lib\%ARCH%\*.dll %DEPLOY_FOLDER%
 if !ERRORLEVEL! NEQ 0 goto Error
-if not exist %DEPLOY_FOLDER%\pyrowave-shared.dll (
-    echo Missing PyroWave runtime DLL for %ARCH%.
-    goto Error
+rem Check the names embedded in the PE imports, including the ABI version suffix.
+for /f "usebackq tokens=*" %%D in ("%BUILD_FOLDER%\pyrowave-runtime-dlls.txt") do (
+    if not exist "%DEPLOY_FOLDER%\%%D" (
+        echo Missing PyroWave runtime DLL for %ARCH%: %%D
+        exit /b 1
+    )
 )
 
 echo Copying AntiHooking.dll

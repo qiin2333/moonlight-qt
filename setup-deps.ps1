@@ -30,21 +30,20 @@ foreach ($AssetName in $Assets) {
     Remove-Item $ArchivePath
 }
 
-$PyrowaveSource = Join-Path $env:TEMP "pyrowave-$PyrowaveRevision"
-$PyrowaveBuildRoot = Join-Path $env:TEMP "pyrowave-build-$PyrowaveRevision"
-$PyrowaveInstallRoot = Join-Path $env:TEMP "pyrowave-install-$PyrowaveRevision"
-foreach ($Path in @($PyrowaveSource, $PyrowaveBuildRoot, $PyrowaveInstallRoot)) {
-    if (Test-Path $Path) {
-        Remove-Item -Path $Path -Recurse -Force
-    }
-}
+# Keep nested Granite submodule paths short without deleting another build's files.
+$PyrowaveTempRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
+$PyrowaveWorkRoot = Join-Path $PyrowaveTempRoot ("pw-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+New-Item -ItemType Directory -Path $PyrowaveWorkRoot | Out-Null
+$PyrowaveSource = Join-Path $PyrowaveWorkRoot "src"
+$PyrowaveBuildRoot = Join-Path $PyrowaveWorkRoot "build"
+$PyrowaveInstallRoot = Join-Path $PyrowaveWorkRoot "install"
 
 Write-Host "Cloning pinned PyroWave runtime..." -ForegroundColor Cyan
-git clone --recurse-submodules $PyrowaveRepository $PyrowaveSource
+git -c core.longpaths=true clone --no-checkout $PyrowaveRepository $PyrowaveSource
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-git -C $PyrowaveSource checkout --detach $PyrowaveRevision
+git -c core.longpaths=true -C $PyrowaveSource checkout --detach $PyrowaveRevision
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-git -C $PyrowaveSource submodule update --init --recursive
+git -c core.longpaths=true -C $PyrowaveSource submodule update --init --recursive
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 foreach ($Architecture in @(@{ Name = "x64"; CMake = "x64" }, @{ Name = "arm64"; CMake = "ARM64" })) {
@@ -68,7 +67,15 @@ foreach ($Architecture in @(@{ Name = "x64"; CMake = "x64" }, @{ Name = "arm64";
         throw "PyroWave $($Architecture.Name) install did not produce the shared import library and DLL"
     }
     Copy-Item $ImportLibrary.FullName (Join-Path $LibraryDir "pyrowave-shared.lib") -Force
-    Copy-Item $RuntimeDll.FullName (Join-Path $LibraryDir "pyrowave-shared.dll") -Force
+    # The import library embeds this versioned DLL name; renaming it breaks loading.
+    Copy-Item $RuntimeDll.FullName (Join-Path $LibraryDir $RuntimeDll.Name) -Force
+}
+
+try {
+    Remove-Item -LiteralPath $PyrowaveWorkRoot -Recurse -Force
+} catch {
+    # Older PowerShell versions may not remove every long submodule path.
+    Write-Warning "Unable to remove PyroWave build directory '$PyrowaveWorkRoot': $($_.Exception.Message)"
 }
 
 Write-Host "Dependencies successfully deployed" -ForegroundColor Green

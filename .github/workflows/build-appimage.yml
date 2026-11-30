@@ -59,7 +59,8 @@ jobs:
       - name: Build and install PyroWave runtime
         run: |
           scripts/build-pyrowave-runtime.sh "$GITHUB_WORKSPACE/deps/pyrowave" "$PWD/dep_root" OFF
-          echo "PKG_CONFIG_PATH=$PWD/dep_root/lib/pkgconfig:${PKG_CONFIG_PATH:-}" >> "$GITHUB_ENV"
+          export PKG_CONFIG_PATH="$PWD/dep_root/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
           pkg-config --modversion pyrowave-shared
 
       - name: Checkout SDL3

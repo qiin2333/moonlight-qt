@@ -53,7 +53,7 @@ jobs:
           foreach ($arch in @('x64', 'arm64')) {
             if (!(Test-Path "libs/windows/include/$arch/pyrowave/pyrowave.h")) { throw "Missing PyroWave header for $arch" }
             if (!(Test-Path "libs/windows/lib/$arch/pyrowave-shared.lib")) { throw "Missing PyroWave import library for $arch" }
-            if (!(Test-Path "libs/windows/lib/$arch/pyrowave-shared.dll")) { throw "Missing PyroWave runtime DLL for $arch" }
+            if (!(Test-Path "libs/windows/lib/$arch/libpyrowave-shared-101.dll")) { throw "Missing PyroWave ABI 101 runtime DLL for $arch" }
           }
 
       - name: Install create-dmg (macOS)

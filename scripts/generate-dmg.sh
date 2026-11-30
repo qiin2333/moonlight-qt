@@ -44,7 +44,7 @@ echo Updating dependencies
 if [ "${MOONLIGHT_SKIP_DEPS:-0}" = "1" ]; then
   echo "Using dependencies prepared by the caller"
 else
-  python3 "$SOURCE_ROOT/setup-deps.py"
+  python3 "$SOURCE_ROOT/setup-deps.py" || fail "Dependency setup failed!"
 fi
 export PKG_CONFIG_PATH="$SOURCE_ROOT/libs/mac/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 

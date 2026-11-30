@@ -60,7 +60,7 @@ def download_and_extract():
             script_root = os.path.dirname(os.path.abspath(__file__))
             print(f"Building pinned PyroWave runtime {PYROWAVE_REVISION}...")
             subprocess.run(
-                ["git", "clone", "--recurse-submodules", PYROWAVE_REPOSITORY, source_dir],
+                ["git", "clone", "--no-checkout", PYROWAVE_REPOSITORY, source_dir],
                 check=True,
             )
             subprocess.run(
@@ -73,7 +73,7 @@ def download_and_extract():
             )
             build_env = os.environ.copy()
             build_env["PYROWAVE_BUILD_DIR"] = os.path.join(temp_dir, "pyrowave-build")
-            build_env["PYROWAVE_ARCH"] = build_env.get("MOONLIGHT_ARCH", platform.machine())
+            build_env.setdefault("PYROWAVE_ARCH", build_env.get("MOONLIGHT_ARCH", platform.machine()))
             subprocess.run(
                 [os.path.join(script_root, "scripts", "build-pyrowave-runtime.sh"), source_dir, prefix],
                 check=True,
