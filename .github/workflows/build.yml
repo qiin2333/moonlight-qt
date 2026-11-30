@@ -408,7 +408,7 @@ jobs:
         path: build/installer-Release/MoonlightSetup-*.exe
 
   build-macos:
-    runs-on: macos-26
+    runs-on: macos-15
 
     steps:
     - name: Checkout code
@@ -448,7 +448,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: libs/mac
-        key: macos-26-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ hashFiles('setup-deps.py', 'scripts/build-pyrowave-runtime.sh', 'scripts/pyrowave-granite-darwin.patch', 'app/Info.plist') }}
+        key: macos-15-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ hashFiles('setup-deps.py', 'scripts/build-pyrowave-runtime.sh', 'scripts/pyrowave-granite-darwin.patch', 'app/Info.plist') }}
 
     - name: Prepare macOS dependencies
       if: steps.deps.outputs.cache-hit != 'true'
