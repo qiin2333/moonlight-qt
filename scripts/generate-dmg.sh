@@ -18,6 +18,19 @@ INSTALLER_FOLDER=$BUILD_ROOT/installer-$BUILD_CONFIG
 
 VERSION=$(python3 "$SOURCE_ROOT/scripts/derive-version.py" --source-root "$SOURCE_ROOT" --field artifact)
 
+# Determine target architecture before preparing dependencies so the PyroWave
+# runtime is built for the same slice as the application.
+if [ -z "$MOONLIGHT_ARCH" ]; then
+  MOONLIGHT_ARCH=$(uname -m)
+  # Normalise: Apple Silicon reports arm64, Rosetta reports x86_64
+  if [ "$MOONLIGHT_ARCH" = "arm64" ]; then
+    MOONLIGHT_ARCH="arm64"
+  else
+    MOONLIGHT_ARCH="x86_64"
+  fi
+fi
+export PYROWAVE_ARCH="$MOONLIGHT_ARCH"
+
 if [ "$SIGNING_PROVIDER_SHORTNAME" == "" ]; then
   SIGNING_PROVIDER_SHORTNAME=$SIGNING_IDENTITY
 fi
@@ -28,7 +41,12 @@ fi
 [ "$SIGNING_IDENTITY" == "" ] || git diff-index --quiet HEAD -- || fail "Signed release builds must not have unstaged changes!"
 
 echo Updating dependencies
-python3 $SOURCE_ROOT/setup-deps.py
+if [ "${MOONLIGHT_SKIP_DEPS:-0}" = "1" ]; then
+  echo "Using dependencies prepared by the caller"
+else
+  python3 "$SOURCE_ROOT/setup-deps.py" || fail "Dependency setup failed!"
+fi
+export PKG_CONFIG_PATH="$SOURCE_ROOT/libs/mac/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 
 echo Cleaning output directories
 rm -rf $BUILD_FOLDER
@@ -37,21 +55,6 @@ mkdir $BUILD_ROOT
 mkdir $BUILD_FOLDER
 mkdir $INSTALLER_FOLDER
 
-# Determine target architecture.
-# If MOONLIGHT_ARCH is set (e.g. by CI), build only that arch.
-# Otherwise detect the native arch to avoid universal binaries,
-# which cause multiple macOS TCC permission dialogs due to each
-# architecture slice having a different CDHash.
-if [ -z "$MOONLIGHT_ARCH" ]; then
-  MOONLIGHT_ARCH=$(uname -m)
-  # Normalise: Apple Silicon reports arm64, Rosetta reports x86_64
-  if [ "$MOONLIGHT_ARCH" = "arm64" ]; then
-    MOONLIGHT_ARCH="arm64"
-  else
-    MOONLIGHT_ARCH="x86_64"
-  fi
-fi
-
 # Enable LTO for official builds
 export CFLAGS=-flto=thin
 export CXXFLAGS=-flto=thin
@@ -59,12 +62,21 @@ export LDFLAGS=-flto=thin
 
 echo "Configuring the project for architecture: $MOONLIGHT_ARCH"
 pushd $BUILD_FOLDER
-qmake $SOURCE_ROOT/moonlight-qt.pro QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH" || fail "Qmake failed!"
+QMAKE_LOG=$BUILD_FOLDER/qmake.log
+if ! qmake $SOURCE_ROOT/moonlight-qt.pro QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH" >"$QMAKE_LOG" 2>&1; then
+  cat "$QMAKE_LOG"
+  fail "Qmake failed!"
+fi
+cat "$QMAKE_LOG"
+grep -q "test pyrowave succeeded" "$BUILD_FOLDER/config.log" || fail "PyroWave compile/link probe did not succeed in the macOS build!"
 popd
 
 echo Compiling Moonlight in $BUILD_CONFIG configuration
 pushd $BUILD_FOLDER
 make -j$(sysctl -n hw.logicalcpu) $(echo "$BUILD_CONFIG" | tr '[:upper:]' '[:lower:]') || fail "Make failed!"
+MAIN_BINARY=$BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/Moonlight
+nm -gU "$MAIN_BINARY" | grep -q "PyrowaveVideoDecoder" || fail "macOS binary does not contain PyrowaveVideoDecoder!"
+otool -L "$MAIN_BINARY" | grep -q "libpyrowave-shared" || fail "macOS binary is not linked to libpyrowave-shared!"
 popd
 
 # USB 转发 helper（usbipdcpp + libusb 静态构建，见 usb-helper/README.md）。
@@ -194,6 +206,56 @@ if [ -d "$APPEX" ]; then
     echo "WARNING: File Provider extension signature carries no App Group entitlements" >&2
   fi
 fi
+
+echo Verifying bundled PyroWave minimum macOS version
+python3 - "$APP_BUNDLE" <<'PY' || fail "PyroWave runtime compatibility check failed!"
+import pathlib
+import plistlib
+import re
+import subprocess
+import sys
+
+
+def version(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", value):
+        raise SystemExit(f"Invalid minimum macOS version: {value!r}")
+    parts = [int(part) for part in value.split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+bundle = pathlib.Path(sys.argv[1])
+with (bundle / "Contents/Info.plist").open("rb") as info:
+    declared = plistlib.load(info).get("LSMinimumSystemVersion")
+app_version = version(declared)
+libraries = sorted((bundle / "Contents/Frameworks").glob("libpyrowave*.dylib"))
+if not libraries:
+    raise SystemExit("App bundle is missing the PyroWave runtime")
+for library in libraries:
+    if not library.is_file():
+        raise SystemExit(f"Missing PyroWave runtime file: {library}")
+    commands = subprocess.check_output(["otool", "-arch", "all", "-l", str(library)], text=True)
+    # otool prints one unindented file header for each architecture slice.
+    slices = re.split(r"(?m)^\S.*:\s*$", commands)[1:]
+    if not slices:
+        raise SystemExit(f"Unable to parse otool output for {library.name}")
+    for index, image in enumerate(slices):
+        versions = []
+        for command in re.split(r"(?m)^Load command [0-9]+\s*$", image)[1:]:
+            kind = re.search(r"(?m)^\s*cmd (LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX)\s*$", command)
+            if not kind:
+                continue
+            field = "minos" if kind[1] == "LC_BUILD_VERSION" else "version"
+            minimum = re.search(rf"(?m)^\s*{field}\s+(\S+)\s*$", command)
+            if not minimum:
+                raise SystemExit(f"Missing {field} in {library.name} slice {index}")
+            versions.append(minimum[1])
+        if not versions:
+            raise SystemExit(f"No minimum macOS version in {library.name} slice {index}")
+        for minimum in versions:
+            if version(minimum) > app_version:
+                raise SystemExit(f"{library.name} requires macOS {minimum}; app declares {declared}")
+        print(f"{library.name} slice {index}: minimum macOS {', '.join(versions)} <= {declared}")
+PY
 
 echo Creating DMG
 if [ "$SIGNING_IDENTITY" != "" ]; then

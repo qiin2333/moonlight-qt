@@ -119,10 +119,10 @@ pkg-config --modversion pyrowave-shared
 
 ### Windows
 
-For optional PyroWave support, install the AlkaidLab header as
-`libs/windows/include/<arch>/pyrowave/pyrowave.h` after running `setup-deps.ps1`.
-Place the matching MSVC import library `pyrowave-shared.lib` and its runtime DLL in
-`libs/windows/lib/<arch>/` before running qmake. Use `x64` or `arm64` to match the build.
+For optional PyroWave support, run `setup-deps.ps1`. The script checks out the pinned
+AlkaidLab PyroWave revision `cc91cbf6363721d19d135d05ca8e3d8665ea6afd`, builds the
+`x64` and `arm64` headers, MSVC import libraries, and runtime DLLs, then qmake can
+enable the decoder. Pass `CONFIG+=disable-pyrowave` when PyroWave is not needed.
 
 Requirements:
 

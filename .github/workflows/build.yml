@@ -86,25 +86,32 @@ jobs:
     - name: Fetch protocol headers
       run: git submodule update --init moonlight-common-c/moonlight-common-c
 
-    - name: Fetch pinned AlkaidLab PyroWave headers
+    - name: Fetch pinned AlkaidLab PyroWave runtime source
       uses: actions/checkout@v4
       with:
         repository: AlkaidLab/pyrowave
         ref: cc91cbf6363721d19d135d05ca8e3d8665ea6afd
         path: pyrowave-test-dependency
+        submodules: recursive
         persist-credentials: false
 
     - name: Install test dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libavutil-dev libvulkan-dev pkg-config
+        sudo apt-get install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libavutil-dev libvulkan-dev mesa-vulkan-drivers pkg-config cmake ninja-build
+
+    - name: Build and install the pinned PyroWave runtime
+      run: |
+        PREFIX="$RUNNER_TEMP/pyrowave-prefix"
+        scripts/build-pyrowave-runtime.sh "$GITHUB_WORKSPACE/pyrowave-test-dependency" "$PREFIX" ON
+        echo "PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
+        echo "LD_LIBRARY_PATH=$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
 
     - name: Test SDR and HDR color contracts
       run: |
         mkdir -p "$RUNNER_TEMP/pyrowave-tests/color"
         cd "$RUNNER_TEMP/pyrowave-tests/color"
-        qmake6 "$GITHUB_WORKSPACE/tests/pyrowave_color_contract/pyrowave_color_contract.pro" \
-          "PYROWAVE_INCLUDEPATH=$GITHUB_WORKSPACE/pyrowave-test-dependency"
+        qmake6 "$GITHUB_WORKSPACE/tests/pyrowave_color_contract/pyrowave_color_contract.pro"
         make -j2
         ./pyrowave_color_contract
 
@@ -117,6 +124,25 @@ jobs:
           make -j2
           ./pyrowave_preferences
         done
+
+    - name: Smoke-test the installed PyroWave runtime on lavapipe
+      timeout-minutes: 5
+      env:
+        # PyroWave encoding needs at least 16 lanes; lavapipe defaults to at
+        # most 8 (256 / 32). Exercise its 16-lane software path explicitly.
+        LP_NATIVE_VECTOR_WIDTH: '512'
+      run: |
+        VK_ICD=$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' -print -quit)
+        if [ -z "$VK_ICD" ]; then
+          echo "::error::Mesa lavapipe ICD was not installed"
+          exit 1
+        fi
+        export VK_ICD_FILENAMES="$VK_ICD"
+        echo "Using lavapipe ICD: $VK_ICD (LP_NATIVE_VECTOR_WIDTH=$LP_NATIVE_VECTOR_WIDTH)"
+        # The installed validator checks a 34x30 encode/decode roundtrip and
+        # pixel accuracy. The upstream C API suite starts with 200 4K frames,
+        # which is a GPU stability workload rather than a CI runtime smoke test.
+        "$RUNNER_TEMP/pyrowave-prefix/bin/pyrowave-device-validation" --roundtrip --timeout 120
 
   cpp-format:
     # C++ 格式门禁:用 git clang-format 只检查相对目标分支**改动过的行**,
@@ -456,7 +482,7 @@ jobs:
 
     - name: Build and generate DMG
       run: |
-        scripts/generate-dmg.sh Release
+        MOONLIGHT_SKIP_DEPS=1 scripts/generate-dmg.sh Release
 
     - name: Verify DMG app bundle signature
       run: |
@@ -555,6 +581,15 @@ jobs:
         echo "PKG_CONFIG_PATH=$HOME/local/lib/pkgconfig:$HOME/local/lib/${{ matrix.multiarch }}/pkgconfig" >> $GITHUB_ENV
         echo "UBUNTU_RELEASE=$(lsb_release -rs)" >> $GITHUB_ENV
 
+    - name: Fetch pinned PyroWave runtime source
+      uses: actions/checkout@v4
+      with:
+        repository: AlkaidLab/pyrowave
+        ref: cc91cbf6363721d19d135d05ca8e3d8665ea6afd
+        path: deps/pyrowave
+        submodules: recursive
+        persist-credentials: false
+
     # 编译缓存:SDL3/FFmpeg/libplacebo 等源码依赖每次全量重编是本 job 的耗时大头。
     # 这些依赖的 REV 全部钉死,ccache 命中率接近 100%;app 自身增量变更也吃得到。
     - name: Restore ccache
@@ -628,6 +663,11 @@ jobs:
           # Needed for AppImage
           sudo apt install libfuse2
         fi
+
+    - name: Build and install PyroWave runtime
+      run: |
+        scripts/build-pyrowave-runtime.sh "$GITHUB_WORKSPACE/deps/pyrowave" "$HOME/local" OFF
+        pkg-config --modversion pyrowave-shared
 
     - name: Test Linux display event wakeups
       run: |
