@@ -118,9 +118,20 @@ private:
     std::uint8_t m_Counter = 0x80;
 };
 
-// 48 kHz interleaved 16-bit stereo -> ~2.1 kHz interleaved signed 8-bit stereo.
-// A 4th order Butterworth low pass at 900 Hz keeps the decimation from
-// aliasing, then each output frame is linearly interpolated.
+// Host PCM layouts. Older hosts send only the two haptic channels; pad-audio
+// hosts send the USB endpoint order: speaker L/R, then haptics L/R. Bluetooth
+// carries haptics only, so speaker samples are skipped.
+constexpr unsigned HapticsOnlyChannels = 2;
+constexpr unsigned PadAudioChannels = 4;
+
+constexpr unsigned hapticsChannelOffset(unsigned channelCount)
+{
+    return channelCount == PadAudioChannels ? 2 : 0;
+}
+
+// 48 kHz interleaved 16-bit PCM -> ~2.1 kHz interleaved signed 8-bit stereo of
+// the two haptic channels. A 4th order Butterworth low pass at 900 Hz keeps the
+// decimation from aliasing, then each output frame is linearly interpolated.
 class Downsampler
 {
 public:
@@ -142,13 +153,16 @@ public:
         m_NextOutput = 0.0;
     }
 
-    void process(const std::int16_t* in, std::size_t frames, std::vector<std::int8_t>& out)
+    // channelCount is HapticsOnlyChannels or PadAudioChannels.
+    void process(const std::int16_t* in, std::size_t frames, unsigned channelCount,
+                 std::vector<std::int8_t>& out)
     {
         constexpr double step = InputFramesPerReport / FramesPerReport;
+        const unsigned offset = hapticsChannelOffset(channelCount);
         for (std::size_t i = 0; i < frames; i++) {
             std::array<double, 2> current;
             for (int ch = 0; ch < 2; ch++) {
-                double v = in[i * 2 + ch];
+                double v = in[i * channelCount + offset + ch];
                 for (auto& section : m_Sections)
                     v = section.run(ch, v);
                 current[ch] = v;
@@ -223,11 +237,13 @@ public:
         m_Pending.clear();
     }
 
-    // Feed 48 kHz interleaved 16-bit stereo, then call send(report) for every
-    // completed report. Stops and returns false as soon as send() fails.
-    template <typename Send> bool push(const std::int16_t* pcm, std::size_t frames, Send send)
+    // Feed 48 kHz interleaved 16-bit PCM (see Downsampler::process), then call
+    // send(report) for every completed report. Stops and returns false as soon
+    // as send() fails.
+    template <typename Send>
+    bool push(const std::int16_t* pcm, std::size_t frames, unsigned channelCount, Send send)
     {
-        m_Downsampler.process(pcm, frames, m_Pending);
+        m_Downsampler.process(pcm, frames, channelCount, m_Pending);
         std::size_t consumed = 0;
         bool ok = true;
         while (ok && m_Pending.size() - consumed >= AudioBytesPerReport) {
@@ -239,8 +255,9 @@ public:
         return ok;
     }
 
-    // End of a stream: pad the partial report with silence and send it, so short
-    // effects and stream tails are not left waiting for samples that never come.
+    // End of a stream, or input stopped: pad the partial report with silence and
+    // send it, so short effects and tails are not left waiting for samples that
+    // never come.
     template <typename Send> bool flush(Send send)
     {
         if (m_Pending.empty())

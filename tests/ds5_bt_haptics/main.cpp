@@ -2,6 +2,7 @@
 
 #include "streaming/audio/dualsensehapticsbt.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -119,7 +120,7 @@ void testDownsampler()
         Downsampler ds(1.0f);
         std::vector<std::int8_t> out;
         const auto pcm = sine(100, 0, 14550);
-        ds.process(pcm.data(), 14550, out);
+        ds.process(pcm.data(), 14550, 2, out);
         const long frames = static_cast<long>(out.size() / 2);
         check(std::labs(frames - 630) <= 1, "63 output frames per 1455 input frames");
     }
@@ -128,10 +129,10 @@ void testDownsampler()
         const auto pcm = sine(250, 12000, 9000);
         Downsampler whole(2.0f), pieces(2.0f);
         std::vector<std::int8_t> a, b;
-        whole.process(pcm.data(), 9000, a);
+        whole.process(pcm.data(), 9000, 2, a);
         for (std::size_t offset = 0; offset < 9000;) {
             const std::size_t n = std::min<std::size_t>(9000 - offset, 1 + offset % 487);
-            pieces.process(pcm.data() + offset * 2, n, b);
+            pieces.process(pcm.data() + offset * 2, n, 2, b);
             offset += n;
         }
         check(a == b, "output independent of packet sizes");
@@ -141,7 +142,7 @@ void testDownsampler()
         Downsampler ds(2.0f);
         std::vector<std::int8_t> out;
         const auto pcm = sine(200, 12000, 48000);
-        ds.process(pcm.data(), 48000, out);
+        ds.process(pcm.data(), 48000, 2, out);
         const int left = peak(out, 0), right = peak(out, 1);
         check(left >= 85 && left <= 100, "200 Hz passes at full level (left)");
         check(right >= 85 && right <= 100, "200 Hz passes at full level (right)");
@@ -151,7 +152,7 @@ void testDownsampler()
         Downsampler ds(2.0f);
         std::vector<std::int8_t> out;
         const auto pcm = sine(3000, 12000, 48000);
-        ds.process(pcm.data(), 48000, out);
+        ds.process(pcm.data(), 48000, 2, out);
         check(peak(out, 0) <= 4, "3 kHz is filtered out");
     }
     // Clipping instead of wrap-around: a held +/-32000 at 400% is +/-500 before
@@ -164,12 +165,97 @@ void testDownsampler()
             pcm[i * 2] = 32000;
             pcm[i * 2 + 1] = -32000;
         }
-        ds.process(pcm.data(), 48000, out);
+        ds.process(pcm.data(), 48000, 2, out);
         bool saturated = out.size() > 200;
         for (std::size_t i = 200; i < out.size(); i += 2)
             saturated = saturated && out[i] == 127 && out[i + 1] == -128;
         check(saturated, "loud input saturates with its sign");
     }
+}
+
+// Interleave two stereo streams into the four-channel pad-audio layout:
+// speaker L/R, then haptics L/R.
+std::vector<std::int16_t> padAudio(const std::vector<std::int16_t>& speaker,
+                                   const std::vector<std::int16_t>& haptics)
+{
+    const std::size_t frames = haptics.size() / 2;
+    std::vector<std::int16_t> pcm(frames * 4);
+    for (std::size_t i = 0; i < frames; i++) {
+        pcm[i * 4 + 0] = speaker[i * 2];
+        pcm[i * 4 + 1] = speaker[i * 2 + 1];
+        pcm[i * 4 + 2] = haptics[i * 2];
+        pcm[i * 4 + 3] = haptics[i * 2 + 1];
+    }
+    return pcm;
+}
+
+// Feed packets of packetFrames through an assembler, as the endpoint does.
+std::vector<std::vector<std::uint8_t>> assemble(const std::vector<std::int16_t>& pcm,
+                                                unsigned channels, std::size_t packetFrames)
+{
+    ReportAssembler assembler;
+    std::vector<std::vector<std::uint8_t>> reports;
+    const std::size_t frames = pcm.size() / channels;
+    for (std::size_t offset = 0; offset < frames; offset += packetFrames) {
+        const std::size_t n = std::min(packetFrames, frames - offset);
+        assembler.push(pcm.data() + offset * channels, n, channels,
+                       [&](const std::uint8_t* report) {
+                           reports.emplace_back(report, report + ReportLength);
+                           return true;
+                       });
+    }
+    return reports;
+}
+
+int reportPeak(const std::vector<std::vector<std::uint8_t>>& reports)
+{
+    int p = 0;
+    for (const auto& r : reports)
+        for (std::size_t i = AudioOffset; i < AudioOffset + AudioBytesPerReport; i++)
+            p = std::max(p, std::abs(static_cast<int>(static_cast<std::int8_t>(r[i]))));
+    return p;
+}
+
+void testChannelLayouts()
+{
+    // 100 packets of 240 frames, as the host sends them.
+    const std::size_t frames = 24000;
+    const auto tone = sine(200, 12000, frames);
+    const std::vector<std::int16_t> silence(frames * 2, 0);
+
+    const auto stereo = assemble(tone, HapticsOnlyChannels, 240);
+    const auto hapticsOnly = assemble(padAudio(silence, tone), PadAudioChannels, 240);
+    const auto speakerOnly = assemble(padAudio(tone, silence), PadAudioChannels, 240);
+
+    check(reportPeak(stereo) >= 85, "two-channel haptics reach the reports");
+    check(reportPeak(speakerOnly) == 0, "four-channel speaker-only input produces no haptics");
+    check(hapticsOnly.size() == stereo.size(), "four-channel input consumes every frame");
+    check(hapticsOnly == stereo, "four-channel haptics (channels 3/4) match the two-channel path");
+
+    // Haptics only in the second half of every packet must survive.
+    std::vector<std::int16_t> secondHalf(frames * 2, 0);
+    for (std::size_t i = 0; i < frames; i++) {
+        if (i % 240 >= 120) {
+            secondHalf[i * 2] = tone[i * 2];
+            secondHalf[i * 2 + 1] = tone[i * 2 + 1];
+        }
+    }
+    check(reportPeak(assemble(padAudio(silence, secondHalf), PadAudioChannels, 240)) >= 40,
+          "second half of four-channel packets reaches the reports");
+
+    // Left and right haptics stay on their own sides.
+    std::vector<std::int16_t> leftOnly(tone);
+    for (std::size_t i = 0; i < frames; i++)
+        leftOnly[i * 2 + 1] = 0;
+    const auto split = assemble(padAudio(silence, leftOnly), PadAudioChannels, 240);
+    bool rightSilent = !split.empty(), leftAudible = false;
+    for (const auto& r : split) {
+        for (std::size_t i = 0; i < AudioBytesPerReport; i += 2) {
+            leftAudible = leftAudible || r[AudioOffset + i] != 0;
+            rightSilent = rightSilent && r[AudioOffset + i + 1] == 0;
+        }
+    }
+    check(leftAudible && rightSilent, "four-channel haptics keep left and right apart");
 }
 
 void testAssembler()
@@ -180,7 +266,7 @@ void testAssembler()
     std::size_t offset = 0;
     while (offset < 1455 * 3 + 100) {
         const std::size_t n = std::min<std::size_t>(240, 1455 * 3 + 100 - offset);
-        assembler.push(pcm.data() + offset * 2, n, [&](const std::uint8_t* report) {
+        assembler.push(pcm.data() + offset * 2, n, 2, [&](const std::uint8_t* report) {
             reports.emplace_back(report, report + ReportLength);
             return true;
         });
@@ -195,7 +281,7 @@ void testAssembler()
     // A failing send stops delivery.
     int calls = 0;
     ReportAssembler failing;
-    const bool ok = failing.push(pcm.data(), 1455 * 3, [&](const std::uint8_t*) {
+    const bool ok = failing.push(pcm.data(), 1455 * 3, 2, [&](const std::uint8_t*) {
         calls++;
         return false;
     });
@@ -209,7 +295,7 @@ void testAssembler()
         flushed.emplace_back(report, report + ReportLength);
         return true;
     };
-    shortEffect.push(pcm.data(), 480, collect);
+    shortEffect.push(pcm.data(), 480, 2, collect);
     check(flushed.empty() && shortEffect.pendingFrames() > 0, "short effect is held back");
     const std::size_t held = shortEffect.pendingFrames();
     check(shortEffect.flush(collect) && flushed.size() == 1, "flush sends the partial report");
@@ -234,6 +320,7 @@ int main()
     testCrc();
     testBuilder();
     testDownsampler();
+    testChannelLayouts();
     testAssembler();
     if (failures == 0)
         std::printf("ds5_bt_haptics: all tests passed\n");

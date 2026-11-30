@@ -60,6 +60,13 @@ constexpr auto EndpointWriteTimeout = std::chrono::milliseconds(200);
 
 constexpr auto ControlRetryBackoff = std::chrono::milliseconds(50);
 
+// When PCM stops without a STREAM_END, an endpoint may still hold samples back
+// (Bluetooth sends whole ~30 ms reports). Release them once input has been
+// quiet this long: well past the ~5 ms packet cadence and one Bluetooth report,
+// so continuous playback is never padded, and the controller would have run
+// dry during such a gap anyway.
+constexpr auto TailFlushDelay = std::chrono::milliseconds(50);
+
 struct Packet
 {
     std::uint8_t flags = 0;
@@ -375,7 +382,10 @@ private:
 };
 
 // A DualSense connected over Bluetooth has no audio endpoint. Its haptics PCM
-// goes out as HID output report 0x34 instead (see dualsensehapticsbt.h).
+// goes out as HID output report 0x34 instead (see dualsensehapticsbt.h): low
+// pass filtered, downsampled to ~2 kHz and quantized to 8 bits. Only the two
+// haptic channels are sent; speaker audio from a four-channel (pad-audio)
+// stream is dropped, as the controller speaker plays only over USB.
 //
 // SDL keeps its own handle to the same HID device for input, LEDs and adaptive
 // triggers (report 0x31); both handles are opened shared, and the controller
@@ -497,7 +507,8 @@ public:
         SDL_LogInfo(
             SDL_LOG_CATEGORY_APPLICATION,
             "DualSense haptics endpoint ready: Bluetooth HID report 0x34 "
-            "(%u-byte output reports, %u frames per report, ~%.0f Hz signed 8-bit, gain %.1f)",
+            "(%u-byte output reports, %u frames per report, ~%.0f Hz signed 8-bit, gain %.1f; "
+            "haptics only, controller speaker audio needs USB)",
             static_cast<unsigned>(m_Write->buffer.size()),
             static_cast<unsigned>(dualsense_haptics::bt::FramesPerReport),
             dualsense_haptics::bt::InputRate * dualsense_haptics::bt::FramesPerReport /
@@ -549,8 +560,8 @@ public:
         m_Assembler.reset();
     }
 
-    // The host ended the stream: send the partial report instead of holding it
-    // back until the next stream discards it.
+    // The stream ended or input stopped: send the partial report instead of
+    // holding it back until the next stream discards it.
     bool finishStream()
     {
         return isOpen() && m_Assembler.flush(
@@ -565,7 +576,7 @@ public:
             return WriteResult::Ok;
 
         const bool ok =
-            m_Assembler.push(pcmSamples(packet), packet.frameCount,
+            m_Assembler.push(pcmSamples(packet), packet.frameCount, packet.channelCount,
                              [this](const std::uint8_t* report) { return writeReport(report); });
         return ok ? WriteResult::Ok : WriteResult::Failed;
     }
@@ -1386,11 +1397,15 @@ struct DualSenseHapticsRenderer::Impl
         bool retryControl = false;
         std::chrono::steady_clock::time_point controlRetryDeadline;
         auto prebufferDeadline = std::chrono::steady_clock::now();
+        // PCM went to the endpoint and no tail flush has happened since.
+        bool tailOpen = false;
+        auto tailDeadline = std::chrono::steady_clock::now();
         while (!stopping) {
             Packet packet;
             bool hasPacket = false;
             bool reset = false;
             bool flushPrebuffer = false;
+            bool flushTail = false;
             int targetJoystick;
             std::optional<dualsense_haptics::ControlState::Effect> effect;
             {
@@ -1403,10 +1418,12 @@ struct DualSenseHapticsRenderer::Impl
                 if (retryControl) {
                     condition.wait_until(lock, controlRetryDeadline,
                                          [this] { return stopping || resetRequested; });
-                } else if (prebuffer.empty())
-                    condition.wait(lock, ready);
-                else
+                } else if (!prebuffer.empty())
                     flushPrebuffer = !condition.wait_until(lock, prebufferDeadline, ready);
+                else if (tailOpen)
+                    flushTail = !condition.wait_until(lock, tailDeadline, ready);
+                else
+                    condition.wait(lock, ready);
                 if (stopping) break;
                 reset = std::exchange(resetRequested, false);
                 targetJoystick = joystickTarget;
@@ -1416,6 +1433,7 @@ struct DualSenseHapticsRenderer::Impl
                 outputDirty = false;
             }
             if (reset) {
+                tailOpen = false;
                 resetStream();
                 endpoint.close();
                 if (ownedJoystick >= 0)
@@ -1448,10 +1466,16 @@ struct DualSenseHapticsRenderer::Impl
                         std::chrono::steady_clock::now() + std::chrono::milliseconds(8);
                 }
             }
-            if (hasPacket)
+            if (hasPacket) {
                 process(std::move(packet));
-            else if (flushPrebuffer && !prebuffer.empty() && !startPrebufferedStream())
+                tailOpen = true;
+                tailDeadline = std::chrono::steady_clock::now() + TailFlushDelay;
+            } else if (flushPrebuffer && !prebuffer.empty() && !startPrebufferedStream()) {
                 failEndpoint();
+            } else if (flushTail) {
+                tailOpen = false;
+                finishStream();
+            }
         }
 
         resetStream();

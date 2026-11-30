@@ -540,7 +540,7 @@ Column {
             searchKeywords: "DualSense haptics"
             description: selectedValue === StreamingPreferences.DSHM_PHYSICAL
                 ? (Qt.platform.os === "windows"
-                   ? qsTr("Sends the original authored PCM to the DualSense: over USB to channels 3 and 4 of its audio endpoint, over Bluetooth as HID haptics reports. The controller is checked before connecting. Changes apply to the next stream.")
+                   ? qsTr("Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.")
                    : qsTr("Sends the original authored PCM to channels 3 and 4 of a USB-connected DualSense. The endpoint is checked before connecting. Changes apply to the next stream."))
                 : qsTr("Receives a compact analyzed haptics signal and renders it through the connected controller's vibration motors. Changes apply to the next stream.")
             selectedValue: StreamingPreferences.dualSenseHapticsMode
