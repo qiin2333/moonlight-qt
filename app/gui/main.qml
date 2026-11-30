@@ -21,11 +21,9 @@ ApplicationWindow {
     property bool revealAfterFirstFrame: false
     property bool configurationChecksStarted: false
     property bool initialBackgroundChoiceHandled: false
-    property bool minimizedToTray: false
     property bool exiting: false
     property int visibilityBeforeTray: Window.Windowed
-    readonly property bool trayIntegrationAvailable: runConfigChecks &&
-                                                        SystemProperties.hasDesktopEnvironment && trayIcon.available
+    readonly property bool trayIntegrationAvailable: trayState.available
     readonly property var settingsItem: stackView.currentItem instanceof SettingsView
                                          ? stackView.currentItem : null
 
@@ -190,19 +188,21 @@ ApplicationWindow {
     }
 
     function minimizeToTray() {
-        if (!trayIntegrationAvailable || exiting || minimizedToTray) {
+        if (exiting || trayState.minimizedToTray) {
             return
         }
 
         visibilityBeforeTray = window.visibility
         windowPlacement.flush()
-        // Register the tray icon before hiding the only visible window.
-        minimizedToTray = true
+        // Query again immediately before registering the tray and hiding the window.
+        if (!trayState.beginMinimize()) {
+            return
+        }
         window.hide()
     }
 
     function restoreFromTray() {
-        if (!minimizedToTray || exiting) {
+        if (!trayState.minimizedToTray || exiting) {
             return
         }
 
@@ -215,7 +215,6 @@ ApplicationWindow {
         else {
             window.showNormal()
         }
-        minimizedToTray = false
         window.raise()
         window.requestActivate()
         stackView.forceActiveFocus()
@@ -237,8 +236,9 @@ ApplicationWindow {
     onClosing: function(close) {
         // CLI invocations and desktops without a tray keep the original exit
         // behavior. Never hide a window the user cannot restore.
-        if (exiting || !trayIntegrationAvailable || portableUpdateDialog.visible ||
-                StreamingPreferences.closeAction === StreamingPreferences.CA_EXIT) {
+        if (exiting || portableUpdateDialog.visible ||
+                StreamingPreferences.closeAction === StreamingPreferences.CA_EXIT ||
+                !trayState.refreshAvailability()) {
             windowPlacement.flush()
             return
         }
@@ -252,9 +252,24 @@ ApplicationWindow {
         }
     }
 
+    onSettingsItemChanged: {
+        if (settingsItem) {
+            trayState.refreshAvailability()
+        }
+    }
+
+    TrayCloseState {
+        id: trayState
+        enabled: runConfigChecks && SystemProperties.hasDesktopEnvironment && !window.exiting
+        // Track all visibility changes, including StreamSegue.sessionFinished().
+        windowVisible: window.visible
+        queryAvailable: function() { return SystemProperties.isSystemTrayAvailable() }
+        onRecoveryRequested: window.restoreFromTray()
+    }
+
     Platform.SystemTrayIcon {
         id: trayIcon
-        visible: window.trayIntegrationAvailable && window.minimizedToTray && !window.exiting
+        visible: trayState.available && trayState.minimizedToTray && !window.exiting
         tooltip: Qt.application.displayName
         icon.source: "qrc:/res/moonlight.svg"
 
@@ -278,64 +293,13 @@ ApplicationWindow {
         }
     }
 
-    NavigableDialog {
+    CloseActionDialog {
         id: closeActionDialog
-        title: qsTr("Close Moonlight")
-        closePolicy: Popup.CloseOnEscape
-        width: Math.min(520, Overlay.overlay.width - Theme.spaceLg * 2)
-
-        onOpened: {
-            rememberCloseAction.checked = false
-            cancelCloseButton.forceActiveFocus(Qt.TabFocusReason)
+        onMinimizeRequested: function(remember) {
+            window.chooseCloseAction(StreamingPreferences.CA_MINIMIZE_TO_TRAY, remember)
         }
-
-        ColumnLayout {
-            width: parent ? parent.width : 0
-            spacing: Theme.spaceMd
-
-            Text {
-                Layout.fillWidth: true
-                color: Theme.text
-                font.family: Theme.fontSans
-                font.pointSize: Theme.fontRowTitle
-                wrapMode: Text.Wrap
-                text: qsTr("Do you want to minimize Moonlight to the system tray or exit the application?")
-            }
-            HardCheckBox {
-                id: rememberCloseAction
-                Layout.fillWidth: true
-                text: qsTr("Remember my choice")
-            }
-        }
-
-        footer: DialogButtonBox {
-            padding: Theme.spaceXl
-            topPadding: Theme.spaceMd
-            spacing: Theme.spaceSm
-            alignment: Qt.AlignRight
-            background: Item {}
-
-            HardButton {
-                id: cancelCloseButton
-                text: qsTr("Cancel")
-                onClicked: closeActionDialog.close()
-            }
-            HardButton {
-                text: qsTr("Minimize to tray")
-                onClicked: {
-                    closeActionDialog.close()
-                    window.chooseCloseAction(StreamingPreferences.CA_MINIMIZE_TO_TRAY,
-                                             rememberCloseAction.checked)
-                }
-            }
-            HardButton {
-                text: qsTr("Exit")
-                onClicked: {
-                    closeActionDialog.close()
-                    window.chooseCloseAction(StreamingPreferences.CA_EXIT,
-                                             rememberCloseAction.checked)
-                }
-            }
+        onExitRequested: function(remember) {
+            window.chooseCloseAction(StreamingPreferences.CA_EXIT, remember)
         }
     }
 
@@ -542,6 +506,7 @@ ApplicationWindow {
 
     onActiveChanged: {
         if (active) {
+            trayState.refreshAvailability()
             // Stop the inactivity timer
             inactivityTimer.stop()
 

@@ -1,6 +1,8 @@
 <RCC>
     <qresource prefix="/">
         <file>gui/main.qml</file>
+        <file>gui/TrayCloseState.qml</file>
+        <file>gui/CloseActionDialog.qml</file>
         <file>gui/Brand.js</file>
         <file>gui/PcView.qml</file>
         <file>gui/AppView.qml</file>

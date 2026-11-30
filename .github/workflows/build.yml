@@ -303,6 +303,8 @@ jobs:
         set QT_QPA_PLATFORM=offscreen
         qmltestrunner -input tests\settings_localization -translation app\languages\qml_zh_CN.qm
         if errorlevel 1 exit /b %ERRORLEVEL%
+        qmltestrunner -input tests\close_to_tray
+        if errorlevel 1 exit /b %ERRORLEVEL%
 
     - name: Test clipboard / cursor / file-mapping / overlay layout logic
       timeout-minutes: 5

@@ -3,6 +3,7 @@
 
 #include <QGuiApplication>
 #include <QLibraryInfo>
+#include <QSystemTrayIcon>
 
 #include "streaming/session.h"
 #include "streaming/streamutils.h"
@@ -185,6 +186,15 @@ int SystemProperties::getRefreshRate(int displayIndex)
 {
     // Returns 0 if out of bounds
     return monitorRefreshRates.value(displayIndex);
+}
+
+bool SystemProperties::isSystemTrayAvailable() const
+{
+#ifndef QT_NO_SYSTEMTRAYICON
+    return QSystemTrayIcon::isSystemTrayAvailable();
+#else
+    return false;
+#endif
 }
 
 void SystemProperties::startAsyncLoad()
