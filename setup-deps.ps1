@@ -50,7 +50,7 @@ foreach ($Architecture in @(@{ Name = "x64"; CMake = "x64" }, @{ Name = "arm64";
     $BuildDir = Join-Path $PyrowaveBuildRoot $Architecture.Name
     $InstallDir = Join-Path $PyrowaveInstallRoot $Architecture.Name
     cmake -S $PyrowaveSource -B $BuildDir -G "Visual Studio 17 2022" -A $Architecture.CMake `
-        -DCMAKE_INSTALL_PREFIX=$InstallDir -DCMAKE_BUILD_TYPE=Release `
+        "-DCMAKE_INSTALL_PREFIX=$InstallDir" -DCMAKE_BUILD_TYPE=Release `
         -DPYROWAVE_BUILD_SHARED=ON -DPYROWAVE_BUILD_TESTS=OFF -DPYROWAVE_INSTALL=ON
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     cmake --build $BuildDir --config Release --target INSTALL
