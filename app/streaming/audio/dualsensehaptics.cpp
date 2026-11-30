@@ -1446,6 +1446,12 @@ struct DualSenseHapticsRenderer::Impl
                     controlApplied = false;
                     retryControl = true;
                     controlRetryDeadline = std::chrono::steady_clock::now() + ControlRetryBackoff;
+                    // PCM that already reached the endpoint does not wait for the new
+                    // control state; only new input is ordered behind it.
+                    if (tailOpen && std::chrono::steady_clock::now() >= tailDeadline) {
+                        tailOpen = false;
+                        finishStream();
+                    }
                     continue;
                 }
                 ownedJoystick = targetJoystick;

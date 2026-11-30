@@ -488,6 +488,32 @@ void bluetoothTails()
         CHECK(reports.size() == 1);
         CHECK(audibleFrames(reports[0]) <= 13);
     }
+
+    // A control update that keeps failing does not hold back the tail of PCM
+    // that already reached the endpoint.
+    clear();
+    {
+        std::lock_guard lock(device.mutex);
+        device.bluetooth = true;
+    }
+    {
+        DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
+        renderer.setControllerTarget(0, 7);
+        renderer.submit(pcmFrame(1, 0, haptics, 2));
+        await([] { return device.frames == 240; });
+        {
+            std::lock_guard lock(device.mutex);
+            device.failures = 1000;
+        }
+        const std::uint8_t state[8] = {};
+        renderer.updateControl(0, state);
+        await([] { return !device.reports.empty(); });
+        const auto reports = btReports();
+        CHECK(reports.size() == 1);
+        CHECK(audibleFrames(reports[0]) >= 8);
+        std::lock_guard lock(device.mutex);
+        CHECK(device.attempts >= 2); // Still retrying the control update.
+    }
 }
 
 void audioControlsWaitForNativeState()
