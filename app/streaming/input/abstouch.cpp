@@ -3,7 +3,6 @@
 #include <Limelight.h>
 #include "SDL_compat.h"
 #include <SDL_syswm.h>
-#include "streaming/streamutils.h"
 
 #include <QtMath>
 
@@ -82,24 +81,6 @@ void SdlInputHandler::disableTouchFeedback()
 
 void SdlInputHandler::handleAbsoluteFingerEvent(SDL_TouchFingerEvent* event)
 {
-    SDL_Rect src, dst;
-    int windowWidth, windowHeight;
-
-    getWindowCoordinateSize(&windowWidth, &windowHeight);
-
-    src.x = src.y = 0;
-    src.w = m_StreamWidth;
-    src.h = m_StreamHeight;
-
-    dst.x = dst.y = 0;
-    dst.w = windowWidth;
-    dst.h = windowHeight;
-
-    // Scale window-relative events to be video-relative and clamp to video region
-    scaleDestinationToVideoRegion(&src, &dst);
-    float vidrelx = qMin(qMax((int)(event->x * windowWidth), dst.x), dst.x + dst.w) - dst.x;
-    float vidrely = qMin(qMax((int)(event->y * windowHeight), dst.y), dst.y + dst.h) - dst.y;
-
     uint8_t eventType;
     switch (event->type) {
     case SDL_FINGERDOWN:
@@ -115,52 +96,52 @@ void SdlInputHandler::handleAbsoluteFingerEvent(SDL_TouchFingerEvent* event)
         return;
     }
 
-    uint32_t pointerId;
+    int windowWidth, windowHeight;
+    getWindowCoordinateSize(&windowWidth, &windowHeight);
+    const SDL_Rect region = getVideoRegion(windowWidth, windowHeight);
+    // A contact can move outside the window during a drag.
+    const SDL_Point position = {
+        qBound(region.x, static_cast<int>(event->x * windowWidth), region.x + region.w) - region.x,
+        qBound(region.y, static_cast<int>(event->y * windowHeight), region.y + region.h) - region.y,
+    };
 
-    // If the pointer ID is larger than we can fit, just CRC it and use that as the ID.
-    if ((uint64_t)event->fingerId > UINT32_MAX) {
+    if (!(LiGetHostFeatureFlags() & LI_FF_PEN_TOUCH_EVENTS)) {
+        emulateAbsoluteFingerEvent(event, position, region);
+        return;
+    }
+
+    const float x = static_cast<float>(position.x) / region.w;
+    const float y = static_cast<float>(position.y) / region.h;
+    if (isPenTouchDevice(event->touchId)) {
+        LiSendPenEvent(eventType, LI_TOOL_TYPE_PEN, 0, x, y, event->pressure, 0.0f, 0.0f,
+                       LI_ROT_UNKNOWN, LI_TILT_UNKNOWN);
+    } else {
+        uint32_t pointerId;
+
+        // If the pointer ID is larger than we can fit, just CRC it and use that as the ID.
+        if ((uint64_t)event->fingerId > UINT32_MAX) {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-        QByteArrayView bav((char*)&event->fingerId, sizeof(event->fingerId));
-        pointerId = qChecksum(bav);
+            QByteArrayView bav((char*)&event->fingerId, sizeof(event->fingerId));
+            pointerId = qChecksum(bav);
 #else
-        pointerId = qChecksum((char*)&event->fingerId, sizeof(event->fingerId));
+            pointerId = qChecksum((char*)&event->fingerId, sizeof(event->fingerId));
 #endif
-    }
-    else {
-        pointerId = (uint32_t)event->fingerId;
+        } else {
+            pointerId = (uint32_t)event->fingerId;
+        }
+        LiSendTouchEvent(eventType, pointerId, x, y, event->pressure, 0.0f, 0.0f, LI_ROT_UNKNOWN);
     }
 
-    // Try to send it as a native pen/touch event, otherwise fall back to our touch emulation
-    if (LiGetHostFeatureFlags() & LI_FF_PEN_TOUCH_EVENTS) {
-        if (isPenTouchDevice(event->touchId)) {
-            LiSendPenEvent(eventType, LI_TOOL_TYPE_PEN, 0, vidrelx / dst.w, vidrely / dst.h, event->pressure,
-                           0.0f, 0.0f, LI_ROT_UNKNOWN, LI_TILT_UNKNOWN);
-        }
-        else
-        {
-            LiSendTouchEvent(eventType, pointerId, vidrelx / dst.w, vidrely / dst.h, event->pressure,
-                             0.0f, 0.0f, LI_ROT_UNKNOWN);
-        }
-
-        if (!m_DisabledTouchFeedback) {
-            // Disable touch feedback when passing touch natively
-            disableTouchFeedback();
-            m_DisabledTouchFeedback = true;
-        }
-    }
-    else {
-        emulateAbsoluteFingerEvent(event);
+    if (!m_DisabledTouchFeedback) {
+        // Disable touch feedback when passing touch natively
+        disableTouchFeedback();
+        m_DisabledTouchFeedback = true;
     }
 }
 
-void SdlInputHandler::emulateAbsoluteFingerEvent(SDL_TouchFingerEvent* event)
+void SdlInputHandler::emulateAbsoluteFingerEvent(SDL_TouchFingerEvent* event, SDL_Point position,
+                                                 const SDL_Rect& region)
 {
-    // Observations on Windows 10: x and y appear to be relative to 0,0 of the window client area.
-    // Although SDL documentation states they are 0.0 - 1.0 float values, they can actually be higher
-    // or lower than those values as touch events continue for touches started within the client area that
-    // leave the client area during a drag motion.
-    // dx and dy are deltas from the last touch event, not the first touch down.
-
     // Ignore touch down events with more than one finger
     if (event->type == SDL_FINGERDOWN && SDL_GetNumTouchFingers(event->touchId) > 1) {
         return;
@@ -170,22 +151,6 @@ void SdlInputHandler::emulateAbsoluteFingerEvent(SDL_TouchFingerEvent* event)
     if (event->type != SDL_FINGERDOWN && event->fingerId != m_LastTouchDownEvent.fingerId) {
         return;
     }
-
-    SDL_Rect src, dst;
-    int windowWidth, windowHeight;
-
-    getWindowCoordinateSize(&windowWidth, &windowHeight);
-
-    src.x = src.y = 0;
-    src.w = m_StreamWidth;
-    src.h = m_StreamHeight;
-
-    dst.x = dst.y = 0;
-    dst.w = windowWidth;
-    dst.h = windowHeight;
-
-    // Use the stream and window sizes to determine the video region
-    scaleDestinationToVideoRegion(&src, &dst);
 
     if (qSqrt(qPow(event->x - m_LastTouchDownEvent.x, 2) +
               qPow(event->y - m_LastTouchDownEvent.y, 2)) > LONG_PRESS_ACTIVATION_DELTA) {
@@ -199,12 +164,7 @@ void SdlInputHandler::emulateAbsoluteFingerEvent(SDL_TouchFingerEvent* event)
         event->timestamp - m_LastTouchUpEvent.timestamp > DOUBLE_TAP_DEAD_ZONE_DELAY ||
         qSqrt(qPow(event->x - m_LastTouchUpEvent.x, 2) + qPow(event->y - m_LastTouchUpEvent.y, 2)) >
             DOUBLE_TAP_DEAD_ZONE_DELTA) {
-        // Scale window-relative events to be video-relative and clamp to video region
-        short x = qMin(qMax((int)(event->x * windowWidth), dst.x), dst.x + dst.w);
-        short y = qMin(qMax((int)(event->y * windowHeight), dst.y), dst.y + dst.h);
-
-        // Update the cursor position relative to the video region
-        LiSendMousePositionEvent(x - dst.x, y - dst.y, dst.w, dst.h);
+        LiSendMousePositionEvent(position.x, position.y, region.w, region.h);
     }
 
     if (event->type == SDL_FINGERDOWN) {

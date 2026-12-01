@@ -447,11 +447,21 @@ void SdlInputHandler::getWindowCoordinateSize(int* width, int* height) const
     SDL_GetWindowSize(m_Window, width, height);
 }
 
-void SdlInputHandler::scaleDestinationToVideoRegion(SDL_Rect* src, SDL_Rect* dst) const
+SDL_Rect SdlInputHandler::getVideoRegion() const
 {
+    int width, height;
+    getWindowCoordinateSize(&width, &height);
+    return getVideoRegion(width, height);
+}
+
+SDL_Rect SdlInputHandler::getVideoRegion(int windowWidth, int windowHeight) const
+{
+    SDL_Rect region = { 0, 0, windowWidth, windowHeight };
     if (!m_VideoStretched) {
-        StreamUtils::scaleSourceToDestinationSurface(src, dst);
+        SDL_Rect source = { 0, 0, m_StreamWidth, m_StreamHeight };
+        StreamUtils::scaleSourceToDestinationSurface(&source, &region);
     }
+    return region;
 }
 
 int SdlInputHandler::getLocalCursorMode() const
@@ -921,7 +931,7 @@ void SdlInputHandler::setCaptureActive(bool active)
             mouseX -= windowX;
             mouseY -= windowY;
 
-            if (isMouseInVideoRegion(mouseX, mouseY)) {
+            if (isMouseInVideoRegion(mouseX, mouseY, getVideoRegion())) {
                 // Synthesize a mouse event to synchronize the cursor
                 SDL_MouseMotionEvent motionEvent = {};
                 motionEvent.type = SDL_MOUSEMOTION;
