@@ -31,7 +31,7 @@ jobs:
     env:
       CI_VERSION: ${{ inputs.ci_version }}
       QT_VERSION: '6.12.0'
-    runs-on: windows-2025
+    runs-on: windows-2022
 
     steps:
       - name: Checkout Repository
@@ -52,44 +52,39 @@ jobs:
             if (!(Test-Path "libs/windows/lib/$arch/libpyrowave-shared-101.dll")) { throw "Missing PyroWave ABI 101 runtime DLL for $arch" }
           }
 
-      - name: Install Qt
-        id: qt-x64
-        uses: jurplel/install-qt-action@v4
+      - name: Install Qt (x64)
+        uses: jdpurcell/install-qt-action@v5
         with:
-          cache: true
-          set-env: false
-          add-tools-to-path: false
-          tools: tools_qtcreator_gui
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
           version: ${{ env.QT_VERSION }}
           modules: 'qtmultimedia qtimageformats'
-          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@073e34d7c2ab4ae6961ed7cca690b3abd5ba5a7e'
-
-      - name: Install Qt ARM64 (Windows)
-        id: qt-arm64
-        uses: jurplel/install-qt-action@v4
-        with:
+          use-naqt: true
           cache: true
-          set-env: false
-          add-tools-to-path: false
-          arch: win64_msvc2022_arm64_cross_compiled
-          version: ${{ env.QT_VERSION }}
-          modules: 'qtmultimedia qtimageformats'
 
       - name: Build x64 binaries (Windows)
         shell: cmd
         run: |
-          set "PATH=%QT_PATH%;%PATH%"
-          scripts\build-arch.bat Release x64
-        env:
-          QT_PATH: ${{ steps.qt-x64.outputs.qt-root-dir }}\bin
+          set "PATH=%QT_ROOT_DIR%\bin;%GITHUB_WORKSPACE%\scripts;%PATH%"
+          call scripts\build-arch.bat Release x64
 
-      - name: Build ARM64 binaries (Windows)
+      - name: Install Qt (arm64)
+        uses: jdpurcell/install-qt-action@v5
+        with:
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_arm64_cross_compiled
+          version: ${{ env.QT_VERSION }}
+          modules: 'qtmultimedia qtimageformats'
+          use-naqt: true
+          cache: true
+
+      - name: Build arm64 binaries (Windows)
         shell: cmd
         run: |
-          set "PATH=%QT_PATH%;%PATH%"
-          scripts\build-arch.bat Release arm64
-        env:
-          QT_PATH: ${{ steps.qt-arm64.outputs.qt-root-dir }}\bin
+          set "PATH=%QT_ROOT_DIR%\bin;%GITHUB_WORKSPACE%\scripts;%PATH%"
+          call scripts\build-arch.bat Release arm64
 
       - name: Build Package
         shell: cmd
