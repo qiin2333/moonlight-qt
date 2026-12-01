@@ -59,7 +59,7 @@ jobs:
         echo "CCACHE_DIR=$RUNNER_TEMP/moonlight-ccache" >> "$GITHUB_ENV"
 
     - name: Install Qt
-      uses: jurplel/install-qt-action@v4
+      uses: jdpurcell/install-qt-action@fc3306610123da3a5880d5c62e60debadcde18aa # v5
       with:
         version: ${{ inputs.qt_version }}
         modules: 'qtmultimedia qtimageformats'
@@ -114,14 +114,15 @@ jobs:
         "$HELPER" list --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d, list)'
 
     - name: Archive native app
-      run: tar -cf "$RUNNER_TEMP/Moonlight.app.tar" -C build/build-Release/app Moonlight.app
+      shell: bash
+      run: tar -cf - -C build/build-Release/app Moonlight.app | zstd -T2 -3 -o "$RUNNER_TEMP/Moonlight.app.tar.zst"
 
     - name: Upload native app for universal packaging
       uses: actions/upload-artifact@v4
       with:
         name: macos-app-${{ matrix.arch }}
-        path: ${{ runner.temp }}/Moonlight.app.tar
-        compression-level: 1
+        path: ${{ runner.temp }}/Moonlight.app.tar.zst
+        compression-level: 0
         retention-days: 7
         if-no-files-found: error
         overwrite: true
@@ -155,10 +156,11 @@ jobs:
         path: ${{ runner.temp }}/macos-apps
 
     - name: Merge native apps
+      shell: bash
       run: |
         for arch in arm64 x86_64; do
           slice="$RUNNER_TEMP/macos-apps/macos-app-$arch"
-          tar -xf "$slice/Moonlight.app.tar" -C "$slice"
+          zstd -dc "$slice/Moonlight.app.tar.zst" | tar -xf - -C "$slice"
         done
         mkdir -p build/build-Release/app
         python3 scripts/macos-universal.py merge \
