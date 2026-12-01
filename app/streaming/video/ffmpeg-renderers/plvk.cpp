@@ -1371,7 +1371,8 @@ bool PlVkRenderer::notifyWindowChanged(PWINDOW_STATE_CHANGE_INFO info)
 int PlVkRenderer::getRendererAttributes()
 {
     // This renderer supports HDR (including tone mapping to SDR displays)
-    return RENDERER_ATTRIBUTE_HDR_SUPPORT;
+    return RENDERER_ATTRIBUTE_HDR_SUPPORT |
+           (m_IgnoreAspectRatio ? RENDERER_ATTRIBUTE_STRETCHED : 0);
 }
 
 int PlVkRenderer::getDecoderColorspace()

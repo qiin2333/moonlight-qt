@@ -145,7 +145,7 @@ public:
 
     ~SdlInputHandler();
 
-    void setWindow(SDL_Window* window);
+    void setWindow(SDL_Window* window, bool videoStretched);
 
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
     void setWaylandWindowCoordinateMetrics(WaylandWindowMetrics::CoordinateMetrics metrics);
@@ -472,7 +472,7 @@ private:
     StreamingPreferences::CaptureSysKeysMode m_CaptureSystemKeysMode;
     StreamingPreferences::MouseMode m_MouseMode;
     StreamingPreferences::MouseMode m_LastAbsoluteMouseMode;
-    bool m_IgnoreAspectRatio;
+    bool m_VideoStretched = false;
     bool m_HostCursorHintShown = false;
     bool m_CursorFallbackHintShown = false;
     bool m_OverlayShortcutHintShown = false;

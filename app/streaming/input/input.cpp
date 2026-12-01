@@ -104,7 +104,6 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
       m_LastAbsoluteMouseMode(prefs.mouseMode == StreamingPreferences::MM_ABSOLUTE_VIDEO
                                   ? StreamingPreferences::MM_ABSOLUTE_VIDEO
                                   : StreamingPreferences::MM_ABSOLUTE_LOCAL),
-      m_IgnoreAspectRatio(prefs.ignoreAspectRatio),
       m_LocalCursorMode(prefs.mouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL
                             ? LI_CURSOR_MODE_LOCAL
                             : LI_CURSOR_MODE_VIDEO),
@@ -396,9 +395,10 @@ SdlInputHandler::~SdlInputHandler()
 #endif
 }
 
-void SdlInputHandler::setWindow(SDL_Window *window)
+void SdlInputHandler::setWindow(SDL_Window* window, bool videoStretched)
 {
     m_Window = window;
+    m_VideoStretched = videoStretched;
     m_DisabledTouchFeedback = false;
 
 #ifdef HAVE_WINDOWS_PEN_INPUT
@@ -449,7 +449,7 @@ void SdlInputHandler::getWindowCoordinateSize(int* width, int* height) const
 
 void SdlInputHandler::scaleDestinationToVideoRegion(SDL_Rect* src, SDL_Rect* dst) const
 {
-    if (!m_IgnoreAspectRatio) {
+    if (!m_VideoStretched) {
         StreamUtils::scaleSourceToDestinationSurface(src, dst);
     }
 }
