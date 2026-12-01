@@ -100,6 +100,8 @@ jobs:
           host: windows
           target: desktop
           arch: win64_msvc2022_arm64_cross_compiled
+          # The x64 host tools are already installed in the same Qt tree.
+          autodesktop: false
           version: ${{ env.QT_VERSION }}
           modules: 'qtmultimedia qtimageformats'
           use-naqt: true
