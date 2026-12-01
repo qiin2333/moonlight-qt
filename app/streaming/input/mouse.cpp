@@ -331,8 +331,10 @@ void SdlInputHandler::updatePointerRegionLock()
                 session->isStreamingWindowFullscreen() && QGuiApplication::screens().size() == 1;
         } else {
             Uint32 fullscreenFlags = SDL_GetWindowFlags(m_Window) & SDL_WINDOW_FULLSCREEN_DESKTOP;
+            const bool fullscreen =
+                session ? session->isStreamingWindowFullscreen() : fullscreenFlags != 0;
             m_PointerRegionLockActive = (fullscreenFlags == SDL_WINDOW_FULLSCREEN) ||
-                                        (fullscreenFlags != 0 && SDL_GetNumVideoDisplays() == 1);
+                                        (fullscreen && SDL_GetNumVideoDisplays() == 1);
         }
     }
 
