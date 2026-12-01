@@ -89,7 +89,7 @@ jobs:
         ccache --zero-stats
         qmake overlay_button_native_wake.pro QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH" -after 'QMAKE_CC~=s/^/ccache /' 'QMAKE_CXX~=s/^/ccache /'
         make -j"$(sysctl -n hw.ncpu)"
-        lipo -verify_arch "$MOONLIGHT_ARCH" ./overlay_button_native_wake
+        lipo ./overlay_button_native_wake -verify_arch "$MOONLIGHT_ARCH"
         if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
           DYLD_LIBRARY_PATH="$PWD/../../libs/mac/lib" ./overlay_button_native_wake
         fi
@@ -103,7 +103,7 @@ jobs:
         MOONLIGHT_THINLTO_CACHE: ${{ runner.temp }}/moonlight-thinlto
       run: |
         scripts/generate-dmg.sh Release --prepare-app
-        lipo -verify_arch "$MOONLIGHT_ARCH" build/build-Release/app/Moonlight.app/Contents/MacOS/Moonlight
+        lipo build/build-Release/app/Moonlight.app/Contents/MacOS/Moonlight -verify_arch "$MOONLIGHT_ARCH"
         ccache --show-stats
 
     - name: Smoke test USB forwarding helper
@@ -117,7 +117,7 @@ jobs:
           echo "helper dynamically links libusb!" >&2
           exit 1
         fi
-        lipo -verify_arch "$MOONLIGHT_ARCH" "$HELPER"
+        lipo "$HELPER" -verify_arch "$MOONLIGHT_ARCH"
         if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
           codesign --verify "$HELPER" 2>/dev/null || codesign --force --sign - "$HELPER"
           "$HELPER" --version
