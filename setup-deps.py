@@ -59,16 +59,13 @@ def download_and_extract():
             prefix = os.path.join(os.getcwd(), "libs", "mac")
             script_root = os.path.dirname(os.path.abspath(__file__))
             print(f"Building pinned PyroWave runtime {PYROWAVE_REVISION}...")
+            subprocess.run(["git", "init", "--quiet", source_dir], check=True)
+            git = ["git", "-C", source_dir]
+            subprocess.run([*git, "remote", "add", "origin", PYROWAVE_REPOSITORY], check=True)
+            subprocess.run([*git, "fetch", "--depth", "1", "--no-tags", "origin", PYROWAVE_REVISION], check=True)
+            subprocess.run([*git, "checkout", "--detach", PYROWAVE_REVISION], check=True)
             subprocess.run(
-                ["git", "clone", "--no-checkout", PYROWAVE_REPOSITORY, source_dir],
-                check=True,
-            )
-            subprocess.run(
-                ["git", "-C", source_dir, "checkout", "--detach", PYROWAVE_REVISION],
-                check=True,
-            )
-            subprocess.run(
-                ["git", "-C", source_dir, "submodule", "update", "--init", "--recursive"],
+                [*git, "submodule", "update", "--init", "--recursive", "--depth", "1", "--jobs", "4"],
                 check=True,
             )
             build_env = os.environ.copy()

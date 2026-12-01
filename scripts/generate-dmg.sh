@@ -65,10 +65,18 @@ export CFLAGS=-flto=thin
 export CXXFLAGS=-flto=thin
 export LDFLAGS=-flto=thin
 
+QMAKE_OPTIONS=()
+if [ "${MOONLIGHT_USE_CCACHE:-0}" = "1" ]; then
+  command -v ccache >/dev/null || fail "MOONLIGHT_USE_CCACHE requires ccache"
+  # Prefix the compilers chosen by qmake, preserving their SDK flags and the original linker.
+  QMAKE_OPTIONS=(-after 'QMAKE_CC~=s/^/ccache /' 'QMAKE_CXX~=s/^/ccache /')
+  export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
+fi
+
 echo "Configuring the project for architecture: $MOONLIGHT_ARCH"
 pushd $BUILD_FOLDER
 QMAKE_LOG=$BUILD_FOLDER/qmake.log
-if ! qmake $SOURCE_ROOT/moonlight-qt.pro QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH" >"$QMAKE_LOG" 2>&1; then
+if ! qmake "$SOURCE_ROOT/moonlight-qt.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH" "${QMAKE_OPTIONS[@]}" >"$QMAKE_LOG" 2>&1; then
   cat "$QMAKE_LOG"
   fail "Qmake failed!"
 fi

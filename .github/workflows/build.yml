@@ -407,17 +407,38 @@ jobs:
         if-no-files-found: error
         path: build/installer-Release/MoonlightSetup-*.exe
 
+  # Intel PRs can restore caches from the default branch. The release build
+  # runs on ARM, so populate the Intel dependencies separately on pushes.
+  warm-macos-intel-deps:
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    runs-on: macos-15-intel
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: ./.github/actions/prepare-macos-dependencies
+
   build-macos:
     # GitHub 的 macOS ARM runner 在 PR 高峰期可能长时间无容量。
     # PR 只需要完成构建验证，发布和 master 构建仍使用 ARM64 runner。
     runs-on: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-15' }}
 
+    permissions:
+      contents: read
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
-        submodules: recursive
         fetch-depth: 0
+        persist-credentials: false
+
+    - name: Checkout macOS submodules
+      run: |
+        # Keep the main repository's tags for versioning. Only pinned
+        # submodule snapshots are needed, and AMF is Windows-only.
+        git submodule update --init --recursive --depth 1 --jobs 6 -- . ':(exclude)third-party/AMF'
 
     - name: Get version
       run: |
@@ -425,10 +446,13 @@ jobs:
         echo "VERSION=$VERSION" >> $GITHUB_ENV
         echo "CI_VERSION=$VERSION" >> $GITHUB_ENV
 
-    - name: Install create-dmg
+    - name: Install macOS build tools
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: 1
       run: |
-        brew install node
-        npm install --global create-dmg
+        command -v ccache >/dev/null || brew install ccache
+        npm install --prefix "$RUNNER_TEMP/dmg-tools" --no-audit --no-fund create-dmg@8.1.0
+        echo "$RUNNER_TEMP/dmg-tools/node_modules/.bin" >> "$GITHUB_PATH"
 
     - name: Install Qt
       uses: jurplel/install-qt-action@v4
@@ -438,23 +462,17 @@ jobs:
         cache: true
         aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@073e34d7c2ab4ae6961ed7cca690b3abd5ba5a7e'
 
-    - name: Identify macOS dependency toolchain
-      id: toolchain
-      shell: bash
-      run: |
-        fingerprint=$({ xcodebuild -version; xcrun --sdk macosx --show-sdk-build-version; pwd; } | shasum -a 256)
-        echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
-
-    - name: Cache macOS dependencies
+    - name: Prepare macOS dependencies
       id: deps
+      uses: ./.github/actions/prepare-macos-dependencies
+
+    - name: Restore macOS compiler cache
       uses: actions/cache@v4
       with:
-        path: libs/mac
-        key: macos-15-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ hashFiles('setup-deps.py', 'scripts/build-pyrowave-runtime.sh', 'scripts/pyrowave-granite-darwin.patch', 'app/Info.plist') }}
-
-    - name: Prepare macOS dependencies
-      if: steps.deps.outputs.cache-hit != 'true'
-      run: python3 setup-deps.py
+        path: ${{ runner.temp }}/moonlight-ccache
+        key: macos-ccache-${{ runner.arch }}-${{ steps.deps.outputs.toolchain-id }}-${{ github.sha }}
+        restore-keys: |
+          macos-ccache-${{ runner.arch }}-${{ steps.deps.outputs.toolchain-id }}-
 
     - name: Test macOS overlay event wakeups
       run: |
@@ -465,8 +483,16 @@ jobs:
         popd
 
     - name: Build and generate DMG
+      env:
+        MOONLIGHT_SKIP_DEPS: '1'
+        MOONLIGHT_USE_CCACHE: '1'
+        CCACHE_DIR: ${{ runner.temp }}/moonlight-ccache
+        CCACHE_MAXSIZE: 300M
+        CCACHE_COMPILERCHECK: content
       run: |
-        MOONLIGHT_SKIP_DEPS=1 scripts/generate-dmg.sh Release
+        ccache --zero-stats
+        scripts/generate-dmg.sh Release
+        ccache --show-stats
 
     - name: Verify DMG app bundle signature
       run: |
