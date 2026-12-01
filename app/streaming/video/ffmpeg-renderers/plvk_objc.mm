@@ -43,14 +43,12 @@ MetalVulkanTextureFactory::MetalVulkanTextureFactory(pl_vulkan vulkan) :
         // NB: kCVMetalTextureUsage is documented as if it's a key used in the
         // cacheAttributes dictionary, but it is actually for textureAttributes
         // (as confirmed by Metal Validation failures for incorrect usages).
-        (__bridge NSString *)kCVMetalTextureUsage: @(MTLTextureUsageShaderRead)
+        (__bridge NSString *)kCVMetalTextureUsage : @(MTLTextureUsageShaderRead)
     };
 
-    int err = CVMetalTextureCacheCreate(kCFAllocatorDefault,
-                                        nullptr,
-                                        device,
+    int err = CVMetalTextureCacheCreate(kCFAllocatorDefault, nullptr, device,
                                         (__bridge CFDictionaryRef)textureAttributes,
-                                        (CVMetalTextureCacheRef*)&m_TextureCache);
+                                        (CVMetalTextureCacheRef *)&m_TextureCache);
 
     if (err != kCVReturnSuccess) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,

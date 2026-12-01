@@ -319,7 +319,8 @@ int main(int argc, char* argv[])
     const QSslCertificate storedCert(settings.value("certificate").toByteArray());
     if (!require(!storedCert.isNull() && storedCert != QSslCertificate(fixture("server.pem")) &&
                      sslConfig.localCertificate() == storedCert && !sslConfig.privateKey().isNull(),
-                 QStringLiteral("regenerated client credentials replace the cached certificate"), err)) {
+                 QStringLiteral("regenerated client credentials replace the cached certificate"),
+                 err)) {
         return 1;
     }
 
