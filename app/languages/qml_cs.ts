@@ -867,6 +867,31 @@
         <translation>K zobrazení vzdáleného kurzoru používá místní ukazatel. Tvar kurzoru závisí na podpoře hostitele. Vyžaduje absolutní režim myši.</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>Uzamčení oblasti ukazatele</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>Omezí kurzor myši na oblast videa streamu v absolutním režimu myši. Automatický režim zamyká na celé obrazovce při jednom monitoru nebo ve skutečném celoobrazovkovém režimu.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>Toto nastavení lze přepnout během streamování pomocí Ctrl+Alt+Shift+L.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>Vypnuto</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>Vždy</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation>Nastavení zvuku</translation>

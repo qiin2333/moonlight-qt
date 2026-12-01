@@ -867,6 +867,31 @@
         <translation>தொலைநிலைக் காட்டியைக் காட்ட உள்ளூர்க் காட்டியைப் பயன்படுத்துகிறது. காட்டியின் வடிவம் வழங்கியின் ஆதரவைப் பொறுத்தது. முழுமையான சுட்டி முறை தேவை.</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>சுட்டிப் பகுதி பூட்டு</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>முழுமையான சுட்டி முறையில் சுட்டி அம்புக்குறியை ச்ட்ரீமிங் வீடியோ பகுதிக்குள் கட்டுப்படுத்தும். தானியங்கி முறை ஒற்றைத் திரை முழுத்திரையில் அல்லது உண்மையான முழுத்திரையில் பூட்டும்.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>Ctrl+Alt+Shift+L ஐப் பயன்படுத்தி ச்ட்ரீமிங் செய்யும் போது இதை மாற்றலாம்.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>முடக்கு</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>எப்போதும்</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation>ஆடியோ அமைப்புகள்</translation>

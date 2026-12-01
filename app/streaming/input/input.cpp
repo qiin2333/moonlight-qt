@@ -97,9 +97,9 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
       m_GamepadQuitEnabled(qgetenv("NO_GAMEPAD_QUIT") != "1"),
       m_GamepadDeadzone(qBound(0, prefs.gamepadDeadzone, 30)), m_MouseWasInVideoRegion(false),
       m_PendingMouseButtonsAllUpOnVideoRegionLeave(false), m_PointerRegionLockActive(false),
-      m_PointerRegionLockToggledByUser(false), m_FakeMouseCaptureActive(false),
-      m_KeyboardCaptureActive(false), m_CaptureSystemKeysMode(prefs.captureSysKeysMode),
-      m_MouseMode(prefs.mouseMode),
+      m_PointerRegionLockToggledByUser(false), m_PointerRegionLockMode(prefs.pointerRegionLockMode),
+      m_FakeMouseCaptureActive(false), m_KeyboardCaptureActive(false),
+      m_CaptureSystemKeysMode(prefs.captureSysKeysMode), m_MouseMode(prefs.mouseMode),
       m_LastAbsoluteMouseMode(prefs.mouseMode == StreamingPreferences::MM_ABSOLUTE_VIDEO
                                   ? StreamingPreferences::MM_ABSOLUTE_VIDEO
                                   : StreamingPreferences::MM_ABSOLUTE_LOCAL),

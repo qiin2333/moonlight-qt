@@ -235,7 +235,17 @@ public:
     };
     Q_ENUM(MouseMode)
 
+    enum PointerRegionLockMode
+    {
+        PRL_AUTO = 0,
+        PRL_OFF = 1,
+        PRL_ALWAYS = 2,
+    };
+    Q_ENUM(PointerRegionLockMode)
+
     Q_PROPERTY(MouseMode mouseMode READ getMouseMode WRITE setMouseMode NOTIFY mouseModeChanged)
+    Q_PROPERTY(PointerRegionLockMode pointerRegionLockMode MEMBER pointerRegionLockMode NOTIFY
+                   pointerRegionLockModeChanged)
     Q_PROPERTY(bool absoluteTouchMode MEMBER absoluteTouchMode NOTIFY absoluteTouchModeChanged)
     Q_PROPERTY(bool enableNativeTouchpad MEMBER enableNativeTouchpad NOTIFY enableNativeTouchpadChanged)
     Q_PROPERTY(DualSenseHapticsMode dualSenseHapticsMode MEMBER dualSenseHapticsMode NOTIFY dualSenseHapticsModeChanged)
@@ -321,6 +331,7 @@ public:
     bool enableMdns;
     bool quitAppAfter;
     MouseMode mouseMode;
+    PointerRegionLockMode pointerRegionLockMode;
     MouseMode getMouseMode() const { return mouseMode; }
     void setMouseMode(MouseMode mode);
     void setMouseModeLaunchOverride(MouseMode mode);
@@ -331,6 +342,8 @@ public:
     static MouseMode toggleMouseCursorMode(MouseMode mode);
     static bool showHostCursorLocally(MouseMode mode, bool hostSupportsCursor,
                                       bool hostCursorVisible);
+    static bool shouldLockPointerRegion(MouseMode mode, PointerRegionLockMode lockMode,
+                                        bool defaultFullscreenLock);
     bool absoluteTouchMode;
     bool enableNativeTouchpad;
     DualSenseHapticsMode dualSenseHapticsMode;
@@ -405,6 +418,7 @@ signals:
     void enableMdnsChanged();
     void quitAppAfterChanged();
     void mouseModeChanged();
+    void pointerRegionLockModeChanged();
     void absoluteTouchModeChanged();
     void enableNativeTouchpadChanged();
     void dualSenseHapticsModeChanged();

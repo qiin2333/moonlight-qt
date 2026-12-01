@@ -79,6 +79,29 @@ int main(int argc, char** argv)
     require(!P::showHostCursorLocally(P::MM_ABSOLUTE_VIDEO, true, true),
             "video cursor mode must not display a second local cursor");
 
+    require(P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_AUTO, true),
+            "auto pointer region lock must follow default fullscreen lock (true)");
+    require(!P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_AUTO, false),
+            "auto pointer region lock must follow default fullscreen lock (false)");
+    require(!P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_OFF, true),
+            "off pointer region lock must unlock in local-cursor absolute mode");
+    require(!P::shouldLockPointerRegion(P::MM_ABSOLUTE_VIDEO, P::PRL_OFF, true),
+            "off pointer region lock must unlock in video-cursor absolute mode");
+    require(!P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_OFF, false),
+            "off pointer region lock must remain unlocked when default fullscreen lock is false");
+    require(P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_ALWAYS, false),
+            "always pointer region lock must lock in local-cursor absolute mode even when default "
+            "fullscreen lock is false");
+    require(P::shouldLockPointerRegion(P::MM_ABSOLUTE_VIDEO, P::PRL_ALWAYS, false),
+            "always pointer region lock must lock in video-cursor absolute mode even when default "
+            "fullscreen lock is false");
+    require(P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_ALWAYS, true),
+            "always pointer region lock must remain locked when default fullscreen lock is true");
+    require(P::shouldLockPointerRegion(P::MM_RELATIVE, P::PRL_OFF, true),
+            "pointer region lock mode must not affect relative mouse mode (true)");
+    require(!P::shouldLockPointerRegion(P::MM_RELATIVE, P::PRL_ALWAYS, false),
+            "pointer region lock mode must not affect relative mouse mode (false)");
+
     bool hintShown = false;
     require(!MouseModeStatus::takeOverlayShortcutHint(false, true, hintShown) && !hintShown,
             "absolute mode must not consume the relative overlay hint");

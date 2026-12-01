@@ -35,6 +35,7 @@
 #define SER_MDNS "mdns"
 #define SER_QUITAPPAFTER "quitAppAfter"
 #define SER_ABSTOUCHMODE "abstouchmode"
+#define SER_POINTERREGIONLOCK "pointerregionlock"
 #define SER_NATIVETOUCHPAD "nativeTouchpad"
 #define SER_DUALSENSEHAPTICSMODE "dualSenseHapticsMode"
 #define SER_STARTWINDOWED "startwindowed"
@@ -291,6 +292,15 @@ void StreamingPreferences::reload()
     mouseMode = loadMouseMode(settings);
     m_HasMouseModeLaunchOverride = false;
     m_PersistedMouseMode = mouseMode;
+    const int storedPointerRegionLock =
+        settings.value(SER_POINTERREGIONLOCK, static_cast<int>(PointerRegionLockMode::PRL_AUTO))
+            .toInt();
+    if (storedPointerRegionLock >= PointerRegionLockMode::PRL_AUTO &&
+        storedPointerRegionLock <= PointerRegionLockMode::PRL_ALWAYS) {
+        pointerRegionLockMode = static_cast<PointerRegionLockMode>(storedPointerRegionLock);
+    } else {
+        pointerRegionLockMode = PointerRegionLockMode::PRL_AUTO;
+    }
     absoluteTouchMode = settings.value(SER_ABSTOUCHMODE, true).toBool();
     enableNativeTouchpad = settings.value(SER_NATIVETOUCHPAD, false).toBool();
 #ifdef Q_OS_WIN32
@@ -795,6 +805,7 @@ void StreamingPreferences::save()
     settings.setValue(SER_MDNS, enableMdns);
     settings.setValue(SER_QUITAPPAFTER, quitAppAfter);
     saveMouseMode(settings, m_HasMouseModeLaunchOverride ? m_PersistedMouseMode : mouseMode);
+    settings.setValue(SER_POINTERREGIONLOCK, static_cast<int>(pointerRegionLockMode));
     settings.setValue(SER_ABSTOUCHMODE, absoluteTouchMode);
     settings.setValue(SER_NATIVETOUCHPAD, enableNativeTouchpad);
     settings.setValue(SER_DUALSENSEHAPTICSMODE, dualSenseHapticsMode);

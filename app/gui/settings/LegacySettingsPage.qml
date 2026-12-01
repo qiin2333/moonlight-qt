@@ -444,6 +444,24 @@ Column {
             }
         }
 
+        ChoiceRow {
+            title: qsTr("Pointer region lock")
+            searchKeywords: "Pointer region lock confine cursor mouse free multi monitor"
+            description: qsTr("Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.") + " " +
+                         qsTr("You can toggle this while streaming using Ctrl+Alt+Shift+L.")
+            controlEnabled: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
+            selectedValue: StreamingPreferences.pointerRegionLockMode
+            onValueActivated: function(value) {
+                StreamingPreferences.pointerRegionLockMode = value
+            }
+
+            model: ListModel {
+                ListElement { text: qsTr("Automatic"); val: StreamingPreferences.PRL_AUTO }
+                ListElement { text: qsTr("Off"); val: StreamingPreferences.PRL_OFF }
+                ListElement { text: qsTr("Always"); val: StreamingPreferences.PRL_ALWAYS }
+            }
+        }
+
         ToggleRow {
             title: qsTr("Swap left and right mouse buttons")
             searchKeywords: "Swap left and right mouse buttons"
