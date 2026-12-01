@@ -416,6 +416,18 @@ CenteredGridView {
                     visible: model.online && model.paired && computerModel.hasMultipleConnectionAddresses(index)
                 }
                 NavigableMenuItem {
+                    readonly property bool canOverride: model.online && model.paired && model.supportsPhysicalDisplayMode
+                    text: qsTr("Host physical display")
+                    visible: canOverride || model.physicalDisplayMode !== 0
+                    onTriggered: {
+                        physicalDisplayDialog.hostUuid = model.hostUuid
+                        physicalDisplayDialog.hostName = model.name
+                        physicalDisplayDialog.canOverride = canOverride
+                        physicalDisplayDialog.savedMode = model.physicalDisplayMode
+                        physicalDisplayDialog.open()
+                    }
+                }
+                NavigableMenuItem {
                     text: qsTr("Wake PC")
                     onTriggered: computerModel.wakeComputer(index)
                     visible: !model.online && model.wakeable
@@ -570,6 +582,59 @@ CenteredGridView {
 
             // Stop showing the spinner and show the image instead
             showSpinner = false
+        }
+    }
+
+    NavigableDialog {
+        id: physicalDisplayDialog
+        property string hostUuid
+        property string hostName
+        property bool canOverride
+        property int savedMode
+
+        title: qsTr("Host physical display")
+        standardButtons: DialogButtonBox.Ok | DialogButtonBox.Cancel
+        width: Math.max(300, Math.min(520, parent ? parent.width - 48 : 480))
+
+        onOpened: {
+            physicalDisplayCombo.currentIndex = canOverride ? savedMode : 0
+            physicalDisplayCombo.navDownItem = standardButton(DialogButtonBox.Ok)
+            physicalDisplayCombo.forceActiveFocus(Qt.TabFocusReason)
+        }
+        onAccepted: {
+            if (!computerModel.setPhysicalDisplayMode(hostUuid, physicalDisplayCombo.currentIndex)) {
+                errorDialog.text = qsTr("Unable to save the display setting for %1. Check the host connection and try again.").arg(hostName)
+                errorDialog.helpText = ""
+                errorDialog.open()
+            }
+        }
+
+        Column {
+            width: physicalDisplayDialog.availableWidth
+            spacing: Theme.spaceMd
+
+            Text {
+                width: parent.width
+                text: physicalDisplayDialog.canOverride
+                      ? qsTr("Choose what the physical displays on %1 show during your next stream. The privacy image is set on the host.").arg(physicalDisplayDialog.hostName)
+                      : qsTr("Display control is unavailable on %1. Choose OK to clear your saved preference.").arg(physicalDisplayDialog.hostName)
+                wrapMode: Text.Wrap
+                color: Theme.text
+                font.family: Theme.fontSans
+                font.pointSize: Theme.fontRowTitle
+            }
+
+            AutoResizingComboBox {
+                id: physicalDisplayCombo
+                Accessible.name: physicalDisplayDialog.title
+                width: parent.width
+                maximumWidth: parent.width
+                popup.width: width
+                // Order matches the stored HostPhysicalDisplayMode values.
+                model: physicalDisplayDialog.canOverride
+                       ? [qsTr("Use host setting"), qsTr("Turn off physical displays"), qsTr("Show privacy image")]
+                       : [qsTr("Use host setting")]
+            }
         }
     }
 

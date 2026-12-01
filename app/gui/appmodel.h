@@ -32,6 +32,8 @@ public:
 
     Q_INVOKABLE QVariantList getDisplayList();
 
+    Q_INVOKABLE int getPhysicalDisplayMode() const;
+
     Q_INVOKABLE int getDirectLaunchAppIndex();
 
     Q_INVOKABLE int getRunningAppId();
@@ -92,7 +94,7 @@ private:
 
     bool isAppCurrentlyVisible(const NvApp& app);
 
-    NvComputer* m_Computer;
+    NvComputer* m_Computer = nullptr;
     BoxArtManager m_BoxArtManager;
     ComputerManager* m_ComputerManager;
     QVector<NvApp> m_VisibleApps, m_AllApps;

@@ -21,6 +21,7 @@
 #define SER_APPLIST "apps"
 #define SER_SRVCERT "srvcert"
 #define SER_CUSTOMNAME "customname"
+#define SER_PHYSICALDISPLAYMODE "physicaldisplaymode"
 #define SER_NVIDIASOFTWARE "nvidiasw"
 
 NvComputer::NvComputer(QSettings& settings)
@@ -28,6 +29,7 @@ NvComputer::NvComputer(QSettings& settings)
     this->name = settings.value(SER_NAME).toString();
     this->uuid = settings.value(SER_UUID).toString();
     this->hasCustomName = settings.value(SER_CUSTOMNAME).toBool();
+    this->physicalDisplayMode = hostPhysicalDisplayModeFromInt(settings.value(SER_PHYSICALDISPLAYMODE).toInt());
     this->macAddress = settings.value(SER_MAC).toByteArray();
     this->localAddress = NvAddress(settings.value(SER_LOCALADDR).toString(),
                                    settings.value(SER_LOCALPORT, QVariant(DEFAULT_HTTP_PORT)).toUInt());
@@ -80,6 +82,7 @@ void NvComputer::serialize(QSettings& settings, bool serializeApps) const
 
     settings.setValue(SER_NAME, name);
     settings.setValue(SER_CUSTOMNAME, hasCustomName);
+    settings.setValue(SER_PHYSICALDISPLAYMODE, static_cast<int>(physicalDisplayMode));
     settings.setValue(SER_UUID, uuid);
     settings.setValue(SER_MAC, macAddress);
     settings.setValue(SER_LOCALADDR, localAddress.address());
@@ -109,6 +112,7 @@ bool NvComputer::isEqualSerialized(const NvComputer &that) const
 {
     return this->name == that.name &&
            this->hasCustomName == that.hasCustomName &&
+           this->physicalDisplayMode == that.physicalDisplayMode &&
            this->uuid == that.uuid &&
            this->macAddress == that.macAddress &&
            this->localAddress == that.localAddress &&
@@ -146,6 +150,7 @@ NvComputer::NvComputer(NvHTTP& http, QString serverInfo)
         }
     }
 
+    this->supportsPhysicalDisplayMode = NvHTTP::supportsPhysicalDisplayMode(serverInfo);
     QString codecSupport = NvHTTP::getXmlString(serverInfo, "ServerCodecModeSupport");
     if (!codecSupport.isEmpty()) {
         this->serverCodecModeSupport = codecSupport.toInt();
@@ -647,6 +652,7 @@ bool NvComputer::update(const NvComputer& that)
     ASSIGN_IF_CHANGED(externalPort);
     ASSIGN_IF_CHANGED(pairState);
     ASSIGN_IF_CHANGED(serverCodecModeSupport);
+    ASSIGN_IF_CHANGED(supportsPhysicalDisplayMode);
     ASSIGN_IF_CHANGED(currentGameId);
     if (this->activeAddress != that.activeAddress) {
         this->activeAddress = that.activeAddress;

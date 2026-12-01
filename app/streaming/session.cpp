@@ -4280,6 +4280,7 @@ struct HostConnectionInfoSnapshot
     QString gfeVersion;
     int currentGameId = 0;
     int serverCodecModeSupport = 0;
+    HostPhysicalDisplayMode physicalDisplayMode = HostPhysicalDisplayMode::FollowHost;
 };
 
 struct PreparedServerInformation
@@ -4301,6 +4302,7 @@ HostConnectionInfoSnapshot captureHostConnectionInfoSnapshot(NvComputer* compute
     snapshot.gfeVersion = computer->gfeVersion;
     snapshot.currentGameId = computer->currentGameId;
     snapshot.serverCodecModeSupport = computer->serverCodecModeSupport;
+    snapshot.physicalDisplayMode = computer->physicalDisplayMode;
 
     return snapshot;
 }
@@ -4482,7 +4484,8 @@ bool Session::startConnectionAsync()
                       m_Preferences->screenCombinationMode,
                       m_LaunchUseVdd,
                       m_LaunchDisplayName,
-                      remoteStreamConfig);
+                      remoteStreamConfig,
+                      hostConnectionInfo.physicalDisplayMode);
 
         try {
             updateHostConnectionInfoFromServerInfo(http.getServerInfo(NvHTTP::NVLL_NONE, true),
