@@ -312,9 +312,16 @@ int main(int argc, char* argv[])
     QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, settingsDirectory.path());
     QSettings settings;
     settings.setValue("certificate", fixture("server.pem"));
-    settings.setValue("key", fixture("server-key.pem"));
+    // The certificate is cached before the unreadable key triggers regeneration.
+    settings.setValue("key", QByteArray("invalid private key"));
     settings.setValue("uniqueid", "test-client");
-    IdentityManager::get();
+    const auto sslConfig = IdentityManager::get()->getSslConfig();
+    const QSslCertificate storedCert(settings.value("certificate").toByteArray());
+    if (!require(!storedCert.isNull() && storedCert != QSslCertificate(fixture("server.pem")) &&
+                     sslConfig.localCertificate() == storedCert && !sslConfig.privateKey().isNull(),
+                 QStringLiteral("regenerated client credentials replace the cached certificate"), err)) {
+        return 1;
+    }
 
     ServerThread server;
     auto listeningPort = server.port.get_future();
