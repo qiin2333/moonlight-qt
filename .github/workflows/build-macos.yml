@@ -186,7 +186,7 @@ jobs:
         export PATH="$RUNNER_TEMP/dmg-tools/node_modules/.bin:$PATH"
         scripts/generate-dmg.sh Release --package-universal
 
-    - name: Verify DMG app bundle signature
+    - name: Verify and run the app from the universal DMG
       run: |
         # qiin2333/moonlight-qt#285: 防止再次发布签名 Identifier 与 Bundle ID
         # 不一致、或整包校验不通过的产物。generate-dmg.sh 里已有同样校验,
@@ -198,12 +198,15 @@ jobs:
         trap 'hdiutil detach "$MNT"' EXIT
         APP="$MNT/Moonlight.app"
         python3 scripts/macos-universal.py verify "$APP"
-        codesign --verify --deep --strict "$APP"
+        codesign --verify --deep --strict --all-architectures "$APP"
         BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")
         SIGNED_ID=$(codesign -dv "$APP" 2>&1 | sed -n 's/^Identifier=\(.*\)$/\1/p')
         echo "CFBundleIdentifier=$BUNDLE_ID"
         echo "Signature identifier=$SIGNED_ID"
         test "$BUNDLE_ID" = "$SIGNED_ID"
+        version=$(python3 scripts/derive-version.py --field display)
+        "$APP/Contents/MacOS/Moonlight" --version | grep -Fx "Moonlight $version"
+        "$APP/Contents/MacOS/moonlight-usbd" --version
 
     - name: Upload DMG artifact
       uses: actions/upload-artifact@v4
