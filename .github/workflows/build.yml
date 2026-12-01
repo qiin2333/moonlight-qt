@@ -908,6 +908,28 @@ jobs:
         wget -O $HOME/bin/linuxdeploy-plugin-qt-${{ matrix.arch }}.AppImage https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-${{ matrix.arch }}.AppImage
         chmod a+x $HOME/bin/linuxdeploy*.AppImage
 
+    - name: Prepare AppImage runtime
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUNTIME_NAME: runtime-${{ matrix.arch }}
+      run: |
+        api=repos/AppImage/type2-runtime/releases
+        runtime="$RUNNER_TEMP/$RUNTIME_NAME"
+        asset=$(gh api "$api/tags/continuous" --jq ".assets[] | select(.name == \"$RUNTIME_NAME\") | [.id, .digest] | @tsv")
+        read -r asset_id digest <<< "$asset"
+        [[ "$asset_id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+
+        # A fresh asset request avoids reusing an expired signed redirect (HTTP 618).
+        for attempt in 1 2 3; do
+          request="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt"
+          if gh api -H 'Accept: application/octet-stream' "$api/assets/$asset_id?request=$request" > "$runtime" &&
+             printf '%s  %s\n' "${digest#sha256:}" "$runtime" | sha256sum --check -; then
+            echo "LDAI_RUNTIME_FILE=$runtime" >> "$GITHUB_ENV"
+            exit 0
+          fi
+        done
+        exit 1
+
     - name: Setup FUSE for AppImage
       run: |
         # Configure FUSE for AppImage in CI environment
