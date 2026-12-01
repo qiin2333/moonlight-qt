@@ -12,11 +12,18 @@ on:
         required: false
         default: manual
         type: string
+      native_arm:
+        description: Run the ARM64 tests on a native macOS 26 runner
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ci_version:
         required: true
         type: string
+      native_arm:
+        type: boolean
+        default: false
 
 jobs:
   build-macos:
@@ -24,7 +31,7 @@ jobs:
     with:
       ci_version: ${{ inputs.ci_version }}
       qt_version: '6.11.2'
-      arm_runner: macos-26
+      arm_runner: ${{ inputs.native_arm && 'macos-26' || 'macos-15-intel' }}
       upload_symbols: true
 
   build:

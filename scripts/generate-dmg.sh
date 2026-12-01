@@ -86,6 +86,10 @@ fi
 export CFLAGS=-flto=thin
 export CXXFLAGS=-flto=thin
 export LDFLAGS=-flto=thin
+if [ -n "${MOONLIGHT_THINLTO_CACHE:-}" ]; then
+  mkdir -p "$MOONLIGHT_THINLTO_CACHE" || fail "Cannot create ThinLTO cache"
+  LDFLAGS+=" -Wl,-cache_path_lto,$MOONLIGHT_THINLTO_CACHE"
+fi
 
 QMAKE_OPTIONS=()
 if [ "${MOONLIGHT_USE_CCACHE:-0}" = "1" ]; then
@@ -140,6 +144,8 @@ fi
 echo Creating app bundle
 EXTRA_ARGS=
 if [ "$BUILD_CONFIG" == "Debug" ]; then EXTRA_ARGS="$EXTRA_ARGS -use-debug-libs"; fi
+# The universal bundle is signed after lipo has selected both native slices.
+if [ "$MODE" = "--prepare-app" ]; then EXTRA_ARGS="$EXTRA_ARGS -no-codesign"; fi
 echo Extra deployment arguments: $EXTRA_ARGS
 
 # Qt 6.10+ can ship the Mimer SQL driver with an absolute dependency on

@@ -25,7 +25,7 @@ env:
 
 jobs:
   native:
-    name: Native app (${{ matrix.arch }})
+    name: Build ${{ matrix.arch }} app (${{ matrix.runner }})
     strategy:
       fail-fast: false
       matrix:
@@ -38,6 +38,7 @@ jobs:
     permissions:
       contents: read
     env:
+      MOONLIGHT_ARCH: ${{ matrix.arch }}
       CCACHE_MAXSIZE: 300M
       CCACHE_COMPILERCHECK: content
     steps:
@@ -69,32 +70,40 @@ jobs:
     - name: Prepare macOS dependencies
       id: deps
       uses: ./.github/actions/prepare-macos-dependencies
+      with:
+        arch: ${{ matrix.arch }}
 
-    - name: Restore macOS compiler cache
+    - name: Restore macOS compiler and linker caches
       uses: actions/cache@v4
       with:
-        path: ${{ runner.temp }}/moonlight-ccache
-        key: macos-ccache-${{ runner.arch }}-${{ steps.deps.outputs.toolchain-id }}-${{ github.sha }}
+        path: |
+          ${{ runner.temp }}/moonlight-ccache
+          ${{ runner.temp }}/moonlight-thinlto
+        key: macos-build-${{ matrix.arch }}-${{ steps.deps.outputs.toolchain-id }}-${{ github.sha }}
         restore-keys: |
-          macos-ccache-${{ runner.arch }}-${{ steps.deps.outputs.toolchain-id }}-
+          macos-build-${{ matrix.arch }}-${{ steps.deps.outputs.toolchain-id }}-
 
     - name: Test macOS overlay event wakeups
       run: |
         pushd tests/overlay_button_native_wake
         ccache --zero-stats
-        qmake overlay_button_native_wake.pro -after 'QMAKE_CC~=s/^/ccache /' 'QMAKE_CXX~=s/^/ccache /'
+        qmake overlay_button_native_wake.pro QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH" -after 'QMAKE_CC~=s/^/ccache /' 'QMAKE_CXX~=s/^/ccache /'
         make -j"$(sysctl -n hw.ncpu)"
-        DYLD_LIBRARY_PATH="$PWD/../../libs/mac/lib" ./overlay_button_native_wake
+        lipo -verify_arch "$MOONLIGHT_ARCH" ./overlay_button_native_wake
+        if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+          DYLD_LIBRARY_PATH="$PWD/../../libs/mac/lib" ./overlay_button_native_wake
+        fi
         popd
 
-    - name: Build native macOS app
+    - name: Build macOS app
       env:
         MOONLIGHT_BUILD_DSYM: ${{ inputs.upload_symbols && '1' || '0' }}
         MOONLIGHT_SKIP_DEPS: '1'
         MOONLIGHT_USE_CCACHE: '1'
+        MOONLIGHT_THINLTO_CACHE: ${{ runner.temp }}/moonlight-thinlto
       run: |
-        test "$(uname -m)" = "${{ matrix.arch }}"
         scripts/generate-dmg.sh Release --prepare-app
+        lipo -verify_arch "$MOONLIGHT_ARCH" build/build-Release/app/Moonlight.app/Contents/MacOS/Moonlight
         ccache --show-stats
 
     - name: Smoke test USB forwarding helper
@@ -108,16 +117,18 @@ jobs:
           echo "helper dynamically links libusb!" >&2
           exit 1
         fi
-        # macdeployqt can invalidate the linker signature before the universal app is signed.
-        codesign --verify "$HELPER" 2>/dev/null || codesign --force --sign - "$HELPER"
-        "$HELPER" --version
-        "$HELPER" list --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d, list)'
+        lipo -verify_arch "$MOONLIGHT_ARCH" "$HELPER"
+        if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+          codesign --verify "$HELPER" 2>/dev/null || codesign --force --sign - "$HELPER"
+          "$HELPER" --version
+          "$HELPER" list --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d, list)'
+        fi
 
-    - name: Archive native app
+    - name: Archive app slice
       shell: bash
       run: tar -cf - -C build/build-Release/app Moonlight.app | zstd -T2 -3 -o "$RUNNER_TEMP/Moonlight.app.tar.zst"
 
-    - name: Upload native app for universal packaging
+    - name: Upload app slice for universal packaging
       uses: actions/upload-artifact@v4
       with:
         name: macos-app-${{ matrix.arch }}
@@ -149,13 +160,13 @@ jobs:
       with:
         persist-credentials: false
 
-    - name: Download native apps
+    - name: Download app slices
       uses: actions/download-artifact@v4
       with:
         pattern: macos-app-*
         path: ${{ runner.temp }}/macos-apps
 
-    - name: Merge native apps
+    - name: Merge app slices
       shell: bash
       run: |
         for arch in arm64 x86_64; do

@@ -35,7 +35,7 @@
 - 生成调试符号包
 
 ### macOS 构建
-- 在 macOS 15 的 Intel 和 Apple Silicon runner 上并行编译，并分别运行原生测试
+- 在 macOS 15 上并行编译两种架构。PR 在 Intel runner 上交叉编译 ARM64，主分支和发布在两种处理器上分别运行原生测试
 - 将两个应用合并并签名，挂载最终 DMG 后逐个验证 Mach-O 文件包含两种架构
 - 需要 Node.js 和 create-dmg
 

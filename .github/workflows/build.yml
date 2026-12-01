@@ -414,6 +414,9 @@ jobs:
     uses: ./.github/workflows/build-macos.yml
     with:
       ci_version: ${{ needs.version-tests.outputs.artifact-version }}
+      # Hosted ARM runners can time out in the queue on PRs. Xcode on Intel
+      # can build both slices; pushes and releases also execute the ARM tests.
+      arm_runner: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-15' }}
 
   build-linux:
     # x86_64 用标准 runner，aarch64 用 GitHub 的免费 ARM runner（公共仓库可用）。
