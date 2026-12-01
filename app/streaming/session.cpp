@@ -5024,7 +5024,7 @@ void Session::exec()
         return;
     }
 
-    m_InputHandler->setWindow(m_Window);
+    m_InputHandler->setWindow(m_Window, false);
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
     syncWaylandSdlWindowState();
 #endif
@@ -5616,6 +5616,10 @@ void Session::exec()
                 }
 
                 if (!forceRecreation && m_VideoDecoder->notifyWindowChanged(&windowChangeInfo)) {
+                    if (windowChangeInfo.stateChangeFlags & WINDOW_STATE_CHANGE_SIZE) {
+                        m_InputHandler->updatePointerRegionLock();
+                    }
+
                     // Update the window display mode based on our current monitor
                     // NB: Avoid a useless modeset by only doing this if it changed.
                     if (newDisplayIndex != currentDisplayIndex) {
@@ -5699,7 +5703,7 @@ void Session::exec()
                 // SDL_CreateRenderer() may recreate the platform window while
                 // retaining the SDL_Window object. Refresh native input hooks
                 // after renderer creation so they follow the replacement window.
-                m_InputHandler->setWindow(m_Window);
+                m_InputHandler->setWindow(m_Window, m_VideoDecoder->isVideoStretched());
 #ifdef Q_OS_DARWIN
                 if (m_MacQtEventPumpInputGuard) {
                     m_MacQtEventPumpInputGuard->setStreamingWindow(m_Window);

@@ -665,7 +665,8 @@ public:
     int getRendererAttributes() override
     {
         // AVSampleBufferDisplayLayer supports HDR output
-        return RENDERER_ATTRIBUTE_HDR_SUPPORT;
+        return RENDERER_ATTRIBUTE_HDR_SUPPORT |
+               (m_IgnoreAspectRatio ? RENDERER_ATTRIBUTE_STRETCHED : 0);
     }
 
     bool isDirectRenderingSupported() override
