@@ -33,6 +33,7 @@ struct MountState;
 class DualSenseHapticsRenderer;
 class QScreen;
 #ifdef Q_OS_DARWIN
+class MacNotchSpace;
 class MacQtEventPumpInputGuard;
 #endif
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
@@ -166,8 +167,6 @@ public:
 
     void setShouldExit(bool quitHostApp = false);
 
-    // These route window-state operations through Qt only for the native
-    // Wayland stream window. All other platforms retain SDL's behavior.
     bool isStreamingWindowFullscreen() const;
     bool usesQtWaylandStreamWindow() const;
     void minimizeStreamingWindow();
@@ -235,6 +234,7 @@ private:
                              int& width, int& height);
 
     void toggleFullscreen();
+    bool setSdlWindowFullscreen(bool fullscreen);
 
     // Qt-based overlay menu
     void showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition = std::nullopt,
@@ -459,6 +459,7 @@ private:
     OverlayMenuButton* m_MenuButton = nullptr; // Qt-based floating menu button
     OverlayToast* m_Toast;           // Qt-based toast notification
 #ifdef Q_OS_DARWIN
+    std::unique_ptr<MacNotchSpace> m_MacNotchSpace;
     std::unique_ptr<MacQtEventPumpInputGuard> m_MacQtEventPumpInputGuard;
 #endif
     OverlayMenuPanel::FileMappingState m_FileMappingState;

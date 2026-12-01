@@ -38,6 +38,7 @@
 #endif
 
 #ifdef Q_OS_DARWIN
+#include "streaming/macnotchspace.h"
 #include "streaming/video/macqteventpumpinputguard.h"
 #endif
 
@@ -1664,37 +1665,26 @@ bool Session::initialize(QQuickWindow* qtWindow)
 
 #ifdef Q_OS_DARWIN
     if (qEnvironmentVariableIntValue("I_WANT_BUGGY_FULLSCREEN") == 0) {
-        // If we have a notch and the user specified one of the two native display modes
-        // (notched or notchless), override the fullscreen mode to ensure it works as expected.
-        // - SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES=0 will place the video underneath the notch
-        // - SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES=1 will place the video below the notch
+        // The safe-area resolution needs SDL's native fullscreen Space even
+        // in exclusive mode. Borderless mode already requests a Space.
         bool shouldUseFullScreenSpaces = m_Preferences->windowMode != StreamingPreferences::WM_FULLSCREEN;
-        SDL_DisplayMode desktopMode;
-        SDL_Rect safeArea;
-        for (int displayIndex = 0; StreamUtils::getNativeDesktopMode(displayIndex, &desktopMode, &safeArea); displayIndex++) {
-            // Check if this display has a notch (safeArea != desktopMode)
-            if (desktopMode.h != safeArea.h || desktopMode.w != safeArea.w) {
-                // Check if we're trying to stream at the full native resolution (including notch)
-                if (m_Preferences->width == desktopMode.w && m_Preferences->height == desktopMode.h) {
-                    SDL_LogInfo(
-                        SDL_LOG_CATEGORY_APPLICATION,
-                        "Using native fullscreen resolution in the current fullscreen mode");
-                    break;
-                }
-                else if (m_Preferences->width == safeArea.w && m_Preferences->height == safeArea.h) {
-                    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                                "Overriding default fullscreen mode for native safe area resolution");
-                    shouldUseFullScreenSpaces = true;
-                    break;
-                }
+        const auto displayCount = QGuiApplication::screens().size();
+        for (int i = 0; !shouldUseFullScreenSpaces && i < displayCount; ++i) {
+            SDL_DisplayMode native;
+            SDL_Rect safe;
+            if (StreamUtils::getNativeDesktopMode(i, &native, &safe) &&
+                (safe.h != native.h || safe.w != native.w) && m_Preferences->width == safe.w &&
+                m_Preferences->height == safe.h) {
+                SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                            "Using a fullscreen Space for the native safe area");
+                shouldUseFullScreenSpaces = true;
             }
         }
 
         // Using modesetting on modern versions of macOS is extremely unreliable
         // and leads to hangs, deadlocks, and other nasty stuff. The only time
         // people seem to use it is to get the full screen on notched Macs,
-        // which setting SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES=1 also accomplishes
-        // with much less headache.
+        // which borderless presentation can do without changing the display mode.
         //
         // https://github.com/moonlight-stream/moonlight-qt/issues/973
         // https://github.com/moonlight-stream/moonlight-qt/issues/999
@@ -2720,8 +2710,7 @@ void Session::toggleFullscreen()
     SDL_PushEvent(&event);
 #endif
 
-    // Qt owns the native Wayland toplevel, so only Qt may change its shell
-    // state. SDL continues to own window state everywhere else.
+    // Qt owns the native Wayland toplevel, so only Qt may change its shell state.
     if (m_WaylandStreamWindow != nullptr) {
         if (fullScreen) {
             m_WaylandStreamWindow->showFullScreen();
@@ -2730,10 +2719,7 @@ void Session::toggleFullscreen()
         }
         processQtOverlayEvents();
     } else {
-        if (SDL_SetWindowFullscreen(m_Window, fullScreen ? m_FullScreenFlag : 0) == 0 &&
-            fullScreen) {
-            SDL_RaiseWindow(m_Window);
-        }
+        setSdlWindowFullscreen(fullScreen);
     }
 
 #ifdef Q_OS_DARWIN
@@ -2755,8 +2741,45 @@ void Session::toggleFullscreen()
     m_InputHandler->updatePointerRegionLock();
 }
 
+bool Session::setSdlWindowFullscreen(bool fullscreen)
+{
+#ifdef Q_OS_DARWIN
+    if (m_MacNotchSpace) {
+        const bool wasActive = m_MacNotchSpace->isActive();
+        m_MacNotchSpace.reset();
+        if (!fullscreen && wasActive) {
+            return true;
+        }
+    }
+    if (fullscreen && m_Preferences->windowMode == StreamingPreferences::WM_FULLSCREEN_DESKTOP &&
+        m_FullScreenFlag == SDL_WINDOW_FULLSCREEN_DESKTOP &&
+        SDL_GetHintBoolean(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, SDL_TRUE)) {
+        m_MacNotchSpace =
+            MacNotchSpace::enter(m_Window, m_Preferences->width, m_Preferences->height);
+        if (m_MacNotchSpace) {
+            m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast);
+            return true;
+        }
+    }
+#endif
+    if (SDL_SetWindowFullscreen(m_Window, fullscreen ? m_FullScreenFlag : 0) != 0) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "SDL_SetWindowFullscreen() failed: %s",
+                    SDL_GetError());
+        return false;
+    }
+    if (fullscreen) {
+        SDL_RaiseWindow(m_Window);
+    }
+    return true;
+}
+
 bool Session::isStreamingWindowFullscreen() const
 {
+#ifdef Q_OS_DARWIN
+    if (m_MacNotchSpace && m_MacNotchSpace->isActive()) {
+        return true;
+    }
+#endif
     if (m_WaylandStreamWindow != nullptr) {
         return m_WaylandStreamWindow->windowStates().testFlag(Qt::WindowFullScreen);
     }
@@ -2770,6 +2793,10 @@ bool Session::usesQtWaylandStreamWindow() const
 
 void Session::minimizeStreamingWindow()
 {
+#ifdef Q_OS_DARWIN
+    // A full-screen Space belongs to the carrier. Remove it before minimizing its SDL child.
+    m_MacNotchSpace.reset();
+#endif
     if (m_WaylandStreamWindow != nullptr) {
         m_WaylandStreamWindow->showMinimized();
         processQtOverlayEvents();
@@ -5070,18 +5097,8 @@ void Session::exec()
     updateOptimalWindowDisplayMode();
 
     // Enter full screen if requested
-    bool awaitingFullScreenEntry = false;
-    if (m_IsFullScreen && m_WaylandStreamWindow == nullptr) {
-        if (SDL_SetWindowFullscreen(m_Window, m_FullScreenFlag) == 0) {
-            awaitingFullScreenEntry = true;
-            SDL_RaiseWindow(m_Window);
-        }
-        else {
-            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
-                        "SDL_SetWindowFullscreen() failed: %s",
-                        SDL_GetError());
-        }
-    }
+    const bool awaitingFullScreenEntry =
+        m_IsFullScreen && m_WaylandStreamWindow == nullptr && setSdlWindowFullscreen(true);
 
     // 串流窗口就位之后才隐藏界面窗口。
     //
@@ -5232,6 +5249,11 @@ void Session::exec()
             std::make_unique<MacQtEventPumpInputGuard>(m_Window);
 #endif
     m_MenuButton = new OverlayMenuButton(m_WaylandStreamWindow, overlayWindowMode);
+#ifdef Q_OS_DARWIN
+    if (m_MacNotchSpace) {
+        m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast);
+    }
+#endif
 #if defined(Q_OS_WIN32) || defined(Q_OS_DARWIN) || \
         defined(HAVE_LINUX_DISPLAY_EVENT_MONITOR)
     m_MenuButton->setEventWakeCallback([]() {
@@ -6179,6 +6201,9 @@ DispatchDeferredCleanup:
 
     // This must be called after the decoder is deleted, because
     // the renderer may want to interact with the window
+#ifdef Q_OS_DARWIN
+    m_MacNotchSpace.reset();
+#endif
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
     WaylandQtSdlBridge::exposeGuiBeforeSdlTeardown(m_QtWindow, m_WaylandStreamWindow,
                                                    keepGuiMinimized);

@@ -398,10 +398,14 @@ HEADERS += \
 macx {
     HEADERS += \
         gui/macwindowchrome.h \
+        streaming/macnotchspace.h \
+        streaming/macstreamoverlays.h \
         streaming/video/macqteventpumpinputguard.h \
         streaming/video/overlayeventmonitor_mac.h
     SOURCES += \
         gui/macwindowchrome.mm \
+        streaming/macnotchspace.mm \
+        streaming/macstreamoverlays.mm \
         streaming/video/macqteventpumpinputguard.mm \
         streaming/video/overlayeventmonitor_mac.mm
 }
