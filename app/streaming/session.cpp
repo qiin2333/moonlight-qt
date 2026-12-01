@@ -1676,9 +1676,9 @@ bool Session::initialize(QQuickWindow* qtWindow)
             if (desktopMode.h != safeArea.h || desktopMode.w != safeArea.w) {
                 // Check if we're trying to stream at the full native resolution (including notch)
                 if (m_Preferences->width == desktopMode.w && m_Preferences->height == desktopMode.h) {
-                    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                                "Overriding default fullscreen mode for native fullscreen resolution");
-                    shouldUseFullScreenSpaces = false;
+                    SDL_LogInfo(
+                        SDL_LOG_CATEGORY_APPLICATION,
+                        "Using native fullscreen resolution in the current fullscreen mode");
                     break;
                 }
                 else if (m_Preferences->width == safeArea.w && m_Preferences->height == safeArea.h) {
@@ -2715,7 +2715,10 @@ void Session::toggleFullscreen()
         }
         processQtOverlayEvents();
     } else {
-        SDL_SetWindowFullscreen(m_Window, fullScreen ? m_FullScreenFlag : 0);
+        if (SDL_SetWindowFullscreen(m_Window, fullScreen ? m_FullScreenFlag : 0) == 0 &&
+            fullScreen) {
+            SDL_RaiseWindow(m_Window);
+        }
     }
 
 #ifdef Q_OS_DARWIN
@@ -5056,6 +5059,7 @@ void Session::exec()
     if (m_IsFullScreen && m_WaylandStreamWindow == nullptr) {
         if (SDL_SetWindowFullscreen(m_Window, m_FullScreenFlag) == 0) {
             awaitingFullScreenEntry = true;
+            SDL_RaiseWindow(m_Window);
         }
         else {
             SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
