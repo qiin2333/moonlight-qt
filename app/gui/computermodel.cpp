@@ -8,7 +8,6 @@
 #include <QWriteLocker>
 #include <utility>
 
-
 ComputerModel::ComputerModel(QObject* object)
     : QAbstractListModel(object) {}
 

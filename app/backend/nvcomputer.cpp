@@ -29,7 +29,8 @@ NvComputer::NvComputer(QSettings& settings)
     this->name = settings.value(SER_NAME).toString();
     this->uuid = settings.value(SER_UUID).toString();
     this->hasCustomName = settings.value(SER_CUSTOMNAME).toBool();
-    this->physicalDisplayMode = hostPhysicalDisplayModeFromInt(settings.value(SER_PHYSICALDISPLAYMODE).toInt());
+    this->physicalDisplayMode =
+        hostPhysicalDisplayModeFromInt(settings.value(SER_PHYSICALDISPLAYMODE).toInt());
     this->macAddress = settings.value(SER_MAC).toByteArray();
     this->localAddress = NvAddress(settings.value(SER_LOCALADDR).toString(),
                                    settings.value(SER_LOCALPORT, QVariant(DEFAULT_HTTP_PORT)).toUInt());
@@ -110,16 +111,11 @@ void NvComputer::serialize(QSettings& settings, bool serializeApps) const
 
 bool NvComputer::isEqualSerialized(const NvComputer &that) const
 {
-    return this->name == that.name &&
-           this->hasCustomName == that.hasCustomName &&
-           this->physicalDisplayMode == that.physicalDisplayMode &&
-           this->uuid == that.uuid &&
-           this->macAddress == that.macAddress &&
-           this->localAddress == that.localAddress &&
-           this->remoteAddress == that.remoteAddress &&
-           this->ipv6Address == that.ipv6Address &&
-           this->manualAddress == that.manualAddress &&
-           this->serverCert == that.serverCert &&
+    return this->name == that.name && this->hasCustomName == that.hasCustomName &&
+           this->physicalDisplayMode == that.physicalDisplayMode && this->uuid == that.uuid &&
+           this->macAddress == that.macAddress && this->localAddress == that.localAddress &&
+           this->remoteAddress == that.remoteAddress && this->ipv6Address == that.ipv6Address &&
+           this->manualAddress == that.manualAddress && this->serverCert == that.serverCert &&
            this->isNvidiaServerSoftware == that.isNvidiaServerSoftware &&
            this->appList == that.appList;
 }

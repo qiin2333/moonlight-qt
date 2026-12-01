@@ -1,7 +1,8 @@
 #pragma once
 
 // Stored in each host's QSettings entry. Keep the numeric values stable.
-enum class HostPhysicalDisplayMode {
+enum class HostPhysicalDisplayMode
+{
     FollowHost = 0,
     ScreenOff = 1,
     PrivacyImage = 2,

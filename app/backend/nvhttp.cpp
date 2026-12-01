@@ -144,12 +144,14 @@ NvHTTP::getCurrentGame(QString serverInfo)
 
 bool NvHTTP::supportsPhysicalDisplayMode(const QString& serverInfo)
 {
-    return getXmlString(serverInfo, QStringLiteral("FoundationPhysicalScreenModes")) == QStringLiteral("1");
+    return getXmlString(serverInfo, QStringLiteral("FoundationPhysicalScreenModes")) ==
+           QStringLiteral("1");
 }
 
 QString NvHTTP::getPairedServerInfo(NvLogLevel logLevel, int timeoutMs)
 {
-    const QString serverInfo = openConnectionToString(m_BaseUrlHttps, "serverinfo", nullptr, timeoutMs, logLevel);
+    const QString serverInfo =
+        openConnectionToString(m_BaseUrlHttps, "serverinfo", nullptr, timeoutMs, logLevel);
     verifyResponseStatus(serverInfo);
     return serverInfo;
 }
@@ -166,7 +168,8 @@ NvHTTP::getServerInfo(NvLogLevel logLevel, bool fastFail)
         {
             // Always try HTTPS first, since it properly reports
             // pairing status (and a few other attributes).
-            serverInfo = getPairedServerInfo(logLevel, fastFail ? FAST_FAIL_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
+            serverInfo =
+                getPairedServerInfo(logLevel, fastFail ? FAST_FAIL_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
         }
         catch (const GfeHttpResponseException& e)
         {
@@ -215,21 +218,12 @@ NvHTTP::getServerInfo(NvLogLevel logLevel, bool fastFail)
     return serverInfo;
 }
 
-void
-NvHTTP::startApp(QString verb,
-                 bool isGfe,
-                 int appId,
-                 PSTREAM_CONFIGURATION streamConfig,
-                 bool sops,
-                 bool localAudio,
-                 int gamepadMask,
-                 bool persistGameControllersOnDisconnect,
-                 QString& rtspSessionUrl,
-                 int screenCombinationMode,
-                 const std::optional<bool>& useVdd,
-                 const QString& displayName,
-                 RemoteStreamConfig &remoteStreamConfig,
-                 HostPhysicalDisplayMode physicalDisplayMode)
+void NvHTTP::startApp(QString verb, bool isGfe, int appId, PSTREAM_CONFIGURATION streamConfig,
+                      bool sops, bool localAudio, int gamepadMask,
+                      bool persistGameControllersOnDisconnect, QString& rtspSessionUrl,
+                      int screenCombinationMode, const std::optional<bool>& useVdd,
+                      const QString& displayName, RemoteStreamConfig& remoteStreamConfig,
+                      HostPhysicalDisplayMode physicalDisplayMode)
 {
     int riKeyId;
 
@@ -288,20 +282,23 @@ NvHTTP::startApp(QString verb,
 
     if (physicalDisplayMode == HostPhysicalDisplayMode::FollowHost) {
         if (screenCombinationMode != -1) {
-            query += "&customScreenMode="+QString::number(screenCombinationMode);
+            query += "&customScreenMode=" + QString::number(screenCombinationMode);
         }
         if (useVdd.has_value()) {
-            query += "&useVdd="+QString::number(*useVdd ? 1 : 0);
+            query += "&useVdd=" + QString::number(*useVdd ? 1 : 0);
         }
         if (!displayName.isEmpty()) {
-            query += "&display_name="+QString::fromLatin1(QUrl::toPercentEncoding(displayName));
+            query += "&display_name=" + QString::fromLatin1(QUrl::toPercentEncoding(displayName));
         }
     } else {
         // An older host silently ignores unknown launch parameters. Recheck the paired
         // host before starting or resuming a stream that depends on this extension.
         if (!supportsPhysicalDisplayMode(getPairedServerInfo(NVLL_ERROR, REQUEST_TIMEOUT_MS))) {
-            throw QtNetworkReplyException(QNetworkReply::ProtocolInvalidOperationError,
-                tr("This host does not support the selected physical display mode. To stream using the host settings, open Host physical display on the host card and select Use host setting."));
+            throw QtNetworkReplyException(
+                QNetworkReply::ProtocolInvalidOperationError,
+                tr("This host does not support the selected physical display mode. To stream using "
+                   "the host settings, open Host physical display on the host card and select Use "
+                   "host setting."));
         }
         query += physicalDisplayMode == HostPhysicalDisplayMode::ScreenOff
                      ? QStringLiteral("&physicalScreenMode=off")
