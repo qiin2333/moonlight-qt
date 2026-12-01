@@ -9,8 +9,8 @@ on:
   workflow_dispatch:
     inputs:
       ci_version:
+        description: Version override (leave blank to derive from Git tags)
         required: false
-        default: manual
         type: string
       native_arm:
         description: Run the ARM64 tests on a native macOS 26 runner
