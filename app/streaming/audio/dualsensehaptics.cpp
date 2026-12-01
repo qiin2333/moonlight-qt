@@ -1476,8 +1476,15 @@ struct DualSenseHapticsRenderer::Impl
                 process(std::move(packet));
                 tailOpen = true;
                 tailDeadline = std::chrono::steady_clock::now() + TailFlushDelay;
-            } else if (flushPrebuffer && !prebuffer.empty() && !startPrebufferedStream()) {
-                failEndpoint();
+            } else if (flushPrebuffer && !prebuffer.empty()) {
+                // The tail may have expired during a control retry while this PCM
+                // was still buffered; the writes below need their own idle flush.
+                if (startPrebufferedStream()) {
+                    tailOpen = true;
+                    tailDeadline = std::chrono::steady_clock::now() + TailFlushDelay;
+                } else {
+                    failEndpoint();
+                }
             } else if (flushTail) {
                 tailOpen = false;
                 finishStream();
