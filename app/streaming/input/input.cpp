@@ -1,6 +1,7 @@
 #include <Limelight.h>
 #include "SDL_compat.h"
 #include "streaming/session.h"
+#include "streaming/streamutils.h"
 #include "settings/mappingmanager.h"
 #include "path.h"
 #include "utils.h"
@@ -103,6 +104,7 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
       m_LastAbsoluteMouseMode(prefs.mouseMode == StreamingPreferences::MM_ABSOLUTE_VIDEO
                                   ? StreamingPreferences::MM_ABSOLUTE_VIDEO
                                   : StreamingPreferences::MM_ABSOLUTE_LOCAL),
+      m_IgnoreAspectRatio(prefs.ignoreAspectRatio),
       m_LocalCursorMode(prefs.mouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL
                             ? LI_CURSOR_MODE_LOCAL
                             : LI_CURSOR_MODE_VIDEO),
@@ -443,6 +445,13 @@ void SdlInputHandler::getWindowCoordinateSize(int* width, int* height) const
     }
 #endif
     SDL_GetWindowSize(m_Window, width, height);
+}
+
+void SdlInputHandler::scaleDestinationToVideoRegion(SDL_Rect* src, SDL_Rect* dst) const
+{
+    if (!m_IgnoreAspectRatio) {
+        StreamUtils::scaleSourceToDestinationSurface(src, dst);
+    }
 }
 
 int SdlInputHandler::getLocalCursorMode() const

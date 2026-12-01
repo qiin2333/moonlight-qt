@@ -314,6 +314,7 @@ private:
         return StreamingPreferences::isAbsoluteMouseMode(m_MouseMode);
     }
     void getWindowCoordinateSize(int* width, int* height) const;
+    void scaleDestinationToVideoRegion(SDL_Rect* src, SDL_Rect* dst) const;
 
     qreal getRemoteCursorScale() const;
 
@@ -471,6 +472,7 @@ private:
     StreamingPreferences::CaptureSysKeysMode m_CaptureSystemKeysMode;
     StreamingPreferences::MouseMode m_MouseMode;
     StreamingPreferences::MouseMode m_LastAbsoluteMouseMode;
+    bool m_IgnoreAspectRatio;
     bool m_HostCursorHintShown = false;
     bool m_CursorFallbackHintShown = false;
     bool m_OverlayShortcutHintShown = false;
