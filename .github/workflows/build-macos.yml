@@ -25,7 +25,6 @@ permissions:
 
 env:
   CI_VERSION: ${{ inputs.ci_version }}
-  BUILD_NUMBER: ${{ github.run_number }}
 
 jobs:
   native:
@@ -39,8 +38,6 @@ jobs:
           - arch: x86_64
             runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
-    permissions:
-      contents: read
     env:
       MOONLIGHT_ARCH: ${{ matrix.arch }}
       CCACHE_MAXSIZE: 300M
@@ -159,8 +156,6 @@ jobs:
     name: Universal DMG
     needs: native
     runs-on: macos-15-intel
-    permissions:
-      contents: read
     env:
       CREATE_DMG_VERSION: 8.1.0
     steps:
@@ -182,7 +177,6 @@ jobs:
           slice="$RUNNER_TEMP/macos-apps/macos-app-$arch"
           zstd -dc "$slice/Moonlight.app.tar.zst" | tar -xf - -C "$slice"
         done
-        mkdir -p build/build-Release/app
         python3 scripts/macos-universal.py merge \
           --arm64 "$RUNNER_TEMP/macos-apps/macos-app-arm64/Moonlight.app" \
           --x86_64 "$RUNNER_TEMP/macos-apps/macos-app-x86_64/Moonlight.app" \
@@ -235,7 +229,7 @@ jobs:
     - name: Upload DMG artifact
       uses: actions/upload-artifact@v4
       with:
-        name: Moonlight-VPlus-r${{ env.BUILD_NUMBER }}-universal.dmg
+        name: Moonlight-VPlus-r${{ github.run_number }}-universal.dmg
         path: build/installer-Release/Moonlight-VPlus-*-universal.dmg
         compression-level: 0
         overwrite: true

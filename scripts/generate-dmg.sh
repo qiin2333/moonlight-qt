@@ -27,12 +27,7 @@ INSTALLER_FOLDER=$BUILD_ROOT/installer-$BUILD_CONFIG
 
 VERSION=$(python3 "$SOURCE_ROOT/scripts/derive-version.py" --source-root "$SOURCE_ROOT" --field artifact) || fail "Cannot determine artifact version"
 
-if [ "$SIGNING_PROVIDER_SHORTNAME" == "" ]; then
-  SIGNING_PROVIDER_SHORTNAME=$SIGNING_IDENTITY
-fi
-if [ "$SIGNING_IDENTITY" == "" ]; then
-  SIGNING_IDENTITY=$SIGNING_PROVIDER_SHORTNAME
-fi
+SIGNING_IDENTITY=${SIGNING_IDENTITY:-${SIGNING_PROVIDER_SHORTNAME:-}}
 
 [ "$SIGNING_IDENTITY" == "" ] || git diff-index --quiet HEAD -- || fail "Signed release builds must not have unstaged changes!"
 
@@ -135,10 +130,10 @@ rm -rf "$USB_HELPER_BUILD"
 
 if [ "$MODE" != "--prepare-app" ] || [ "${MOONLIGHT_BUILD_DSYM:-0}" = 1 ]; then
   echo Saving dSYM file
-  dsymutil "$APP_BUNDLE/Contents/MacOS/Moonlight" -o "$BUILD_FOLDER/Moonlight-$VERSION.dsym" || fail "dSYM creation failed!"
+  DSYM_PATH=$INSTALLER_FOLDER/Moonlight-$VERSION.dsym
   mkdir -p "$INSTALLER_FOLDER" || fail "Cannot create installer directory"
-  rm -rf "$INSTALLER_FOLDER/Moonlight-$VERSION.dsym"
-  cp -R "$BUILD_FOLDER/Moonlight-$VERSION.dsym" "$INSTALLER_FOLDER" || fail "dSYM copy failed!"
+  rm -rf "$DSYM_PATH"
+  dsymutil "$APP_BUNDLE/Contents/MacOS/Moonlight" -o "$DSYM_PATH" || fail "dSYM creation failed!"
 fi
 
 echo Creating app bundle
