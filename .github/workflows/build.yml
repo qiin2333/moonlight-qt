@@ -972,3 +972,25 @@ jobs:
           **/*.AppImage.zsync
       env:
         GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+
+    - name: Retire superseded macOS installers after an explicit tag rebuild
+      if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+      env:
+        GH_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+        RELEASE_TAG: ${{ github.ref_name }}
+      shell: bash
+      run: |
+        shopt -s nullglob
+        dmg=(Moonlight*/*.dmg)
+        [[ ${#dmg[@]} -eq 1 && ${dmg[0]} == *-universal.dmg ]]
+        name=${dmg[0]##*/}
+        digest=$(sha256sum "${dmg[0]}")
+        assets=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets)
+        jq -e --arg name "$name" --arg digest "sha256:${digest%% *}" \
+          'any(.assets[]; .name == $name and .state == "uploaded" and .digest == $digest)' <<< "$assets" >/dev/null
+        stem=${name%-universal.dmg}
+        for old in "$stem-arm64.dmg" "$stem-x86_64.dmg" "$stem.dmg"; do
+          if jq -e --arg name "$old" 'any(.assets[]; .name == $name)' <<< "$assets" >/dev/null; then
+            gh release delete-asset "$RELEASE_TAG" "$old" --repo "$GITHUB_REPOSITORY" --yes
+          fi
+        done

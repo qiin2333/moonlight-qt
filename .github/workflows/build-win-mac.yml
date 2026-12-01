@@ -26,17 +26,35 @@ on:
         default: false
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: resolve
+        env:
+          CI_VERSION: ${{ inputs.ci_version }}
+        run: |
+          version=$(python3 scripts/derive-version.py --field display)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
   build-macos:
+    needs: version
     uses: ./.github/workflows/build-macos.yml
     with:
-      ci_version: ${{ inputs.ci_version }}
+      ci_version: ${{ needs.version.outputs.version }}
       qt_version: '6.11.2'
       arm_runner: ${{ inputs.native_arm && 'macos-26' || 'macos-15-intel' }}
       upload_symbols: true
 
   build:
+    needs: version
     env:
-      CI_VERSION: ${{ inputs.ci_version }}
+      CI_VERSION: ${{ needs.version.outputs.version }}
       QT_VERSION: '6.12.0'
     runs-on: windows-2022
 

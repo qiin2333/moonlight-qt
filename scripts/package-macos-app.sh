@@ -147,22 +147,24 @@ for library in libraries:
 PY
 
 echo Creating DMG
+IMAGE_DIR=$DMG_STAGE
 if [ "$SIGNING_IDENTITY" != "" ]; then
   create-dmg "$APP_BUNDLE" "$DMG_STAGE" --identity="$SIGNING_IDENTITY" --no-version-in-filename || fail "create-dmg failed!"
 else
   if ! create-dmg "$APP_BUNDLE" "$DMG_STAGE" --no-version-in-filename --no-code-sign; then
     echo "create-dmg failed; falling back to hdiutil"
-    rm -f "$DMG_STAGE/Moonlight.dmg"
-    hdiutil create -volname "Moonlight V+" -srcfolder "$APP_BUNDLE" -ov -format UDZO "$DMG_STAGE/Moonlight.dmg" || fail "fallback hdiutil DMG creation failed!"
+    IMAGE_DIR=$DMG_STAGE/fallback
+    mkdir "$IMAGE_DIR"
+    hdiutil create -volname "Moonlight V+" -srcfolder "$APP_BUNDLE" -ov -format UDZO "$IMAGE_DIR/Moonlight.dmg" || fail "fallback hdiutil DMG creation failed!"
   fi
 fi
 
 # create-dmg names the image after CFBundleDisplayName, while the hdiutil
 # fallback uses Moonlight.dmg. The staging directory was empty before packaging, so
 # require exactly one generated image and use its real path from here on.
-DMG_CANDIDATES=("$DMG_STAGE"/*.dmg)
+DMG_CANDIDATES=("$IMAGE_DIR"/*.dmg)
 if [ "${#DMG_CANDIDATES[@]}" -ne 1 ] || [ ! -f "${DMG_CANDIDATES[0]}" ]; then
-  fail "Expected exactly one generated DMG in $DMG_STAGE"
+  fail "Expected exactly one generated DMG in $IMAGE_DIR"
 fi
 GENERATED_DMG="${DMG_CANDIDATES[0]}"
 

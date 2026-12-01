@@ -134,7 +134,7 @@ jobs:
         name: macos-app-${{ matrix.arch }}
         path: ${{ runner.temp }}/Moonlight.app.tar.zst
         compression-level: 0
-        retention-days: 7
+        retention-days: 30
         if-no-files-found: error
         overwrite: true
 
