@@ -407,131 +407,13 @@ jobs:
         if-no-files-found: error
         path: build/installer-Release/MoonlightSetup-*.exe
 
-  # Intel PRs can restore caches from the default branch. The release build
-  # runs on ARM, so populate the Intel dependencies separately on pushes.
-  warm-macos-intel-deps:
-    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
-    runs-on: macos-15-intel
-    permissions:
-      contents: read
-    steps:
-    - uses: actions/checkout@v4
-      with:
-        persist-credentials: false
-    - uses: ./.github/actions/prepare-macos-dependencies
-
   build-macos:
-    # GitHub 的 macOS ARM runner 在 PR 高峰期可能长时间无容量。
-    # PR 只需要完成构建验证，发布和 master 构建仍使用 ARM64 runner。
-    runs-on: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-15' }}
-
+    needs: version-tests
     permissions:
       contents: read
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        persist-credentials: false
-
-    - name: Checkout macOS submodules
-      run: |
-        # Keep the main repository's tags for versioning. Only pinned
-        # submodule snapshots are needed, and AMF is Windows-only.
-        git submodule update --init --recursive --depth 1 --jobs 6 -- . ':(exclude)third-party/AMF'
-
-    - name: Get version
-      run: |
-        VERSION=$(python3 scripts/derive-version.py --field artifact)
-        echo "VERSION=$VERSION" >> $GITHUB_ENV
-        echo "CI_VERSION=$VERSION" >> $GITHUB_ENV
-
-    - name: Install macOS build tools
-      env:
-        HOMEBREW_NO_AUTO_UPDATE: 1
-      run: |
-        command -v ccache >/dev/null || brew install ccache
-        npm install --prefix "$RUNNER_TEMP/dmg-tools" --no-audit --no-fund create-dmg@8.1.0
-        echo "$RUNNER_TEMP/dmg-tools/node_modules/.bin" >> "$GITHUB_PATH"
-
-    - name: Install Qt
-      uses: jurplel/install-qt-action@v4
-      with:
-        version: '6.11.1'
-        modules: 'qtmultimedia qtimageformats'
-        cache: true
-        aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@073e34d7c2ab4ae6961ed7cca690b3abd5ba5a7e'
-
-    - name: Prepare macOS dependencies
-      id: deps
-      uses: ./.github/actions/prepare-macos-dependencies
-
-    - name: Restore macOS compiler cache
-      uses: actions/cache@v4
-      with:
-        path: ${{ runner.temp }}/moonlight-ccache
-        key: macos-ccache-${{ runner.arch }}-${{ steps.deps.outputs.toolchain-id }}-${{ github.sha }}
-        restore-keys: |
-          macos-ccache-${{ runner.arch }}-${{ steps.deps.outputs.toolchain-id }}-
-
-    - name: Test macOS overlay event wakeups
-      run: |
-        pushd tests/overlay_button_native_wake
-        qmake overlay_button_native_wake.pro
-        make -j"$(sysctl -n hw.ncpu)"
-        DYLD_LIBRARY_PATH="$PWD/../../libs/mac/lib" ./overlay_button_native_wake
-        popd
-
-    - name: Build and generate DMG
-      env:
-        MOONLIGHT_SKIP_DEPS: '1'
-        MOONLIGHT_USE_CCACHE: '1'
-        CCACHE_DIR: ${{ runner.temp }}/moonlight-ccache
-        CCACHE_MAXSIZE: 300M
-        CCACHE_COMPILERCHECK: content
-      run: |
-        ccache --zero-stats
-        scripts/generate-dmg.sh Release
-        ccache --show-stats
-
-    - name: Verify DMG app bundle signature
-      run: |
-        # qiin2333/moonlight-qt#285: 防止再次发布签名 Identifier 与 Bundle ID
-        # 不一致、或整包校验不通过的产物。generate-dmg.sh 里已有同样校验,
-        # 这里针对最终 DMG 里的 app 再验一遍。
-        DMG=$(ls build/installer-Release/*.dmg | head -1)
-        test -n "$DMG" || { echo "no DMG found" >&2; exit 1; }
-        MNT=$(mktemp -d /tmp/dmgverify.XXXXXX)
-        hdiutil attach "$DMG" -readonly -nobrowse -mountpoint "$MNT"
-        APP="$MNT/Moonlight.app"
-        codesign --verify --deep --strict "$APP"
-        BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")
-        SIGNED_ID=$(codesign -dv "$APP" 2>&1 | sed -n 's/^Identifier=\(.*\)$/\1/p')
-        echo "CFBundleIdentifier=$BUNDLE_ID"
-        echo "Signature identifier=$SIGNED_ID"
-        test "$BUNDLE_ID" = "$SIGNED_ID"
-        hdiutil detach "$MNT"
-
-    - name: Smoke test USB forwarding helper
-      run: |
-        HELPER="build/build-Release/app/Moonlight.app/Contents/MacOS/moonlight-usbd"
-        test -x "$HELPER"
-        # helper 必须静态链 libusb/usbipdcpp：一旦解析到 Homebrew 的
-        # libusb dylib，CI 上能跑、用户机器上必挂。
-        if otool -L "$HELPER" | grep -q "libusb"; then
-          otool -L "$HELPER"
-          echo "helper dynamically links libusb!" >&2
-          exit 1
-        fi
-        "$HELPER" --version
-        "$HELPER" list --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d, list)'
-
-    - name: Upload DMG artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: Moonlight-VPlus-r${{ env.BUILD_NUMBER }}.dmg
-        path: build/installer-Release/Moonlight-VPlus-*.dmg
-        if-no-files-found: error
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      ci_version: ${{ needs.version-tests.outputs.artifact-version }}
 
   build-linux:
     # x86_64 用标准 runner，aarch64 用 GitHub 的免费 ARM runner（公共仓库可用）。

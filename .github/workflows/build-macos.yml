@@ -1,0 +1,215 @@
+name: Build universal macOS DMG
+
+on:
+  workflow_call:
+    inputs:
+      ci_version:
+        type: string
+        required: true
+      qt_version:
+        type: string
+        default: '6.11.1'
+      arm_runner:
+        type: string
+        default: macos-15
+      upload_symbols:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CI_VERSION: ${{ inputs.ci_version }}
+  BUILD_NUMBER: ${{ github.run_number }}
+
+jobs:
+  native:
+    name: Native app (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: ${{ inputs.arm_runner }}
+          - arch: x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    env:
+      CCACHE_MAXSIZE: 300M
+      CCACHE_COMPILERCHECK: content
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - name: Checkout macOS submodules
+      run: |
+        # The caller supplies the version. AMF is Windows-only.
+        git submodule update --init --recursive --depth 1 --jobs 6 -- . ':(exclude)third-party/AMF'
+
+    - name: Set up ccache
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: 1
+      run: |
+        command -v ccache >/dev/null || brew install ccache
+        echo "CCACHE_DIR=$RUNNER_TEMP/moonlight-ccache" >> "$GITHUB_ENV"
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: ${{ inputs.qt_version }}
+        modules: 'qtmultimedia qtimageformats'
+        cache: true
+        aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@073e34d7c2ab4ae6961ed7cca690b3abd5ba5a7e'
+
+    - name: Prepare macOS dependencies
+      id: deps
+      uses: ./.github/actions/prepare-macos-dependencies
+
+    - name: Restore macOS compiler cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/moonlight-ccache
+        key: macos-ccache-${{ runner.arch }}-${{ steps.deps.outputs.toolchain-id }}-${{ github.sha }}
+        restore-keys: |
+          macos-ccache-${{ runner.arch }}-${{ steps.deps.outputs.toolchain-id }}-
+
+    - name: Test macOS overlay event wakeups
+      run: |
+        pushd tests/overlay_button_native_wake
+        ccache --zero-stats
+        qmake overlay_button_native_wake.pro -after 'QMAKE_CC~=s/^/ccache /' 'QMAKE_CXX~=s/^/ccache /'
+        make -j"$(sysctl -n hw.ncpu)"
+        DYLD_LIBRARY_PATH="$PWD/../../libs/mac/lib" ./overlay_button_native_wake
+        popd
+
+    - name: Build native macOS app
+      env:
+        MOONLIGHT_BUILD_DSYM: ${{ inputs.upload_symbols && '1' || '0' }}
+        MOONLIGHT_SKIP_DEPS: '1'
+        MOONLIGHT_USE_CCACHE: '1'
+      run: |
+        test "$(uname -m)" = "${{ matrix.arch }}"
+        scripts/generate-dmg.sh Release --prepare-app
+        ccache --show-stats
+
+    - name: Smoke test USB forwarding helper
+      run: |
+        HELPER="build/build-Release/app/Moonlight.app/Contents/MacOS/moonlight-usbd"
+        test -x "$HELPER"
+        # helper 必须静态链 libusb/usbipdcpp：一旦解析到 Homebrew 的
+        # libusb dylib，CI 上能跑、用户机器上必挂。
+        if otool -L "$HELPER" | grep -q "libusb"; then
+          otool -L "$HELPER"
+          echo "helper dynamically links libusb!" >&2
+          exit 1
+        fi
+        # macdeployqt can invalidate the linker signature before the universal app is signed.
+        codesign --verify "$HELPER" 2>/dev/null || codesign --force --sign - "$HELPER"
+        "$HELPER" --version
+        "$HELPER" list --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d, list)'
+
+    - name: Archive native app
+      run: tar -cf "$RUNNER_TEMP/Moonlight.app.tar" -C build/build-Release/app Moonlight.app
+
+    - name: Upload native app for universal packaging
+      uses: actions/upload-artifact@v4
+      with:
+        name: macos-app-${{ matrix.arch }}
+        path: ${{ runner.temp }}/Moonlight.app.tar
+        compression-level: 1
+        retention-days: 7
+        if-no-files-found: error
+        overwrite: true
+
+    - name: Upload native debug symbols
+      if: inputs.upload_symbols
+      uses: actions/upload-artifact@v4
+      with:
+        name: zDevDbgSyms-macOS-${{ matrix.arch }}-${{ inputs.ci_version }}
+        path: build/installer-Release/*.dsym
+        if-no-files-found: error
+        overwrite: true
+
+  package:
+    name: Universal DMG
+    needs: native
+    runs-on: macos-15-intel
+    permissions:
+      contents: read
+    env:
+      CREATE_DMG_VERSION: 8.1.0
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - name: Download native apps
+      uses: actions/download-artifact@v4
+      with:
+        pattern: macos-app-*
+        path: ${{ runner.temp }}/macos-apps
+
+    - name: Merge native apps
+      run: |
+        for arch in arm64 x86_64; do
+          slice="$RUNNER_TEMP/macos-apps/macos-app-$arch"
+          tar -xf "$slice/Moonlight.app.tar" -C "$slice"
+        done
+        mkdir -p build/build-Release/app
+        python3 scripts/macos-universal.py merge \
+          --arm64 "$RUNNER_TEMP/macos-apps/macos-app-arm64/Moonlight.app" \
+          --x86_64 "$RUNNER_TEMP/macos-apps/macos-app-x86_64/Moonlight.app" \
+          --output build/build-Release/app/Moonlight.app
+
+    - name: Identify Node version
+      id: node
+      run: echo "major=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_OUTPUT"
+
+    - name: Cache DMG tools
+      id: dmg-tools
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/dmg-tools
+        key: macos-15-${{ runner.arch }}-node${{ steps.node.outputs.major }}-create-dmg-${{ env.CREATE_DMG_VERSION }}
+
+    - name: Install DMG tools
+      if: steps.dmg-tools.outputs.cache-hit != 'true'
+      run: npm install --prefix "$RUNNER_TEMP/dmg-tools" --no-audit --no-fund "create-dmg@$CREATE_DMG_VERSION"
+
+    - name: Sign and package universal DMG
+      run: |
+        export PATH="$RUNNER_TEMP/dmg-tools/node_modules/.bin:$PATH"
+        scripts/generate-dmg.sh Release --package-universal
+
+    - name: Verify DMG app bundle signature
+      run: |
+        # qiin2333/moonlight-qt#285: 防止再次发布签名 Identifier 与 Bundle ID
+        # 不一致、或整包校验不通过的产物。generate-dmg.sh 里已有同样校验,
+        # 这里针对最终 DMG 里的 app 再验一遍。
+        dmg=(build/installer-Release/*-universal.dmg)
+        [[ ${#dmg[@]} -eq 1 && -f "${dmg[0]}" ]]
+        MNT=$(mktemp -d "$RUNNER_TEMP/dmgverify.XXXXXX")
+        hdiutil attach "${dmg[0]}" -readonly -nobrowse -mountpoint "$MNT"
+        trap 'hdiutil detach "$MNT"' EXIT
+        APP="$MNT/Moonlight.app"
+        python3 scripts/macos-universal.py verify "$APP"
+        codesign --verify --deep --strict "$APP"
+        BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")
+        SIGNED_ID=$(codesign -dv "$APP" 2>&1 | sed -n 's/^Identifier=\(.*\)$/\1/p')
+        echo "CFBundleIdentifier=$BUNDLE_ID"
+        echo "Signature identifier=$SIGNED_ID"
+        test "$BUNDLE_ID" = "$SIGNED_ID"
+
+    - name: Upload DMG artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Moonlight-VPlus-r${{ env.BUILD_NUMBER }}-universal.dmg
+        path: build/installer-Release/Moonlight-VPlus-*-universal.dmg
+        compression-level: 0
+        overwrite: true
+        if-no-files-found: error
