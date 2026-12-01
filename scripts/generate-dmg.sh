@@ -18,6 +18,11 @@ INSTALLER_FOLDER=$BUILD_ROOT/installer-$BUILD_CONFIG
 
 VERSION=$(python3 "$SOURCE_ROOT/scripts/derive-version.py" --source-root "$SOURCE_ROOT" --field artifact)
 
+# Keep every bundled helper compatible with the minimum macOS version declared by the app.
+MOONLIGHT_MACOS_MIN_VERSION=$(
+  plutil -extract LSMinimumSystemVersion raw "$SOURCE_ROOT/app/Info.plist"
+) || fail "Cannot read LSMinimumSystemVersion"
+
 # Determine target architecture before preparing dependencies so the PyroWave
 # runtime is built for the same slice as the application.
 if [ -z "$MOONLIGHT_ARCH" ]; then
@@ -89,6 +94,7 @@ rm -rf "$USB_HELPER_BUILD"
   unset CFLAGS CXXFLAGS LDFLAGS
   cmake -S "$SOURCE_ROOT/usb-helper" -B "$USB_HELPER_BUILD" \
     -DCMAKE_BUILD_TYPE=$BUILD_CONFIG \
+    -DCMAKE_OSX_DEPLOYMENT_TARGET="$MOONLIGHT_MACOS_MIN_VERSION" \
     -DCMAKE_OSX_ARCHITECTURES=$MOONLIGHT_ARCH || exit 1
   cmake --build "$USB_HELPER_BUILD" -j$(sysctl -n hw.logicalcpu) || exit 1
 ) || fail "USB helper build failed!"
