@@ -6,6 +6,10 @@ on:
       ci_version:
         type: string
         required: true
+      fetch_depth:
+        description: Set to zero for callers that allow deriving the build version from Git tags
+        type: number
+        default: 1
       qt_version:
         type: string
         default: '6.11.1'
@@ -46,10 +50,11 @@ jobs:
       uses: actions/checkout@v4
       with:
         persist-credentials: false
+        fetch-depth: ${{ inputs.fetch_depth }}
 
     - name: Checkout macOS submodules
       run: |
-        # The caller supplies the version. AMF is Windows-only.
+        # AMF is Windows-only.
         git submodule update --init --recursive --depth 1 --jobs 6 -- . ':(exclude)third-party/AMF'
 
     - name: Set up ccache
@@ -96,12 +101,15 @@ jobs:
         popd
 
     - name: Build macOS app
+      id: build
       env:
         MOONLIGHT_BUILD_DSYM: ${{ inputs.upload_symbols && '1' || '0' }}
         MOONLIGHT_SKIP_DEPS: '1'
         MOONLIGHT_USE_CCACHE: '1'
         MOONLIGHT_THINLTO_CACHE: ${{ runner.temp }}/moonlight-thinlto
       run: |
+        version=$(python3 scripts/derive-version.py --field artifact)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
         scripts/generate-dmg.sh Release --prepare-app
         lipo build/build-Release/app/Moonlight.app/Contents/MacOS/Moonlight -verify_arch "$MOONLIGHT_ARCH"
         ccache --show-stats
@@ -142,7 +150,7 @@ jobs:
       if: inputs.upload_symbols
       uses: actions/upload-artifact@v4
       with:
-        name: zDevDbgSyms-macOS-${{ matrix.arch }}-${{ inputs.ci_version }}
+        name: zDevDbgSyms-macOS-${{ matrix.arch }}-${{ steps.build.outputs.version }}
         path: build/installer-Release/*.dsym
         if-no-files-found: error
         overwrite: true
@@ -159,6 +167,7 @@ jobs:
     - uses: actions/checkout@v4
       with:
         persist-credentials: false
+        fetch-depth: ${{ inputs.fetch_depth }}
 
     - name: Download app slices
       uses: actions/download-artifact@v4
@@ -217,6 +226,8 @@ jobs:
         echo "CFBundleIdentifier=$BUNDLE_ID"
         echo "Signature identifier=$SIGNED_ID"
         test "$BUNDLE_ID" = "$SIGNED_ID"
+        numeric=$(python3 scripts/derive-version.py --field numeric)
+        test "$(plutil -extract CFBundleVersion raw "$APP/Contents/Info.plist")" = "$numeric"
         version=$(python3 scripts/derive-version.py --field display)
         "$APP/Contents/MacOS/Moonlight" --version | grep -Fx "Moonlight $version"
         "$APP/Contents/MacOS/moonlight-usbd" --version

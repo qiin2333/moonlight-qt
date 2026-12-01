@@ -154,8 +154,9 @@ else
   if ! create-dmg "$APP_BUNDLE" "$DMG_STAGE" --no-version-in-filename --no-code-sign; then
     echo "create-dmg failed; falling back to hdiutil"
     IMAGE_DIR=$DMG_STAGE/fallback
-    mkdir "$IMAGE_DIR"
-    hdiutil create -volname "Moonlight V+" -srcfolder "$APP_BUNDLE" -ov -format UDZO "$IMAGE_DIR/Moonlight.dmg" || fail "fallback hdiutil DMG creation failed!"
+    mkdir -p "$IMAGE_DIR/source"
+    ditto "$APP_BUNDLE" "$IMAGE_DIR/source/Moonlight.app"
+    hdiutil create -volname "Moonlight V+" -srcfolder "$IMAGE_DIR/source" -ov -format UDZO "$IMAGE_DIR/Moonlight.dmg" || fail "fallback hdiutil DMG creation failed!"
   fi
 fi
 
