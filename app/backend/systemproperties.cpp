@@ -1,4 +1,5 @@
 #include "systemproperties.h"
+#include "buildversion.h"
 #include "utils.h"
 
 #include <QGuiApplication>

@@ -15,6 +15,10 @@ if [ "$(uname -s)" = "Darwin" ]; then
     # by the application, even when building on a newer CI runner.
     MOONLIGHT_MACOS_MIN_VERSION=$(plutil -extract LSMinimumSystemVersion raw "$SCRIPT_DIR/../app/Info.plist")
     CMAKE_PLATFORM_ARGS="-DCMAKE_OSX_DEPLOYMENT_TARGET=$MOONLIGHT_MACOS_MIN_VERSION -DCMAKE_OSX_ARCHITECTURES=$PYROWAVE_ARCH"
+    if [ "$PYROWAVE_ARCH" != "$(uname -m)" ]; then
+        # PyroWave and Granite use the target processor to select SSE flags.
+        CMAKE_PLATFORM_ARGS="$CMAKE_PLATFORM_ARGS -DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR=$PYROWAVE_ARCH"
+    fi
 fi
 
 if [ ! -f "$SOURCE_DIR/CMakeLists.txt" ]; then
