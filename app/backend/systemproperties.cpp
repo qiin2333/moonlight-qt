@@ -1,9 +1,21 @@
 #include "systemproperties.h"
+#include "buildversion.h"
 #include "utils.h"
 
 #include <QGuiApplication>
 #include <QLibraryInfo>
+#include <QSystemTrayIcon>
 
+#if defined(Q_OS_LINUX) && !defined(EMBEDDED_BUILD) && !defined(QT_NO_SYSTEMTRAYICON)
+#include <QScopedPointer>
+#include "statusnotifierhost.h"
+#include <private/qguiapplication_p.h>
+#include <qpa/qplatformnativeinterface.h>
+#include <qpa/qplatformsystemtrayicon.h>
+#include <qpa/qplatformtheme.h>
+#endif
+
+#include "gui/quitawareapplication.h"
 #include "streaming/session.h"
 #include "streaming/streamutils.h"
 #include "streaming/video/videoenhancement.h"
@@ -185,6 +197,53 @@ int SystemProperties::getRefreshRate(int displayIndex)
 {
     // Returns 0 if out of bounds
     return monitorRefreshRates.value(displayIndex);
+}
+
+bool SystemProperties::isApplicationQuitRequested() const
+{
+    return QuitAwareApplication::isQuitRequested();
+}
+
+QString SystemProperties::systemTrayBackend() const
+{
+#if !defined(EMBEDDED_BUILD) && !defined(QT_NO_SYSTEMTRAYICON)
+    if (!hasDesktopEnvironment) {
+        return QString();
+    }
+#ifdef Q_OS_LINUX
+    if (QGuiApplication::platformName() == QStringLiteral("xcb")) {
+        // Qt selects a platform tray (normally StatusNotifier) at icon
+        // construction time. Otherwise its widget fallback uses XEmbed.
+        // Do not conflate these with QSystemTrayIcon's union availability.
+        QScopedPointer<QPlatformSystemTrayIcon> backend(
+            QGuiApplicationPrivate::platformTheme()->createPlatformSystemTrayIcon());
+        if (backend) {
+            return backend->isSystemTrayAvailable() && isStatusNotifierHostRegistered()
+                       ? QStringLiteral("platform")
+                       : QString();
+        }
+
+        auto* nativeInterface = QGuiApplication::platformNativeInterface();
+        if (nativeInterface &&
+            nativeInterface->nativeResourceForScreen(QByteArrayLiteral("traywindow"),
+                                                     QGuiApplication::primaryScreen())) {
+            return QStringLiteral("xembed");
+        }
+        return QString();
+    }
+#endif
+    if (!QSystemTrayIcon::isSystemTrayAvailable()) {
+        return QString();
+    }
+#ifdef Q_OS_LINUX
+    if (!isStatusNotifierHostRegistered()) {
+        return QString();
+    }
+#endif
+    return QStringLiteral("native");
+#else
+    return QString();
+#endif
 }
 
 void SystemProperties::startAsyncLoad()

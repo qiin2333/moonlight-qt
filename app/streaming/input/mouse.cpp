@@ -3,7 +3,6 @@
 #include <Limelight.h>
 #include "SDL_compat.h"
 #include "streaming/session.h"
-#include "streaming/streamutils.h"
 
 #include <QGuiApplication>
 
@@ -61,7 +60,7 @@ void SdlInputHandler::handleMouseButtonEvent(SDL_MouseButtonEvent* event)
 #endif
     else if (!isCaptureActive()) {
         if (event->button == SDL_BUTTON_LEFT && event->state == SDL_RELEASED &&
-                isMouseInVideoRegion(event->x, event->y)) {
+            isMouseInVideoRegion(event->x, event->y, getVideoRegion())) {
             // Capture the mouse again if clicked when unbound.
             // We start capture on left button released instead of
             // pressed to avoid sending an errant mouse button released
@@ -73,7 +72,8 @@ void SdlInputHandler::handleMouseButtonEvent(SDL_MouseButtonEvent* event)
 
         // Not capturing
         return;
-    } else if (isAbsoluteMouseMode() && !isMouseInVideoRegion(event->x, event->y) &&
+    } else if (isAbsoluteMouseMode() &&
+               !isMouseInVideoRegion(event->x, event->y, getVideoRegion()) &&
                event->state == SDL_PRESSED) {
         // Ignore button presses outside the video region, but allow button releases
         return;
@@ -159,28 +159,12 @@ void SdlInputHandler::handleMouseMotionEvent(SDL_MouseMotionEvent* event)
     event = nullptr;
 
     if (isAbsoluteMouseMode()) {
-        int windowWidth, windowHeight;
-        getWindowCoordinateSize(&windowWidth, &windowHeight);
-
-        SDL_Rect src, dst;
-        bool mouseInVideoRegion;
-
-        src.x = src.y = 0;
-        src.w = m_StreamWidth;
-        src.h = m_StreamHeight;
-
-        dst.x = dst.y = 0;
-        dst.w = windowWidth;
-        dst.h = windowHeight;
-
-        // Use the stream and window sizes to determine the video region
-        StreamUtils::scaleSourceToDestinationSurface(&src, &dst);
-
-        mouseInVideoRegion = isMouseInVideoRegion(x, y, windowWidth, windowHeight);
+        const SDL_Rect region = getVideoRegion();
+        const bool mouseInVideoRegion = isMouseInVideoRegion(x, y, region);
 
         // Clamp motion to the video region
-        x = qMin(qMax(x - dst.x, 0), dst.w);
-        y = qMin(qMax(y - dst.y, 0), dst.h);
+        x = qMin(qMax(x - region.x, 0), region.w);
+        y = qMin(qMax(y - region.y, 0), region.h);
 
         // Send the mouse position update if one of the following is true:
         // a) it is in the video region now
@@ -197,7 +181,7 @@ void SdlInputHandler::handleMouseMotionEvent(SDL_MouseMotionEvent* event)
             }
         }
         if (mouseInVideoRegion || m_MouseWasInVideoRegion || m_PendingMouseButtonsAllUpOnVideoRegionLeave) {
-            LiSendMousePositionEvent((short)x, (short)y, dst.w, dst.h);
+            LiSendMousePositionEvent((short)x, (short)y, region.w, region.h);
         }
 
         // Adjust the cursor visibility if applicable
@@ -252,7 +236,7 @@ void SdlInputHandler::handleMouseWheelEvent(SDL_MouseWheelEvent* event)
     if (isAbsoluteMouseMode()) {
         int mouseX, mouseY;
         SDL_GetMouseState(&mouseX, &mouseY);
-        if (!isMouseInVideoRegion(mouseX, mouseY)) {
+        if (!isMouseInVideoRegion(mouseX, mouseY, getVideoRegion())) {
             // Ignore scroll events outside the video region
             return;
         }
@@ -319,27 +303,10 @@ void SdlInputHandler::handleMouseWheelEvent(SDL_MouseWheelEvent* event)
 #endif
 }
 
-bool SdlInputHandler::isMouseInVideoRegion(int mouseX, int mouseY, int windowWidth, int windowHeight)
+bool SdlInputHandler::isMouseInVideoRegion(int mouseX, int mouseY, const SDL_Rect& region)
 {
-    SDL_Rect src, dst;
-
-    if (windowWidth < 0 || windowHeight < 0) {
-        getWindowCoordinateSize(&windowWidth, &windowHeight);
-    }
-
-    src.x = src.y = 0;
-    src.w = m_StreamWidth;
-    src.h = m_StreamHeight;
-
-    dst.x = dst.y = 0;
-    dst.w = windowWidth;
-    dst.h = windowHeight;
-
-    // Use the stream and window sizes to determine the video region
-    StreamUtils::scaleSourceToDestinationSurface(&src, &dst);
-
-    return (mouseX >= dst.x && mouseX <= dst.x + dst.w) &&
-           (mouseY >= dst.y && mouseY <= dst.y + dst.h);
+    return (mouseX >= region.x && mouseX <= region.x + region.w) &&
+           (mouseY >= region.y && mouseY <= region.y + region.h);
 }
 
 void SdlInputHandler::updatePointerRegionLock()
@@ -364,28 +331,20 @@ void SdlInputHandler::updatePointerRegionLock()
                 session->isStreamingWindowFullscreen() && QGuiApplication::screens().size() == 1;
         } else {
             Uint32 fullscreenFlags = SDL_GetWindowFlags(m_Window) & SDL_WINDOW_FULLSCREEN_DESKTOP;
+            const bool fullscreen =
+                session ? session->isStreamingWindowFullscreen() : fullscreenFlags != 0;
             m_PointerRegionLockActive = (fullscreenFlags == SDL_WINDOW_FULLSCREEN) ||
-                                        (fullscreenFlags != 0 && SDL_GetNumVideoDisplays() == 1);
+                                        (fullscreen && SDL_GetNumVideoDisplays() == 1);
         }
     }
 
     // If region lock is enabled, grab the cursor so it can't accidentally leave our window.
     if (isCaptureActive() && m_PointerRegionLockActive) {
 #if SDL_VERSION_ATLEAST(2, 0, 18)
-        SDL_Rect src, dst;
-
-        src.x = src.y = 0;
-        src.w = m_StreamWidth;
-        src.h = m_StreamHeight;
-
-        dst.x = dst.y = 0;
-        getWindowCoordinateSize(&dst.w, &dst.h);
-
-        // Use the stream and window sizes to determine the video region
-        StreamUtils::scaleSourceToDestinationSurface(&src, &dst);
+        const SDL_Rect region = getVideoRegion();
 
         // SDL 2.0.18 lets us lock the cursor to a specific region
-        SDL_SetWindowMouseRect(m_Window, &dst);
+        SDL_SetWindowMouseRect(m_Window, &region);
 #elif SDL_VERSION_ATLEAST(2, 0, 15)
         // SDL 2.0.15 only lets us lock the cursor to the whole window
         SDL_SetWindowMouseGrab(m_Window, SDL_TRUE);

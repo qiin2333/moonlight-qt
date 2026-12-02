@@ -4,8 +4,7 @@ rem Builds and runs one test under tests\<test_dir>: qmake -> jom release -> run
 rem Exits with the failing step's error code. Shared by CI (build.yml) and local runs:
 rem   - qmake must already be on PATH (Qt bin dir);
 rem   - the MSVC environment is set up here via vswhere + vcvarsall;
-rem   - jom parallelism: set JOM_JOBS=-j8 locally; leave empty in CI so
-rem     JOM_MAX_CPUS (set by build.yml) governs it;
+rem   - set JOM_JOBS=-j8 to override jom's default parallelism;
 rem   - tests needing a specific Qt platform (e.g. QTest UI tests) should
 rem     export QT_QPA_PLATFORM before calling this script.
 rem Keep this file ASCII-only: cmd parses it under the OEM codepage, and

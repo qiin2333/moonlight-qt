@@ -84,6 +84,14 @@ public:
     };
     Q_ENUM(UIDisplayMode)
 
+    enum CloseAction
+    {
+        CA_ASK,
+        CA_MINIMIZE_TO_TRAY,
+        CA_EXIT
+    };
+    Q_ENUM(CloseAction)
+
     enum BackgroundSource
     {
         BGS_PHOTOGRAPHY,
@@ -276,6 +284,7 @@ public:
     Q_PROPERTY(WindowMode windowMode MEMBER windowMode NOTIFY windowModeChanged)
     Q_PROPERTY(WindowMode recommendedFullScreenMode MEMBER recommendedFullScreenMode CONSTANT)
     Q_PROPERTY(UIDisplayMode uiDisplayMode MEMBER uiDisplayMode NOTIFY uiDisplayModeChanged)
+    Q_PROPERTY(CloseAction closeAction MEMBER closeAction NOTIFY closeActionChanged)
     Q_PROPERTY(bool rememberWindowPosition MEMBER rememberWindowPosition NOTIFY rememberWindowPositionChanged)
     Q_PROPERTY(BackgroundSource backgroundSource READ backgroundSource WRITE setBackgroundSource NOTIFY backgroundConfigurationChanged)
     Q_PROPERTY(QString backgroundImageApi READ backgroundImageApi WRITE setBackgroundImageApi NOTIFY backgroundConfigurationChanged)
@@ -384,6 +393,7 @@ public:
     WindowMode windowMode;
     WindowMode recommendedFullScreenMode;
     UIDisplayMode uiDisplayMode;
+    CloseAction closeAction;
     bool rememberWindowPosition;
     Language language;
     CaptureSysKeysMode captureSysKeysMode;
@@ -425,6 +435,7 @@ signals:
     void enableYUV444Changed();
     void videoDecoderSelectionChanged();
     void uiDisplayModeChanged();
+    void closeActionChanged();
     void rememberWindowPositionChanged();
     void backgroundConfigurationChanged();
     void backgroundOverlayOpacityChanged();

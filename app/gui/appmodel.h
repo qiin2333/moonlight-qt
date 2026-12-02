@@ -32,6 +32,8 @@ public:
 
     Q_INVOKABLE QVariantList getDisplayList();
 
+    Q_INVOKABLE int getPhysicalDisplayMode() const;
+
     Q_INVOKABLE int getDirectLaunchAppIndex();
 
     Q_INVOKABLE int getRunningAppId();
@@ -60,8 +62,6 @@ public:
 
     // Undo a setActiveAddress() pin and go back to automatic selection.
     Q_INVOKABLE bool resetToAutomaticAddress();
-
-    Q_INVOKABLE QVariantMap getActiveAddressInfo();
 
     // Defensive self-heal: re-read m_Computer->currentGameId and force-emit
     // RunningRole dataChanged for the affected rows if it differs from our
@@ -92,7 +92,7 @@ private:
 
     bool isAppCurrentlyVisible(const NvApp& app);
 
-    NvComputer* m_Computer;
+    NvComputer* m_Computer = nullptr;
     BoxArtManager m_BoxArtManager;
     ComputerManager* m_ComputerManager;
     QVector<NvApp> m_VisibleApps, m_AllApps;

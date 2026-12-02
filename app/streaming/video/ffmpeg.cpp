@@ -77,6 +77,11 @@ bool FFmpegVideoDecoder::isHdrSupported()
     return m_FrontendRenderer->getRendererAttributes() & RENDERER_ATTRIBUTE_HDR_SUPPORT;
 }
 
+bool FFmpegVideoDecoder::isVideoStretched()
+{
+    return m_FrontendRenderer->getRendererAttributes() & RENDERER_ATTRIBUTE_STRETCHED;
+}
+
 void FFmpegVideoDecoder::setHdrMode(bool enabled)
 {
     m_FrontendRenderer->setHdrMode(enabled);
