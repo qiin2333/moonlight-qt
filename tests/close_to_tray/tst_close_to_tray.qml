@@ -333,16 +333,66 @@ TestCase {
 
     SignalSpy { id: minimizeSpy; target: dialog; signalName: "minimizeRequested" }
     SignalSpy { id: exitSpy; target: dialog; signalName: "exitRequested" }
+    SignalSpy { id: cancelSpy; target: dialog; signalName: "cancelRequested" }
 
     function openDialog() {
         minimizeSpy.clear()
         exitSpy.clear()
+        cancelSpy.clear()
         dialogWindow.requestActivate()
-        dialog.open()
+        dialog.openWithFocus(dialogWindow.activeFocusItem)
         tryCompare(dialog, "opened", true)
         var cancel = findChild(dialog, "cancelCloseButton")
         verify(cancel)
         tryCompare(cancel, "activeFocus", true)
+    }
+
+    function test_askMinimizePreservesOriginalInputFocus() {
+        var state = createTemporaryObject(stateComponent, testCase)
+        dialogWindow.requestActivate()
+        inputDialog.open()
+        tryCompare(inputDialog, "opened", true)
+        tryCompare(addressInput, "activeFocus", true)
+        openDialog()
+        keyClick(Qt.Key_Right)
+        keyClick(Qt.Key_Return)
+        tryCompare(minimizeSpy, "count", 1)
+        tryCompare(dialog, "opened", false)
+        compare(minimizeSpy.signalArguments[0][1], addressInput)
+        var overlay = dialogWindow.Overlay.overlay
+        state.rememberFocus(minimizeSpy.signalArguments[0][1], overlay)
+        verify(state.beginMinimize())
+        dialogWindow.hide()
+        dialogWindow.show()
+        dialogWindow.requestActivate()
+        state.restoreFocus(dialogWindow.activeFocusItem, overlay, stackView)
+        tryCompare(addressInput, "activeFocus", true)
+        addressInput.text = "192.168.0."
+        addressInput.cursorPosition = addressInput.text.length
+        keyClick(Qt.Key_1)
+        compare(addressInput.text, "192.168.0.1")
+        inputDialog.close()
+        tryCompare(inputDialog, "opened", false)
+    }
+
+    function test_askCancelRestoresOriginalInputFocus() {
+        var state = createTemporaryObject(stateComponent, testCase)
+        dialogWindow.requestActivate()
+        inputDialog.open()
+        tryCompare(inputDialog, "opened", true)
+        tryCompare(addressInput, "activeFocus", true)
+        openDialog()
+        keyClick(Qt.Key_Escape)
+        tryCompare(cancelSpy, "count", 1)
+        tryCompare(dialog, "opened", false)
+        compare(cancelSpy.signalArguments[0][0], addressInput)
+        compare(minimizeSpy.count, 0)
+        var overlay = dialogWindow.Overlay.overlay
+        state.rememberFocus(cancelSpy.signalArguments[0][0], overlay)
+        state.restoreFocus(dialogWindow.activeFocusItem, overlay, stackView)
+        tryCompare(addressInput, "activeFocus", true)
+        inputDialog.close()
+        tryCompare(inputDialog, "opened", false)
     }
 
     function test_gamepadNavigateRememberAndMinimize() {

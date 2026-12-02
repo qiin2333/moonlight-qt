@@ -7,8 +7,13 @@ import "theme"
 NavigableDialog {
     id: dialog
 
-    signal minimizeRequested(bool remember)
+    signal minimizeRequested(bool remember, Item previousFocus)
     signal exitRequested(bool remember)
+    signal cancelRequested(Item previousFocus)
+
+    property Item previousFocus: null
+    property string selectedAction: ""
+    property bool rememberSelection: false
 
     property Item lastFocusedAction: cancelCloseButton
 
@@ -19,6 +24,30 @@ NavigableDialog {
     function focusAction(button) {
         lastFocusedAction = button
         button.forceActiveFocus(Qt.TabFocusReason)
+    }
+
+    function openWithFocus(item) {
+        previousFocus = item
+        selectedAction = ""
+        rememberSelection = false
+        open()
+    }
+
+    // Wait for the popup to finish closing before its inherited focus reset
+    // and the requested window action can run.
+    onClosed: {
+        var item = previousFocus
+        previousFocus = null
+        if (selectedAction === "minimize") {
+            minimizeRequested(rememberSelection, item)
+        }
+        else if (selectedAction === "exit") {
+            exitRequested(rememberSelection)
+        }
+        else {
+            cancelRequested(item)
+        }
+        selectedAction = ""
     }
 
     onOpened: {
@@ -80,9 +109,9 @@ NavigableDialog {
             Keys.onReturnPressed: clicked()
             Keys.onEnterPressed: clicked()
             onClicked: {
-                var remember = rememberCloseAction.checked
+                dialog.selectedAction = "minimize"
+                dialog.rememberSelection = rememberCloseAction.checked
                 dialog.close()
-                dialog.minimizeRequested(remember)
             }
         }
         HardButton {
@@ -96,9 +125,9 @@ NavigableDialog {
             Keys.onReturnPressed: clicked()
             Keys.onEnterPressed: clicked()
             onClicked: {
-                var remember = rememberCloseAction.checked
+                dialog.selectedAction = "exit"
+                dialog.rememberSelection = rememberCloseAction.checked
                 dialog.close()
-                dialog.exitRequested(remember)
             }
         }
     }

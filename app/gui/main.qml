@@ -193,17 +193,18 @@ ApplicationWindow {
         Qt.quit()
     }
 
-    function minimizeToTray() {
+    function minimizeToTray(previousFocus) {
         if (!trayCloseAllowed || trayState.minimizedToTray || SystemProperties.isApplicationQuitRequested()) {
             return
         }
 
         windowPlacement.flush()
         // Query again immediately before registering the tray and hiding the window.
+        trayState.rememberFocus(previousFocus, window.Overlay.overlay)
         if (!trayState.beginMinimize()) {
+            trayState.restoreFocus(window.activeFocusItem, window.Overlay.overlay, stackView)
             return
         }
-        trayState.rememberFocus(window.activeFocusItem, window.Overlay.overlay)
         window.hide()
     }
 
@@ -218,13 +219,13 @@ ApplicationWindow {
         trayState.restoreFocus(window.activeFocusItem, window.Overlay.overlay, stackView)
     }
 
-    function chooseCloseAction(action, remember) {
+    function chooseCloseAction(action, remember, previousFocus) {
         if (remember) {
             StreamingPreferences.closeAction = action
             StreamingPreferences.save()
         }
         if (action === StreamingPreferences.CA_MINIMIZE_TO_TRAY) {
-            Qt.callLater(window.minimizeToTray)
+            Qt.callLater(window.minimizeToTray, previousFocus)
         }
         else if (action === StreamingPreferences.CA_EXIT) {
             Qt.callLater(window.exitApplication)
@@ -244,10 +245,10 @@ ApplicationWindow {
 
         close.accepted = false
         if (StreamingPreferences.closeAction === StreamingPreferences.CA_MINIMIZE_TO_TRAY) {
-            Qt.callLater(window.minimizeToTray)
+            Qt.callLater(window.minimizeToTray, window.activeFocusItem)
         }
         else if (!closeActionDialog.visible) {
-            closeActionDialog.open()
+            closeActionDialog.openWithFocus(window.activeFocusItem)
         }
     }
 
@@ -283,11 +284,19 @@ ApplicationWindow {
 
     CloseActionDialog {
         id: closeActionDialog
-        onMinimizeRequested: function(remember) {
-            window.chooseCloseAction(StreamingPreferences.CA_MINIMIZE_TO_TRAY, remember)
+        onMinimizeRequested: function(remember, previousFocus) {
+            window.chooseCloseAction(StreamingPreferences.CA_MINIMIZE_TO_TRAY, remember, previousFocus)
         }
         onExitRequested: function(remember) {
             window.chooseCloseAction(StreamingPreferences.CA_EXIT, remember)
+        }
+        onCancelRequested: function(previousFocus) {
+            Qt.callLater(function() {
+                if (window.trayCloseAllowed && !closeActionDialog.visible) {
+                    trayState.rememberFocus(previousFocus, window.Overlay.overlay)
+                    trayState.restoreFocus(window.activeFocusItem, window.Overlay.overlay, stackView)
+                }
+            })
         }
     }
 
