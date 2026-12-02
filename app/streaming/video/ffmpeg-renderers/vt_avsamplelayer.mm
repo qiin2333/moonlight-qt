@@ -35,18 +35,11 @@ class VTRenderer : public VTBaseRenderer
 {
 public:
     VTRenderer()
-        : VTBaseRenderer(RendererType::VTSampleLayer),
-          m_HwContext(nullptr),
-          m_DisplayLayer(nullptr),
-          m_FormatDesc(nullptr),
-          m_StreamView(nullptr),
-          m_DisplayLink(nullptr),
-          m_LastColorSpace(-1),
-          m_LastColorTrc(-1),
-          m_ColorSpace(nullptr),
-          m_VsyncMutex(nullptr),
-          m_VsyncPassed(nullptr),
-          m_OverlayLock(0)
+        : VTBaseRenderer(RendererType::VTSampleLayer), m_HwContext(nullptr),
+          m_DisplayLayer(nullptr), m_FormatDesc(nullptr), m_CleanAperture(nullptr),
+          m_StreamView(nullptr), m_DisplayLink(nullptr), m_LastColorSpace(-1), m_LastColorTrc(-1),
+          m_ColorSpace(nullptr), m_VsyncMutex(nullptr), m_VsyncPassed(nullptr), m_OverlayLock(0),
+          m_IgnoreAspectRatio(false)
     {
         SDL_zero(m_OverlayLayers);
         SDL_zero(m_OverlayImages);
@@ -86,6 +79,10 @@ public:
 
         if (m_FormatDesc != nullptr) {
             CFRelease(m_FormatDesc);
+        }
+
+        if (m_CleanAperture != nullptr) {
+            CFRelease(m_CleanAperture);
         }
 
         if (m_ColorSpace != nullptr) {
@@ -228,6 +225,99 @@ public:
         // these attachments for consistent behavior.
         CVBufferRemoveAttachment(pixBuf, kCVImageBufferPixelAspectRatioKey);
 
+        // VideoToolbox may allocate a padded pixel buffer for AV1. FFmpeg applies the
+        // crop to AVFrame.data and AVFrame.width/height, but the opaque CVPixelBuffer
+        // still retains its padded dimensions. Tell AVSampleBufferDisplayLayer which
+        // part of that buffer is the actual video so ResizeAspect uses the stream's
+        // requested aspect ratio instead of the decoder's alignment padding.
+        const size_t pixelBufferWidth = CVPixelBufferGetWidth(pixBuf);
+        const size_t pixelBufferHeight = CVPixelBufferGetHeight(pixBuf);
+        bool cleanApertureChanged = false;
+        const bool needsCleanApertureOverride =
+            frame->width > 0 && frame->height > 0 &&
+            (pixelBufferWidth != static_cast<size_t>(frame->width) ||
+             pixelBufferHeight != static_cast<size_t>(frame->height)) &&
+            frame->width <= static_cast<int>(pixelBufferWidth) &&
+            frame->height <= static_cast<int>(pixelBufferHeight);
+        if (needsCleanApertureOverride) {
+            if (m_CleanAperture == nullptr ||
+                m_CleanApertureCodedWidth != static_cast<int>(pixelBufferWidth) ||
+                m_CleanApertureCodedHeight != static_cast<int>(pixelBufferHeight) ||
+                m_CleanApertureWidth != frame->width || m_CleanApertureHeight != frame->height) {
+                if (m_CleanAperture != nullptr) {
+                    CFRelease(m_CleanAperture);
+                    m_CleanAperture = nullptr;
+                }
+
+                int32_t apertureWidth = frame->width;
+                int32_t apertureHeight = frame->height;
+                CGFloat horizontalOffset =
+                    (frame->width - static_cast<CGFloat>(pixelBufferWidth)) / 2.0;
+                CGFloat verticalOffset =
+                    (frame->height - static_cast<CGFloat>(pixelBufferHeight)) / 2.0;
+                CFNumberRef widthNumber =
+                    CFNumberCreate(kCFAllocatorDefault, kCFNumberSInt32Type, &apertureWidth);
+                CFNumberRef heightNumber =
+                    CFNumberCreate(kCFAllocatorDefault, kCFNumberSInt32Type, &apertureHeight);
+                CFNumberRef horizontalOffsetNumber =
+                    CFNumberCreate(kCFAllocatorDefault, kCFNumberCGFloatType, &horizontalOffset);
+                CFNumberRef verticalOffsetNumber =
+                    CFNumberCreate(kCFAllocatorDefault, kCFNumberCGFloatType, &verticalOffset);
+                const void* keys[] = {
+                    kCVImageBufferCleanApertureWidthKey,
+                    kCVImageBufferCleanApertureHeightKey,
+                    kCVImageBufferCleanApertureHorizontalOffsetKey,
+                    kCVImageBufferCleanApertureVerticalOffsetKey,
+                };
+                const void* values[] = {
+                    widthNumber,
+                    heightNumber,
+                    horizontalOffsetNumber,
+                    verticalOffsetNumber,
+                };
+                m_CleanAperture = CFDictionaryCreate(
+                    kCFAllocatorDefault, keys, values, sizeof(keys) / sizeof(keys[0]),
+                    &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+                CFRelease(widthNumber);
+                CFRelease(heightNumber);
+                CFRelease(horizontalOffsetNumber);
+                CFRelease(verticalOffsetNumber);
+                m_CleanApertureCodedWidth = static_cast<int>(pixelBufferWidth);
+                m_CleanApertureCodedHeight = static_cast<int>(pixelBufferHeight);
+                m_CleanApertureWidth = frame->width;
+                m_CleanApertureHeight = frame->height;
+                cleanApertureChanged = true;
+            }
+
+            CVBufferSetAttachment(pixBuf, kCVImageBufferCleanApertureKey, m_CleanAperture,
+                                  kCVAttachmentMode_ShouldPropagate);
+            CVBufferSetAttachment(pixBuf, kCVImageBufferPreferredCleanApertureKey, m_CleanAperture,
+                                  kCVAttachmentMode_ShouldPropagate);
+        } else if (m_CleanAperture != nullptr) {
+            // Keep clean aperture metadata provided by VideoToolbox. Remove only
+            // the override that this renderer attached to a reused pixel buffer.
+            CFTypeRef cleanAperture =
+                CVBufferCopyAttachment(pixBuf, kCVImageBufferCleanApertureKey, nullptr);
+            const bool hasOurCleanAperture = cleanAperture == m_CleanAperture;
+            if (cleanAperture != nullptr) {
+                CFRelease(cleanAperture);
+            }
+            if (hasOurCleanAperture) {
+                CVBufferRemoveAttachment(pixBuf, kCVImageBufferCleanApertureKey);
+                cleanApertureChanged = true;
+            }
+            CFTypeRef preferredCleanAperture =
+                CVBufferCopyAttachment(pixBuf, kCVImageBufferPreferredCleanApertureKey, nullptr);
+            const bool hasOurPreferredCleanAperture = preferredCleanAperture == m_CleanAperture;
+            if (preferredCleanAperture != nullptr) {
+                CFRelease(preferredCleanAperture);
+            }
+            if (hasOurPreferredCleanAperture) {
+                CVBufferRemoveAttachment(pixBuf, kCVImageBufferPreferredCleanApertureKey);
+                cleanApertureChanged = true;
+            }
+        }
+
         // Reset m_ColorSpace if the colorspace changes. This can happen when
         // a game enters HDR mode (Rec 601 -> Rec 2020).
         int colorspace = getFrameColorspace(frame);
@@ -278,7 +368,8 @@ public:
 
         // If the format has changed or doesn't exist yet, construct it with the
         // pixel buffer data
-        if (!m_FormatDesc || !CMVideoFormatDescriptionMatchesImageBuffer(m_FormatDesc, pixBuf)) {
+        if (cleanApertureChanged || !m_FormatDesc ||
+            !CMVideoFormatDescriptionMatchesImageBuffer(m_FormatDesc, pixBuf)) {
             if (m_FormatDesc != nullptr) {
                 CFRelease(m_FormatDesc);
             }
@@ -320,6 +411,8 @@ public:
     virtual bool initialize(PDECODER_PARAMETERS params) override
     { @autoreleasepool {
         int err;
+
+        m_IgnoreAspectRatio = params->ignoreAspectRatio;
 
         if (!checkDecoderCapabilities([MTLCreateSystemDefaultDevice() autorelease], params)) {
             return false;
@@ -366,11 +459,13 @@ public:
             // We need to add a subview for our display layer.
             NSView* contentView = info.info.cocoa.window.contentView;
             m_StreamView = [[VTView alloc] initWithFrame:contentView.bounds];
+            m_StreamView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
 
             m_DisplayLayer = [[AVSampleBufferDisplayLayer alloc] init];
             m_DisplayLayer.bounds = m_StreamView.bounds;
             m_DisplayLayer.position = CGPointMake(CGRectGetMidX(m_StreamView.bounds), CGRectGetMidY(m_StreamView.bounds));
-            m_DisplayLayer.videoGravity = AVLayerVideoGravityResizeAspect;
+            m_DisplayLayer.videoGravity =
+                m_IgnoreAspectRatio ? AVLayerVideoGravityResize : AVLayerVideoGravityResizeAspect;
             m_DisplayLayer.opaque = YES;
 
             // Create a layer-hosted view by setting the layer before wantsLayer
@@ -570,7 +665,8 @@ public:
     int getRendererAttributes() override
     {
         // AVSampleBufferDisplayLayer supports HDR output
-        return RENDERER_ATTRIBUTE_HDR_SUPPORT;
+        return RENDERER_ATTRIBUTE_HDR_SUPPORT |
+               (m_IgnoreAspectRatio ? RENDERER_ATTRIBUTE_STRETCHED : 0);
     }
 
     bool isDirectRenderingSupported() override
@@ -582,6 +678,11 @@ private:
     AVBufferRef* m_HwContext;
     AVSampleBufferDisplayLayer* m_DisplayLayer;
     CMVideoFormatDescriptionRef m_FormatDesc;
+    CFDictionaryRef m_CleanAperture;
+    int m_CleanApertureCodedWidth = 0;
+    int m_CleanApertureCodedHeight = 0;
+    int m_CleanApertureWidth = 0;
+    int m_CleanApertureHeight = 0;
     NSView* m_StreamView;
     dispatch_block_t m_OverlayUpdateBlocks[Overlay::OverlayMax];
     CALayer* m_OverlayLayers[Overlay::OverlayMax];
@@ -595,6 +696,7 @@ private:
     SDL_cond* m_VsyncPassed;
     SDL_SpinLock m_OverlayLock;
     bool m_DirectRendering;
+    bool m_IgnoreAspectRatio;
 };
 
 IFFmpegRenderer* VTRendererFactory::createRenderer() {

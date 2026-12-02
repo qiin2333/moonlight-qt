@@ -1,5 +1,8 @@
 QT += core quick network quickcontrols2 svg widgets gui-private
 !config_SL: QT += multimedia
+# Linux StatusNotifier requires a registered host, not just its watcher.
+# Keep builds without Qt D-Bus (e.g. embedded targets) supported.
+linux:!config_SL:!embedded:qtHaveModule(dbus): QT += dbus
 CONFIG += c++17
 
 unix:!macx {
@@ -24,6 +27,11 @@ MOONLIGHT_NUMERIC_VERSION = $$system($$VERSION_PYTHON $$VERSION_SCRIPT --source-
 
 isEmpty(MOONLIGHT_VERSION): MOONLIGHT_VERSION = $$cat(version.txt)
 isEmpty(MOONLIGHT_NUMERIC_VERSION): MOONLIGHT_NUMERIC_VERSION = $$cat(version.txt)
+
+build_version_header.input = $$PWD/buildversion.h.in
+build_version_header.output = $$OUT_PWD/generated/buildversion.h
+QMAKE_SUBSTITUTES += build_version_header
+INCLUDEPATH += $$OUT_PWD/generated
 
 # Precompile QML files to avoid writing qmlcache on portable versions.
 # Since this binds the app against the Qt runtime version, we will only
@@ -182,6 +190,7 @@ unix:if(!macx|disable-prebuilts) {
 win32 {
     LIBS += -llibssl -llibcrypto -lSDL2 -lSDL2_ttf -lavcodec -lavutil -lswscale -lopus -ldxgi -ld3d11 -llibplacebo
     CONFIG += ffmpeg libplacebo
+    !disable-pyrowave:config_pyrowave: CONFIG += pyrowave
 }
 win32:!winrt {
     DEFINES += HAVE_WINDOWS_RAW_TOUCHPAD HAVE_WINDOWS_PEN_INPUT HAVE_PHYSICAL_DS5_HAPTICS
@@ -321,6 +330,7 @@ HEADERS += \
     backend/computerseeker.h \
     backend/identitymanager.h \
     backend/nvcomputer.h \
+    backend/hostphysicaldisplaymode.h \
     backend/nvhttp.h \
     backend/usbforwardingcapability.h \
     backend/nvpairingmanager.h \
@@ -377,6 +387,8 @@ HEADERS += \
     streaming/video/overlaytoasteventstate.h \
     streaming/video/overlaytoast.h \
     backend/systemproperties.h \
+    backend/statusnotifierhost.h \
+    gui/quitawareapplication.h \
     imageutils.h \
     pipwbackground.h \
     uifont.h
@@ -392,10 +404,14 @@ HEADERS += \
 macx {
     HEADERS += \
         gui/macwindowchrome.h \
+        streaming/macnotchspace.h \
+        streaming/macstreamoverlays.h \
         streaming/video/macqteventpumpinputguard.h \
         streaming/video/overlayeventmonitor_mac.h
     SOURCES += \
         gui/macwindowchrome.mm \
+        streaming/macnotchspace.mm \
+        streaming/macstreamoverlays.mm \
         streaming/video/macqteventpumpinputguard.mm \
         streaming/video/overlayeventmonitor_mac.mm
 }
@@ -527,10 +543,10 @@ pyrowave:!config_pyrowave {
 pyrowave:libplacebo:ffmpeg:!config_SL {
     message(PyroWave decoder enabled)
 
-    CONFIG += link_pkgconfig
-    PKGCONFIG += pyrowave-shared
+    include(../config.tests/pyrowave/dependency.pri)
     DEFINES += HAVE_PYROWAVE
-    SOURCES += streaming/video/pyrowave.cpp
+    SOURCES += streaming/video/pyrowave.cpp streaming/video/pyrowavesurfaces.cpp
+    HEADERS += streaming/video/pyrowavesurfaces.h
     HEADERS += streaming/video/pyrowave.h streaming/video/pyrowavecolor.h
 }
 config_EGL {
@@ -814,4 +830,3 @@ macx {
 }
 
 VERSION = "$$MOONLIGHT_NUMERIC_VERSION"
-DEFINES += VERSION_STR=\\\"$$MOONLIGHT_VERSION\\\"

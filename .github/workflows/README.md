@@ -19,7 +19,7 @@
 
 **构建产物：**
 - Windows: `Moonlight-VPlus-Portable-{arch}-r{build_number}.zip`
-- macOS: `Moonlight-VPlus-r{build_number}.dmg`
+- macOS: `Moonlight-VPlus-r{build_number}-universal.dmg`
 - Linux: `Moonlight-VPlus-r{build_number}-{arch}.AppImage`
 - SteamLink: `Moonlight-VPlus-SteamLink-r{build_number}.zip`
 
@@ -35,8 +35,8 @@
 - 生成调试符号包
 
 ### macOS 构建
-- 使用 macOS 14 (Sonoma)
-- 生成 DMG 安装包
+- 在 macOS 15 上并行编译两种架构。PR 在 Intel runner 上交叉编译 ARM64，主分支和发布在两种处理器上分别运行原生测试
+- 将两个应用合并并签名，挂载最终 DMG 后逐个验证 Mach-O 文件包含两种架构
 - 需要 Node.js 和 create-dmg
 
 ### Linux 构建
@@ -109,7 +109,7 @@
 
 ### 构建缓存
 - Qt 安装使用缓存加速
-- 依赖库编译结果不缓存（确保最新版本）
+- macOS 按架构和工具链缓存原生依赖与编译结果
 
 ### 并行构建
 - Windows: 自动检测并行度

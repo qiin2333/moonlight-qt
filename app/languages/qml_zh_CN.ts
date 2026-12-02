@@ -286,6 +286,18 @@
 <context>
     <name>AppView</name>
     <message>
+        <source>This connection requests the virtual display (VDD) with physical displays turned off.</source>
+        <translation>此次连接将使用虚拟屏（VDD）串流，并要求主机熄灭实体屏。</translation>
+    </message>
+    <message>
+        <source>This connection requests the virtual display (VDD) with the privacy image on physical displays.</source>
+        <translation>此次连接将使用虚拟屏（VDD）串流，并要求主机在实体屏上显示隐私图片。</translation>
+    </message>
+    <message>
+        <source>To change this, open Host physical display on the host card.</source>
+        <translation>如需更改，请在主机卡片中打开“主机实体屏”。</translation>
+    </message>
+    <message>
         <source>Display Settings</source>
         <translation>显示设置</translation>
     </message>
@@ -1405,6 +1417,26 @@
 <context>
     <name>LegacySettingsPage</name>
     <message>
+        <source>When closing the window</source>
+        <translation>关闭窗口时</translation>
+    </message>
+    <message>
+        <source>Choose whether the close button asks what to do, minimizes Moonlight to the system tray, or exits.</source>
+        <translation>选择点击关闭按钮时询问、最小化到系统托盘或直接退出。</translation>
+    </message>
+    <message>
+        <source>Ask each time</source>
+        <translation>每次询问</translation>
+    </message>
+    <message>
+        <source>Minimize to tray</source>
+        <translation>最小化到托盘</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>退出</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="412"/>
         <source>Absolute mouse mode</source>
         <translation>绝对鼠标模式</translation>
@@ -1423,6 +1455,31 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="434"/>
         <source>Use the local pointer to show the remote cursor. Cursor shape depends on host support. Requires absolute mouse mode.</source>
         <translation>使用本地指针显示远程光标。光标形状取决于主机是否支持。需要启用绝对鼠标模式。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>指针区域锁定</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>在绝对鼠标模式下将鼠标光标限制在串流视频区域内。自动模式会在单显示器全屏或真全屏时锁定。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>串流时可以使用 Ctrl+Alt+Shift+L 切换此项。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>始终</translation>
     </message>
     <message>
         <source>Audio Settings</source>
@@ -2092,6 +2149,10 @@
 <context>
     <name>NvHTTP</name>
     <message>
+        <source>This host does not support the selected physical display mode. To stream using the host settings, open Host physical display on the host card and select Use host setting.</source>
+        <translation>此主机不支持所选的实体屏模式。如需按主机设置串流，请在主机卡片中打开“主机实体屏”，选择“跟随主机设置”。</translation>
+    </message>
+    <message>
         <source>Missing audio capture device. Reinstalling GeForce Experience should resolve this error.</source>
         <translation>缺少音频捕获设备。重新安装 GeForce Experience 可以解决此错误。</translation>
     </message>
@@ -2297,6 +2358,34 @@
 </context>
 <context>
     <name>PcView</name>
+    <message>
+        <source>Host physical display</source>
+        <translation>主机实体屏</translation>
+    </message>
+    <message>
+        <source>Choose what the physical displays on %1 show during your next stream. The privacy image is set on the host.</source>
+        <translation>选择下次串流时 %1 的实体屏显示什么。隐私图片可在主机上设置。</translation>
+    </message>
+    <message>
+        <source>Display control is unavailable on %1. Choose OK to clear your saved preference.</source>
+        <translation>%1 当前无法控制实体屏。选择“确定”可清除已保存的偏好。</translation>
+    </message>
+    <message>
+        <source>Use host setting</source>
+        <translation>跟随主机设置</translation>
+    </message>
+    <message>
+        <source>Turn off physical displays</source>
+        <translation>熄灭实体屏</translation>
+    </message>
+    <message>
+        <source>Show privacy image</source>
+        <translation>显示隐私图片</translation>
+    </message>
+    <message>
+        <source>Unable to save the display setting for %1. Check the host connection and try again.</source>
+        <translation>未能保存 %1 的实体屏设置，请检查主机连接后重试。</translation>
+    </message>
     <message>
         <source>No keyboard? Press %1 to open the on-screen keyboard.</source>
         <translation>没有键盘？按 %1 打开屏幕键盘。</translation>
@@ -4036,6 +4125,38 @@
 </context>
 <context>
     <name>main</name>
+    <message>
+        <source>Show Moonlight</source>
+        <translation>显示 Moonlight</translation>
+    </message>
+    <message>
+        <source>Exit Moonlight</source>
+        <translation>退出 Moonlight</translation>
+    </message>
+    <message>
+        <source>Close Moonlight</source>
+        <translation>关闭 Moonlight</translation>
+    </message>
+    <message>
+        <source>Do you want to minimize Moonlight to the system tray or exit the application?</source>
+        <translation>你想将 Moonlight 最小化到系统托盘，还是直接退出应用？</translation>
+    </message>
+    <message>
+        <source>Remember my choice</source>
+        <translation>记住我的选择</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Minimize to tray</source>
+        <translation>最小化到托盘</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>退出</translation>
+    </message>
     <message>
         <source>Settings</source>
         <translation>设置</translation>

@@ -867,6 +867,31 @@
         <translation>ใช้ตัวชี้บนเครื่องนี้แสดงเคอร์เซอร์ระยะไกล รูปร่างเคอร์เซอร์ขึ้นอยู่กับการรองรับของโฮสต์ ต้องใช้โหมดเมาส์สัมบูรณ์</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>ล็อกพื้นที่ตัวชี้</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>จำกัดเคอร์เซอร์เมาส์ให้อยู่ภายในพื้นที่วิดีโอสตรีมในโหมดเมาส์สัมบูรณ์ โหมดอัตโนมัติจะล็อกเมื่อเต็มหน้าจอบนระบบจอเดียวหรือเต็มหน้าจอแบบแท้จริง</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>คุณสามารถสลับการตั้งค่านี้ระหว่างสตรีมได้โดยใช้ Ctrl+Alt+Shift+L</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>ปิด</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>เสมอ</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation type="unfinished"></translation>

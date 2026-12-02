@@ -38,6 +38,7 @@
 #endif
 
 #ifdef Q_OS_DARWIN
+#include "streaming/macnotchspace.h"
 #include "streaming/video/macqteventpumpinputguard.h"
 #endif
 
@@ -1664,37 +1665,26 @@ bool Session::initialize(QQuickWindow* qtWindow)
 
 #ifdef Q_OS_DARWIN
     if (qEnvironmentVariableIntValue("I_WANT_BUGGY_FULLSCREEN") == 0) {
-        // If we have a notch and the user specified one of the two native display modes
-        // (notched or notchless), override the fullscreen mode to ensure it works as expected.
-        // - SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES=0 will place the video underneath the notch
-        // - SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES=1 will place the video below the notch
+        // The safe-area resolution needs SDL's native fullscreen Space even
+        // in exclusive mode. Borderless mode already requests a Space.
         bool shouldUseFullScreenSpaces = m_Preferences->windowMode != StreamingPreferences::WM_FULLSCREEN;
-        SDL_DisplayMode desktopMode;
-        SDL_Rect safeArea;
-        for (int displayIndex = 0; StreamUtils::getNativeDesktopMode(displayIndex, &desktopMode, &safeArea); displayIndex++) {
-            // Check if this display has a notch (safeArea != desktopMode)
-            if (desktopMode.h != safeArea.h || desktopMode.w != safeArea.w) {
-                // Check if we're trying to stream at the full native resolution (including notch)
-                if (m_Preferences->width == desktopMode.w && m_Preferences->height == desktopMode.h) {
-                    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                                "Overriding default fullscreen mode for native fullscreen resolution");
-                    shouldUseFullScreenSpaces = false;
-                    break;
-                }
-                else if (m_Preferences->width == safeArea.w && m_Preferences->height == safeArea.h) {
-                    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                                "Overriding default fullscreen mode for native safe area resolution");
-                    shouldUseFullScreenSpaces = true;
-                    break;
-                }
+        const auto displayCount = QGuiApplication::screens().size();
+        for (int i = 0; !shouldUseFullScreenSpaces && i < displayCount; ++i) {
+            SDL_DisplayMode native;
+            SDL_Rect safe;
+            if (StreamUtils::getNativeDesktopMode(i, &native, &safe) &&
+                (safe.h != native.h || safe.w != native.w) && m_Preferences->width == safe.w &&
+                m_Preferences->height == safe.h) {
+                SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                            "Using a fullscreen Space for the native safe area");
+                shouldUseFullScreenSpaces = true;
             }
         }
 
         // Using modesetting on modern versions of macOS is extremely unreliable
         // and leads to hangs, deadlocks, and other nasty stuff. The only time
         // people seem to use it is to get the full screen on notched Macs,
-        // which setting SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES=1 also accomplishes
-        // with much less headache.
+        // which borderless presentation can do without changing the display mode.
         //
         // https://github.com/moonlight-stream/moonlight-qt/issues/973
         // https://github.com/moonlight-stream/moonlight-qt/issues/999
@@ -2540,34 +2530,43 @@ void Session::getWindowDimensions(int& x, int& y,
         }
     }
 
+    // Get the usable display bounds
     SDL_Rect usableBounds;
-    if (SDL_GetDisplayUsableBounds(displayIndex, &usableBounds) == 0) {
-        // If the stream resolution fits within the usable display area, use it directly
-        if (m_StreamConfig.width <= usableBounds.w &&
-            m_StreamConfig.height <= usableBounds.h) {
-            width = m_StreamConfig.width;
-            height = m_StreamConfig.height;
-        } else {
-            // Otherwise, use 80% of usable bounds and preserve aspect ratio
-            SDL_Rect src, dst;
-            src.x = src.y = dst.x = dst.y = 0;
-            src.w = m_StreamConfig.width;
-            src.h = m_StreamConfig.height;
+    if (SDL_GetDisplayUsableBounds(displayIndex, &usableBounds) != 0) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL_GetDisplayUsableBounds() failed: %s",
+                     SDL_GetError());
+        SDL_zero(usableBounds);
+    }
 
-            dst.w = ((int)(usableBounds.w * 0.80f)) & ~0x1;  // even width
-            dst.h = ((int)(usableBounds.h * 0.80f)) & ~0x1;  // even height
+    // Use the usable display bounds if they are valid
+    if (usableBounds.w != 0 && WMUtils::hasDisplayUsableBounds() &&
+        m_StreamConfig.width <= ((int)(usableBounds.w * 0.95f)) &&
+        m_StreamConfig.height <= ((int)(usableBounds.h * 0.95f))) {
+        // We fit pixel-perfect in the usable area, so don't scale at all
+        width = m_StreamConfig.width;
+        height = m_StreamConfig.height;
+    } else if (usableBounds.w != 0 || SDL_GetDisplayBounds(displayIndex, &usableBounds) == 0) {
+        // Otherwise, use 80% of usable bounds and preserve aspect ratio
+        SDL_Rect src, dst;
+        src.x = src.y = dst.x = dst.y = 0;
+        src.w = m_StreamConfig.width;
+        src.h = m_StreamConfig.height;
 
-            StreamUtils::scaleSourceToDestinationSurface(&src, &dst);
+        dst.w = ((int)(usableBounds.w * 0.80f)) & ~0x1; // even width
+        dst.h = ((int)(usableBounds.h * 0.80f)) & ~0x1; // even height
 
+        StreamUtils::scaleSourceToDestinationSurface(&src, &dst);
+
+        // Only scale the size down, never up
+        if (m_StreamConfig.width >= dst.w || m_StreamConfig.height >= dst.h) {
             width = dst.w;
             height = dst.h;
+        } else {
+            width = m_StreamConfig.width;
+            height = m_StreamConfig.height;
         }
-    }
-    else {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                     "SDL_GetDisplayUsableBounds() failed: %s",
-                     SDL_GetError());
-
+    } else {
+        // Oh well, hope for the best
         width = m_StreamConfig.width;
         height = m_StreamConfig.height;
     }
@@ -2703,10 +2702,15 @@ void Session::toggleFullscreen()
     delete m_VideoDecoder;
     m_VideoDecoder = nullptr;
     SDL_UnlockMutex(m_DecoderLock);
+
+    // Fake that the renderer died to ensure it's re-created even if the window
+    // size doesn't change when entering or leaving full-screen mode.
+    SDL_Event event;
+    event.type = SDL_RENDER_DEVICE_RESET;
+    SDL_PushEvent(&event);
 #endif
 
-    // Qt owns the native Wayland toplevel, so only Qt may change its shell
-    // state. SDL continues to own window state everywhere else.
+    // Qt owns the native Wayland toplevel, so only Qt may change its shell state.
     if (m_WaylandStreamWindow != nullptr) {
         if (fullScreen) {
             m_WaylandStreamWindow->showFullScreen();
@@ -2715,7 +2719,7 @@ void Session::toggleFullscreen()
         }
         processQtOverlayEvents();
     } else {
-        SDL_SetWindowFullscreen(m_Window, fullScreen ? m_FullScreenFlag : 0);
+        setSdlWindowFullscreen(fullScreen);
     }
 
 #ifdef Q_OS_DARWIN
@@ -2737,8 +2741,45 @@ void Session::toggleFullscreen()
     m_InputHandler->updatePointerRegionLock();
 }
 
+bool Session::setSdlWindowFullscreen(bool fullscreen)
+{
+#ifdef Q_OS_DARWIN
+    if (m_MacNotchSpace) {
+        const bool wasActive = m_MacNotchSpace->isActive();
+        m_MacNotchSpace.reset();
+        if (!fullscreen && wasActive) {
+            return true;
+        }
+    }
+    if (fullscreen && m_Preferences->windowMode == StreamingPreferences::WM_FULLSCREEN_DESKTOP &&
+        m_FullScreenFlag == SDL_WINDOW_FULLSCREEN_DESKTOP &&
+        SDL_GetHintBoolean(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, SDL_TRUE)) {
+        m_MacNotchSpace =
+            MacNotchSpace::enter(m_Window, m_Preferences->width, m_Preferences->height);
+        if (m_MacNotchSpace) {
+            m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast);
+            return true;
+        }
+    }
+#endif
+    if (SDL_SetWindowFullscreen(m_Window, fullscreen ? m_FullScreenFlag : 0) != 0) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "SDL_SetWindowFullscreen() failed: %s",
+                    SDL_GetError());
+        return false;
+    }
+    if (fullscreen) {
+        SDL_RaiseWindow(m_Window);
+    }
+    return true;
+}
+
 bool Session::isStreamingWindowFullscreen() const
 {
+#ifdef Q_OS_DARWIN
+    if (m_MacNotchSpace && m_MacNotchSpace->isActive()) {
+        return true;
+    }
+#endif
     if (m_WaylandStreamWindow != nullptr) {
         return m_WaylandStreamWindow->windowStates().testFlag(Qt::WindowFullScreen);
     }
@@ -2752,6 +2793,10 @@ bool Session::usesQtWaylandStreamWindow() const
 
 void Session::minimizeStreamingWindow()
 {
+#ifdef Q_OS_DARWIN
+    // A full-screen Space belongs to the carrier. Remove it before minimizing its SDL child.
+    m_MacNotchSpace.reset();
+#endif
     if (m_WaylandStreamWindow != nullptr) {
         m_WaylandStreamWindow->showMinimized();
         processQtOverlayEvents();
@@ -4235,6 +4280,7 @@ struct HostConnectionInfoSnapshot
     QString gfeVersion;
     int currentGameId = 0;
     int serverCodecModeSupport = 0;
+    HostPhysicalDisplayMode physicalDisplayMode = HostPhysicalDisplayMode::FollowHost;
 };
 
 struct PreparedServerInformation
@@ -4256,6 +4302,7 @@ HostConnectionInfoSnapshot captureHostConnectionInfoSnapshot(NvComputer* compute
     snapshot.gfeVersion = computer->gfeVersion;
     snapshot.currentGameId = computer->currentGameId;
     snapshot.serverCodecModeSupport = computer->serverCodecModeSupport;
+    snapshot.physicalDisplayMode = computer->physicalDisplayMode;
 
     return snapshot;
 }
@@ -4426,18 +4473,12 @@ bool Session::startConnectionAsync()
             sdrWhiteBrightness
         );
         m_LastClientSdrWhiteNits = sdrWhiteBrightness;
-        http.startApp(resumingSession ? "resume" : "launch",
-                      m_Computer->isNvidiaServerSoftware,
-                      m_App.id, &m_StreamConfig,
-                      enableGameOptimizations,
-                      m_Preferences->playAudioOnHost,
-                      m_InputHandler->getAttachedGamepadMask(),
-                      !m_Preferences->multiController,
-                      rtspSessionUrl,
-                      m_Preferences->screenCombinationMode,
-                      m_LaunchUseVdd,
-                      m_LaunchDisplayName,
-                      remoteStreamConfig);
+        http.startApp(resumingSession ? "resume" : "launch", m_Computer->isNvidiaServerSoftware,
+                      m_App.id, &m_StreamConfig, enableGameOptimizations,
+                      m_Preferences->playAudioOnHost, m_InputHandler->getAttachedGamepadMask(),
+                      !m_Preferences->multiController, rtspSessionUrl,
+                      m_Preferences->screenCombinationMode, m_LaunchUseVdd, m_LaunchDisplayName,
+                      remoteStreamConfig, hostConnectionInfo.physicalDisplayMode);
 
         try {
             updateHostConnectionInfoFromServerInfo(http.getServerInfo(NvHTTP::NVLL_NONE, true),
@@ -5021,7 +5062,7 @@ void Session::exec()
         return;
     }
 
-    m_InputHandler->setWindow(m_Window);
+    m_InputHandler->setWindow(m_Window, false);
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
     syncWaylandSdlWindowState();
 #endif
@@ -5052,17 +5093,8 @@ void Session::exec()
     updateOptimalWindowDisplayMode();
 
     // Enter full screen if requested
-    bool awaitingFullScreenEntry = false;
-    if (m_IsFullScreen && m_WaylandStreamWindow == nullptr) {
-        if (SDL_SetWindowFullscreen(m_Window, m_FullScreenFlag) == 0) {
-            awaitingFullScreenEntry = true;
-        }
-        else {
-            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
-                        "SDL_SetWindowFullscreen() failed: %s",
-                        SDL_GetError());
-        }
-    }
+    const bool awaitingFullScreenEntry =
+        m_IsFullScreen && m_WaylandStreamWindow == nullptr && setSdlWindowFullscreen(true);
 
     // 串流窗口就位之后才隐藏界面窗口。
     //
@@ -5213,6 +5245,11 @@ void Session::exec()
             std::make_unique<MacQtEventPumpInputGuard>(m_Window);
 #endif
     m_MenuButton = new OverlayMenuButton(m_WaylandStreamWindow, overlayWindowMode);
+#ifdef Q_OS_DARWIN
+    if (m_MacNotchSpace) {
+        m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast);
+    }
+#endif
 #if defined(Q_OS_WIN32) || defined(Q_OS_DARWIN) || \
         defined(HAVE_LINUX_DISPLAY_EVENT_MONITOR)
     m_MenuButton->setEventWakeCallback([]() {
@@ -5612,6 +5649,10 @@ void Session::exec()
                 }
 
                 if (!forceRecreation && m_VideoDecoder->notifyWindowChanged(&windowChangeInfo)) {
+                    if (windowChangeInfo.stateChangeFlags & WINDOW_STATE_CHANGE_SIZE) {
+                        m_InputHandler->updatePointerRegionLock();
+                    }
+
                     // Update the window display mode based on our current monitor
                     // NB: Avoid a useless modeset by only doing this if it changed.
                     if (newDisplayIndex != currentDisplayIndex) {
@@ -5695,7 +5736,7 @@ void Session::exec()
                 // SDL_CreateRenderer() may recreate the platform window while
                 // retaining the SDL_Window object. Refresh native input hooks
                 // after renderer creation so they follow the replacement window.
-                m_InputHandler->setWindow(m_Window);
+                m_InputHandler->setWindow(m_Window, m_VideoDecoder->isVideoStretched());
 #ifdef Q_OS_DARWIN
                 if (m_MacQtEventPumpInputGuard) {
                     m_MacQtEventPumpInputGuard->setStreamingWindow(m_Window);
@@ -6156,6 +6197,9 @@ DispatchDeferredCleanup:
 
     // This must be called after the decoder is deleted, because
     // the renderer may want to interact with the window
+#ifdef Q_OS_DARWIN
+    m_MacNotchSpace.reset();
+#endif
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
     WaylandQtSdlBridge::exposeGuiBeforeSdlTeardown(m_QtWindow, m_WaylandStreamWindow,
                                                    keepGuiMinimized);

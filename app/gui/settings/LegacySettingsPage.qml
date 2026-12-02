@@ -221,6 +221,26 @@ Column {
             }
         }
 
+        ChoiceRow {
+            applicable: window.trayIntegrationAvailable
+            title: qsTr("When closing the window")
+            searchKeywords: "Close window tray exit"
+            description: qsTr("Choose whether the close button asks what to do, minimizes Moonlight to the system tray, or exits.")
+            maximumControlWidth: 260
+            controlWidth: 260
+            selectedValue: StreamingPreferences.closeAction
+            onValueActivated: function(value) {
+                StreamingPreferences.closeAction = value
+                StreamingPreferences.save()
+            }
+
+            model: ListModel {
+                ListElement { text: qsTr("Ask each time"); val: StreamingPreferences.CA_ASK }
+                ListElement { text: qsTr("Minimize to tray"); val: StreamingPreferences.CA_MINIMIZE_TO_TRAY }
+                ListElement { text: qsTr("Exit"); val: StreamingPreferences.CA_EXIT }
+            }
+        }
+
         ToggleRow {
             applicable: SystemProperties.hasDesktopEnvironment &&
                         (!SystemProperties.isRunningWayland || SystemProperties.isRunningXWayland)
@@ -467,6 +487,24 @@ Column {
                     StreamingPreferences.mouseMode = value ? StreamingPreferences.MM_ABSOLUTE_LOCAL
                                                           : StreamingPreferences.MM_ABSOLUTE_VIDEO
                 }
+            }
+        }
+
+        ChoiceRow {
+            title: qsTr("Pointer region lock")
+            searchKeywords: "Pointer region lock confine cursor mouse free multi monitor"
+            description: qsTr("Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.") + " " +
+                         qsTr("You can toggle this while streaming using Ctrl+Alt+Shift+L.")
+            controlEnabled: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
+            selectedValue: StreamingPreferences.pointerRegionLockMode
+            onValueActivated: function(value) {
+                StreamingPreferences.pointerRegionLockMode = value
+            }
+
+            model: ListModel {
+                ListElement { text: qsTr("Automatic"); val: StreamingPreferences.PRL_AUTO }
+                ListElement { text: qsTr("Off"); val: StreamingPreferences.PRL_OFF }
+                ListElement { text: qsTr("Always"); val: StreamingPreferences.PRL_ALWAYS }
             }
         }
 

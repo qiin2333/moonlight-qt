@@ -15,7 +15,7 @@ Download Windows, macOS, Linux AppImage, and Steam Link builds from [GitHub Rele
 
 For Windows portable upgrades, extract into a new folder and copy the old `Moonlight Game Streaming Project` settings folder. If you overwrite an older installation, remove the old `tls/qopensslbackend.dll`: it can be incompatible with the newer Qt runtime and cause a startup crash.
 
-> **macOS currently ships Apple Silicon (arm64) builds only**, named like `Moonlight-VPlus-<version>-arm64.dmg`.
+> **Intel and Apple Silicon Macs use the same installer.** Download `Moonlight-VPlus-<version>-universal.dmg`. Older releases with the `-arm64.dmg` suffix require Apple Silicon.
 >
 > **Linux AppImages are available for x86_64 and aarch64**, named like `Moonlight-VPlus-<version>-x86_64.AppImage` and `Moonlight-VPlus-<version>-aarch64.AppImage`.
 
@@ -104,10 +104,10 @@ against the negotiated signal, and static host HDR metadata is passed to the ren
 Dynamic HDR metadata is not advertised by this decoder.
 The host must produce a real HDR signal. Turning off host HDR without an HDR-producing
 processing path can end the session; live switching from PyroWave HDR to SDR is not supported.
-Frames currently pass through CPU readback before Vulkan rendering; high-bit-depth
-output doubles the bytes per sample. HDR display correctness and sustained performance
-still require end-to-end validation on the target GPU and display. Negotiation failure
-falls back to the preferred conventional codec.
+On compatible Vulkan devices, the decoder writes directly to the renderer's YUV
+textures. A timeline semaphore signals when the planes are ready to sample.
+Unsupported devices use CPU readback. Set `PYROWAVE_CPU_READBACK=1` to force that
+path for comparison. Negotiation failure falls back to the preferred conventional codec.
 The negotiated codec is reported when streaming starts and in the performance
 overlay. Use `CONFIG+=disable-pyrowave` to omit this path from the build.
 
@@ -118,6 +118,11 @@ pkg-config --modversion pyrowave-shared
 ```
 
 ### Windows
+
+For optional PyroWave support, run `setup-deps.ps1`. The script checks out the pinned
+AlkaidLab PyroWave revision `cc91cbf6363721d19d135d05ca8e3d8665ea6afd`, builds the
+`x64` and `arm64` headers, MSVC import libraries, and runtime DLLs, then qmake can
+enable the decoder. Pass `CONFIG+=disable-pyrowave` when PyroWave is not needed.
 
 Requirements:
 
@@ -143,12 +148,10 @@ Requirements:
 - Xcode 14 or later.
 - `create-dmg` when producing DMG artifacts.
 
-Common build commands:
+Build and package for the current Mac’s architecture:
 
 ```bash
-qmake6 moonlight-qt.pro
-make release
-scripts/generate-dmg.sh
+scripts/generate-dmg.sh Release
 ```
 
 ### Linux

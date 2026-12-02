@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   BUILD_NUMBER: ${{ github.run_number }}
 
@@ -60,11 +60,21 @@ jobs:
     permissions:
       contents: read
 
+    outputs:
+      artifact-version: ${{ steps.version.outputs.version }}
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
         persist-credentials: false
+        fetch-depth: 0
+
+    - name: Derive Windows artifact version
+      id: version
+      run: |
+        version=$(python3 scripts/derive-version.py --field artifact)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
 
     - name: Test version derivation
       run: python3 -m unittest discover -s tests/derive_version -p 'test_*.py'
@@ -86,25 +96,32 @@ jobs:
     - name: Fetch protocol headers
       run: git submodule update --init moonlight-common-c/moonlight-common-c
 
-    - name: Fetch pinned AlkaidLab PyroWave headers
+    - name: Fetch pinned AlkaidLab PyroWave runtime source
       uses: actions/checkout@v4
       with:
         repository: AlkaidLab/pyrowave
         ref: cc91cbf6363721d19d135d05ca8e3d8665ea6afd
         path: pyrowave-test-dependency
+        submodules: recursive
         persist-credentials: false
 
     - name: Install test dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libavutil-dev libvulkan-dev pkg-config
+        sudo apt-get install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libavutil-dev libvulkan-dev mesa-vulkan-drivers pkg-config cmake ninja-build
+
+    - name: Build and install the pinned PyroWave runtime
+      run: |
+        PREFIX="$RUNNER_TEMP/pyrowave-prefix"
+        scripts/build-pyrowave-runtime.sh "$GITHUB_WORKSPACE/pyrowave-test-dependency" "$PREFIX" ON
+        echo "PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
+        echo "LD_LIBRARY_PATH=$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
 
     - name: Test SDR and HDR color contracts
       run: |
         mkdir -p "$RUNNER_TEMP/pyrowave-tests/color"
         cd "$RUNNER_TEMP/pyrowave-tests/color"
-        qmake6 "$GITHUB_WORKSPACE/tests/pyrowave_color_contract/pyrowave_color_contract.pro" \
-          "PYROWAVE_INCLUDEPATH=$GITHUB_WORKSPACE/pyrowave-test-dependency"
+        qmake6 "$GITHUB_WORKSPACE/tests/pyrowave_color_contract/pyrowave_color_contract.pro"
         make -j2
         ./pyrowave_color_contract
 
@@ -117,6 +134,25 @@ jobs:
           make -j2
           ./pyrowave_preferences
         done
+
+    - name: Smoke-test the installed PyroWave runtime on lavapipe
+      timeout-minutes: 5
+      env:
+        # PyroWave encoding needs at least 16 lanes; lavapipe defaults to at
+        # most 8 (256 / 32). Exercise its 16-lane software path explicitly.
+        LP_NATIVE_VECTOR_WIDTH: '512'
+      run: |
+        VK_ICD=$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' -print -quit)
+        if [ -z "$VK_ICD" ]; then
+          echo "::error::Mesa lavapipe ICD was not installed"
+          exit 1
+        fi
+        export VK_ICD_FILENAMES="$VK_ICD"
+        echo "Using lavapipe ICD: $VK_ICD (LP_NATIVE_VECTOR_WIDTH=$LP_NATIVE_VECTOR_WIDTH)"
+        # The installed validator checks a 34x30 encode/decode roundtrip and
+        # pixel accuracy. The upstream C API suite starts with 200 4K frames,
+        # which is a GPU stability workload rather than a CI runtime smoke test.
+        "$RUNNER_TEMP/pyrowave-prefix/bin/pyrowave-device-validation" --roundtrip --timeout 120
 
   cpp-format:
     # C++ 格式门禁:用 git clang-format 只检查相对目标分支**改动过的行**,
@@ -175,120 +211,107 @@ jobs:
         fi
 
 
-  build-windows:
+  build-windows-arch:
+    needs: version-tests
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    env:
+      CI_VERSION: ${{ needs.version-tests.outputs.artifact-version }}
+      LINK: /INCREMENTAL:NO
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
         submodules: recursive
-        fetch-depth: 0
 
-    - name: Get version
-      shell: cmd
-      run: |
-        rem 在源码污染（setup-deps、构建过程会改 tracked 文件）之前固化版本号，
-        rem 写入 CI_VERSION 让后续 derive-version.py 调用直接采用此值，避免出现 .dirty 后缀。
-        for /f "delims=" %%i in ('python scripts\derive-version.py --field artifact') do echo VERSION=%%i >> %GITHUB_ENV%
-        for /f "delims=" %%i in ('python scripts\derive-version.py --field artifact') do echo CI_VERSION=%%i >> %GITHUB_ENV%
-
-    - name: Download dependencies
-      shell: pwsh
-      run: ./setup-deps.ps1
-
-    - name: Install Qt
-      uses: jdpurcell/install-qt-action@v5
+    - name: Set up Windows build environment
+      uses: ./.github/actions/setup-windows
       with:
-        arch: win64_msvc2022_64
-        host: windows
-        target: desktop
-        version: '6.12.0'
-        modules: 'qtmultimedia qtimageformats'
-        use-naqt: true
+        arch: ${{ matrix.arch }}
 
-    - name: Setup build environment
+    - name: Build Windows ${{ matrix.arch }}
       shell: cmd
       run: |
-        echo Setting up optimized build environment...
-        set NUMBER_OF_PROCESSORS=2
-        set JOM_MAX_CPUS=%NUMBER_OF_PROCESSORS%
-        echo JOM_MAX_CPUS=%JOM_MAX_CPUS% >> %GITHUB_ENV%
-        rem Increase virtual memory to prevent out-of-memory issues
-        where wmic >nul 2>nul
-        if %ERRORLEVEL% EQU 0 (
-          wmic pagefileset where name="C:\\pagefile.sys" set InitialSize=4096,MaximumSize=8192 || echo Failed to set pagefile size
-          wmic computersystem where name="%computername%" set AutomaticManagedPagefile=False || echo Failed to disable automatic pagefile management
-        ) else (
-          echo wmic is not available; skipping pagefile tuning.
-        )
+        rem Use the target Qt tools and the same bundled jom used by the tests.
+        set "PATH=%QT_ROOT_DIR%\bin;%GITHUB_WORKSPACE%\scripts;%PATH%"
+        call scripts\build-arch.bat release ${{ matrix.arch }}
 
-    - name: Configure build environment
-      shell: cmd
+    - name: Verify ARM64 portable package
+      if: matrix.arch == 'arm64'
+      shell: pwsh
       run: |
-        echo Configuring build environment for stability...
-        rem Set environment variables for stable build
-        set CL=/MP2 /Zm500
-        set LINKER=/OPT:REF,ICF=5
-        rem Disable incremental linking to reduce memory usage
-        set LINK=/INCREMENTAL:NO
-        rem Disable problematic features during configure
-        set QMAKE_CXXFLAGS=-DWIN32_LEAN_AND_MEAN
-        echo CL=%CL% >> %GITHUB_ENV%
-        echo LINK=%LINK% >> %GITHUB_ENV%
-        echo QMAKE_CXXFLAGS=%QMAKE_CXXFLAGS% >> %GITHUB_ENV%
-        rem Don't set MAKEFLAGS as it interferes with jom
+        ./scripts/verify-pe-machine.ps1 -Path "build/installer-arm64-release/Moonlight-VPlus-Portable-arm64-$env:CI_VERSION.zip" -ExpectedMachine '0xAA64'
 
-    - name: Prepare CI build environment
-      shell: cmd
-      run: |
-        echo Preparing CI-specific build configuration...
-        rem Create a CI-specific environment variable
-        echo MOONLIGHT_CI_BUILD=1 >> %GITHUB_ENV%
-        echo CI build environment prepared
+    - name: Upload MSI for universal installer
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-${{ matrix.arch }}-release
+        path: build/build-${{ matrix.arch }}-release/Moonlight.msi
+        compression-level: 0
+        if-no-files-found: error
+        overwrite: true
 
-    - name: Build Windows x64
-      shell: cmd
-      run: |
-        echo Starting CI-optimized build...
+    - name: Upload portable artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Moonlight-VPlus-Portable-${{ matrix.arch }}-r${{ env.BUILD_NUMBER }}
+        path: build/installer-${{ matrix.arch }}-release/Moonlight-VPlus-Portable-${{ matrix.arch }}-*.zip
+        compression-level: 0
+        if-no-files-found: error
 
-        rem Clear any problematic environment variables
-        set MAKEFLAGS=
-        set _CL_=
+    - name: Upload legacy portable artifact
+      if: github.event_name != 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: MoonlightPortable-${{ matrix.arch }}-r${{ env.BUILD_NUMBER }}
+        path: build/installer-${{ matrix.arch }}-release/MoonlightPortable-${{ matrix.arch }}-*.zip
+        compression-level: 0
+        if-no-files-found: error
 
-        rem Build with standard configuration and correct architecture
-        echo Building with CI optimizations...
-        call scripts\build-arch.bat release x64
-        if errorlevel 1 exit /b %ERRORLEVEL%
+  windows-tests:
+    runs-on: windows-2022
+    env:
+      LINK: /INCREMENTAL:NO
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
 
-        echo Build Windows x64 completed successfully!
+    - name: Fetch test dependencies
+      run: git submodule update --init --recursive --depth 1 --jobs 4 moonlight-common-c/moonlight-common-c third-party/AMF
+
+    - name: Set up Windows build environment
+      uses: ./.github/actions/setup-windows
+      with:
+        arch: x64
 
     - name: Test input & overlay logic
       shell: cmd
       run: |
-        rem 统一入口 scripts\run-test.bat:qmake -> jom release -> 运行,法规约见脚本头注释。
-        rem 新增测试时在这里加一对 call + errorlevel 检查即可。
-        call scripts\run-test.bat ds5_ir_renderer ds5_ir_renderer_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat ds5_haptics_worker ds5_haptics_worker_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat pen_history_selection pen_history_selection_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat stylus_replay stylus_replay_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat keyboard_state keyboard_state
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat mouse_mode mouse_mode
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat cli_mouse_mode cli_mouse_mode
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat gamepad_sensor_rate gamepad_sensor_rate
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat overlay_event_wake_state overlay_event_wake_state
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat overlay_button_native_wake overlay_button_native_wake
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat overlay_toast_event_state overlay_toast_event_state
-        if errorlevel 1 exit /b %ERRORLEVEL%
+        setlocal EnableDelayedExpansion
+        for %%T in (
+          ds5_ir_renderer
+          ds5_haptics_worker
+          pen_history_selection
+          stylus_replay
+        ) do (
+          call scripts\run-test.bat %%T %%T_test
+          if errorlevel 1 exit /b !ERRORLEVEL!
+        )
+        for %%T in (
+          keyboard_state
+          mouse_mode
+          cli_mouse_mode
+          gamepad_sensor_rate
+          overlay_event_wake_state
+          overlay_button_native_wake
+          overlay_toast_event_state
+        ) do (
+          call scripts\run-test.bat %%T %%T
+          if errorlevel 1 exit /b !ERRORLEVEL!
+        )
         rem overlay_menu_navigation 用 QTest 合成鼠标事件,CI 无桌面会话,必须 offscreen
         set QT_QPA_PLATFORM=offscreen
         call scripts\run-test.bat overlay_menu_navigation overlay_menu_navigation
@@ -303,108 +326,78 @@ jobs:
         set QT_QPA_PLATFORM=offscreen
         qmltestrunner -input tests\settings_localization -translation app\languages\qml_zh_CN.qm
         if errorlevel 1 exit /b %ERRORLEVEL%
+        qmltestrunner -input tests\close_to_tray
+        if errorlevel 1 exit /b %ERRORLEVEL%
 
     - name: Test clipboard / cursor / file-mapping / overlay layout logic
       timeout-minutes: 5
       shell: cmd
       run: |
+        setlocal EnableDelayedExpansion
         rem 剪贴板回归使用 offscreen GUI 和本地 TLS，其余为独立逻辑测试。
-        call scripts\run-test.bat cursor_shape_classification cursor_shape_classification
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat reconnect_video_callbacks reconnect_video_callbacks
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat clipboard_payload_routing clipboard_payload_routing
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat clipboard_helper_lifecycle clipboard_helper_lifecycle
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat overlay_button_position overlay_button_position
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat file_mapping_websocket_framing file_mapping_websocket_framing
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat shared_helpers shared_helpers
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat amf_lifecycle amf_lifecycle
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat video_texture_sampling video_texture_sampling
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat file_mapping_transport file_mapping_transport
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat file_mapping_mirror_e2e file_mapping_mirror_e2e
-        if errorlevel 1 exit /b %ERRORLEVEL%
+        for %%T in (
+          cursor_shape_classification
+          reconnect_video_callbacks
+          clipboard_payload_routing
+          clipboard_helper_lifecycle
+          virtual_file_clipboard
+          overlay_button_position
+          file_mapping_websocket_framing
+          shared_helpers
+          amf_lifecycle
+          video_texture_sampling
+          file_mapping_transport
+          file_mapping_mirror_e2e
+        ) do (
+          call scripts\run-test.bat %%T %%T
+          if errorlevel 1 exit /b !ERRORLEVEL!
+        )
 
     - name: Test USB forwarding logic
       shell: cmd
       run: |
-        call scripts\run-test.bat usb_forwarding_capability usb_forwarding_capability_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat usb_forwarding_environment usb_forwarding_environment_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        call scripts\run-test.bat usb_forwarding_backend_list usb_forwarding_backend_list_test
-        if errorlevel 1 exit /b %ERRORLEVEL%
+        setlocal EnableDelayedExpansion
+        for %%T in (
+          usb_forwarding_capability
+          usb_forwarding_environment
+          usb_forwarding_backend_list
+        ) do (
+          call scripts\run-test.bat %%T %%T_test
+          if errorlevel 1 exit /b !ERRORLEVEL!
+        )
         rem usb_forwarding_tunnel 是需要真实 USB/IP 会话的手动联调探针,不进 CI,
         rem 用法见 tests/README.md。
 
-    - name: Install Qt arm64
-      uses: jdpurcell/install-qt-action@v5
-      with:
-        arch: win64_msvc2022_arm64_cross_compiled
-        dir: ${{ github.workspace }}\arm64\
-        host: windows
-        target: desktop
-        version: '6.12.0'
-        modules: 'qtmultimedia qtimageformats'
-        use-naqt: true
+  build-windows:
+    needs: [version-tests, build-windows-arch, windows-tests]
+    if: ${{ !cancelled() }}
+    runs-on: windows-2022
+    env:
+      CI_VERSION: ${{ needs.version-tests.outputs.artifact-version }}
+    steps:
+    - name: Require both Windows architectures and their tests
+      if: needs.build-windows-arch.result != 'success' || needs.windows-tests.result != 'success'
+      run: exit 1
 
-    - name: Build Windows arm64
-      shell: cmd
-      run: |
-        rem Force the ARM64 Qt bin to the front of PATH so that build-arch.bat's
-        rem `where qmake.bat` / `where qmake.exe` resolves to the cross-compiled
-        rem ARM64 Qt instead of the x64 Qt installed earlier in this job. Without
-        rem this, windeployqt would deploy x64 Qt DLLs into the ARM64 portable
-        rem package, producing 0xc000007b on launch (qiin2333/moonlight-qt#71).
-        set "PATH=%Qt6_DIR%\bin;%PATH%"
-        call scripts\build-arch.bat release arm64
-        if errorlevel 1 exit /b %ERRORLEVEL%
-        for %%f in (build\installer-arm64-release\Moonlight-VPlus-Portable-arm64-*.zip) do powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-pe-machine.ps1 -Path "%%f" -ExpectedMachine 0xAA64
-        if errorlevel 1 exit /b %ERRORLEVEL%
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Download both MSIs
+      uses: actions/download-artifact@v4
+      with:
+        pattern: build-*-release
+        path: build
 
     - name: Generate universal installer
       shell: cmd
-      run: |
-        call scripts\generate-bundle.bat release
-        if errorlevel 1 exit /b %ERRORLEVEL%
-
-    - name: Upload portable artifact x64
-      uses: actions/upload-artifact@v4
-      with:
-        name: Moonlight-VPlus-Portable-x64-r${{ env.BUILD_NUMBER }}
-        path: build/installer-x64-release/Moonlight-VPlus-Portable-x64-*.zip
-
-    - name: Upload legacy portable artifact x64
-      if: github.event_name != 'pull_request'
-      uses: actions/upload-artifact@v4
-      with:
-        name: MoonlightPortable-x64-r${{ env.BUILD_NUMBER }}
-        path: build/installer-x64-release/MoonlightPortable-x64-*.zip
-
-    - name: Upload portable artifact arm64
-      uses: actions/upload-artifact@v4
-      with:
-        name: Moonlight-VPlus-Portable-arm64-r${{ env.BUILD_NUMBER }}
-        path: build/installer-arm64-release/Moonlight-VPlus-Portable-arm64-*.zip
-
-    - name: Upload legacy portable artifact arm64
-      if: github.event_name != 'pull_request'
-      uses: actions/upload-artifact@v4
-      with:
-        name: MoonlightPortable-arm64-r${{ env.BUILD_NUMBER }}
-        path: build/installer-arm64-release/MoonlightPortable-arm64-*.zip
+      run: scripts\generate-bundle.bat release
 
     - name: Upload executable artifact
       uses: actions/upload-artifact@v4
       with:
         name: Moonlight-VPlus-Setup-r${{ env.BUILD_NUMBER }}.exe
+        compression-level: 0
+        if-no-files-found: error
         path: build/installer-Release/Moonlight-VPlus-Setup-*.exe
 
     - name: Upload legacy executable artifact
@@ -412,88 +405,20 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: MoonlightSetup-r${{ env.BUILD_NUMBER }}.exe
+        compression-level: 0
+        if-no-files-found: error
         path: build/installer-Release/MoonlightSetup-*.exe
 
   build-macos:
-    runs-on: macos-15
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      with:
-        submodules: recursive
-        fetch-depth: 0
-
-    - name: Get version
-      run: |
-        VERSION=$(python3 scripts/derive-version.py --field artifact)
-        echo "VERSION=$VERSION" >> $GITHUB_ENV
-        echo "CI_VERSION=$VERSION" >> $GITHUB_ENV
-
-    - name: Install create-dmg
-      run: |
-        brew install node
-        npm install --global create-dmg
-
-    - name: Install Qt
-      uses: jurplel/install-qt-action@v4
-      with:
-        version: '6.11.1'
-        modules: 'qtmultimedia qtimageformats'
-        cache: true
-        aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@073e34d7c2ab4ae6961ed7cca690b3abd5ba5a7e'
-
-    - name: Test macOS overlay event wakeups
-      run: |
-        python3 setup-deps.py
-        pushd tests/overlay_button_native_wake
-        qmake overlay_button_native_wake.pro
-        make -j"$(sysctl -n hw.ncpu)"
-        DYLD_LIBRARY_PATH="$PWD/../../libs/mac/lib" ./overlay_button_native_wake
-        popd
-
-    - name: Build and generate DMG
-      run: |
-        scripts/generate-dmg.sh Release
-
-    - name: Verify DMG app bundle signature
-      run: |
-        # qiin2333/moonlight-qt#285: 防止再次发布签名 Identifier 与 Bundle ID
-        # 不一致、或整包校验不通过的产物。generate-dmg.sh 里已有同样校验,
-        # 这里针对最终 DMG 里的 app 再验一遍。
-        DMG=$(ls build/installer-Release/*.dmg | head -1)
-        test -n "$DMG" || { echo "no DMG found" >&2; exit 1; }
-        MNT=$(mktemp -d /tmp/dmgverify.XXXXXX)
-        hdiutil attach "$DMG" -readonly -nobrowse -mountpoint "$MNT"
-        APP="$MNT/Moonlight.app"
-        codesign --verify --deep --strict "$APP"
-        BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")
-        SIGNED_ID=$(codesign -dv "$APP" 2>&1 | sed -n 's/^Identifier=\(.*\)$/\1/p')
-        echo "CFBundleIdentifier=$BUNDLE_ID"
-        echo "Signature identifier=$SIGNED_ID"
-        test "$BUNDLE_ID" = "$SIGNED_ID"
-        hdiutil detach "$MNT"
-
-    - name: Smoke test USB forwarding helper
-      run: |
-        HELPER="build/build-Release/app/Moonlight.app/Contents/MacOS/moonlight-usbd"
-        test -x "$HELPER"
-        # helper 必须静态链 libusb/usbipdcpp：一旦解析到 Homebrew 的
-        # libusb dylib，CI 上能跑、用户机器上必挂。
-        if otool -L "$HELPER" | grep -q "libusb"; then
-          otool -L "$HELPER"
-          echo "helper dynamically links libusb!" >&2
-          exit 1
-        fi
-        "$HELPER" --version
-        "$HELPER" list --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d, list)'
-
-    - name: Upload DMG artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: Moonlight-VPlus-r${{ env.BUILD_NUMBER }}.dmg
-        path: build/installer-Release/Moonlight-VPlus-*.dmg
-        if-no-files-found: error
+    needs: version-tests
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      ci_version: ${{ needs.version-tests.outputs.artifact-version }}
+      # Hosted ARM runners can time out in the queue on PRs. Xcode on Intel
+      # can build both slices; pushes and releases also execute the ARM tests.
+      arm_runner: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-15' }}
 
   build-linux:
     # x86_64 用标准 runner，aarch64 用 GitHub 的免费 ARM runner（公共仓库可用）。
@@ -552,6 +477,15 @@ jobs:
         echo "$HOME/local/bin" >> $GITHUB_PATH
         echo "PKG_CONFIG_PATH=$HOME/local/lib/pkgconfig:$HOME/local/lib/${{ matrix.multiarch }}/pkgconfig" >> $GITHUB_ENV
         echo "UBUNTU_RELEASE=$(lsb_release -rs)" >> $GITHUB_ENV
+
+    - name: Fetch pinned PyroWave runtime source
+      uses: actions/checkout@v4
+      with:
+        repository: AlkaidLab/pyrowave
+        ref: cc91cbf6363721d19d135d05ca8e3d8665ea6afd
+        path: deps/pyrowave
+        submodules: recursive
+        persist-credentials: false
 
     # 编译缓存:SDL3/FFmpeg/libplacebo 等源码依赖每次全量重编是本 job 的耗时大头。
     # 这些依赖的 REV 全部钉死,ccache 命中率接近 100%;app 自身增量变更也吃得到。
@@ -627,6 +561,11 @@ jobs:
           sudo apt install libfuse2
         fi
 
+    - name: Build and install PyroWave runtime
+      run: |
+        scripts/build-pyrowave-runtime.sh "$GITHUB_WORKSPACE/deps/pyrowave" "$HOME/local" OFF
+        pkg-config --modversion pyrowave-shared
+
     - name: Test Linux display event wakeups
       run: |
         pushd tests/linux_display_event_monitor
@@ -648,6 +587,20 @@ jobs:
         qmake usb_forwarding_backend_sysfs.pro
         make -j"$(nproc)"
         ./usb_forwarding_backend_sysfs_test
+        popd
+
+        # StatusNotifier watcher may stay registered with no tray host.
+        pushd tests/status_notifier_host
+        qmake status_notifier_host.pro
+        make -j"$(nproc)"
+        dbus-run-session -- ./status_notifier_host
+        popd
+
+        QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests/close_to_tray
+        pushd tests/close_to_tray
+        qmake close_to_tray.pro
+        make -j"$(nproc)"
+        QT_QPA_PLATFORM=offscreen ./close_to_tray
         popd
 
     # arm64 上没有 LunarG 源，Vulkan 那套要手工补：noble 自带的 loader 是 1.3.275，
@@ -696,6 +649,45 @@ jobs:
         sudo cmake --install build
         sudo ldconfig
         cd ..
+
+    - name: Test native Wayland clipboard
+      if: matrix.arch == 'x86_64'
+      timeout-minutes: 5
+      run: |
+        sudo apt-get install -y --no-install-recommends sway wl-clipboard
+        for project in clipboard-helper tests/clipboard_helper_lifecycle; do
+          build_dir="$GITHUB_WORKSPACE/build/clipboard-tests/$project"
+          mkdir -p "$build_dir"
+          (
+            cd "$build_dir"
+            qmake "$GITHUB_WORKSPACE/$project/${project##*/}.pro"
+            make -j"$(nproc)"
+          )
+        done
+        build/clipboard-tests/tests/clipboard_helper_lifecycle/clipboard_helper_lifecycle
+
+        # Use a disposable native Wayland session with software rendering.
+        export XDG_RUNTIME_DIR="$(mktemp -d)"
+        export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
+        unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
+        sway --config /dev/null > build/clipboard-tests/sway.log 2>&1 &
+        sway_pid=$!
+        trap 'kill "$sway_pid" 2>/dev/null || true; wait "$sway_pid" 2>/dev/null || true; rm -rf "$XDG_RUNTIME_DIR"' EXIT
+        for attempt in {1..100}; do
+          for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+            if [[ -S "$socket" ]]; then
+              export WAYLAND_DISPLAY="${socket##*/}"
+              break 2
+            fi
+          done
+          sleep 0.1
+        done
+        if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
+          cat build/clipboard-tests/sway.log
+          exit 1
+        fi
+        python3 tests/clipboard_wayland/smoke.py \
+          build/clipboard-tests/clipboard-helper/moonlight-clipboard-helper
 
     - name: Build SDL2_ttf
       run: |
@@ -760,7 +752,24 @@ jobs:
         sudo ldconfig
         cd ..
 
+    - name: Identify FFmpeg build dependencies
+      id: ffmpeg-toolchain
+      shell: bash
+      run: |
+        versions=$(pkg-config --modversion libva libdrm vulkan dav1d vdpau)
+        fingerprint=$({ gcc -dumpfullversion; getconf GNU_LIBC_VERSION; echo "$versions"; } | sha256sum)
+        echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
+
+    # This workflow pins the FFmpeg sources, configure flags and source-built dependencies.
+    - name: Cache FFmpeg installation
+      id: ffmpeg
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/ffmpeg-install
+        key: ffmpeg-${{ matrix.runner }}-${{ matrix.arch }}-${{ steps.ffmpeg-toolchain.outputs.id }}-${{ hashFiles('.github/workflows/build.yml') }}
+
     - name: Build FFmpeg
+      if: steps.ffmpeg.outputs.cache-hit != 'true'
       run: |
         export FFMPEG_REV=ce8f11b9fac4cd7ccfb41ca7c01bc17f5cda8cc3 # n9.0.2
         export FFMPEG_CONFIGURE_ARGS="--enable-pic --enable-lto --disable-static --enable-shared --disable-all --disable-autodetect --enable-avcodec --enable-avformat --enable-swscale --enable-decoder=h264 --enable-decoder=hevc --enable-decoder=av1 --enable-vaapi --enable-hwaccel=h264_vaapi --enable-hwaccel=hevc_vaapi --enable-hwaccel=av1_vaapi --enable-vdpau --enable-hwaccel=h264_vdpau --enable-hwaccel=hevc_vdpau --enable-hwaccel=av1_vdpau --enable-libdrm --enable-vulkan --enable-hwaccel=h264_vulkan --enable-hwaccel=hevc_vulkan --enable-hwaccel=av1_vulkan --enable-libdav1d --enable-decoder=libdav1d --enable-decoder=h264_v4l2m2m --enable-decoder=hevc_v4l2m2m --enable-pthreads --enable-v4l2-m2m"
@@ -771,9 +780,22 @@ jobs:
         grep -qxF '#define CONFIG_H264_V4L2M2M_DECODER 1' config_components.h || { echo "H.264 V4L2 M2M decoder is not enabled" >&2; exit 1; }
         grep -qxF '#define CONFIG_HEVC_V4L2M2M_DECODER 1' config_components.h || { echo "HEVC V4L2 M2M decoder is not enabled" >&2; exit 1; }
         make -j$(nproc)
-        sudo make install
+        make install DESTDIR="$RUNNER_TEMP/ffmpeg-install"
+
+    - name: Install and check FFmpeg for AppImage packaging
+      run: |
+        sudo cp -a "$RUNNER_TEMP/ffmpeg-install/usr/local/." /usr/local/
         sudo ldconfig
-        cd ..
+        test "$(pkg-config --variable=prefix libavcodec)" = /usr/local
+        cc -x c - -o "$RUNNER_TEMP/check-ffmpeg" $(pkg-config --cflags --libs libavcodec) <<'EOF'
+        #include <libavcodec/avcodec.h>
+        int main(void) {
+            return !(avcodec_find_decoder_by_name("h264_v4l2m2m") &&
+                     avcodec_find_decoder_by_name("hevc_v4l2m2m") &&
+                     avcodec_find_decoder_by_name("libdav1d"));
+        }
+        EOF
+        "$RUNNER_TEMP/check-ffmpeg"
 
     - name: Show ccache stats
       run: ccache --show-stats
@@ -786,6 +808,28 @@ jobs:
         wget -O $HOME/bin/linuxdeploy-${{ matrix.arch }}.AppImage https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-${{ matrix.arch }}.AppImage
         wget -O $HOME/bin/linuxdeploy-plugin-qt-${{ matrix.arch }}.AppImage https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-${{ matrix.arch }}.AppImage
         chmod a+x $HOME/bin/linuxdeploy*.AppImage
+
+    - name: Prepare AppImage runtime
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUNTIME_NAME: runtime-${{ matrix.arch }}
+      run: |
+        api=repos/AppImage/type2-runtime/releases
+        runtime="$RUNNER_TEMP/$RUNTIME_NAME"
+        asset=$(gh api "$api/tags/continuous" --jq ".assets[] | select(.name == \"$RUNTIME_NAME\") | [.id, .digest] | @tsv")
+        read -r asset_id digest <<< "$asset"
+        [[ "$asset_id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+
+        # A fresh asset request avoids reusing an expired signed redirect (HTTP 618).
+        for attempt in 1 2 3; do
+          request="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt"
+          if gh api -H 'Accept: application/octet-stream' "$api/assets/$asset_id?request=$request" > "$runtime" &&
+             printf '%s  %s\n' "${digest#sha256:}" "$runtime" | sha256sum --check -; then
+            echo "LDAI_RUNTIME_FILE=$runtime" >> "$GITHUB_ENV"
+            exit 0
+          fi
+        done
+        exit 1
 
     - name: Setup FUSE for AppImage
       run: |
@@ -927,8 +971,10 @@ jobs:
         RELEASE_TAG: ${{ github.ref_name }}
       run: gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
 
-    - name: Download all artifacts
+    - name: Download release artifacts
       uses: actions/download-artifact@v4
+      with:
+        pattern: Moonlight*
 
     - name: Upload release assets
       uses: softprops/action-gh-release@v1
@@ -942,3 +988,25 @@ jobs:
           **/*.AppImage.zsync
       env:
         GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+
+    - name: Retire superseded macOS installers after an explicit tag rebuild
+      if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+      env:
+        GH_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+        RELEASE_TAG: ${{ github.ref_name }}
+      shell: bash
+      run: |
+        shopt -s nullglob
+        dmg=(Moonlight*/*.dmg)
+        [[ ${#dmg[@]} -eq 1 && ${dmg[0]} == *-universal.dmg ]]
+        name=${dmg[0]##*/}
+        digest=$(sha256sum "${dmg[0]}")
+        assets=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets)
+        jq -e --arg name "$name" --arg digest "sha256:${digest%% *}" \
+          'any(.assets[]; .name == $name and .state == "uploaded" and .digest == $digest)' <<< "$assets" >/dev/null
+        stem=${name%-universal.dmg}
+        for old in "$stem-arm64.dmg" "$stem-x86_64.dmg" "$stem.dmg"; do
+          if jq -e --arg name "$old" 'any(.assets[]; .name == $name)' <<< "$assets" >/dev/null; then
+            gh release delete-asset "$RELEASE_TAG" "$old" --repo "$GITHUB_REPOSITORY" --yes
+          fi
+        done

@@ -6,7 +6,7 @@
 #include <QReadLocker>
 #include <QThreadPool>
 #include <QWriteLocker>
-
+#include <utility>
 
 ComputerModel::ComputerModel(QObject* object)
     : QAbstractListModel(object) {}
@@ -48,6 +48,12 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
         return computer->state == NvComputer::CS_UNKNOWN;
     case ServerSupportedRole:
         return computer->isSupportedServerVersion;
+    case HostUuidRole:
+        return computer->uuid;
+    case PhysicalDisplayModeRole:
+        return static_cast<int>(computer->physicalDisplayMode);
+    case SupportsPhysicalDisplayModeRole:
+        return computer->supportsPhysicalDisplayMode;
     case DetailsRole: {
         QString state, pairState;
 
@@ -120,6 +126,9 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
     names[StatusUnknownRole] = "statusUnknown";
     names[ServerSupportedRole] = "serverSupported";
     names[DetailsRole] = "details";
+    names[HostUuidRole] = "hostUuid";
+    names[PhysicalDisplayModeRole] = "physicalDisplayMode";
+    names[SupportsPhysicalDisplayModeRole] = "supportsPhysicalDisplayMode";
 
     return names;
 }
@@ -261,6 +270,35 @@ void ComputerModel::renameComputer(int computerIndex, QString name)
     Q_ASSERT(computerIndex < m_Computers.count());
 
     m_ComputerManager->renameHost(m_Computers[computerIndex], name);
+}
+
+bool ComputerModel::setPhysicalDisplayMode(const QString& hostUuid, int value)
+{
+    const auto mode = hostPhysicalDisplayModeFromInt(value);
+    if (static_cast<int>(mode) != value || hostUuid.isEmpty()) {
+        return false;
+    }
+
+    // Host discovery can reorder the grid while the dialog is open.
+    for (auto* computer : std::as_const(m_Computers)) {
+        if (computer->uuid != hostUuid) {
+            continue;
+        }
+
+        QWriteLocker lock(&computer->lock);
+        if (mode != HostPhysicalDisplayMode::FollowHost &&
+            (!computer->supportsPhysicalDisplayMode || computer->state != NvComputer::CS_ONLINE ||
+             computer->pairState != NvComputer::PS_PAIRED)) {
+            return false;
+        }
+        if (computer->physicalDisplayMode != mode) {
+            computer->physicalDisplayMode = mode;
+            lock.unlock();
+            m_ComputerManager->clientSideAttributeUpdated(computer);
+        }
+        return true;
+    }
+    return false;
 }
 
 QString ComputerModel::generatePinString()

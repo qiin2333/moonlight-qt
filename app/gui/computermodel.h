@@ -17,7 +17,10 @@ class ComputerModel : public QAbstractListModel
         WakeableRole,
         StatusUnknownRole,
         ServerSupportedRole,
-        DetailsRole
+        DetailsRole,
+        HostUuidRole,
+        PhysicalDisplayModeRole,
+        SupportsPhysicalDisplayModeRole
     };
 
 public:
@@ -43,6 +46,8 @@ public:
     Q_INVOKABLE void wakeComputer(int computerIndex);
 
     Q_INVOKABLE void renameComputer(int computerIndex, QString name);
+
+    Q_INVOKABLE bool setPhysicalDisplayMode(const QString& hostUuid, int value);
 
     Q_INVOKABLE Session* createSessionForCurrentGame(int computerIndex);
 

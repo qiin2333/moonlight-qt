@@ -867,6 +867,31 @@
         <translation>A távoli kurzort a helyi mutatóval jeleníti meg. A kurzor alakja a kiszolgáló támogatásától függ. Abszolút egérmód szükséges.</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>Mutatóterület zárolása</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>Abszolút egérmódban a streamelt videó területére korlátozza az egérkurzort. Az Automatikus mód egykijelzős teljes képernyőn vagy valódi teljes képernyőn zárol.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>Ezt streaming közben a Ctrl+Alt+Shift+L billentyűkombinációval válthatod.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>Ki</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>Mindig</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation>Hangbeállítások</translation>
