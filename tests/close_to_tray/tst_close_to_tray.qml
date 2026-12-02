@@ -271,6 +271,64 @@ TestCase {
         CloseActionDialog {
             id: dialog
         }
+
+        NavigableDialog {
+            id: inputDialog
+            onOpened: addressInput.forceActiveFocus()
+            TextField {
+                id: addressInput
+            }
+        }
+    }
+
+    function test_restoreFocusKeepsOpenDialog() {
+        var state = createTemporaryObject(stateComponent, testCase)
+        openDialog()
+        var cancel = findChild(dialog, "cancelCloseButton")
+        var overlay = dialogWindow.Overlay.overlay
+        state.rememberFocus(dialogWindow.activeFocusItem, overlay)
+        dialogWindow.hide()
+        dialogWindow.show()
+        dialogWindow.requestActivate()
+        state.restoreFocus(dialogWindow.activeFocusItem, overlay, stackView)
+        tryCompare(cancel, "activeFocus", true)
+        dialog.close()
+        tryCompare(dialog, "opened", false)
+    }
+
+    function test_restoreSavedDialogInputFocus() {
+        var state = createTemporaryObject(stateComponent, testCase)
+        dialogWindow.requestActivate()
+        inputDialog.open()
+        tryCompare(inputDialog, "opened", true)
+        tryCompare(addressInput, "activeFocus", true)
+        var overlay = dialogWindow.Overlay.overlay
+        state.rememberFocus(dialogWindow.activeFocusItem, overlay)
+        compare(state.focusBeforeTray, addressInput)
+
+        dialogWindow.hide()
+        dialogWindow.show()
+        dialogWindow.requestActivate()
+        // Some window managers deliver activation after restoreFromTray().
+        state.restoreFocus(null, overlay, stackView)
+        tryCompare(addressInput, "activeFocus", true)
+        addressInput.text = "192.168.0."
+        addressInput.cursorPosition = addressInput.text.length
+        keyClick(Qt.Key_1)
+        compare(addressInput.text, "192.168.0.1")
+        inputDialog.close()
+        tryCompare(inputDialog, "opened", false)
+    }
+
+    function test_restoreFocusFallsBackAfterDialogCloses() {
+        var state = createTemporaryObject(stateComponent, testCase)
+        openDialog()
+        var overlay = dialogWindow.Overlay.overlay
+        state.rememberFocus(dialogWindow.activeFocusItem, overlay)
+        dialog.close()
+        tryCompare(dialog, "opened", false)
+        state.restoreFocus(dialogWindow.activeFocusItem, overlay, stackView)
+        tryCompare(stackView, "activeFocus", true)
     }
 
     SignalSpy { id: minimizeSpy; target: dialog; signalName: "minimizeRequested" }

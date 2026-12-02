@@ -203,6 +203,7 @@ ApplicationWindow {
         if (!trayState.beginMinimize()) {
             return
         }
+        trayState.rememberFocus(window.activeFocusItem, window.Overlay.overlay)
         window.hide()
     }
 
@@ -214,7 +215,7 @@ ApplicationWindow {
         trayState.restoreWindow(window)
         window.raise()
         window.requestActivate()
-        stackView.forceActiveFocus()
+        trayState.restoreFocus(window.activeFocusItem, window.Overlay.overlay, stackView)
     }
 
     function chooseCloseAction(action, remember) {

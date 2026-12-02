@@ -15,6 +15,7 @@ QtObject {
     property int visibilityBeforeTray: Window.Windowed
     property var trayIcon: null
     property string trayBackend: ""
+    property Item focusBeforeTray: null
 
     signal recoveryRequested()
 
@@ -94,11 +95,41 @@ QtObject {
         }
     }
 
+    function isOverlayFocus(item, overlay) {
+        if (!overlay || !item || !item.visible || !item.enabled) {
+            return false
+        }
+        for (var parent = item; parent; parent = parent.parent) {
+            if (parent === overlay) {
+                return true
+            }
+        }
+        return false
+    }
+
+    function rememberFocus(item, overlay) {
+        focusBeforeTray = isOverlayFocus(item, overlay) ? item : null
+    }
+
+    function restoreFocus(currentItem, overlay, fallback) {
+        // An open popup may already have regained focus. Leave it alone.
+        if (!isOverlayFocus(currentItem, overlay)) {
+            if (isOverlayFocus(focusBeforeTray, overlay)) {
+                focusBeforeTray.forceActiveFocus()
+            }
+            else {
+                fallback.forceActiveFocus()
+            }
+        }
+        focusBeforeTray = null
+    }
+
     // Streaming transitions own window visibility. Drop any pending tray
     // state instead of restoring the main window during a stream.
     onEnabledChanged: {
         if (!enabled) {
             available = false
+            focusBeforeTray = null
             minimizedToTray = false
             releaseTray()
         }
