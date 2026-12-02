@@ -867,6 +867,31 @@
         <translation>Dùng con trỏ cục bộ để hiển thị con trỏ từ xa. Hình dạng con trỏ phụ thuộc vào khả năng hỗ trợ của máy chủ. Cần bật chế độ chuột tuyệt đối.</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>Khóa vùng con trỏ</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>Giới hạn con trỏ chuột trong vùng video đang stream ở chế độ chuột tuyệt đối. Tự động sẽ khóa khi toàn màn hình trên thiết lập một màn hình hoặc toàn màn hình thực.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>Bạn có thể bật/tắt việc này trong khi stream bằng Ctrl+Alt+Shift+L.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>Tắt</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>Luôn luôn</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation>Cài đặt âm thanh</translation>

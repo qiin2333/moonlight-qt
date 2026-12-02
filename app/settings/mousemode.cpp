@@ -61,3 +61,20 @@ bool StreamingPreferences::showHostCursorLocally(MouseMode mode, bool hostSuppor
 {
     return mode == MM_ABSOLUTE_LOCAL && (!hostSupportsCursor || hostCursorVisible);
 }
+
+bool StreamingPreferences::shouldLockPointerRegion(MouseMode mode, PointerRegionLockMode lockMode,
+                                                   bool defaultFullscreenLock)
+{
+    if (!isAbsoluteMouseMode(mode)) {
+        return defaultFullscreenLock;
+    }
+    switch (lockMode) {
+    case PRL_OFF:
+        return false;
+    case PRL_ALWAYS:
+        return true;
+    case PRL_AUTO:
+    default:
+        return defaultFullscreenLock;
+    }
+}

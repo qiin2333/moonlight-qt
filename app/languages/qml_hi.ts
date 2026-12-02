@@ -867,6 +867,31 @@
         <translation>रिमोट कर्सर दिखाने के लिए स्थानीय पॉइंटर का उपयोग करता है। कर्सर का आकार होस्ट के समर्थन पर निर्भर करता है। निरपेक्ष माउस मोड आवश्यक है।</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>पॉइंटर क्षेत्र लॉक</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>निरपेक्ष माउस मोड में माउस कर्सर को स्ट्रीमिंग वीडियो क्षेत्र तक सीमित करता है। स्वचालित मोड एकल-डिस्प्ले फ़ुलस्क्रीन या ट्रू फ़ुलस्क्रीन में लॉक करता है।</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>आप स्ट्रीमिंग के दौरान Ctrl+Alt+Shift+L का उपयोग करके इसे टॉगल कर सकते हैं।</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>बंद</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>हमेशा</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation type="unfinished"></translation>

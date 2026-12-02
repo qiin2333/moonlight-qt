@@ -1457,6 +1457,31 @@
         <translation>使用本地指针显示远程光标。光标形状取决于主机是否支持。需要启用绝对鼠标模式。</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>指针区域锁定</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>在绝对鼠标模式下将鼠标光标限制在串流视频区域内。自动模式会在单显示器全屏或真全屏时锁定。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>串流时可以使用 Ctrl+Alt+Shift+L 切换此项。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>始终</translation>
+    </message>
+    <message>
         <source>Audio Settings</source>
         <translation>音频设置</translation>
     </message>
