@@ -867,6 +867,31 @@
         <translation>Kasutab kaugkursori kuvamiseks kohalikku kursorit. Kursori kuju sõltub hosti toest. Vajab absoluutset hiirerežiimi.</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>Kursori ala lukustus</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>Piirab hiirekursori liikumise voogedastuse videoalaga absoluutses hiirerežiimis. Automaatne lukustab täisekraanil ühe ekraani korral või päris täisekraanirežiimis.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>Saad seda voogedastuse ajal lülitada klahvikombinatsiooniga Ctrl+Alt+Shift+L.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>Väljas</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>Alati</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation type="unfinished"></translation>

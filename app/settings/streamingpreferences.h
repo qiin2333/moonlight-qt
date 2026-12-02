@@ -84,6 +84,14 @@ public:
     };
     Q_ENUM(UIDisplayMode)
 
+    enum CloseAction
+    {
+        CA_ASK,
+        CA_MINIMIZE_TO_TRAY,
+        CA_EXIT
+    };
+    Q_ENUM(CloseAction)
+
     enum BackgroundSource
     {
         BGS_PHOTOGRAPHY,
@@ -235,7 +243,17 @@ public:
     };
     Q_ENUM(MouseMode)
 
+    enum PointerRegionLockMode
+    {
+        PRL_AUTO = 0,
+        PRL_OFF = 1,
+        PRL_ALWAYS = 2,
+    };
+    Q_ENUM(PointerRegionLockMode)
+
     Q_PROPERTY(MouseMode mouseMode READ getMouseMode WRITE setMouseMode NOTIFY mouseModeChanged)
+    Q_PROPERTY(PointerRegionLockMode pointerRegionLockMode MEMBER pointerRegionLockMode NOTIFY
+                   pointerRegionLockModeChanged)
     Q_PROPERTY(bool absoluteTouchMode MEMBER absoluteTouchMode NOTIFY absoluteTouchModeChanged)
     Q_PROPERTY(bool enableNativeTouchpad MEMBER enableNativeTouchpad NOTIFY enableNativeTouchpadChanged)
     Q_PROPERTY(DualSenseHapticsMode dualSenseHapticsMode MEMBER dualSenseHapticsMode NOTIFY dualSenseHapticsModeChanged)
@@ -274,6 +292,7 @@ public:
     Q_PROPERTY(WindowMode windowMode MEMBER windowMode NOTIFY windowModeChanged)
     Q_PROPERTY(WindowMode recommendedFullScreenMode MEMBER recommendedFullScreenMode CONSTANT)
     Q_PROPERTY(UIDisplayMode uiDisplayMode MEMBER uiDisplayMode NOTIFY uiDisplayModeChanged)
+    Q_PROPERTY(CloseAction closeAction MEMBER closeAction NOTIFY closeActionChanged)
     Q_PROPERTY(bool rememberWindowPosition MEMBER rememberWindowPosition NOTIFY rememberWindowPositionChanged)
     Q_PROPERTY(BackgroundSource backgroundSource READ backgroundSource WRITE setBackgroundSource NOTIFY backgroundConfigurationChanged)
     Q_PROPERTY(QString backgroundImageApi READ backgroundImageApi WRITE setBackgroundImageApi NOTIFY backgroundConfigurationChanged)
@@ -321,6 +340,7 @@ public:
     bool enableMdns;
     bool quitAppAfter;
     MouseMode mouseMode;
+    PointerRegionLockMode pointerRegionLockMode;
     MouseMode getMouseMode() const { return mouseMode; }
     void setMouseMode(MouseMode mode);
     void setMouseModeLaunchOverride(MouseMode mode);
@@ -331,6 +351,8 @@ public:
     static MouseMode toggleMouseCursorMode(MouseMode mode);
     static bool showHostCursorLocally(MouseMode mode, bool hostSupportsCursor,
                                       bool hostCursorVisible);
+    static bool shouldLockPointerRegion(MouseMode mode, PointerRegionLockMode lockMode,
+                                        bool defaultFullscreenLock);
     bool absoluteTouchMode;
     bool enableNativeTouchpad;
     DualSenseHapticsMode dualSenseHapticsMode;
@@ -379,6 +401,7 @@ public:
     WindowMode windowMode;
     WindowMode recommendedFullScreenMode;
     UIDisplayMode uiDisplayMode;
+    CloseAction closeAction;
     bool rememberWindowPosition;
     Language language;
     CaptureSysKeysMode captureSysKeysMode;
@@ -405,6 +428,7 @@ signals:
     void enableMdnsChanged();
     void quitAppAfterChanged();
     void mouseModeChanged();
+    void pointerRegionLockModeChanged();
     void absoluteTouchModeChanged();
     void enableNativeTouchpadChanged();
     void dualSenseHapticsModeChanged();
@@ -419,6 +443,7 @@ signals:
     void enableYUV444Changed();
     void videoDecoderSelectionChanged();
     void uiDisplayModeChanged();
+    void closeActionChanged();
     void rememberWindowPositionChanged();
     void backgroundConfigurationChanged();
     void backgroundOverlayOpacityChanged();

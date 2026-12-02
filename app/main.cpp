@@ -76,6 +76,7 @@ static QString getStartupApplicationDir(const char* argv0)
     return QDir::currentPath();
 }
 
+#include "buildversion.h"
 #include "cli/listapps.h"
 #include "cli/quitstream.h"
 #include "cli/startstream.h"
@@ -96,6 +97,7 @@ static QString getStartupApplicationDir(const char* argv0)
 #endif
 #include "settings/streamingpreferences.h"
 #include "gui/sdlgamepadkeynavigation.h"
+#include "gui/quitawareapplication.h"
 #include "gui/windowplacement.h"
 #include "gui/windowswindowchrome.h"
 #include "imageutils.h"
@@ -1148,7 +1150,7 @@ int main(int argc, char *argv[])
     }
 #endif
 
-    QApplication app(argc, argv);
+    QuitAwareApplication app(argc, argv);
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Moonlight V+ for PC"));
 
     // Declare this before the QML engine so SDL's video and EGL references

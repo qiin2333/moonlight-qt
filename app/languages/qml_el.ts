@@ -867,6 +867,31 @@
         <translation>Χρησιμοποιεί τον τοπικό δείκτη για την εμφάνιση του απομακρυσμένου δρομέα. Το σχήμα του δρομέα εξαρτάται από την υποστήριξη του κεντρικού υπολογιστή. Απαιτείται η απόλυτη λειτουργία ποντικιού.</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>Κλείδωμα περιοχής δείκτη</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>Περιορίζει τον δρομέα του ποντικιού στην περιοχή βίντεο της ροής σε απόλυτη λειτουργία ποντικιού. Το Αυτόματο κλειδώνει σε πλήρη οθόνη με μία οθόνη ή σε πραγματική πλήρη οθόνη.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>Μπορείτε να το αλλάξετε κατά τη ροή χρησιμοποιώντας Ctrl+Alt+Shift+L.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>Ανενεργό</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>Πάντα</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation>Ρυθμίσεις ήχου</translation>

@@ -267,38 +267,28 @@ bool StreamUtils::hasFastAes()
 #endif
 }
 
-bool StreamUtils::getNativeDesktopMode(int displayIndex, SDL_DisplayMode* mode, SDL_Rect* safeArea)
-{
 #ifdef Q_OS_DARWIN
-#define MAX_DISPLAYS 16
-    CGDirectDisplayID displayIds[MAX_DISPLAYS];
-    uint32_t displayCount = 0;
-    CGGetActiveDisplayList(MAX_DISPLAYS, displayIds, &displayCount);
-    if (displayIndex >= (int)displayCount) {
-        return false;
+QSize StreamUtils::getMacNativeDisplaySize(CGDirectDisplayID displayId, SDL_Rect* safeArea)
+{
+    // Retina scaling can advertise modes larger than the physical panel.
+    CFArrayRef modeList = CGDisplayCopyAllDisplayModes(displayId, nullptr);
+    if (!modeList) {
+        return {};
     }
-
-    SDL_zerop(mode);
-
-    // Retina displays have non-native resolutions both below and above (!) their
-    // native resolution, so it's impossible for us to figure out what's actually
-    // native on macOS using the SDL API alone. We'll talk to CoreGraphics to
-    // find the correct resolution and match it in our SDL list.
-    CFArrayRef modeList = CGDisplayCopyAllDisplayModes(displayIds[displayIndex], nullptr);
+    QSize nativeSize;
     CFIndex count = CFArrayGetCount(modeList);
     for (CFIndex i = 0; i < count; i++) {
         auto cgMode = (CGDisplayModeRef)(CFArrayGetValueAtIndex(modeList, i));
         if ((CGDisplayModeGetIOFlags(cgMode) & kDisplayModeNativeFlag) != 0) {
-            mode->w = static_cast<int>(CGDisplayModeGetWidth(cgMode));
-            mode->h = static_cast<int>(CGDisplayModeGetHeight(cgMode));
+            nativeSize = QSize(static_cast<int>(CGDisplayModeGetWidth(cgMode)),
+                               static_cast<int>(CGDisplayModeGetHeight(cgMode)));
             break;
         }
     }
 
-    safeArea->x = 0;
-    safeArea->y = 0;
-    safeArea->w = mode->w;
-    safeArea->h = mode->h;
+    if (safeArea) {
+        *safeArea = { 0, 0, nativeSize.width(), nativeSize.height() };
+    }
 
 #if TARGET_CPU_ARM64
     // Now that we found the native full-screen mode, let's look for one that matches along
@@ -310,14 +300,15 @@ bool StreamUtils::getNativeDesktopMode(int displayIndex, SDL_DisplayMode* mode, 
     // To avoid potential false positives, let's avoid checking for external displays, since
     // we might have scenarios like a 1920x1200 display with an alternate 1920x1080 mode
     // which would falsely trigger our notch detection here.
-    if (CGDisplayIsBuiltin(displayIds[displayIndex])) {
+    if (safeArea && CGDisplayIsBuiltin(displayId)) {
         for (CFIndex i = 0; i < count; i++) {
             auto cgMode = (CGDisplayModeRef)(CFArrayGetValueAtIndex(modeList, i));
             auto cgModeWidth = static_cast<int>(CGDisplayModeGetWidth(cgMode));
             auto cgModeHeight = static_cast<int>(CGDisplayModeGetHeight(cgMode));
 
             // If the modes differ by more than 100, we'll assume it's not a notch mode
-            if (mode->w == cgModeWidth && mode->h != cgModeHeight && mode->h <= cgModeHeight + 100) {
+            if (nativeSize.width() == cgModeWidth && nativeSize.height() != cgModeHeight &&
+                nativeSize.height() <= cgModeHeight + 100) {
                 safeArea->w = cgModeWidth;
                 safeArea->h = cgModeHeight;
             }
@@ -326,6 +317,28 @@ bool StreamUtils::getNativeDesktopMode(int displayIndex, SDL_DisplayMode* mode, 
 #endif
 
     CFRelease(modeList);
+    return nativeSize;
+}
+#endif
+
+bool StreamUtils::getNativeDesktopMode(int displayIndex, SDL_DisplayMode* mode, SDL_Rect* safeArea)
+{
+#ifdef Q_OS_DARWIN
+    constexpr uint32_t maxDisplays = 16;
+    CGDirectDisplayID displayIds[maxDisplays];
+    uint32_t displayCount = 0;
+    if (CGGetActiveDisplayList(maxDisplays, displayIds, &displayCount) != kCGErrorSuccess ||
+        displayIndex < 0 || static_cast<uint32_t>(displayIndex) >= displayCount) {
+        return false;
+    }
+
+    const QSize nativeSize = getMacNativeDisplaySize(displayIds[displayIndex], safeArea);
+    if (nativeSize.isEmpty()) {
+        return false;
+    }
+    SDL_zerop(mode);
+    mode->w = nativeSize.width();
+    mode->h = nativeSize.height();
 
     // Special case for probing for notched displays prior to video subsystem initialization
     // in Session::initialize() for Darwin only!

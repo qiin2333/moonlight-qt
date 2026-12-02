@@ -1,6 +1,7 @@
 #pragma once
 
 #include "identitymanager.h"
+#include "hostphysicaldisplaymode.h"
 #include "nvapp.h"
 #include "nvaddress.h"
 #include "remotecomputer.h"
@@ -128,6 +129,8 @@ public:
     QString
     getServerInfo(NvLogLevel logLevel, bool fastFail = false);
 
+    static bool supportsPhysicalDisplayMode(const QString& serverInfo);
+
     static
     void
     verifyResponseStatus(QString xml);
@@ -191,19 +194,11 @@ public:
     quitApp();
 
     void
-    startApp(QString verb,
-             bool isGfe,
-             int appId,
-             PSTREAM_CONFIGURATION streamConfig,
-             bool sops,
-             bool localAudio,
-             int gamepadMask,
-             bool persistGameControllersOnDisconnect,
-             QString& rtspSessionUrl,
-             int screenCombinationMode,
-             const std::optional<bool>& useVdd,
-             const QString& displayName,
-             RemoteStreamConfig &remoteStreamConfig);
+    startApp(QString verb, bool isGfe, int appId, PSTREAM_CONFIGURATION streamConfig, bool sops,
+             bool localAudio, int gamepadMask, bool persistGameControllersOnDisconnect,
+             QString& rtspSessionUrl, int screenCombinationMode, const std::optional<bool>& useVdd,
+             const QString& displayName, RemoteStreamConfig& remoteStreamConfig,
+             HostPhysicalDisplayMode physicalDisplayMode = HostPhysicalDisplayMode::FollowHost);
 
     QVector<NvApp>
     getAppList();
@@ -221,6 +216,8 @@ public:
     QUrl m_BaseUrlHttp;
     QUrl m_BaseUrlHttps;
 private:
+    QString getPairedServerInfo(NvLogLevel logLevel, int timeoutMs);
+
     void
     handleSslErrors(QNetworkReply* reply, const QList<QSslError>& errors);
 

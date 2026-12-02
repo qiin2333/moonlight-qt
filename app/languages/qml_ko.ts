@@ -1741,6 +1741,31 @@
         <translation>로컬 포인터로 원격 커서를 표시합니다. 커서 모양은 호스트 지원 여부에 따라 달라집니다. 절대 마우스 모드가 필요합니다.</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>포인터 영역 잠금</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>절대 마우스 모드에서 마우스 커서를 스트리밍 비디오 영역으로 제한합니다. 자동은 단일 디스플레이 전체 화면 또는 단독 전체 화면에서 잠급니다.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>스트리밍 중에 Ctrl+Alt+Shift+L을 사용하여 전환할 수 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>끄기</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>항상</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="43"/>
         <source>Audio Settings</source>
         <translation>오디오 설정</translation>

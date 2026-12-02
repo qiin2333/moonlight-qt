@@ -42,6 +42,18 @@
 <context>
     <name>AppView</name>
     <message>
+        <source>This connection requests the virtual display (VDD) with physical displays turned off.</source>
+        <translation>這次連線將使用虛擬螢幕（VDD）串流，並要求主機關閉實體螢幕。</translation>
+    </message>
+    <message>
+        <source>This connection requests the virtual display (VDD) with the privacy image on physical displays.</source>
+        <translation>這次連線將使用虛擬螢幕（VDD）串流，並要求主機在實體螢幕上顯示隱私圖片。</translation>
+    </message>
+    <message>
+        <source>To change this, open Host physical display on the host card.</source>
+        <translation>如要變更，請在主機卡片中開啟「主機實體螢幕」。</translation>
+    </message>
+    <message>
         <location filename="../gui/AppView.qml" line="156"/>
         <source>Display Settings</source>
         <translation type="unfinished"></translation>
@@ -939,6 +951,26 @@
 <context>
     <name>LegacySettingsPage</name>
     <message>
+        <source>When closing the window</source>
+        <translation>關閉視窗時</translation>
+    </message>
+    <message>
+        <source>Choose whether the close button asks what to do, minimizes Moonlight to the system tray, or exits.</source>
+        <translation>選擇按下關閉按鈕時詢問、最小化到系統匣或直接結束。</translation>
+    </message>
+    <message>
+        <source>Ask each time</source>
+        <translation>每次詢問</translation>
+    </message>
+    <message>
+        <source>Minimize to tray</source>
+        <translation>最小化到系統匣</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>結束</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="412"/>
         <source>Absolute mouse mode</source>
         <translation>絕對滑鼠模式</translation>
@@ -957,6 +989,31 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="434"/>
         <source>Use the local pointer to show the remote cursor. Cursor shape depends on host support. Requires absolute mouse mode.</source>
         <translation>使用本機指標顯示遠端游標。游標形狀取決於主機是否支援。需要啟用絕對滑鼠模式。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>指標區域鎖定</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>在絕對滑鼠模式下將滑鼠游標限制在串流視訊區域內。自動模式會在單顯示器全螢幕或獨佔全螢幕時鎖定。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>串流時可以使用 Ctrl+Alt+Shift+L 切換此項。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>關閉</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>始終</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
@@ -1558,6 +1615,10 @@
 <context>
     <name>NvHTTP</name>
     <message>
+        <source>This host does not support the selected physical display mode. To stream using the host settings, open Host physical display on the host card and select Use host setting.</source>
+        <translation>此主機不支援所選的實體螢幕模式。若要依照主機設定串流，請在主機卡片中開啟「主機實體螢幕」，選擇「依照主機設定」。</translation>
+    </message>
+    <message>
         <location filename="../backend/nvhttp.cpp" line="497"/>
         <source>Missing audio capture device. Reinstalling GeForce Experience should resolve this error.</source>
         <translation>缺少音訊擷取裝置。重新安裝 GeForce Experience 可以解決此錯誤。</translation>
@@ -1742,6 +1803,34 @@
 </context>
 <context>
     <name>PcView</name>
+    <message>
+        <source>Host physical display</source>
+        <translation>主機實體螢幕</translation>
+    </message>
+    <message>
+        <source>Choose what the physical displays on %1 show during your next stream. The privacy image is set on the host.</source>
+        <translation>選擇下次串流時 %1 的實體螢幕要顯示什麼。隱私圖片可在主機上設定。</translation>
+    </message>
+    <message>
+        <source>Display control is unavailable on %1. Choose OK to clear your saved preference.</source>
+        <translation>%1 目前無法控制實體螢幕。選擇「確定」可清除已儲存的偏好設定。</translation>
+    </message>
+    <message>
+        <source>Use host setting</source>
+        <translation>依照主機設定</translation>
+    </message>
+    <message>
+        <source>Turn off physical displays</source>
+        <translation>關閉實體螢幕</translation>
+    </message>
+    <message>
+        <source>Show privacy image</source>
+        <translation>顯示隱私圖片</translation>
+    </message>
+    <message>
+        <source>Unable to save the display setting for %1. Check the host connection and try again.</source>
+        <translation>無法儲存 %1 的實體螢幕設定，請檢查主機連線後再試一次。</translation>
+    </message>
     <message>
         <source>No keyboard? Press %1 to open the on-screen keyboard.</source>
         <translation>沒有鍵盤？按 %1 開啟螢幕鍵盤。</translation>
@@ -2924,6 +3013,38 @@
 </context>
 <context>
     <name>main</name>
+    <message>
+        <source>Show Moonlight</source>
+        <translation>顯示 Moonlight</translation>
+    </message>
+    <message>
+        <source>Exit Moonlight</source>
+        <translation>結束 Moonlight</translation>
+    </message>
+    <message>
+        <source>Close Moonlight</source>
+        <translation>關閉 Moonlight</translation>
+    </message>
+    <message>
+        <source>Do you want to minimize Moonlight to the system tray or exit the application?</source>
+        <translation>你想將 Moonlight 最小化到系統匣，還是直接結束應用程式？</translation>
+    </message>
+    <message>
+        <source>Remember my choice</source>
+        <translation>記住我的選擇</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Minimize to tray</source>
+        <translation>最小化到系統匣</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>結束</translation>
+    </message>
     <message>
         <location filename="../gui/main.qml" line="734"/>
         <source>Settings</source>

@@ -867,6 +867,31 @@
         <translation>Uzak imleci göstermek için yerel işaretçiyi kullanır. İmleç şekli ana makinenin desteğine bağlıdır. Mutlak fare modu gerektirir.</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>İmleç bölgesi kilidi</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>Mutlak fare modunda fare imlecini akış video bölgesiyle sınırlar. Otomatik, tek ekranlı tam ekranda veya gerçek tam ekranda kilitler.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>Yayın sırasında Ctrl+Alt+Shift+L tuşlarını kullanarak bunu değiştirebilirsiniz.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>Kapalı</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>Her zaman</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation>Ses Ayarları</translation>

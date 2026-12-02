@@ -44,12 +44,10 @@ CenteredGridView {
     property string selectedDisplayTarget: ""
     // 当前选中是否 VDD
     property bool isVddSelected: selectedDisplayId === "vdd"
-    // 物理显示器列表
-    property var displayList: []
+    property int hostPhysicalDisplayMode: 0
+    readonly property bool physicalDisplayOverride: hostPhysicalDisplayMode !== 0
     // 是否有多个连接地址
     property bool hasMultipleAddresses: appModel.hasMultipleConnectionAddresses()
-    // 当前活动地址信息
-    property var activeAddressInfo: appModel.getActiveAddressInfo()
 
     // 显示器 / VDD 选择按钮。以前是裸 Rectangle + MouseArea，手柄和键盘完全够不到 ——
     // 而这个弹窗是切换 VDD 的唯一入口。换成 AbstractButton 才能进焦点链。
@@ -123,16 +121,18 @@ CenteredGridView {
 
     // 加载显示器列表
     function loadDisplays() {
+        hostPhysicalDisplayMode = appModel.getPhysicalDisplayMode()
+        if (physicalDisplayOverride) {
+            return
+        }
         var displays = appModel.getDisplayList()
         var selectedDisplayStillAvailable = selectedDisplayId === "" || selectedDisplayId === "vdd"
-        displayList = displays
         displayListModel.clear()
         for (var i = 0; i < displays.length; i++) {
             displayListModel.append({
                 "displayName": displays[i].name,
                 "displayId": displays[i].id,
-                "displayTarget": displays[i].target,
-                "displayIndex": displays[i].index
+                "displayTarget": displays[i].target
             })
 
             if (selectedDisplayId === displays[i].id &&
@@ -165,6 +165,7 @@ CenteredGridView {
         id: displayDialog
 
         title: qsTr("Display Settings")
+        standardButtons: physicalDisplayOverride ? DialogButtonBox.Ok : DialogButtonBox.NoButton
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
         // 宽度显式给，别让内容撑：下面的 Column 按 availableWidth 排版，
@@ -183,6 +184,10 @@ CenteredGridView {
         onClosed: appGrid.forceActiveFocus()
 
         function focusInitialItem() {
+            if (physicalDisplayOverride) {
+                standardButton(DialogButtonBox.Ok).forceActiveFocus(Qt.TabFocusReason)
+                return
+            }
             for (var i = 0; i < displayChips.children.length; i++) {
                 var chip = displayChips.children[i]
                 // Repeater 自己也在 children 里，但它没有 selected，会自动跳过
@@ -200,13 +205,37 @@ CenteredGridView {
 
             // 标题和它下面那条分隔线现在由 NavigableDialog 的 header 提供
 
+            Text {
+                width: parent.width
+                visible: physicalDisplayOverride
+                text: hostPhysicalDisplayMode === 1
+                      ? qsTr("This connection requests the virtual display (VDD) with physical displays turned off.")
+                      : qsTr("This connection requests the virtual display (VDD) with the privacy image on physical displays.")
+                color: Theme.text
+                font.family: Theme.fontSans
+                font.pointSize: Theme.fontRowTitle
+                wrapMode: Text.Wrap
+            }
+
+            Text {
+                width: parent.width
+                visible: physicalDisplayOverride
+                text: qsTr("To change this, open Host physical display on the host card.")
+                color: Theme.textDim
+                font.family: Theme.fontSans
+                font.pointSize: Theme.fontBody
+                wrapMode: Text.Wrap
+            }
+
             // 显示器选择区
             MicroLabel {
+                visible: !physicalDisplayOverride
                 text: qsTr("Select Display:")
             }
 
             Flow {
                 id: displayChips
+                visible: !physicalDisplayOverride
                 width: parent.width
                 spacing: Theme.spaceSm
 
@@ -256,6 +285,7 @@ CenteredGridView {
             }
 
             Column {
+                visible: !physicalDisplayOverride
                 width: parent.width
                 spacing: Theme.spaceSm
 
@@ -845,7 +875,6 @@ CenteredGridView {
             } else {
                 appModel.setActiveAddress(address.address, address.port)
             }
-            activeAddressInfo = appModel.getActiveAddressInfo()
         }
 
         onClosed: appGrid.forceActiveFocus()

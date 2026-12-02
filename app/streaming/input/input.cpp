@@ -1,6 +1,7 @@
 #include <Limelight.h>
 #include "SDL_compat.h"
 #include "streaming/session.h"
+#include "streaming/streamutils.h"
 #include "settings/mappingmanager.h"
 #include "path.h"
 #include "utils.h"
@@ -97,9 +98,9 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
       m_GamepadQuitEnabled(qgetenv("NO_GAMEPAD_QUIT") != "1"),
       m_GamepadDeadzone(qBound(0, prefs.gamepadDeadzone, 30)), m_MouseWasInVideoRegion(false),
       m_PendingMouseButtonsAllUpOnVideoRegionLeave(false), m_PointerRegionLockActive(false),
-      m_PointerRegionLockToggledByUser(false), m_FakeMouseCaptureActive(false),
-      m_KeyboardCaptureActive(false), m_CaptureSystemKeysMode(prefs.captureSysKeysMode),
-      m_MouseMode(prefs.mouseMode),
+      m_PointerRegionLockToggledByUser(false), m_PointerRegionLockMode(prefs.pointerRegionLockMode),
+      m_FakeMouseCaptureActive(false), m_KeyboardCaptureActive(false),
+      m_CaptureSystemKeysMode(prefs.captureSysKeysMode), m_MouseMode(prefs.mouseMode),
       m_LastAbsoluteMouseMode(prefs.mouseMode == StreamingPreferences::MM_ABSOLUTE_VIDEO
                                   ? StreamingPreferences::MM_ABSOLUTE_VIDEO
                                   : StreamingPreferences::MM_ABSOLUTE_LOCAL),
@@ -394,9 +395,10 @@ SdlInputHandler::~SdlInputHandler()
 #endif
 }
 
-void SdlInputHandler::setWindow(SDL_Window *window)
+void SdlInputHandler::setWindow(SDL_Window* window, bool videoStretched)
 {
     m_Window = window;
+    m_VideoStretched = videoStretched;
     m_DisabledTouchFeedback = false;
 
 #ifdef HAVE_WINDOWS_PEN_INPUT
@@ -443,6 +445,23 @@ void SdlInputHandler::getWindowCoordinateSize(int* width, int* height) const
     }
 #endif
     SDL_GetWindowSize(m_Window, width, height);
+}
+
+SDL_Rect SdlInputHandler::getVideoRegion() const
+{
+    int width, height;
+    getWindowCoordinateSize(&width, &height);
+    return getVideoRegion(width, height);
+}
+
+SDL_Rect SdlInputHandler::getVideoRegion(int windowWidth, int windowHeight) const
+{
+    SDL_Rect region = { 0, 0, windowWidth, windowHeight };
+    if (!m_VideoStretched) {
+        SDL_Rect source = { 0, 0, m_StreamWidth, m_StreamHeight };
+        StreamUtils::scaleSourceToDestinationSurface(&source, &region);
+    }
+    return region;
 }
 
 int SdlInputHandler::getLocalCursorMode() const
@@ -912,7 +931,7 @@ void SdlInputHandler::setCaptureActive(bool active)
             mouseX -= windowX;
             mouseY -= windowY;
 
-            if (isMouseInVideoRegion(mouseX, mouseY)) {
+            if (isMouseInVideoRegion(mouseX, mouseY, getVideoRegion())) {
                 // Synthesize a mouse event to synchronize the cursor
                 SDL_MouseMotionEvent motionEvent = {};
                 motionEvent.type = SDL_MOUSEMOTION;

@@ -1,0 +1,30 @@
+name: Set up Windows build environment
+description: Install the pinned native dependencies and Qt for one Windows architecture
+inputs:
+  arch:
+    description: Target architecture (x64 or arm64)
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Cache Windows dependencies
+      id: deps
+      uses: actions/cache@v4
+      with:
+        path: libs/windows
+        key: windows-2022-msvc-${{ inputs.arch }}-${{ hashFiles('setup-deps.ps1', 'scripts/pyrowave-granite-msvc-arm64.patch') }}
+
+    - name: Prepare Windows dependencies
+      if: steps.deps.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: ./setup-deps.ps1 -Architecture ${{ inputs.arch }}
+
+    - name: Install Qt
+      uses: jdpurcell/install-qt-action@v5
+      with:
+        arch: ${{ inputs.arch == 'arm64' && 'win64_msvc2022_arm64_cross_compiled' || 'win64_msvc2022_64' }}
+        host: windows
+        target: desktop
+        version: '6.12.0'
+        modules: 'qtmultimedia qtimageformats'
+        use-naqt: true

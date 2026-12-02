@@ -35,6 +35,7 @@
 #define SER_MDNS "mdns"
 #define SER_QUITAPPAFTER "quitAppAfter"
 #define SER_ABSTOUCHMODE "abstouchmode"
+#define SER_POINTERREGIONLOCK "pointerregionlock"
 #define SER_NATIVETOUCHPAD "nativeTouchpad"
 #define SER_DUALSENSEHAPTICSMODE "dualSenseHapticsMode"
 #define SER_STARTWINDOWED "startwindowed"
@@ -50,6 +51,7 @@
 #define SER_CONNWARNINGS "connwarnings"
 #define SER_CONFWARNINGS "confwarnings"
 #define SER_UIDISPLAYMODE "uidisplaymode"
+#define SER_CLOSEACTION "closeaction"
 #define SER_REMEMBERWINDOWPOSITION "rememberwindowposition"
 #define SER_RICHPRESENCE "richpresence"
 #define SER_GAMEPADMOUSE "gamepadmouse"
@@ -291,6 +293,15 @@ void StreamingPreferences::reload()
     mouseMode = loadMouseMode(settings);
     m_HasMouseModeLaunchOverride = false;
     m_PersistedMouseMode = mouseMode;
+    const int storedPointerRegionLock =
+        settings.value(SER_POINTERREGIONLOCK, static_cast<int>(PointerRegionLockMode::PRL_AUTO))
+            .toInt();
+    if (storedPointerRegionLock >= PointerRegionLockMode::PRL_AUTO &&
+        storedPointerRegionLock <= PointerRegionLockMode::PRL_ALWAYS) {
+        pointerRegionLockMode = static_cast<PointerRegionLockMode>(storedPointerRegionLock);
+    } else {
+        pointerRegionLockMode = PointerRegionLockMode::PRL_AUTO;
+    }
     absoluteTouchMode = settings.value(SER_ABSTOUCHMODE, true).toBool();
     enableNativeTouchpad = settings.value(SER_NATIVETOUCHPAD, false).toBool();
 #ifdef Q_OS_WIN32
@@ -389,6 +400,11 @@ void StreamingPreferences::reload()
     uiDisplayMode = static_cast<UIDisplayMode>(settings.value(SER_UIDISPLAYMODE,
                                                static_cast<int>(settings.value(SER_STARTWINDOWED, true).toBool() ? UIDisplayMode::UI_WINDOWED
                                                                                                                  : UIDisplayMode::UI_MAXIMIZED)).toInt());
+    bool validCloseAction = false;
+    const int savedCloseAction = settings.value(SER_CLOSEACTION, CA_EXIT).toInt(&validCloseAction);
+    closeAction = validCloseAction && savedCloseAction >= CA_ASK && savedCloseAction <= CA_EXIT
+                      ? static_cast<CloseAction>(savedCloseAction)
+                      : CA_EXIT;
     rememberWindowPosition = settings.value(SER_REMEMBERWINDOWPOSITION, true).toBool();
     language = static_cast<Language>(settings.value(SER_LANGUAGE,
                                                     static_cast<int>(Language::LANG_AUTO)).toInt());
@@ -795,6 +811,7 @@ void StreamingPreferences::save()
     settings.setValue(SER_MDNS, enableMdns);
     settings.setValue(SER_QUITAPPAFTER, quitAppAfter);
     saveMouseMode(settings, m_HasMouseModeLaunchOverride ? m_PersistedMouseMode : mouseMode);
+    settings.setValue(SER_POINTERREGIONLOCK, static_cast<int>(pointerRegionLockMode));
     settings.setValue(SER_ABSTOUCHMODE, absoluteTouchMode);
     settings.setValue(SER_NATIVETOUCHPAD, enableNativeTouchpad);
     settings.setValue(SER_DUALSENSEHAPTICSMODE, dualSenseHapticsMode);
@@ -828,6 +845,7 @@ void StreamingPreferences::save()
     settings.setValue(SER_RENDERER, static_cast<int>(rendererSelection));
     settings.setValue(SER_WINDOWMODE, static_cast<int>(windowMode));
     settings.setValue(SER_UIDISPLAYMODE, static_cast<int>(uiDisplayMode));
+    settings.setValue(SER_CLOSEACTION, static_cast<int>(closeAction));
     settings.setValue(SER_REMEMBERWINDOWPOSITION, rememberWindowPosition);
     settings.setValue(SER_LANGUAGE, static_cast<int>(language));
     settings.setValue(SER_BACKGROUNDSOURCE, static_cast<int>(m_BackgroundSource));
