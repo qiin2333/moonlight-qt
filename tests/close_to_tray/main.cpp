@@ -2,9 +2,10 @@
 
 #include <QDebug>
 #include <QTimer>
-#include <QWindow>
+#include <QWidget>
 
-class CloseWindow : public QWindow
+// QApplication closes widget windows on Qt versions that may skip bare QWindow instances.
+class CloseWindow : public QWidget
 {
 public:
     bool allowQuit = false;
@@ -20,7 +21,7 @@ protected:
                 return true;
             }
         }
-        return QWindow::event(event);
+        return QWidget::event(event);
     }
 };
 
@@ -39,8 +40,8 @@ int main(int argc, char** argv)
     // If a different close policy vetoes application quit, the guard must reset.
     QEvent quitEvent(QEvent::Quit);
     QCoreApplication::sendEvent(&app, &quitEvent);
-    if (quitEvent.isAccepted() || !window.sawQuit ||
-            QuitAwareApplication::isQuitRequested() || !window.isVisible()) {
+    if (quitEvent.isAccepted() || !window.sawQuit || QuitAwareApplication::isQuitRequested() ||
+        !window.isVisible()) {
         qCritical("Vetoed application quit did not reset its scope");
         return 1;
     }
@@ -51,7 +52,7 @@ int main(int argc, char** argv)
     QTimer::singleShot(5000, &app, []() { QCoreApplication::exit(1); });
     const int result = app.exec();
     if (result != 0 || !window.sawQuit || window.isVisible() ||
-            QuitAwareApplication::isQuitRequested()) {
+        QuitAwareApplication::isQuitRequested()) {
         qCritical("Application quit did not close the window");
         return 1;
     }
