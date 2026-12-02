@@ -56,11 +56,11 @@ QtObject {
         releaseTray()
         trayIcon = createTrayIcon(state)
         trayBackend = backend
-        if (trayIcon && trayIcon.available && queryBackend() === backend) {
+        if (enabled && trayIcon && trayIcon.available && queryBackend() === backend) {
             trayIcon.show()
             // A host may disappear or change between querying, constructing
             // and showing the icon. Leave the window visible in that case.
-            if (queryBackend() === backend && trayIcon.available) {
+            if (enabled && queryBackend() === backend && trayIcon && trayIcon.available) {
                 visibilityBeforeTray = lastRestorableVisibility
                 minimizedToTray = true
                 return true
@@ -91,6 +91,16 @@ QtObject {
         }
         else {
             window.showNormal()
+        }
+    }
+
+    // Streaming transitions own window visibility. Drop any pending tray
+    // state instead of restoring the main window during a stream.
+    onEnabledChanged: {
+        if (!enabled) {
+            available = false
+            minimizedToTray = false
+            releaseTray()
         }
     }
 

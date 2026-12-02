@@ -388,6 +388,7 @@ HEADERS += \
     streaming/video/overlaytoast.h \
     backend/systemproperties.h \
     backend/statusnotifierhost.h \
+    gui/quitawareapplication.h \
     imageutils.h \
     pipwbackground.h \
     uifont.h

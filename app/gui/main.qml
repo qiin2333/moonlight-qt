@@ -22,6 +22,13 @@ ApplicationWindow {
     property bool initialBackgroundChoiceHandled: false
     property bool exiting: false
     property Component trayIconComponent: null
+    // Only idle desktop pages may use tray close. Stream/QuitSegue own
+    // the main window's visibility during session transitions.
+    readonly property bool trayCloseAllowed: runConfigChecks && SystemProperties.hasDesktopEnvironment &&
+                                             !window.exiting &&
+                                             (stackView.currentItem instanceof PcView ||
+                                              stackView.currentItem instanceof AppView ||
+                                              stackView.currentItem instanceof SettingsView)
     readonly property bool trayIntegrationAvailable: trayState.available
     readonly property var settingsItem: stackView.currentItem instanceof SettingsView
                                          ? stackView.currentItem : null
@@ -187,7 +194,7 @@ ApplicationWindow {
     }
 
     function minimizeToTray() {
-        if (exiting || trayState.minimizedToTray) {
+        if (!trayCloseAllowed || trayState.minimizedToTray || SystemProperties.isApplicationQuitRequested()) {
             return
         }
 
@@ -200,7 +207,7 @@ ApplicationWindow {
     }
 
     function restoreFromTray() {
-        if (!trayState.minimizedToTray || exiting) {
+        if (!trayCloseAllowed || !trayState.minimizedToTray || SystemProperties.isApplicationQuitRequested()) {
             return
         }
 
@@ -224,9 +231,10 @@ ApplicationWindow {
     }
 
     onClosing: function(close) {
-        // CLI invocations and desktops without a tray keep the original exit
-        // behavior. Never hide a window the user cannot restore.
-        if (exiting || portableUpdateDialog.visible ||
+        // Application-level quit requests must not be turned into tray close.
+        // CLI, streaming transitions and desktops without a tray retain the
+        // original close behavior.
+        if (SystemProperties.isApplicationQuitRequested() || !trayCloseAllowed || portableUpdateDialog.visible ||
                 StreamingPreferences.closeAction === StreamingPreferences.CA_EXIT ||
                 !trayState.refreshAvailability()) {
             windowPlacement.flush()
@@ -250,7 +258,7 @@ ApplicationWindow {
 
     TrayCloseState {
         id: trayState
-        enabled: runConfigChecks && SystemProperties.hasDesktopEnvironment && !window.exiting
+        enabled: window.trayCloseAllowed
         // Track all visibility changes, including StreamSegue.sessionFinished().
         windowVisible: window.visible
         windowVisibility: window.visibility

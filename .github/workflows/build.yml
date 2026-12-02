@@ -597,6 +597,11 @@ jobs:
         popd
 
         QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests/close_to_tray
+        pushd tests/close_to_tray
+        qmake close_to_tray.pro
+        make -j"$(nproc)"
+        QT_QPA_PLATFORM=offscreen ./close_to_tray
+        popd
 
     # arm64 上没有 LunarG 源，Vulkan 那套要手工补：noble 自带的 loader 是 1.3.275，
     # 而 FFmpeg configure 卡的是 `vulkan >= 1.3.277`（pkg-config 版本号），差这么一点

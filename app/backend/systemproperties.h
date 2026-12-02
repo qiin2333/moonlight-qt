@@ -45,6 +45,7 @@ public:
     Q_INVOKABLE bool isVideoEnhancementCapable();
     Q_INVOKABLE bool isVideoEnhancementExperimental();
     Q_INVOKABLE QString systemTrayBackend() const;
+    Q_INVOKABLE bool isApplicationQuitRequested() const;
 
     Q_INVOKABLE void startAsyncLoad();
     Q_INVOKABLE void waitForAsyncLoad();

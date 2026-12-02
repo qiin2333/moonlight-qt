@@ -43,7 +43,7 @@ main() 短、被测逻辑走生产源文件直编(见各 .pro 的 SOURCES)。
 | overlay_toast_event_state | 悬浮 toast 事件状态 | Windows |
 | overlay_menu_navigation | 悬浮菜单键盘/鼠标导航(QTest 事件,需 offscreen) | Windows |
 | settings_localization | 中文翻译 .qm + 设置页布局(qmltestrunner) | Windows |
-| close_to_tray | 托盘延迟启动、后端切换、可选模块缺失、窗口重新显示后的状态恢复、方向键/回车及鼠标操作(qmltestrunner) | Windows + Linux + macOS |
+| close_to_tray | 托盘延迟启动、后端切换、可选模块缺失、窗口重新显示后的状态恢复、串流期间禁用托盘、方向键/回车及鼠标操作(qmltestrunner)，Linux 另验应用级退出 | Windows + Linux + macOS |
 | status_notifier_host | 私有 D-Bus 会话中检查真实 Host 状态查询（无 watcher、无 host、host 已注册、错误类型、属性查询失败与超时） | Linux |
 | linux_display_event_monitor | Linux 显示事件唤醒 | Linux |
 | reconnect_video_callbacks | 会话内重连时拉取式渲染器的回调(真实 fixupMissingCallbacks);python 门禁:拉取的帧也标记已收到视频 | Windows + Linux(python) |

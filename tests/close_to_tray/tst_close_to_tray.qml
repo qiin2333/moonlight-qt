@@ -179,6 +179,24 @@ TestCase {
         compare(factoryCalls, 0)
     }
 
+    function test_streamTransitionClearsTrayWithoutRestoringWindow() {
+        var state = createTemporaryObject(stateComponent, testCase)
+        verify(state.beginMinimize())
+        state.windowVisible = false
+        var previousQueries = queries
+        state.enabled = false
+        verify(!state.minimizedToTray)
+        verify(!state.available)
+        compare(state.trayIcon, null)
+        verify(!state.beginMinimize())
+        verify(!state.monitor.running)
+        compare(queries, previousQueries)
+        compare(recoveries, 0)
+        state.windowVisible = true
+        state.enabled = true
+        verify(state.beginMinimize())
+    }
+
     function test_restorePreviousVisibility_data() {
         return [
             {tag: "windowed", visibility: Window.Windowed},
