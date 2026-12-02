@@ -485,7 +485,6 @@ NvHTTP::getDisplays()
             display["name"] = friendlyName;
             display["id"] = QStringLiteral("physical:%1:%2").arg(i).arg(displayTarget);
             display["target"] = displayTarget;
-            display["index"] = i;
             displays.append(display);
         }
     } catch (...) {
