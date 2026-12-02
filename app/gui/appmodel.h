@@ -63,8 +63,6 @@ public:
     // Undo a setActiveAddress() pin and go back to automatic selection.
     Q_INVOKABLE bool resetToAutomaticAddress();
 
-    Q_INVOKABLE QVariantMap getActiveAddressInfo();
-
     // Defensive self-heal: re-read m_Computer->currentGameId and force-emit
     // RunningRole dataChanged for the affected rows if it differs from our
     // cached m_CurrentGameId. Useful when the polling thread updated state

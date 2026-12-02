@@ -46,12 +46,8 @@ CenteredGridView {
     property bool isVddSelected: selectedDisplayId === "vdd"
     property int hostPhysicalDisplayMode: 0
     readonly property bool physicalDisplayOverride: hostPhysicalDisplayMode !== 0
-    // 物理显示器列表
-    property var displayList: []
     // 是否有多个连接地址
     property bool hasMultipleAddresses: appModel.hasMultipleConnectionAddresses()
-    // 当前活动地址信息
-    property var activeAddressInfo: appModel.getActiveAddressInfo()
 
     // 显示器 / VDD 选择按钮。以前是裸 Rectangle + MouseArea，手柄和键盘完全够不到 ——
     // 而这个弹窗是切换 VDD 的唯一入口。换成 AbstractButton 才能进焦点链。
@@ -131,14 +127,12 @@ CenteredGridView {
         }
         var displays = appModel.getDisplayList()
         var selectedDisplayStillAvailable = selectedDisplayId === "" || selectedDisplayId === "vdd"
-        displayList = displays
         displayListModel.clear()
         for (var i = 0; i < displays.length; i++) {
             displayListModel.append({
                 "displayName": displays[i].name,
                 "displayId": displays[i].id,
-                "displayTarget": displays[i].target,
-                "displayIndex": displays[i].index
+                "displayTarget": displays[i].target
             })
 
             if (selectedDisplayId === displays[i].id &&
@@ -881,7 +875,6 @@ CenteredGridView {
             } else {
                 appModel.setActiveAddress(address.address, address.port)
             }
-            activeAddressInfo = appModel.getActiveAddressInfo()
         }
 
         onClosed: appGrid.forceActiveFocus()

@@ -372,36 +372,6 @@ bool AppModel::resetToAutomaticAddress()
     return m_Computer->resetToAutomaticAddress();
 }
 
-QVariantMap AppModel::getActiveAddressInfo()
-{
-    QVariantMap info;
-    if (!m_Computer) {
-        return info;
-    }
-
-    NvAddress activeAddress;
-    NvAddress localAddress;
-    NvAddress remoteAddress;
-    NvAddress manualAddress;
-    NvAddress ipv6Address;
-
-    {
-        QReadLocker lock(&m_Computer->lock);
-        activeAddress = m_Computer->activeAddress;
-        localAddress = m_Computer->localAddress;
-        remoteAddress = m_Computer->remoteAddress;
-        manualAddress = m_Computer->manualAddress;
-        ipv6Address = m_Computer->ipv6Address;
-    }
-
-    info["address"] = activeAddress.address();
-    info["port"] = static_cast<int>(activeAddress.port());
-    info["display"] = activeAddress.toString();
-    info["type"] = getAddressType(activeAddress, localAddress, remoteAddress, manualAddress, ipv6Address);
-
-    return info;
-}
-
 void AppModel::handleComputerStateChanged(NvComputer* computer)
 {
     // Ignore updates for computers that aren't ours
