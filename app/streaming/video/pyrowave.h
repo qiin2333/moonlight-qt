@@ -21,6 +21,7 @@ public:
     bool initialize(PDECODER_PARAMETERS params) override;
     bool isHardwareAccelerated() override;
     bool isAlwaysFullScreen() override;
+    bool isVideoStretched() override;
     bool isHdrSupported() override;
     int getDecoderCapabilities() override;
     int getDecoderColorspace() override;

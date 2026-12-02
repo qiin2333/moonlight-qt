@@ -1,4 +1,5 @@
 #include "portableupdateinstaller.h"
+#include "buildversion.h"
 #include "path.h"
 
 #include <QCoreApplication>

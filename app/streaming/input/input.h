@@ -145,7 +145,7 @@ public:
 
     ~SdlInputHandler();
 
-    void setWindow(SDL_Window* window);
+    void setWindow(SDL_Window* window, bool videoStretched);
 
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
     void setWaylandWindowCoordinateMetrics(WaylandWindowMetrics::CoordinateMetrics metrics);
@@ -234,8 +234,6 @@ public:
 
     void setCaptureActive(bool active);
 
-    bool isMouseInVideoRegion(int mouseX, int mouseY, int windowWidth = -1, int windowHeight = -1);
-
     void updateKeyboardGrabState();
 
     void updatePointerRegionLock();
@@ -314,6 +312,9 @@ private:
         return StreamingPreferences::isAbsoluteMouseMode(m_MouseMode);
     }
     void getWindowCoordinateSize(int* width, int* height) const;
+    SDL_Rect getVideoRegion() const;
+    SDL_Rect getVideoRegion(int windowWidth, int windowHeight) const;
+    static bool isMouseInVideoRegion(int mouseX, int mouseY, const SDL_Rect& region);
 
     qreal getRemoteCursorScale() const;
 
@@ -328,7 +329,8 @@ private:
 
     void handleAbsoluteFingerEvent(SDL_TouchFingerEvent* event);
 
-    void emulateAbsoluteFingerEvent(SDL_TouchFingerEvent* event);
+    void emulateAbsoluteFingerEvent(SDL_TouchFingerEvent* event, SDL_Point position,
+                                    const SDL_Rect& region);
 
     void disableTouchFeedback();
     static bool isPenTouchDevice(SDL_TouchID touchId);
@@ -471,6 +473,7 @@ private:
     StreamingPreferences::CaptureSysKeysMode m_CaptureSystemKeysMode;
     StreamingPreferences::MouseMode m_MouseMode;
     StreamingPreferences::MouseMode m_LastAbsoluteMouseMode;
+    bool m_VideoStretched = false;
     bool m_HostCursorHintShown = false;
     bool m_CursorFallbackHintShown = false;
     bool m_OverlayShortcutHintShown = false;

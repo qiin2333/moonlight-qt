@@ -2,6 +2,7 @@
 
 #include "nvhttp.h"
 #include "nvaddress.h"
+#include "hostphysicaldisplaymode.h"
 
 #include <QThread>
 #include <QReadWriteLock>
@@ -115,10 +116,12 @@ public:
     QVector<NvDisplayMode> displayModes;
     int maxLumaPixelsHEVC;
     int serverCodecModeSupport;
+    bool supportsPhysicalDisplayMode = false;
     QString gpuModel;
     bool isSupportedServerVersion;
 
     // Persisted traits
+    HostPhysicalDisplayMode physicalDisplayMode = HostPhysicalDisplayMode::FollowHost;
     NvAddress localAddress;
     NvAddress remoteAddress;
     NvAddress ipv6Address;

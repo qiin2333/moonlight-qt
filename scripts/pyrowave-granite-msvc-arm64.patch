@@ -1,0 +1,40 @@
+diff --git a/math/muglm/muglm.cpp b/math/muglm/muglm.cpp
+index a309d650..28e65748 100644
+--- a/math/muglm/muglm.cpp
++++ b/math/muglm/muglm.cpp
+@@ -367,3 +367,7 @@ void transpose(mat4 &dst, const mat4 &src)
+ #else
+-	dst = transpose(src);
++	// Read all components before assigning so in-place transposition is safe.
++	dst = mat4(vec4(src[0].x, src[1].x, src[2].x, src[3].x),
++	           vec4(src[0].y, src[1].y, src[2].y, src[3].y),
++	           vec4(src[0].z, src[1].z, src[2].z, src[3].z),
++	           vec4(src[0].w, src[1].w, src[2].w, src[3].w));
+ #endif
+@@ -415,5 +419,3 @@ void transpose_from_affine(mat4 &dst, const vec4 src[3])
+ #else
+-	mat4 m = transpose(src);
+-	for (int i = 0; i < 3; i++)
+-		dst[i] = m[i];
++	dst = transpose(mat4(src[0], src[1], src[2], vec4(0.0f, 0.0f, 0.0f, 1.0f)));
+ #endif
+diff --git a/math/simd.hpp b/math/simd.hpp
+index aee63d10..48867de5 100644
+--- a/math/simd.hpp
++++ b/math/simd.hpp
+@@ -102,3 +102,14 @@ static inline bool frustum_cull(const AABB &aabb, const vec4 *planes)
+ #else
+-#error "Implement me."
++	const auto &lo = aabb.get_minimum();
++	const auto &hi = aabb.get_maximum();
++	for (unsigned i = 0; i < 6; i++)
++	{
++		const auto &plane = planes[i];
++		const vec4 major_axis(plane.x > 0.0f ? hi.x : lo.x,
++		                      plane.y > 0.0f ? hi.y : lo.y,
++		                      plane.z > 0.0f ? hi.z : lo.z, 1.0f);
++		if (!(dot(plane, major_axis) >= 0.0f))
++			return false;
++	}
++	return true;
+ #endif

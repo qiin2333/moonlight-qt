@@ -44,6 +44,8 @@ CenteredGridView {
     property string selectedDisplayTarget: ""
     // 当前选中是否 VDD
     property bool isVddSelected: selectedDisplayId === "vdd"
+    property int hostPhysicalDisplayMode: 0
+    readonly property bool physicalDisplayOverride: hostPhysicalDisplayMode !== 0
     // 物理显示器列表
     property var displayList: []
     // 是否有多个连接地址
@@ -123,6 +125,10 @@ CenteredGridView {
 
     // 加载显示器列表
     function loadDisplays() {
+        hostPhysicalDisplayMode = appModel.getPhysicalDisplayMode()
+        if (physicalDisplayOverride) {
+            return
+        }
         var displays = appModel.getDisplayList()
         var selectedDisplayStillAvailable = selectedDisplayId === "" || selectedDisplayId === "vdd"
         displayList = displays
@@ -165,6 +171,7 @@ CenteredGridView {
         id: displayDialog
 
         title: qsTr("Display Settings")
+        standardButtons: physicalDisplayOverride ? DialogButtonBox.Ok : DialogButtonBox.NoButton
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
         // 宽度显式给，别让内容撑：下面的 Column 按 availableWidth 排版，
@@ -183,6 +190,10 @@ CenteredGridView {
         onClosed: appGrid.forceActiveFocus()
 
         function focusInitialItem() {
+            if (physicalDisplayOverride) {
+                standardButton(DialogButtonBox.Ok).forceActiveFocus(Qt.TabFocusReason)
+                return
+            }
             for (var i = 0; i < displayChips.children.length; i++) {
                 var chip = displayChips.children[i]
                 // Repeater 自己也在 children 里，但它没有 selected，会自动跳过
@@ -200,13 +211,37 @@ CenteredGridView {
 
             // 标题和它下面那条分隔线现在由 NavigableDialog 的 header 提供
 
+            Text {
+                width: parent.width
+                visible: physicalDisplayOverride
+                text: hostPhysicalDisplayMode === 1
+                      ? qsTr("This connection requests the virtual display (VDD) with physical displays turned off.")
+                      : qsTr("This connection requests the virtual display (VDD) with the privacy image on physical displays.")
+                color: Theme.text
+                font.family: Theme.fontSans
+                font.pointSize: Theme.fontRowTitle
+                wrapMode: Text.Wrap
+            }
+
+            Text {
+                width: parent.width
+                visible: physicalDisplayOverride
+                text: qsTr("To change this, open Host physical display on the host card.")
+                color: Theme.textDim
+                font.family: Theme.fontSans
+                font.pointSize: Theme.fontBody
+                wrapMode: Text.Wrap
+            }
+
             // 显示器选择区
             MicroLabel {
+                visible: !physicalDisplayOverride
                 text: qsTr("Select Display:")
             }
 
             Flow {
                 id: displayChips
+                visible: !physicalDisplayOverride
                 width: parent.width
                 spacing: Theme.spaceSm
 
@@ -256,6 +291,7 @@ CenteredGridView {
             }
 
             Column {
+                visible: !physicalDisplayOverride
                 width: parent.width
                 spacing: Theme.spaceSm
 

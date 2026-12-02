@@ -161,6 +161,12 @@ bool PyrowaveVideoDecoder::isHdrSupported()
            (m_Renderer->getRendererAttributes() & RENDERER_ATTRIBUTE_HDR_SUPPORT) != 0;
 }
 
+bool PyrowaveVideoDecoder::isVideoStretched()
+{
+    return m_Renderer != nullptr &&
+           (m_Renderer->getRendererAttributes() & RENDERER_ATTRIBUTE_STRETCHED);
+}
+
 int PyrowaveVideoDecoder::getDecoderCapabilities()
 {
     return CAPABILITY_PYROWAVE | CAPABILITY_PULL_RENDERER;
