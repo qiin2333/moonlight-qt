@@ -2,7 +2,7 @@ QT += core quick network quickcontrols2 svg widgets gui-private
 !config_SL: QT += multimedia
 # Linux StatusNotifier requires a registered host, not just its watcher.
 # Keep builds without Qt D-Bus (e.g. embedded targets) supported.
-linux:qtHaveModule(dbus): QT += dbus
+linux:!config_SL:!embedded:qtHaveModule(dbus): QT += dbus
 CONFIG += c++17
 
 unix:!macx {

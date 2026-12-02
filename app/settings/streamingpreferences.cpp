@@ -391,10 +391,10 @@ void StreamingPreferences::reload()
                                                static_cast<int>(settings.value(SER_STARTWINDOWED, true).toBool() ? UIDisplayMode::UI_WINDOWED
                                                                                                                  : UIDisplayMode::UI_MAXIMIZED)).toInt());
     bool validCloseAction = false;
-    const int savedCloseAction = settings.value(SER_CLOSEACTION, CA_ASK).toInt(&validCloseAction);
+    const int savedCloseAction = settings.value(SER_CLOSEACTION, CA_EXIT).toInt(&validCloseAction);
     closeAction = validCloseAction && savedCloseAction >= CA_ASK && savedCloseAction <= CA_EXIT
                       ? static_cast<CloseAction>(savedCloseAction)
-                      : CA_ASK;
+                      : CA_EXIT;
     rememberWindowPosition = settings.value(SER_REMEMBERWINDOWPOSITION, true).toBool();
     language = static_cast<Language>(settings.value(SER_LANGUAGE,
                                                     static_cast<int>(Language::LANG_AUTO)).toInt());

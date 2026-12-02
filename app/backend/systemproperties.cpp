@@ -5,7 +5,7 @@
 #include <QLibraryInfo>
 #include <QSystemTrayIcon>
 
-#if defined(Q_OS_LINUX) && !defined(QT_NO_SYSTEMTRAYICON)
+#if defined(Q_OS_LINUX) && !defined(EMBEDDED_BUILD) && !defined(QT_NO_SYSTEMTRAYICON)
 #include <QScopedPointer>
 #include "statusnotifierhost.h"
 #include <private/qguiapplication_p.h>
@@ -199,7 +199,10 @@ int SystemProperties::getRefreshRate(int displayIndex)
 
 QString SystemProperties::systemTrayBackend() const
 {
-#ifndef QT_NO_SYSTEMTRAYICON
+#if !defined(EMBEDDED_BUILD) && !defined(QT_NO_SYSTEMTRAYICON)
+    if (!hasDesktopEnvironment) {
+        return QString();
+    }
 #ifdef Q_OS_LINUX
     if (QGuiApplication::platformName() == QStringLiteral("xcb")) {
         // Qt selects a platform tray (normally StatusNotifier) at icon

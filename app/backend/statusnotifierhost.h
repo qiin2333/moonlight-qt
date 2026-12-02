@@ -23,7 +23,7 @@ inline bool isStatusNotifierHostRegistered()
         QDBusConnection::sessionBus().call(request, QDBus::Block, 250));
     if (reply.isValid()) {
         const QVariant value = reply.value().variant();
-        return value.metaType() == QMetaType::fromType<bool>() && value.toBool();
+        return value.userType() == QMetaType::Bool && value.toBool();
     }
 #endif
     return false;
