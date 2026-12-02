@@ -509,7 +509,9 @@ void bluetoothTails()
         renderer.setControllerTarget(0, 7);
         {
             std::lock_guard lock(device.mutex);
-            device.onWrite = [&] { renderer.submit(pcmFrame(3, 1, haptics, 2)); };
+            device.onWrite = [&] {
+                renderer.submit(pcmFrame(3, 1, haptics, 2));
+            };
         }
         renderer.submit(pcmFrame(1, 0, haptics, 2));
         await([] { return !device.reports.empty(); });
