@@ -3,7 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts 1.3
 import QtQuick.Window 2.2
 import QtQuick.Controls.Material as MaterialStyle
-import Qt.labs.platform 1.1 as Platform
 
 import ComputerManager 1.0
 import AutoUpdateChecker 1.0
@@ -23,6 +22,7 @@ ApplicationWindow {
     property bool initialBackgroundChoiceHandled: false
     property bool exiting: false
     property int visibilityBeforeTray: Window.Windowed
+    property Component trayIconComponent: null
     readonly property bool trayIntegrationAvailable: trayState.available
     readonly property var settingsItem: stackView.currentItem instanceof SettingsView
                                          ? stackView.currentItem : null
@@ -264,37 +264,21 @@ ApplicationWindow {
         // Track all visibility changes, including StreamSegue.sessionFinished().
         windowVisible: window.visible
         queryBackend: function() { return SystemProperties.systemTrayBackend() }
-        trayFactory: trayIconComponent
-        onRecoveryRequested: window.restoreFromTray()
-    }
-
-    Component {
-        id: trayIconComponent
-
-        Platform.SystemTrayIcon {
-            visible: false
-            tooltip: Qt.application.displayName
-            icon.source: "qrc:/res/moonlight.svg"
-
-            onActivated: function(reason) {
-                // Some Linux tray hosts expose only Trigger, not DoubleClick.
-                if (reason === Platform.SystemTrayIcon.DoubleClick || reason === Platform.SystemTrayIcon.Trigger) {
-                    window.restoreFromTray()
-                }
+        createTrayIcon: function(parent) {
+            // Steam Link and other embedded builds may not ship Qt.labs.platform.
+            // Load the optional module only after desktop tray availability is checked.
+            if (!window.trayIconComponent) {
+                window.trayIconComponent = Qt.createComponent(Qt.resolvedUrl("TrayIcon.qml"))
             }
-
-            menu: Platform.Menu {
-                Platform.MenuItem {
-                    text: qsTr("Show Moonlight")
-                    onTriggered: window.restoreFromTray()
-                }
-                Platform.MenuSeparator {}
-                Platform.MenuItem {
-                    text: qsTr("Exit Moonlight")
-                    onTriggered: window.exitApplication()
-                }
+            if (window.trayIconComponent.status !== Component.Ready) {
+                return null
             }
+            return window.trayIconComponent.createObject(parent, {
+                restoreWindow: window.restoreFromTray,
+                exitMoonlight: window.exitApplication
+            })
         }
+        onRecoveryRequested: window.restoreFromTray()
     }
 
     CloseActionDialog {
@@ -510,7 +494,9 @@ ApplicationWindow {
 
     onActiveChanged: {
         if (active) {
-            trayState.refreshAvailability()
+            if (settingsItem) {
+                trayState.refreshAvailability()
+            }
             // Stop the inactivity timer
             inactivityTimer.stop()
 

@@ -15,6 +15,8 @@ TestCase {
     property string backendOnCreate: ""
     property string backendOnShow: ""
     property int createdIcons: 0
+    property int factoryCalls: 0
+    property bool factoryAvailable: true
     property int hiddenIcons: 0
     property int queries: 0
     property int recoveries: 0
@@ -43,7 +45,10 @@ TestCase {
         TrayCloseState {
             enabled: true
             windowVisible: true
-            trayFactory: fakeIconFactory
+            createTrayIcon: function(parent) {
+                testCase.factoryCalls += 1
+                return testCase.factoryAvailable ? fakeIconFactory.createObject(parent) : null
+            }
             queryBackend: function() {
                 testCase.queries += 1
                 return testCase.fakeTrayBackend
@@ -61,6 +66,8 @@ TestCase {
         backendOnCreate = ""
         backendOnShow = ""
         createdIcons = 0
+        factoryCalls = 0
+        factoryAvailable = true
         hiddenIcons = 0
         queries = 0
         recoveries = 0
@@ -68,7 +75,7 @@ TestCase {
 
     function test_trayRemovedBeforeMinimize() {
         var state = createTemporaryObject(stateComponent, testCase)
-        verify(state.available)
+        verify(state.refreshAvailability())
         fakeTrayBackend = ""
         verify(!state.beginMinimize())
         verify(!state.minimizedToTray)
@@ -168,6 +175,24 @@ TestCase {
         verify(!state.beginMinimize())
         verify(!state.minimizedToTray)
         compare(queries, 0)
+        compare(factoryCalls, 0)
+    }
+
+    function test_startupDoesNotProbeOrLoadOptionalTray() {
+        var state = createTemporaryObject(stateComponent, testCase)
+        compare(queries, 0)
+        compare(factoryCalls, 0)
+        verify(state.refreshAvailability())
+        compare(factoryCalls, 0)
+    }
+
+    function test_missingOptionalTrayModuleDoesNotHideWindow() {
+        var state = createTemporaryObject(stateComponent, testCase)
+        factoryAvailable = false
+        verify(!state.beginMinimize())
+        verify(!state.minimizedToTray)
+        compare(state.trayIcon, null)
+        compare(factoryCalls, 1)
     }
 
     ApplicationWindow {

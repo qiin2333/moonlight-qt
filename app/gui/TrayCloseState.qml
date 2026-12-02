@@ -5,7 +5,7 @@ QtObject {
 
     property bool enabled: false
     property var queryBackend: function() { return "" }
-    property Component trayFactory
+    property var createTrayIcon: function(parent) { return null }
     property bool available: false
     property bool minimizedToTray: false
     property bool windowVisible: false
@@ -37,7 +37,7 @@ QtObject {
     }
 
     function beginMinimize() {
-        if (minimizedToTray || !enabled || !trayFactory) {
+        if (minimizedToTray || !enabled) {
             return false
         }
 
@@ -50,7 +50,7 @@ QtObject {
         // Recreate for every minimize, after the tray is available. Qt's
         // XCB backend is selected at construction, not when shown.
         releaseTray()
-        trayIcon = trayFactory.createObject(state)
+        trayIcon = createTrayIcon(state)
         trayBackend = backend
         if (trayIcon && trayIcon.available && queryBackend() === backend) {
             trayIcon.show()
@@ -74,8 +74,6 @@ QtObject {
             releaseTray()
         }
     }
-
-    Component.onCompleted: refreshAvailability()
 
     // Poll only while hidden. If the tray service disappears or the selected
     // backend changes, restore the window rather than leaving it inaccessible.

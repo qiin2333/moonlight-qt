@@ -45,6 +45,20 @@ int main(int argc, char* argv[])
     qunsetenv("MOONLIGHT_ENABLE_PYROWAVE");
     auto* prefs = StreamingPreferences::get();
     bool ok = true;
+    ok &= require(prefs->closeAction == StreamingPreferences::CA_EXIT,
+                  "fresh profiles exit on close");
+    for (auto action : { StreamingPreferences::CA_ASK, StreamingPreferences::CA_MINIMIZE_TO_TRAY,
+                         StreamingPreferences::CA_EXIT }) {
+        prefs->closeAction = action;
+        prefs->save();
+        prefs->reload();
+        ok &= require(prefs->closeAction == action, "saved close action survives reload");
+    }
+    QSettings().setValue(QStringLiteral("closeaction"), 99);
+    prefs->reload();
+    ok &=
+        require(prefs->closeAction == StreamingPreferences::CA_EXIT, "invalid close action exits");
+
     ok &= require(!prefs->enablePyrowave, "PyroWave defaults to disabled");
     ok &=
         require(!prefs->pyrowaveForcedByEnvironment(), "environment override defaults to disabled");
