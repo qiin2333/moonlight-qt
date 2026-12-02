@@ -951,6 +951,26 @@
 <context>
     <name>LegacySettingsPage</name>
     <message>
+        <source>When closing the window</source>
+        <translation>關閉視窗時</translation>
+    </message>
+    <message>
+        <source>Choose whether the close button asks what to do, minimizes Moonlight to the system tray, or exits.</source>
+        <translation>選擇按下關閉按鈕時詢問、最小化到系統匣或直接結束。</translation>
+    </message>
+    <message>
+        <source>Ask each time</source>
+        <translation>每次詢問</translation>
+    </message>
+    <message>
+        <source>Minimize to tray</source>
+        <translation>最小化到系統匣</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>結束</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="412"/>
         <source>Absolute mouse mode</source>
         <translation>絕對滑鼠模式</translation>
@@ -2968,6 +2988,38 @@
 </context>
 <context>
     <name>main</name>
+    <message>
+        <source>Show Moonlight</source>
+        <translation>顯示 Moonlight</translation>
+    </message>
+    <message>
+        <source>Exit Moonlight</source>
+        <translation>結束 Moonlight</translation>
+    </message>
+    <message>
+        <source>Close Moonlight</source>
+        <translation>關閉 Moonlight</translation>
+    </message>
+    <message>
+        <source>Do you want to minimize Moonlight to the system tray or exit the application?</source>
+        <translation>你想將 Moonlight 最小化到系統匣，還是直接結束應用程式？</translation>
+    </message>
+    <message>
+        <source>Remember my choice</source>
+        <translation>記住我的選擇</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Minimize to tray</source>
+        <translation>最小化到系統匣</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>結束</translation>
+    </message>
     <message>
         <location filename="../gui/main.qml" line="734"/>
         <source>Settings</source>
