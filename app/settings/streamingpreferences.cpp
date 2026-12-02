@@ -393,7 +393,8 @@ void StreamingPreferences::reload()
     bool validCloseAction = false;
     const int savedCloseAction = settings.value(SER_CLOSEACTION, CA_ASK).toInt(&validCloseAction);
     closeAction = validCloseAction && savedCloseAction >= CA_ASK && savedCloseAction <= CA_EXIT
-                      ? static_cast<CloseAction>(savedCloseAction) : CA_ASK;
+                      ? static_cast<CloseAction>(savedCloseAction)
+                      : CA_ASK;
     rememberWindowPosition = settings.value(SER_REMEMBERWINDOWPOSITION, true).toBool();
     language = static_cast<Language>(settings.value(SER_LANGUAGE,
                                                     static_cast<int>(Language::LANG_AUTO)).toInt());

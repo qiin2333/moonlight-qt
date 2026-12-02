@@ -7,6 +7,7 @@
 
 #if defined(Q_OS_LINUX) && !defined(QT_NO_SYSTEMTRAYICON)
 #include <QScopedPointer>
+#include "statusnotifierhost.h"
 #include <private/qguiapplication_p.h>
 #include <qpa/qplatformnativeinterface.h>
 #include <qpa/qplatformsystemtrayicon.h>
@@ -207,22 +208,32 @@ QString SystemProperties::systemTrayBackend() const
         QScopedPointer<QPlatformSystemTrayIcon> backend(
             QGuiApplicationPrivate::platformTheme()->createPlatformSystemTrayIcon());
         if (backend) {
-            return backend->isSystemTrayAvailable() ? QStringLiteral("platform") : QString();
+            return backend->isSystemTrayAvailable() && isStatusNotifierHostRegistered()
+                       ? QStringLiteral("platform")
+                       : QString();
         }
 
         auto* nativeInterface = QGuiApplication::platformNativeInterface();
-        if (nativeInterface && nativeInterface->nativeResourceForScreen(
-                QByteArrayLiteral("traywindow"), QGuiApplication::primaryScreen())) {
+        if (nativeInterface &&
+            nativeInterface->nativeResourceForScreen(QByteArrayLiteral("traywindow"),
+                                                     QGuiApplication::primaryScreen())) {
             return QStringLiteral("xembed");
         }
         return QString();
     }
 #endif
-    if (QSystemTrayIcon::isSystemTrayAvailable()) {
-        return QStringLiteral("native");
+    if (!QSystemTrayIcon::isSystemTrayAvailable()) {
+        return QString();
+    }
+#ifdef Q_OS_LINUX
+    if (!isStatusNotifierHostRegistered()) {
+        return QString();
     }
 #endif
+    return QStringLiteral("native");
+#else
     return QString();
+#endif
 }
 
 void SystemProperties::startAsyncLoad()
