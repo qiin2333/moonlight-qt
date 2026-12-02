@@ -66,6 +66,8 @@ struct Device
     bool bluetooth = false;
     // Runs once on the worker thread when it sizes the prebuffer for new PCM.
     std::function<void()> onPrebuffer;
+    // Runs once after PCM reaches the endpoint, before the worker can go idle.
+    std::function<void()> onWrite;
     dualsense_haptics::bt::ReportAssembler assembler;
     std::vector<std::vector<std::uint8_t>> reports;
 } device;
@@ -170,7 +172,7 @@ void MockEndpoint::reset()
 }
 WriteResult MockEndpoint::tryWrite(const Packet& packet)
 {
-    std::lock_guard lock(device.mutex);
+    std::unique_lock lock(device.mutex);
     if (packet.pcm.size() != packet.frameCount * packet.channelCount * 2u)
         throw std::runtime_error("PCM payload changed");
     device.frames += packet.frameCount;
@@ -184,6 +186,10 @@ WriteResult MockEndpoint::tryWrite(const Packet& packet)
     if (device.bluetooth && !device.assembler.push(pcmSamples(packet), packet.frameCount,
                                                    packet.channelCount, captureReport))
         return WriteResult::Failed;
+    auto hook = std::exchange(device.onWrite, nullptr);
+    lock.unlock();
+    if (hook)
+        hook();
     return WriteResult::Ok;
 }
 
@@ -207,6 +213,7 @@ void clear()
     device.assembler.reset();
     device.reports.clear();
     device.onPrebuffer = nullptr;
+    device.onWrite = nullptr;
 }
 std::vector<Event> snapshot()
 {
@@ -341,14 +348,14 @@ void blockedControl()
     CHECK(final.effect[10] == 5 && final.effect[21] == 5);
 }
 
-void shortEffects()
+void shortEffects(bool bluetooth)
 {
     for (int kind = 0; kind < 3; ++kind) {
         clear();
         {
             // Bluetooth holds partial reports back, so tails are observable.
             std::lock_guard lock(device.mutex);
-            device.bluetooth = true;
+            device.bluetooth = bluetooth;
         }
         DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
         renderer.setControllerTarget(0, 7);
@@ -360,15 +367,21 @@ void shortEffects()
             renderer.submit(end);
         }
         // kind 2 deliberately omits END, exercising idle prebuffer flushing and
-        // the idle tail flush.
-        await([] { return !device.reports.empty(); });
+        // the idle tail flush on Bluetooth.
+        await([bluetooth] {
+            if (bluetooth)
+                return !device.reports.empty();
+            return std::any_of(device.events.begin(), device.events.end(),
+                               [](const auto& e) { return e.kind == 'S'; });
+        });
         const auto events = snapshot();
         auto first =
             std::find_if(events.begin(), events.end(), [](const auto& e) { return e.kind == 'P'; });
         CHECK(first != events.end());
         CHECK(std::none_of(first, events.end(), [](const auto& e) { return e.kind == 'R'; }));
-        // The 240-frame effect reaches the controller as one padded report.
-        CHECK(btReports().size() == 1);
+        // The 240-frame Bluetooth effect reaches the controller as one padded report.
+        if (bluetooth)
+            CHECK(btReports().size() == 1);
         CHECK(!renderer.hasControl(0)); // Old hosts keep the SDL compatibility path.
     }
 }
@@ -457,8 +470,10 @@ void bluetoothTails()
             CHECK(elapsed >= 45ms); // Released by the idle delay, not right away.
     }
 
-    // Continuous playback with gaps longer than the prebuffer flush (8 ms) but
-    // shorter than the tail delay is never padded with silence.
+    // Start with a short prebuffer that must drain on idle. Queue the remaining
+    // contiguous PCM from the first write, before the worker can go idle again.
+    // The prebuffer drain must not pad a report, nor may pending PCM be padded
+    // while the worker has queued input. The final idle tail is tested below.
     clear();
     {
         std::lock_guard lock(device.mutex);
@@ -467,11 +482,15 @@ void bluetoothTails()
     {
         DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
         renderer.setControllerTarget(0, 7);
-        for (unsigned i = 0; i < 16; ++i) {
-            renderer.submit(pcmFrame(i == 0 ? 1 : 0, i, haptics, 2));
-            std::this_thread::sleep_for(12ms);
+        {
+            std::lock_guard lock(device.mutex);
+            device.onWrite = [&] {
+                for (unsigned i = 1; i < 16; ++i)
+                    renderer.submit(pcmFrame(0, i, haptics, 2));
+            };
         }
-        await([] { return device.reports.size() == 3; }); // 3840 frames: 2 full + tail.
+        renderer.submit(pcmFrame(1, 0, haptics, 2));
+        await([] { return device.reports.size() >= 3; }); // 3840 frames: 2 full + tail.
         std::this_thread::sleep_for(100ms);
         const auto reports = btReports();
         CHECK(reports.size() == 3);
@@ -488,12 +507,11 @@ void bluetoothTails()
     {
         DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
         renderer.setControllerTarget(0, 7);
+        {
+            std::lock_guard lock(device.mutex);
+            device.onWrite = [&] { renderer.submit(pcmFrame(3, 1, haptics, 2)); };
+        }
         renderer.submit(pcmFrame(1, 0, haptics, 2));
-        await([] {
-            return std::any_of(device.events.begin(), device.events.end(),
-                               [](const auto& e) { return e.kind == 'S'; });
-        });
-        renderer.submit(pcmFrame(3, 1, haptics, 2));
         await([] { return !device.reports.empty(); });
         std::this_thread::sleep_for(100ms);
         const auto reports = btReports();
@@ -511,14 +529,18 @@ void bluetoothTails()
     {
         DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
         renderer.setControllerTarget(0, 7);
-        renderer.submit(pcmFrame(1, 0, haptics, 2));
-        await([] { return device.frames == 240; });
+        const std::uint8_t state[8] = {};
         {
             std::lock_guard lock(device.mutex);
-            device.failures = 1000;
+            device.onWrite = [&] {
+                {
+                    std::lock_guard lock(device.mutex);
+                    device.failures = 1000;
+                }
+                renderer.updateControl(0, state);
+            };
         }
-        const std::uint8_t state[8] = {};
-        renderer.updateControl(0, state);
+        renderer.submit(pcmFrame(1, 0, haptics, 2));
         await([] { return device.attempts >= 2; }); // Still retrying the control update.
         await([] { return !device.reports.empty(); });
         const auto reports = btReports();
@@ -695,7 +717,8 @@ int main()
 {
     try {
         blockedControl();
-        shortEffects();
+        shortEffects(false);
+        shortEffects(true);
         fourChannelPlayback();
         bluetoothTails();
         audioControlsWaitForNativeState();
