@@ -15,7 +15,7 @@ Download Windows, macOS, Linux AppImage, and Steam Link builds from [GitHub Rele
 
 For Windows portable upgrades, extract into a new folder and copy the old `Moonlight Game Streaming Project` settings folder. If you overwrite an older installation, remove the old `tls/qopensslbackend.dll`: it can be incompatible with the newer Qt runtime and cause a startup crash.
 
-> **macOS currently ships Apple Silicon (arm64) builds only**, named like `Moonlight-VPlus-<version>-arm64.dmg`.
+> **Intel and Apple Silicon Macs use the same installer.** Download `Moonlight-VPlus-<version>-universal.dmg`. Older releases with the `-arm64.dmg` suffix require Apple Silicon.
 >
 > **Linux AppImages are available for x86_64 and aarch64**, named like `Moonlight-VPlus-<version>-x86_64.AppImage` and `Moonlight-VPlus-<version>-aarch64.AppImage`.
 
@@ -148,12 +148,10 @@ Requirements:
 - Xcode 14 or later.
 - `create-dmg` when producing DMG artifacts.
 
-Common build commands:
+Build and package for the current Mac’s architecture:
 
 ```bash
-qmake6 moonlight-qt.pro
-make release
-scripts/generate-dmg.sh
+scripts/generate-dmg.sh Release
 ```
 
 ### Linux

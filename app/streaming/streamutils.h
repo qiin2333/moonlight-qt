@@ -1,6 +1,11 @@
 #pragma once
 
 #include "SDL_compat.h"
+#include <QtGlobal>
+#ifdef Q_OS_DARWIN
+#include <QSize>
+#include <CoreGraphics/CGDirectDisplay.h>
+#endif
 
 class StreamUtils
 {
@@ -22,6 +27,10 @@ public:
 
     static
     bool getNativeDesktopMode(int displayIndex, SDL_DisplayMode* mode, SDL_Rect* safeArea);
+
+#ifdef Q_OS_DARWIN
+    static QSize getMacNativeDisplaySize(CGDirectDisplayID displayId, SDL_Rect* safeArea = nullptr);
+#endif
 
     static
     int getDisplayRefreshRate(SDL_Window* window);

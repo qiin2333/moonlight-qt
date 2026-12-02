@@ -76,6 +76,7 @@ static QString getStartupApplicationDir(const char* argv0)
     return QDir::currentPath();
 }
 
+#include "buildversion.h"
 #include "cli/listapps.h"
 #include "cli/quitstream.h"
 #include "cli/startstream.h"

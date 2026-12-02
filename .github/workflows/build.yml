@@ -408,104 +408,15 @@ jobs:
         path: build/installer-Release/MoonlightSetup-*.exe
 
   build-macos:
-    # GitHub 的 macOS ARM runner 在 PR 高峰期可能长时间无容量。
-    # PR 只需要完成构建验证，发布和 master 构建仍使用 ARM64 runner。
-    runs-on: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-15' }}
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      with:
-        submodules: recursive
-        fetch-depth: 0
-
-    - name: Get version
-      run: |
-        VERSION=$(python3 scripts/derive-version.py --field artifact)
-        echo "VERSION=$VERSION" >> $GITHUB_ENV
-        echo "CI_VERSION=$VERSION" >> $GITHUB_ENV
-
-    - name: Install create-dmg
-      run: |
-        brew install node
-        npm install --global create-dmg
-
-    - name: Install Qt
-      uses: jurplel/install-qt-action@v4
-      with:
-        version: '6.11.1'
-        modules: 'qtmultimedia qtimageformats'
-        cache: true
-        aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@073e34d7c2ab4ae6961ed7cca690b3abd5ba5a7e'
-
-    - name: Identify macOS dependency toolchain
-      id: toolchain
-      shell: bash
-      run: |
-        fingerprint=$({ xcodebuild -version; xcrun --sdk macosx --show-sdk-build-version; pwd; } | shasum -a 256)
-        echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
-
-    - name: Cache macOS dependencies
-      id: deps
-      uses: actions/cache@v4
-      with:
-        path: libs/mac
-        key: macos-15-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ hashFiles('setup-deps.py', 'scripts/build-pyrowave-runtime.sh', 'scripts/pyrowave-granite-darwin.patch', 'app/Info.plist') }}
-
-    - name: Prepare macOS dependencies
-      if: steps.deps.outputs.cache-hit != 'true'
-      run: python3 setup-deps.py
-
-    - name: Test macOS overlay event wakeups
-      run: |
-        pushd tests/overlay_button_native_wake
-        qmake overlay_button_native_wake.pro
-        make -j"$(sysctl -n hw.ncpu)"
-        DYLD_LIBRARY_PATH="$PWD/../../libs/mac/lib" ./overlay_button_native_wake
-        popd
-
-    - name: Build and generate DMG
-      run: |
-        MOONLIGHT_SKIP_DEPS=1 scripts/generate-dmg.sh Release
-
-    - name: Verify DMG app bundle signature
-      run: |
-        # qiin2333/moonlight-qt#285: 防止再次发布签名 Identifier 与 Bundle ID
-        # 不一致、或整包校验不通过的产物。generate-dmg.sh 里已有同样校验,
-        # 这里针对最终 DMG 里的 app 再验一遍。
-        DMG=$(ls build/installer-Release/*.dmg | head -1)
-        test -n "$DMG" || { echo "no DMG found" >&2; exit 1; }
-        MNT=$(mktemp -d /tmp/dmgverify.XXXXXX)
-        hdiutil attach "$DMG" -readonly -nobrowse -mountpoint "$MNT"
-        APP="$MNT/Moonlight.app"
-        codesign --verify --deep --strict "$APP"
-        BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")
-        SIGNED_ID=$(codesign -dv "$APP" 2>&1 | sed -n 's/^Identifier=\(.*\)$/\1/p')
-        echo "CFBundleIdentifier=$BUNDLE_ID"
-        echo "Signature identifier=$SIGNED_ID"
-        test "$BUNDLE_ID" = "$SIGNED_ID"
-        hdiutil detach "$MNT"
-
-    - name: Smoke test USB forwarding helper
-      run: |
-        HELPER="build/build-Release/app/Moonlight.app/Contents/MacOS/moonlight-usbd"
-        test -x "$HELPER"
-        # helper 必须静态链 libusb/usbipdcpp：一旦解析到 Homebrew 的
-        # libusb dylib，CI 上能跑、用户机器上必挂。
-        if otool -L "$HELPER" | grep -q "libusb"; then
-          otool -L "$HELPER"
-          echo "helper dynamically links libusb!" >&2
-          exit 1
-        fi
-        "$HELPER" --version
-        "$HELPER" list --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d, list)'
-
-    - name: Upload DMG artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: Moonlight-VPlus-r${{ env.BUILD_NUMBER }}.dmg
-        path: build/installer-Release/Moonlight-VPlus-*.dmg
-        if-no-files-found: error
+    needs: version-tests
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      ci_version: ${{ needs.version-tests.outputs.artifact-version }}
+      # Hosted ARM runners can time out in the queue on PRs. Xcode on Intel
+      # can build both slices; pushes and releases also execute the ARM tests.
+      arm_runner: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-15' }}
 
   build-linux:
     # x86_64 用标准 runner，aarch64 用 GitHub 的免费 ARM runner（公共仓库可用）。
@@ -882,6 +793,28 @@ jobs:
         wget -O $HOME/bin/linuxdeploy-plugin-qt-${{ matrix.arch }}.AppImage https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-${{ matrix.arch }}.AppImage
         chmod a+x $HOME/bin/linuxdeploy*.AppImage
 
+    - name: Prepare AppImage runtime
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUNTIME_NAME: runtime-${{ matrix.arch }}
+      run: |
+        api=repos/AppImage/type2-runtime/releases
+        runtime="$RUNNER_TEMP/$RUNTIME_NAME"
+        asset=$(gh api "$api/tags/continuous" --jq ".assets[] | select(.name == \"$RUNTIME_NAME\") | [.id, .digest] | @tsv")
+        read -r asset_id digest <<< "$asset"
+        [[ "$asset_id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+
+        # A fresh asset request avoids reusing an expired signed redirect (HTTP 618).
+        for attempt in 1 2 3; do
+          request="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt"
+          if gh api -H 'Accept: application/octet-stream' "$api/assets/$asset_id?request=$request" > "$runtime" &&
+             printf '%s  %s\n' "${digest#sha256:}" "$runtime" | sha256sum --check -; then
+            echo "LDAI_RUNTIME_FILE=$runtime" >> "$GITHUB_ENV"
+            exit 0
+          fi
+        done
+        exit 1
+
     - name: Setup FUSE for AppImage
       run: |
         # Configure FUSE for AppImage in CI environment
@@ -1039,3 +972,25 @@ jobs:
           **/*.AppImage.zsync
       env:
         GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+
+    - name: Retire superseded macOS installers after an explicit tag rebuild
+      if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+      env:
+        GH_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+        RELEASE_TAG: ${{ github.ref_name }}
+      shell: bash
+      run: |
+        shopt -s nullglob
+        dmg=(Moonlight*/*.dmg)
+        [[ ${#dmg[@]} -eq 1 && ${dmg[0]} == *-universal.dmg ]]
+        name=${dmg[0]##*/}
+        digest=$(sha256sum "${dmg[0]}")
+        assets=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets)
+        jq -e --arg name "$name" --arg digest "sha256:${digest%% *}" \
+          'any(.assets[]; .name == $name and .state == "uploaded" and .digest == $digest)' <<< "$assets" >/dev/null
+        stem=${name%-universal.dmg}
+        for old in "$stem-arm64.dmg" "$stem-x86_64.dmg" "$stem.dmg"; do
+          if jq -e --arg name "$old" 'any(.assets[]; .name == $name)' <<< "$assets" >/dev/null; then
+            gh release delete-asset "$RELEASE_TAG" "$old" --repo "$GITHUB_REPOSITORY" --yes
+          fi
+        done
