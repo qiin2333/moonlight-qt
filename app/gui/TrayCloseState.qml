@@ -1,4 +1,5 @@
 import QtQuick 2.9
+import QtQuick.Window 2.2
 
 QtObject {
     id: state
@@ -9,6 +10,9 @@ QtObject {
     property bool available: false
     property bool minimizedToTray: false
     property bool windowVisible: false
+    property int windowVisibility: Window.Hidden
+    property int lastRestorableVisibility: Window.Windowed
+    property int visibilityBeforeTray: Window.Windowed
     property var trayIcon: null
     property string trayBackend: ""
 
@@ -57,6 +61,7 @@ QtObject {
             // A host may disappear or change between querying, constructing
             // and showing the icon. Leave the window visible in that case.
             if (queryBackend() === backend && trayIcon.available) {
+                visibilityBeforeTray = lastRestorableVisibility
                 minimizedToTray = true
                 return true
             }
@@ -65,6 +70,28 @@ QtObject {
         releaseTray()
         refreshAvailability()
         return false
+    }
+
+    // A window manager may request close while the window is already minimized.
+    // Ignore transient Minimized/Hidden states so its prior display mode survives.
+    onWindowVisibilityChanged: {
+        if (windowVisibility === Window.Windowed ||
+                windowVisibility === Window.Maximized ||
+                windowVisibility === Window.FullScreen) {
+            lastRestorableVisibility = windowVisibility
+        }
+    }
+
+    function restoreWindow(window) {
+        if (visibilityBeforeTray === Window.Maximized) {
+            window.showMaximized()
+        }
+        else if (visibilityBeforeTray === Window.FullScreen) {
+            window.showFullScreen()
+        }
+        else {
+            window.showNormal()
+        }
     }
 
     // Includes direct window.visible = true assignments at stream completion.

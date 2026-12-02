@@ -21,7 +21,6 @@ ApplicationWindow {
     property bool configurationChecksStarted: false
     property bool initialBackgroundChoiceHandled: false
     property bool exiting: false
-    property int visibilityBeforeTray: Window.Windowed
     property Component trayIconComponent: null
     readonly property bool trayIntegrationAvailable: trayState.available
     readonly property var settingsItem: stackView.currentItem instanceof SettingsView
@@ -192,7 +191,6 @@ ApplicationWindow {
             return
         }
 
-        visibilityBeforeTray = window.visibility
         windowPlacement.flush()
         // Query again immediately before registering the tray and hiding the window.
         if (!trayState.beginMinimize()) {
@@ -206,15 +204,7 @@ ApplicationWindow {
             return
         }
 
-        if (visibilityBeforeTray === Window.Maximized) {
-            window.showMaximized()
-        }
-        else if (visibilityBeforeTray === Window.FullScreen) {
-            window.showFullScreen()
-        }
-        else {
-            window.showNormal()
-        }
+        trayState.restoreWindow(window)
         window.raise()
         window.requestActivate()
         stackView.forceActiveFocus()
@@ -263,6 +253,7 @@ ApplicationWindow {
         enabled: runConfigChecks && SystemProperties.hasDesktopEnvironment && !window.exiting
         // Track all visibility changes, including StreamSegue.sessionFinished().
         windowVisible: window.visible
+        windowVisibility: window.visibility
         queryBackend: function() { return SystemProperties.systemTrayBackend() }
         createTrayIcon: function(parent) {
             // Steam Link and other embedded builds may not ship Qt.labs.platform.

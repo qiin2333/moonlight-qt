@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Window
 import QtTest
 import "../../app/gui"
 
@@ -176,6 +177,48 @@ TestCase {
         verify(!state.minimizedToTray)
         compare(queries, 0)
         compare(factoryCalls, 0)
+    }
+
+    function test_restorePreviousVisibility_data() {
+        return [
+            {tag: "windowed", visibility: Window.Windowed},
+            {tag: "maximized", visibility: Window.Maximized},
+            {tag: "fullscreen", visibility: Window.FullScreen}
+        ]
+    }
+
+    function test_restorePreviousVisibility(data) {
+        var state = createTemporaryObject(stateComponent, testCase)
+        // Transition just as the main window's visibility binding does.
+        state.windowVisibility = data.visibility
+        state.windowVisibility = Window.Minimized
+        verify(state.beginMinimize())
+        state.windowVisible = false
+        state.windowVisibility = Window.Hidden
+
+        // Keep the snapshot even if a platform reports an intermediate
+        // display mode during the hide/show transition.
+        state.windowVisibility = Window.Windowed
+        state.windowVisibility = Window.Hidden
+
+        var restored = Window.Hidden
+        state.restoreWindow({
+            showNormal: function() { restored = Window.Windowed },
+            showMaximized: function() { restored = Window.Maximized },
+            showFullScreen: function() { restored = Window.FullScreen }
+        })
+        compare(restored, data.visibility)
+    }
+
+    function test_trackLatestRestorableVisibility() {
+        var state = createTemporaryObject(stateComponent, testCase)
+        state.windowVisibility = Window.FullScreen
+        state.windowVisibility = Window.Maximized
+        state.windowVisibility = Window.Windowed
+        state.windowVisibility = Window.Minimized
+        compare(state.lastRestorableVisibility, Window.Windowed)
+        state.windowVisibility = Window.Hidden
+        compare(state.lastRestorableVisibility, Window.Windowed)
     }
 
     function test_startupDoesNotProbeOrLoadOptionalTray() {
