@@ -20,6 +20,16 @@ ApplicationWindow {
     property bool revealAfterFirstFrame: false
     property bool configurationChecksStarted: false
     property bool initialBackgroundChoiceHandled: false
+    property bool exiting: false
+    property Component trayIconComponent: null
+    // Only idle desktop pages may use tray close. Stream/QuitSegue own
+    // the main window's visibility during session transitions.
+    readonly property bool trayCloseAllowed: runConfigChecks && SystemProperties.hasDesktopEnvironment &&
+                                             !window.exiting &&
+                                             (stackView.currentItem instanceof PcView ||
+                                              stackView.currentItem instanceof AppView ||
+                                              stackView.currentItem instanceof SettingsView)
+    readonly property bool trayIntegrationAvailable: trayState.available
     readonly property var settingsItem: stackView.currentItem instanceof SettingsView
                                          ? stackView.currentItem : null
 
@@ -176,7 +186,119 @@ ApplicationWindow {
         }
     }
 
-    onClosing: windowPlacement.flush()
+    function exitApplication() {
+        exiting = true
+        windowPlacement.flush()
+        trayState.releaseTray()
+        Qt.quit()
+    }
+
+    function minimizeToTray(previousFocus) {
+        if (!trayCloseAllowed || trayState.minimizedToTray || SystemProperties.isApplicationQuitRequested()) {
+            return
+        }
+
+        windowPlacement.flush()
+        // Query again immediately before registering the tray and hiding the window.
+        trayState.rememberFocus(previousFocus, window.Overlay.overlay)
+        if (!trayState.beginMinimize()) {
+            trayState.restoreFocus(window.activeFocusItem, window.Overlay.overlay, stackView)
+            return
+        }
+        window.hide()
+    }
+
+    function restoreFromTray() {
+        if (!trayCloseAllowed || !trayState.minimizedToTray || SystemProperties.isApplicationQuitRequested()) {
+            return
+        }
+
+        trayState.restoreWindow(window)
+        window.raise()
+        window.requestActivate()
+        trayState.restoreFocus(window.activeFocusItem, window.Overlay.overlay, stackView)
+    }
+
+    function chooseCloseAction(action, remember, previousFocus) {
+        if (remember) {
+            StreamingPreferences.closeAction = action
+            StreamingPreferences.save()
+        }
+        if (action === StreamingPreferences.CA_MINIMIZE_TO_TRAY) {
+            Qt.callLater(window.minimizeToTray, previousFocus)
+        }
+        else if (action === StreamingPreferences.CA_EXIT) {
+            Qt.callLater(window.exitApplication)
+        }
+    }
+
+    onClosing: function(close) {
+        // Application-level quit requests must not be turned into tray close.
+        // CLI, streaming transitions and desktops without a tray retain the
+        // original close behavior.
+        if (SystemProperties.isApplicationQuitRequested() || !trayCloseAllowed || portableUpdateDialog.visible ||
+                StreamingPreferences.closeAction === StreamingPreferences.CA_EXIT ||
+                !trayState.refreshAvailability()) {
+            windowPlacement.flush()
+            return
+        }
+
+        close.accepted = false
+        if (StreamingPreferences.closeAction === StreamingPreferences.CA_MINIMIZE_TO_TRAY) {
+            Qt.callLater(window.minimizeToTray, window.activeFocusItem)
+        }
+        else if (!closeActionDialog.visible) {
+            closeActionDialog.openWithFocus(window.activeFocusItem)
+        }
+    }
+
+    onSettingsItemChanged: {
+        if (settingsItem) {
+            trayState.refreshAvailability()
+        }
+    }
+
+    TrayCloseState {
+        id: trayState
+        enabled: window.trayCloseAllowed
+        // Track all visibility changes, including StreamSegue.sessionFinished().
+        windowVisible: window.visible
+        windowVisibility: window.visibility
+        queryBackend: function() { return SystemProperties.systemTrayBackend() }
+        createTrayIcon: function(parent) {
+            // Steam Link and other embedded builds may not ship Qt.labs.platform.
+            // Load the optional module only after desktop tray availability is checked.
+            if (!window.trayIconComponent) {
+                window.trayIconComponent = Qt.createComponent(Qt.resolvedUrl("TrayIcon.qml"))
+            }
+            if (window.trayIconComponent.status !== Component.Ready) {
+                return null
+            }
+            return window.trayIconComponent.createObject(parent, {
+                restoreWindow: window.restoreFromTray,
+                exitMoonlight: window.exitApplication
+            })
+        }
+        onRecoveryRequested: window.restoreFromTray()
+    }
+
+    CloseActionDialog {
+        id: closeActionDialog
+        onMinimizeRequested: function(remember, previousFocus) {
+            window.chooseCloseAction(StreamingPreferences.CA_MINIMIZE_TO_TRAY, remember, previousFocus)
+        }
+        onExitRequested: function(remember) {
+            window.chooseCloseAction(StreamingPreferences.CA_EXIT, remember)
+        }
+        onCancelRequested: function(previousFocus) {
+            Qt.callLater(function() {
+                if (window.trayCloseAllowed && !closeActionDialog.visible) {
+                    trayState.rememberFocus(previousFocus, window.Overlay.overlay)
+                    trayState.restoreFocus(window.activeFocusItem, window.Overlay.overlay, stackView)
+                }
+            })
+        }
+    }
 
     function hasHardwareAccelerationChanged() {
         if (!SystemProperties.hasHardwareAcceleration && StreamingPreferences.videoDecoderSelection !== StreamingPreferences.VDS_FORCE_SOFTWARE) {
@@ -381,6 +503,9 @@ ApplicationWindow {
 
     onActiveChanged: {
         if (active) {
+            if (settingsItem) {
+                trayState.refreshAvailability()
+            }
             // Stop the inactivity timer
             inactivityTimer.stop()
 
@@ -915,7 +1040,7 @@ ApplicationWindow {
         standardButtons: Dialog.Yes | Dialog.No
         text: qsTr("Are you sure you want to quit?")
         // For keyboard/gamepad navigation
-        onAccepted: Qt.quit()
+        onAccepted: window.exitApplication()
     }
 
     // HACK: This belongs in StreamSegue but keeping a dialog around after the parent
@@ -932,7 +1057,7 @@ ApplicationWindow {
 
         onClosed: {
             if (quitAfter) {
-                Qt.quit()
+                window.exitApplication()
             }
 
             // StreamSegue assumes its dialog will be re-created each time we

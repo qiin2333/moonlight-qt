@@ -195,6 +195,26 @@ Column {
             }
         }
 
+        ChoiceRow {
+            applicable: window.trayIntegrationAvailable
+            title: qsTr("When closing the window")
+            searchKeywords: "Close window tray exit"
+            description: qsTr("Choose whether the close button asks what to do, minimizes Moonlight to the system tray, or exits.")
+            maximumControlWidth: 260
+            controlWidth: 260
+            selectedValue: StreamingPreferences.closeAction
+            onValueActivated: function(value) {
+                StreamingPreferences.closeAction = value
+                StreamingPreferences.save()
+            }
+
+            model: ListModel {
+                ListElement { text: qsTr("Ask each time"); val: StreamingPreferences.CA_ASK }
+                ListElement { text: qsTr("Minimize to tray"); val: StreamingPreferences.CA_MINIMIZE_TO_TRAY }
+                ListElement { text: qsTr("Exit"); val: StreamingPreferences.CA_EXIT }
+            }
+        }
+
         ToggleRow {
             applicable: SystemProperties.hasDesktopEnvironment &&
                         (!SystemProperties.isRunningWayland || SystemProperties.isRunningXWayland)
