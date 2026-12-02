@@ -82,6 +82,15 @@ Session* AppModel::createSessionForApp(int appIndex, const QString& displayId)
     return new Session(m_Computer, app);
 }
 
+int AppModel::getPhysicalDisplayMode() const
+{
+    if (!m_Computer) {
+        return static_cast<int>(HostPhysicalDisplayMode::FollowHost);
+    }
+    QReadLocker lock(&m_Computer->lock);
+    return static_cast<int>(m_Computer->physicalDisplayMode);
+}
+
 QVariantList AppModel::getDisplayList()
 {
     QVariantList displays;

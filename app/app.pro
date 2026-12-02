@@ -327,6 +327,7 @@ HEADERS += \
     backend/computerseeker.h \
     backend/identitymanager.h \
     backend/nvcomputer.h \
+    backend/hostphysicaldisplaymode.h \
     backend/nvhttp.h \
     backend/usbforwardingcapability.h \
     backend/nvpairingmanager.h \

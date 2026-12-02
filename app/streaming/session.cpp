@@ -4280,6 +4280,7 @@ struct HostConnectionInfoSnapshot
     QString gfeVersion;
     int currentGameId = 0;
     int serverCodecModeSupport = 0;
+    HostPhysicalDisplayMode physicalDisplayMode = HostPhysicalDisplayMode::FollowHost;
 };
 
 struct PreparedServerInformation
@@ -4301,6 +4302,7 @@ HostConnectionInfoSnapshot captureHostConnectionInfoSnapshot(NvComputer* compute
     snapshot.gfeVersion = computer->gfeVersion;
     snapshot.currentGameId = computer->currentGameId;
     snapshot.serverCodecModeSupport = computer->serverCodecModeSupport;
+    snapshot.physicalDisplayMode = computer->physicalDisplayMode;
 
     return snapshot;
 }
@@ -4471,18 +4473,12 @@ bool Session::startConnectionAsync()
             sdrWhiteBrightness
         );
         m_LastClientSdrWhiteNits = sdrWhiteBrightness;
-        http.startApp(resumingSession ? "resume" : "launch",
-                      m_Computer->isNvidiaServerSoftware,
-                      m_App.id, &m_StreamConfig,
-                      enableGameOptimizations,
-                      m_Preferences->playAudioOnHost,
-                      m_InputHandler->getAttachedGamepadMask(),
-                      !m_Preferences->multiController,
-                      rtspSessionUrl,
-                      m_Preferences->screenCombinationMode,
-                      m_LaunchUseVdd,
-                      m_LaunchDisplayName,
-                      remoteStreamConfig);
+        http.startApp(resumingSession ? "resume" : "launch", m_Computer->isNvidiaServerSoftware,
+                      m_App.id, &m_StreamConfig, enableGameOptimizations,
+                      m_Preferences->playAudioOnHost, m_InputHandler->getAttachedGamepadMask(),
+                      !m_Preferences->multiController, rtspSessionUrl,
+                      m_Preferences->screenCombinationMode, m_LaunchUseVdd, m_LaunchDisplayName,
+                      remoteStreamConfig, hostConnectionInfo.physicalDisplayMode);
 
         try {
             updateHostConnectionInfoFromServerInfo(http.getServerInfo(NvHTTP::NVLL_NONE, true),
