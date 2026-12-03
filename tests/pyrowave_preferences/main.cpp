@@ -82,15 +82,15 @@ int main(int argc, char* argv[])
     using P = StreamingPreferences;
     // Every saved decoder/renderer combination must resolve to the dedicated
     // PyroWave path, while all conventional codecs keep the original choice.
-    for (auto savedDecoder : {P::VDS_AUTO, P::VDS_FORCE_SOFTWARE, P::VDS_FORCE_HARDWARE}) {
-        for (auto savedRenderer : {P::RS_AUTO, P::RS_VULKAN, P::RS_METAL, P::RS_AVSBDL,
-                                   P::RS_PROBE_ONLY}) {
+    for (auto savedDecoder : { P::VDS_AUTO, P::VDS_FORCE_SOFTWARE, P::VDS_FORCE_HARDWARE }) {
+        for (auto savedRenderer :
+             { P::RS_AUTO, P::RS_VULKAN, P::RS_METAL, P::RS_AVSBDL, P::RS_PROBE_ONLY }) {
             auto decoder = savedDecoder;
             auto renderer = savedRenderer;
             P::resolveVideoPipeline(VIDEO_FORMAT_PYROWAVE, decoder, renderer);
             ok &= require(decoder == P::VDS_FORCE_HARDWARE && renderer == P::RS_VULKAN,
                           "PyroWave selects its dedicated pipeline");
-            for (int format : {VIDEO_FORMAT_H264, VIDEO_FORMAT_H265, VIDEO_FORMAT_AV1_MAIN8}) {
+            for (int format : { VIDEO_FORMAT_H264, VIDEO_FORMAT_H265, VIDEO_FORMAT_AV1_MAIN8 }) {
                 decoder = savedDecoder;
                 renderer = savedRenderer;
                 P::resolveVideoPipeline(format, decoder, renderer);
