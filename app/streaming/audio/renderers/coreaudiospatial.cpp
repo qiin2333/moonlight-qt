@@ -109,12 +109,9 @@ bool CoreAudioSpatialMixer::initialize(AUSpatialMixerOutputType outputType, int 
         return false;
     }
 
-    // Both only take effect when rendering for headphones on macOS 14 or later.
-    // Neither is fatal: the mixer falls back to the generic HRTF without head
-    // tracking.
-    if (outputType != kSpatialMixerOutputType_Headphones) {
-        headTracking = false;
-    } else if (__builtin_available(macOS 14.0, *)) {
+    // Both only take effect when rendering for headphones. Neither is fatal:
+    // the mixer falls back to the generic HRTF without head tracking.
+    if (outputType == kSpatialMixerOutputType_Headphones) {
         setProperty(m_Mixer, kAudioUnitProperty_SpatialMixerPersonalizedHRTFMode,
                     kAudioUnitScope_Global, (UInt32)kSpatialMixerPersonalizedHRTFMode_Auto);
         if (headTracking && !setProperty(m_Mixer, kAudioUnitProperty_SpatialMixerEnableHeadTracking,
@@ -134,12 +131,14 @@ bool CoreAudioSpatialMixer::initialize(AUSpatialMixerOutputType outputType, int 
 
     // Personalized HRTF is opportunistic, so ask whether we actually got it
     UInt32 personalizedHrtf = 0;
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 140000
     if (__builtin_available(macOS 14.0, *)) {
         UInt32 size = sizeof(personalizedHrtf);
         AudioUnitGetProperty(m_Mixer,
                              kAudioUnitProperty_SpatialMixerAnyInputIsUsingPersonalizedHRTF,
                              kAudioUnitScope_Global, 0, &personalizedHrtf, &size);
     }
+#endif
 
     Float64 latency = 0.0;
     UInt32 size = sizeof(latency);
