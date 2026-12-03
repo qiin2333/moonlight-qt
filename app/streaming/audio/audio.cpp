@@ -57,9 +57,10 @@ IAudioRenderer* Session::createAudioRenderer(const POPUS_MULTISTREAM_CONFIGURATI
 
 #if defined(HAVE_COREAUDIO)
     // Prefer CoreAudio on macOS for spatial audio. CoreAudio always follows
-    // the default output, so leave a device picked with SDL_AUDIO_DEVICE_NAME
-    // to SDL.
-    if (SDL_getenv("SDL_AUDIO_DEVICE_NAME") == nullptr) {
+    // the default output, so leave a driver or device picked with
+    // SDL_AUDIODRIVER or SDL_AUDIO_DEVICE_NAME to SDL.
+    if (SDL_getenv("SDL_AUDIODRIVER") == nullptr &&
+        SDL_getenv("SDL_AUDIO_DEVICE_NAME") == nullptr) {
         TRY_INIT_RENDERER(CoreAudioRenderer, opusConfig)
     }
 #endif
