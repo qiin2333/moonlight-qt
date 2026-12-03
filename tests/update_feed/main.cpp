@@ -71,6 +71,10 @@ public:
         bool hang = false;
         // 等这个源先收到请求再应答，用来验证两个源是并行的
         SourceServer* respondAfter = nullptr;
+        // 只先发 body 的前 headBytes 字节，剩下的过 tailDelayMs 毫秒再发，
+        // 用来模拟一个还没下完的大响应
+        int headBytes = -1;
+        int tailDelayMs = 0;
     };
 
     explicit SourceServer(QObject* parent = nullptr) : QTcpServer(parent) {}
@@ -96,6 +100,14 @@ public:
 
     void hang() { setBehavior({ 200, QByteArray(), QByteArray(), 0, true, nullptr }); }
 
+    // 一个没下完的超大响应：先发够触发上限的前一段，剩下的过一会儿才发
+    void serveOversized()
+    {
+        setBehavior({ 200, QByteArray(UpdateManifest::kMaxEnvelopeBytes + 64 * 1024, 'x'),
+                      QByteArray(), 0, false, nullptr, UpdateManifest::kMaxEnvelopeBytes + 4096,
+                      kDeadlineMs + 2000 });
+    }
+
     int requestCount() const { return m_RequestCount; }
 
     bool clientDisconnected() const { return m_ClientDisconnected; }
@@ -116,6 +128,8 @@ protected:
             }
             *answered = true;
             const QByteArray body = m_Behavior.body;
+            const QByteArray head =
+                m_Behavior.headBytes < 0 ? body : body.left(m_Behavior.headBytes);
             socket->write("HTTP/1.1 " + QByteArray::number(m_Behavior.status) +
                           " Status\r\n"
                           "Content-Type: application/json\r\n" +
@@ -123,8 +137,15 @@ protected:
                           "Content-Length: " + QByteArray::number(body.size()) +
                           "\r\n"
                           "Connection: close\r\n\r\n" +
-                          body);
-            socket->disconnectFromHost();
+                          head);
+            if (m_Behavior.tailDelayMs <= 0 || head.size() >= body.size()) {
+                socket->disconnectFromHost();
+                return;
+            }
+            QTimer::singleShot(m_Behavior.tailDelayMs, socket, [socket, body, head]() {
+                socket->write(body.mid(head.size()));
+                socket->disconnectFromHost();
+            });
         };
 
         auto seen = QSharedPointer<bool>::create(false);
@@ -366,6 +387,7 @@ bool oneBadSourceDoesNotSpoilTheOthers(QTextStream& err)
         { "HTML instead of JSON",
           [](SourceServer& s) { s.serve("<html><body>gateway error</body></html>"); } },
         { "a tampered signature", [](SourceServer& s) { s.serve(tamperedManifest()); } },
+        { "an oversized body", [](SourceServer& s) { s.serveOversized(); } },
     };
 
     bool ok = true;
@@ -403,6 +425,32 @@ bool oneBadSourceDoesNotSpoilTheOthers(QTextStream& err)
     ok &= require(outcome.succeeded && outcome.result.version == QVersionNumber(6, 5, 13),
                   QStringLiteral("a good source still answers beside a refused and a hanging one"),
                   err);
+    return ok;
+}
+
+// 清单只有几 KB。超过 kMaxEnvelopeBytes 的响应不等下完：缓冲一超限就中止，按无效处理。
+// 尾部迟迟不来，没拦住的话只能等到总时限，报的是 timeout。
+bool anOversizedSourceIsCutOffWhileDownloading(QTextStream& err)
+{
+    clearCache();
+    QNetworkAccessManager nam;
+    UpdateFeed feed(&nam, ManifestTest::trustTable(), QStringLiteral("Moonlight/test"));
+    SourceServer source;
+    bool ok = require(source.start(), QStringLiteral("local source must listen"), err);
+    source.serveOversized();
+    feed.setTimingAndSourcesForTest({ source.url() }, kDeadlineMs, kGraceMs, kDefaultTtlMs);
+
+    QElapsedTimer clock;
+    clock.start();
+    const Outcome outcome = runFetch(feed, QVersionNumber(6, 5, 11));
+    ok &= require(!outcome.succeeded && outcome.terminalSignals == 1 &&
+                      outcome.reason == FailureReason::Invalid,
+                  QStringLiteral("an oversized manifest is discarded as invalid"), err);
+    ok &= require(clock.elapsed() < kDeadlineMs,
+                  QStringLiteral("the limit is enforced long before the rest arrives"), err);
+    ok &= require(waitUntil([&source]() { return source.clientDisconnected(); }, 2000),
+                  QStringLiteral("the oversized download is cut off"), err);
+    ok &= require(!cacheHasEnvelope(), QStringLiteral("nothing from it reaches the cache"), err);
     return ok;
 }
 
@@ -823,6 +871,7 @@ int main(int argc, char* argv[])
     ok &= sourcesAreFetchedInParallelAndHighestVersionWins(err);
     ok &= answeredSourcesDecideWithoutTheGracePeriod(err);
     ok &= oneBadSourceDoesNotSpoilTheOthers(err);
+    ok &= anOversizedSourceIsCutOffWhileDownloading(err);
     ok &= rateLimitedSourcesAreSkippedForAWhile(err);
     ok &= theCacheAnswersWhenEverySourceIsOut(err);
     ok &= failureReasonsAreClassified(err);

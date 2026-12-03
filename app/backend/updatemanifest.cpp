@@ -19,9 +19,6 @@
 
 namespace {
 
-// 清单只有几 KB。超出的当作畸形响应，不去解析。
-const int kMaxEnvelopeBytes = 256 * 1024;
-
 // 轮换密钥：把新证书加进 app/resources.qrc，在这里和 trustedKeys() 各加一行，
 // 发一版之后再移除旧的。
 const char kUpdateSigningCertResource[] = ":/data/qt-update-signing.pem";

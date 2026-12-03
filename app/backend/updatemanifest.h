@@ -12,6 +12,9 @@ namespace UpdateManifest {
 // 客户端认识的清单格式主版本。更高的主版本直接拒绝，同一主版本里多出来的字段忽略。
 const int kSchema = 1;
 
+// 一份清单只有几 KB。超过这个大小的信封不解析，取流时也不再往下缓冲。
+const int kMaxEnvelopeBytes = 256 * 1024;
+
 // 按 key_id 选出的验签证书。
 struct TrustedKey
 {

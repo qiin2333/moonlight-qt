@@ -145,6 +145,24 @@ bool UpdateFeed::fetch(const QVersionNumber& currentVersion, const QString& asse
         QNetworkReply* reply = m_Nam->get(manifestRequest(QUrl(m_SourceUrls.at(i)), m_UserAgent));
         m_Sources[i].reply = reply;
         connect(reply, &QNetworkReply::finished, this, &UpdateFeed::handleSourceFinished);
+        // 回复要等结束才读，解析器的大小上限那时才生效，而总时限并不限制响应的大小。
+        // 缓冲一超限就中止，按无效处理，不让一个失控的源把内存吃光。
+        connect(reply, &QNetworkReply::readyRead, this, [this, reply]() {
+            if (reply->bytesAvailable() <= UpdateManifest::kMaxEnvelopeBytes) {
+                return;
+            }
+            for (int i = 0; i < m_Sources.size(); ++i) {
+                if (m_Sources.at(i).reply != reply) {
+                    continue;
+                }
+                qWarning() << "Update manifest from" << m_SourceUrls.at(i) << "is larger than"
+                           << UpdateManifest::kMaxEnvelopeBytes << "bytes; discarding it";
+                m_Sources[i].kind = SourceState::Invalid;
+                abortSource(i);
+                tryToDecide();
+                return;
+            }
+        });
     }
 
     // Steam Link 的 Qt 5.14 没有 setTransferTimeout()，用定时器兜住挂住的连接：
