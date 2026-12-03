@@ -8,6 +8,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QOperatingSystemVersion>
 #include <QSysInfo>
 #include <QTextStream>
 
@@ -448,6 +449,17 @@ bool testPayloadValidation(QTextStream& err)
     // 系统版本探测不到（QSysInfo 可能返回 "unknown"）时放行
     ok &= require(UpdateManifest::osMeetsMinimum(QStringLiteral("15.0"), QStringLiteral("unknown")),
                   QStringLiteral("an unparseable OS version never blocks"), err);
+#if defined(Q_OS_WIN32)
+    // Windows 上 os_min 可以写 build 号：按 RtlGetVersion 的 10.0.<build> 比较
+    const QOperatingSystemVersion windows = QOperatingSystemVersion::current();
+    ok &= require(
+        UpdateManifest::osMeetsMinimum(QStringLiteral("10.0.%1").arg(windows.microVersion()),
+                                       QSysInfo::productVersion()) &&
+            !UpdateManifest::osMeetsMinimum(
+                QStringLiteral("10.0.%1").arg(windows.microVersion() + 1),
+                QSysInfo::productVersion()),
+        QStringLiteral("build-number os_min compares against the Windows build"), err);
+#endif
 
     // 别的条目坏了，整份清单也不采信
     QJsonObject oneBadEntry = payloadObject();

@@ -5,6 +5,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QOperatingSystemVersion>
 #include <QRegularExpression>
 #include <QUrl>
 #include <QVersionNumber>
@@ -31,7 +32,8 @@ bool isVersionString(const QString& text)
     return pattern.match(text).hasMatch();
 }
 
-// os_min 是系统版本，段数没有定死（macOS 是两段，Windows 可能带 build 号）
+// os_min 是系统版本：macOS 用产品版本（15.2），Windows 用市场版本（10/11）
+// 或带 build 号的 10.0.<build>。段数不固定，格式校验只要求是数字段。
 bool isOsVersionString(const QString& text)
 {
     static const QRegularExpression pattern("^\\d+(\\.\\d+){1,3}$");
@@ -330,9 +332,29 @@ bool UpdateManifest::osMeetsMinimum(const QString& osMin, const QString& osVersi
     }
 
     const QVersionNumber minimum = normalizedOsVersion(osMin);
-    const QVersionNumber current = normalizedOsVersion(osVersion);
+    if (minimum.isNull()) {
+        return true;
+    }
+
+#if defined(Q_OS_WIN32)
+    // productVersion() 在 Windows 上只有市场版本（10/11），带 build 号的 os_min
+    // （10.0.<build>，或 11.x.<build>）改按 RtlGetVersion 的 10.0.<build> 比较：
+    // Windows 11 从构建号 22000 起，先把 11.x.<build> 映射成 10.0.<build> 再比。
+    if (minimum.segmentCount() >= 3) {
+        const QOperatingSystemVersion os = QOperatingSystemVersion::current();
+        if (os.majorVersion() == 10) {
+            const QVersionNumber currentBuild(10, os.minorVersion(), os.microVersion());
+            const QVersionNumber minimumBuild = minimum.majorVersion() >= 11
+                                                    ? QVersionNumber(10, 0, minimum.segmentAt(2))
+                                                    : minimum;
+            return QVersionNumber::compare(currentBuild, minimumBuild) >= 0;
+        }
+    }
+#endif
+
     // 探测不到系统版本（比如 QSysInfo 返回 "unknown"）时放行，按满足处理
-    if (minimum.isNull() || current.isNull()) {
+    const QVersionNumber current = normalizedOsVersion(osVersion);
+    if (current.isNull()) {
         return true;
     }
     return QVersionNumber::compare(current, minimum) >= 0;
