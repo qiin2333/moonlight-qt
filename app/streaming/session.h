@@ -364,6 +364,7 @@ private:
     void startMicrophone();
     void stopMicrophone();
 
+    int negotiatedBitrateKbps() const;
     void startSunshineAbr();
     void stopSunshineAbr();
     void sendSunshineAbrFeedback();

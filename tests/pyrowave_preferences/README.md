@@ -2,7 +2,8 @@
 
 This standalone Qt test exercises the real `StreamingPreferences` class with
 an isolated temporary settings directory. It checks the default, QML property
-notification, persistence, build availability and color override compatibility.
+notification, legacy preference migration, independent manual bitrate profiles,
+resolution/FPS/HDR recommendations, build availability and color override compatibility.
 It does not require a PyroWave library, GPU or streaming host.
 
 From an empty build directory, run:
