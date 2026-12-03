@@ -28,7 +28,8 @@ int main(int argc, char* argv[])
     QGuiApplication app(argc, argv);
 #ifdef Q_OS_MACOS
     QTemporaryDir isolatedCache;
-    if (!isolatedCache.isValid()) return 1;
+    if (!isolatedCache.isValid())
+        return 1;
     setMaterializedFileCacheRootForTest(isolatedCache.path() + QStringLiteral("/cache"));
 #endif
     QTextStream out(stdout);

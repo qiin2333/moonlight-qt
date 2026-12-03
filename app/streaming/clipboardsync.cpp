@@ -816,7 +816,8 @@ void ClipboardSync::applyInboundFileOffer(const QByteArray& payload)
     const auto host = m_HostContext;
     QClipboard* currentClipboard = QGuiApplication::clipboard();
     const QList<QUrl> protectedUrls = currentClipboard != nullptr && currentClipboard->mimeData()
-                                          ? currentClipboard->mimeData()->urls() : QList<QUrl>();
+                                          ? currentClipboard->mimeData()->urls()
+                                          : QList<QUrl>();
     QThread* thread = QThread::create([offer, host, cancelled, result, protectedUrls]() {
         cleanupMaterializedFiles(protectedUrls, materializedFileCacheRoot());
         FileOfferDownloader source(host, offer);
@@ -1348,8 +1349,9 @@ bool ClipboardSync::extractClipboardPng(const QMimeData* mime,
 void ClipboardSync::onLocalClipboardChanged()
 {
 #ifdef Q_OS_MACOS
-    if (m_PublishingHostFiles || (m_HostFilePasteboardChangeCount >= 0 &&
-        ClipboardHelperPasteboardChangeCount() == m_HostFilePasteboardChangeCount)) {
+    if (m_PublishingHostFiles ||
+        (m_HostFilePasteboardChangeCount >= 0 &&
+         ClipboardHelperPasteboardChangeCount() == m_HostFilePasteboardChangeCount)) {
         return;
     }
 #endif

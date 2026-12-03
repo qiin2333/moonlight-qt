@@ -13,6 +13,7 @@
 #include <QJsonObject>
 #include <QMimeData>
 #include <QNetworkAccessManager>
+#include <QNetworkReply>
 #include <QPointer>
 #include <QSslConfiguration>
 #include <QSslSocket>
@@ -418,9 +419,10 @@ public:
             const QStringList paths = sync.localFilePaths(&copied);
             ok &= check(paths == QStringList{ path }, "macOS extracts only local file URLs", err);
             ok &= check(sync.offerLocalFiles(paths), "macOS creates a copied-file offer", err);
-            ok &= check(sent.size() == 1 && sent[0][1] == ClipboardSync::KIND_FILE_OFFER &&
-                            sent[0].contains("report.txt") && !sent[0].contains(dir.path().toUtf8()),
-                        "macOS offers copied files without exposing their local path", err);
+            ok &=
+                check(sent.size() == 1 && sent[0][1] == ClipboardSync::KIND_FILE_OFFER &&
+                          sent[0].contains("report.txt") && !sent[0].contains(dir.path().toUtf8()),
+                      "macOS offers copied files without exposing their local path", err);
             if (sent.size() == 1) {
                 FileOffer offer;
                 const bool parsed = FileOffer::parse(sent[0].mid(10), offer);
@@ -663,24 +665,41 @@ public:
             ok &= check(sync.m_BlobReplies.isEmpty() && cb->text() == "keep",
                         "reconfigure same host cancels prior generation", err);
         }
-        {
+        for (const bool trustFixture : { true, false }) {
             const QSslConfiguration previous = QSslConfiguration::defaultConfiguration();
             auto trusted = previous;
-            trusted.setCaCertificates({ server.certificate });
+            trusted.setCaCertificates(
+                { trustFixture ? server.certificate : QSslCertificate(fixture("other.pem")) });
             QSslConfiguration::setDefaultConfiguration(trusted);
             auto wrongHost = host;
             wrongHost.serverCertificate = QSslCertificate(fixture("other.pem"));
             ClipboardSync sync(wrongHost);
             sync.start();
-            int sslErrors = 0, encrypted = 0;
-            QObject::connect(sync.nam(), &QNetworkAccessManager::sslErrors, [&] { ++sslErrors; });
+            int sslErrors = 0, ignoredFixtureErrors = 0, encrypted = 0;
+            // Some TLS backends do not accept a test CA added to the Qt
+            // configuration. Simulate trust only for this exact fixture so
+            // the encrypted signal still exercises the paired-pin check.
+            QObject::connect(sync.nam(), &QNetworkAccessManager::sslErrors,
+                             [&](QNetworkReply* reply, const QList<QSslError>& errors) {
+                                 ++sslErrors;
+                                 if (reply->sslConfiguration().peerCertificate() ==
+                                     server.certificate) {
+                                     ++ignoredFixtureErrors;
+                                     reply->ignoreSslErrors(errors);
+                                 }
+                             });
             QObject::connect(sync.nam(), &QNetworkAccessManager::encrypted, [&] { ++encrypted; });
             const int count = server.requests.size();
             cb->setText(QString(60000, 'z'));
             ok &= check(waitFor([&] { return sync.m_BlobReplies.isEmpty(); }),
                         "wrong paired certificate rejected", err);
-            ok &= check(sslErrors == 0 && encrypted == 1 && server.requests.size() == count,
-                        "trusted but unpaired certificate receives no HTTP clipboard body", err);
+            ok &= check(sslErrors == ignoredFixtureErrors && encrypted == 1 &&
+                            server.requests.size() == count,
+                        "accepted but unpaired certificate receives no HTTP clipboard body", err);
+            if (!trustFixture) {
+                ok &= check(sslErrors > 0,
+                            "fixture-only TLS override exercises the untrusted backend path", err);
+            }
             QSslConfiguration::setDefaultConfiguration(previous);
         }
         return ok;

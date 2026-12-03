@@ -13,7 +13,7 @@
 #include <atomic>
 
 namespace {
-std::atomic<int> changeCount{0};
+std::atomic<int> changeCount{ 0 };
 }
 
 extern "C" void ClipboardHelperSetBackgroundActivationPolicy()
@@ -25,28 +25,38 @@ extern "C" void ClipboardHelperSetBackgroundActivationPolicy()
     }
     setMaterializedFileCacheRootForTest(qEnvironmentVariable("MOONLIGHT_TEST_CACHE"));
     QClipboard* clipboard = QGuiApplication::clipboard();
-    QObject::connect(clipboard, &QClipboard::dataChanged, clipboard, [clipboard]() {
-        ++changeCount;
-        const QMimeData* mime = clipboard->mimeData();
-        QJsonArray urls;
-        if (mime != nullptr) {
-            for (const QUrl& url : mime->urls()) {
-                urls.append(url.toString());
+    QObject::connect(
+        clipboard, &QClipboard::dataChanged, clipboard,
+        [clipboard]() {
+            ++changeCount;
+            const QMimeData* mime = clipboard->mimeData();
+            QJsonArray urls;
+            if (mime != nullptr) {
+                for (const QUrl& url : mime->urls()) {
+                    urls.append(url.toString());
+                }
             }
-        }
-        QSaveFile output(qEnvironmentVariable("MOONLIGHT_TEST_OBSERVATION"));
-        if (output.open(QIODevice::WriteOnly)) {
-            output.write(QJsonDocument(QJsonObject{{QStringLiteral("urls"), urls},
-                                                   {QStringLiteral("text"), mime ? mime->text() : QString()}})
-                             .toJson(QJsonDocument::Compact));
-            output.commit();
-        }
-    }, Qt::DirectConnection);
+            QSaveFile output(qEnvironmentVariable("MOONLIGHT_TEST_OBSERVATION"));
+            if (output.open(QIODevice::WriteOnly)) {
+                output.write(QJsonDocument(QJsonObject{ { QStringLiteral("urls"), urls },
+                                                        { QStringLiteral("text"),
+                                                          mime ? mime->text() : QString() } })
+                                 .toJson(QJsonDocument::Compact));
+                output.commit();
+            }
+        },
+        Qt::DirectConnection);
     clipboard->setText(QStringLiteral("existing local clipboard"));
 }
 
-extern "C" int ClipboardHelperPasteboardChangeCount() { return changeCount.load(); }
-extern "C" bool ClipboardHelperIsFinderPasteboard() { return false; }
+extern "C" int ClipboardHelperPasteboardChangeCount()
+{
+    return changeCount.load();
+}
+extern "C" bool ClipboardHelperIsFinderPasteboard()
+{
+    return false;
+}
 extern "C" bool ClipboardHelperWritePasteboardCompound(const char*, const unsigned char*, int)
 {
     return false;

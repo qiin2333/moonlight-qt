@@ -28,7 +28,8 @@ QString materializedFileCacheRoot()
 
 void cleanupMaterializedFiles(const QList<QUrl>& protectedUrls, const QString& cacheRoot)
 {
-    if (QFileInfo(cacheRoot).isSymLink()) return;
+    if (QFileInfo(cacheRoot).isSymLink())
+        return;
     const QDir temp(cacheRoot);
     const auto dirs = temp.entryInfoList({ QStringLiteral("item-*") },
                                          QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks);
@@ -44,8 +45,8 @@ void cleanupMaterializedFiles(const QList<QUrl>& protectedUrls, const QString& c
         if (marker.isSymLink()) {
             continue;
         }
-        const QDateTime age = marker.isFile() ? marker.lastModified().toUTC()
-                                              : info.lastModified().toUTC();
+        const QDateTime age =
+            marker.isFile() ? marker.lastModified().toUTC() : info.lastModified().toUTC();
         if (age >= cutoff) {
             continue;
         }
@@ -65,11 +66,14 @@ void cleanupMaterializedFiles(const QList<QUrl>& protectedUrls, const QString& c
         }
         if (!protectedPath) {
             QDir dir(info.absoluteFilePath());
-            for (const QFileInfo& child : dir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot |
-                                                            QDir::Hidden | QDir::System)) {
-                if (child.fileName() == QStringLiteral(".moonlight-lock")) continue;
-                if (child.isDir() && !child.isSymLink()) QDir(child.filePath()).removeRecursively();
-                else QFile::remove(child.filePath());
+            for (const QFileInfo& child : dir.entryInfoList(
+                     QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System)) {
+                if (child.fileName() == QStringLiteral(".moonlight-lock"))
+                    continue;
+                if (child.isDir() && !child.isSymLink())
+                    QDir(child.filePath()).removeRecursively();
+                else
+                    QFile::remove(child.filePath());
             }
             lock.unlock();
             QDir().rmdir(info.absoluteFilePath());
@@ -84,7 +88,7 @@ MaterializedFiles materializeFiles(const FileOffer& offer, VirtualFiles::Source&
     const QString cacheRoot = materializedFileCacheRoot();
     if (QFileInfo(cacheRoot).isSymLink() || !QDir().mkpath(cacheRoot) ||
         !QFile::setPermissions(cacheRoot, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
-                                           QFileDevice::ExeOwner)) {
+                                              QFileDevice::ExeOwner)) {
         result.error = QStringLiteral("cannot create private cache directory");
         return result;
     }
@@ -93,8 +97,8 @@ MaterializedFiles materializeFiles(const FileOffer& offer, VirtualFiles::Source&
         result.error = QStringLiteral("cannot create temporary directory");
         return result;
     }
-    result.lock = std::make_shared<QLockFile>(result.directory->filePath(
-        QStringLiteral(".moonlight-lock")));
+    result.lock =
+        std::make_shared<QLockFile>(result.directory->filePath(QStringLiteral(".moonlight-lock")));
     result.lock->setStaleLockTime(0);
     if (!result.lock->tryLock(0)) {
         result.error = QStringLiteral("cannot lock temporary directory");
@@ -102,7 +106,8 @@ MaterializedFiles materializeFiles(const FileOffer& offer, VirtualFiles::Source&
     }
     QFile ownership(result.directory->filePath(QStringLiteral(".moonlight-owned")));
     if (!ownership.open(QIODevice::WriteOnly | QIODevice::NewOnly) ||
-        ownership.write(QByteArrayLiteral("moonlight-clipboard-cache-v1")) != QByteArrayLiteral("moonlight-clipboard-cache-v1").size()) {
+        ownership.write(QByteArrayLiteral("moonlight-clipboard-cache-v1")) !=
+            QByteArrayLiteral("moonlight-clipboard-cache-v1").size()) {
         result.error = QStringLiteral("cannot mark temporary directory");
         return result;
     }
@@ -158,7 +163,8 @@ MaterializedFiles materializeFiles(const FileOffer& offer, VirtualFiles::Source&
             return result;
         }
         while (written < entry.size && !cancelled.load()) {
-            const auto count = reader->read(buffer.data(), static_cast<std::uint32_t>(buffer.size()));
+            const auto count =
+                reader->read(buffer.data(), static_cast<std::uint32_t>(buffer.size()));
             if (count <= 0 || static_cast<quint64>(count) > entry.size - written ||
                 file.write(buffer.constData(), count) != count) {
                 result.error = QStringLiteral("download or file write failed");
@@ -185,7 +191,8 @@ MaterializedFiles materializeFiles(const FileOffer& offer, VirtualFiles::Source&
             return result;
         }
         if (entry.mtime > 0) {
-            file.setFileTime(QDateTime::fromSecsSinceEpoch(entry.mtime), QFileDevice::FileModificationTime);
+            file.setFileTime(QDateTime::fromSecsSinceEpoch(entry.mtime),
+                             QFileDevice::FileModificationTime);
         }
     }
     // Set directory times after their children are created, which otherwise

@@ -174,7 +174,8 @@ protected:
 class ChunkServer : public QTcpServer
 {
 public:
-    struct Post {
+    struct Post
+    {
         QByteArray method;
         QByteArray path;
         QByteArray body;
@@ -196,7 +197,8 @@ protected:
         connect(socket, &QSslSocket::readyRead, this, [this, socket, buffer]() {
             buffer->append(socket->readAll());
             const int end = buffer->indexOf("\r\n\r\n");
-            if (end < 0) return;
+            if (end < 0)
+                return;
             const auto lines = buffer->left(end).split('\n');
             const auto request = lines.value(0).trimmed().split(' ');
             qint64 length = -1;
@@ -208,8 +210,10 @@ protected:
                     error = line.mid(line.indexOf(':') + 1).trimmed();
                 }
             }
-            if (length < 0 || buffer->size() < end + 4 + length) return;
-            posts.append({ request.value(0), request.value(1), buffer->mid(end + 4, length), error });
+            if (length < 0 || buffer->size() < end + 4 + length)
+                return;
+            posts.append(
+                { request.value(0), request.value(1), buffer->mid(end + 4, length), error });
             buffer->clear();
             socket->write("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
             socket->disconnectFromHost();
@@ -414,8 +418,7 @@ bool runMacOutboundFileTransfer(QTextStream& err, bool finderOrigin)
     QTemporaryDir directory;
     const QString path = directory.filePath(QStringLiteral("测试 文件.txt"));
     const QByteArray contents("macOS file contents\n");
-    if (!check(directory.isValid() && writeFile(path, contents),
-               "outbound file fixture", err)) {
+    if (!check(directory.isValid() && writeFile(path, contents), "outbound file fixture", err)) {
         return false;
     }
     ClipboardSyncHostContext host;
@@ -452,16 +455,16 @@ bool runMacOutboundFileTransfer(QTextStream& err, bool finderOrigin)
         }
         return condition();
     };
-    if (!check(wait([&] { return !outbound.isEmpty(); }) &&
-                   outbound.size() == 1 && outbound.first().size() >= 10 &&
+    if (!check(wait([&] { return !outbound.isEmpty(); }) && outbound.size() == 1 &&
+                   outbound.first().size() >= 10 &&
                    outbound.first()[1] == ClipboardSync::KIND_FILE_OFFER,
                "copied file emits only a kind 4 offer, not its icon or path", err)) {
         sync.stop();
         return false;
     }
     FileOffer offer;
-    if (!check(FileOffer::parse(outbound.first().mid(10), offer) &&
-                   offer.entries.size() == 1 && offer.entries[0].size == quint64(contents.size()) &&
+    if (!check(FileOffer::parse(outbound.first().mid(10), offer) && offer.entries.size() == 1 &&
+                   offer.entries[0].size == quint64(contents.size()) &&
                    offer.entries[0].path == std::u16string(u"测试 文件.txt") &&
                    !outbound.first().contains(directory.path().toUtf8()),
                "outbound offer describes the copied file", err)) {
@@ -469,8 +472,10 @@ bool runMacOutboundFileTransfer(QTextStream& err, bool finderOrigin)
         return false;
     }
     auto pull = [&](const QString& ticket, int offset, int length) {
-        const QByteArray payload = pullJson({ { "ticket", ticket }, { "id", offer.id },
-                                              { "index", 0 }, { "offset", offset },
+        const QByteArray payload = pullJson({ { "ticket", ticket },
+                                              { "id", offer.id },
+                                              { "index", 0 },
+                                              { "offset", offset },
                                               { "length", length } });
         QByteArray frame;
         frame.append(char(1));
@@ -502,12 +507,12 @@ bool runMacOutboundFileTransfer(QTextStream& err, bool finderOrigin)
     const QString missingTicket = QStringLiteral("00000000000000000000000000000003");
     QFile::remove(path);
     pull(missingTicket, 0, 5);
-    ok &= check(wait([&] { return server.posts.size() >= 3; }) &&
-                    server.posts[2].method == "POST" &&
-                    server.posts[2].path == QByteArray("/api/v1/file-transfer/chunk/") +
-                                                missingTicket.toLatin1() &&
-                    server.posts[2].body.isEmpty() && server.posts[2].error == "gone",
-                "a removed file sends a gone error instead of bytes", err);
+    ok &=
+        check(wait([&] { return server.posts.size() >= 3; }) && server.posts[2].method == "POST" &&
+                  server.posts[2].path ==
+                      QByteArray("/api/v1/file-transfer/chunk/") + missingTicket.toLatin1() &&
+                  server.posts[2].body.isEmpty() && server.posts[2].error == "gone",
+              "a removed file sends a gone error instead of bytes", err);
     sync.stop();
     clipboard->clear();
     return ok;
@@ -596,8 +601,10 @@ bool runMacInboundFailures(FileServer& server, const ClipboardSyncHostContext& h
         const bool held = wait([&] { return !server.heldResponses.isEmpty(); });
         ok &= check(held, "second file response held after first download", err);
         const QStringList pending = cacheItems();
-        const QString staged = pending.size() == 1
-            ? cache.filePath(pending.first() + QStringLiteral("/files/first.txt")) : QString();
+        const QString staged =
+            pending.size() == 1
+                ? cache.filePath(pending.first() + QStringLiteral("/files/first.txt"))
+                : QString();
         QFile first(staged);
         ok &= check(first.open(QIODevice::ReadOnly) && first.readAll() == "hello",
                     "first downloaded file is staged before second fails", err);
@@ -609,7 +616,8 @@ bool runMacInboundFailures(FileServer& server, const ClipboardSyncHostContext& h
                     "failed multi-file download removes temporary files", err);
         ok &= check(clipboard->text() == QStringLiteral("keep prior clipboard") && changes == 0,
                     truncate ? "truncated download preserves clipboard"
-                             : "missing second file preserves clipboard", err);
+                             : "missing second file preserves clipboard",
+                    err);
         sync.stop();
     }
     server.respond = nullptr;
@@ -869,7 +877,8 @@ bool runFileOfferRegression(QTextStream& err)
         sync.start();
         auto incomingOffer = [&sync](const QByteArray& payload) {
             QByteArray frame;
-            frame.append(char(1)); frame.append(char(ClipboardSync::KIND_FILE_OFFER));
+            frame.append(char(1));
+            frame.append(char(ClipboardSync::KIND_FILE_OFFER));
             const quint32 token = 0, size = qToLittleEndian(quint32(payload.size()));
             frame.append(reinterpret_cast<const char*>(&token), 4);
             frame.append(reinterpret_cast<const char*>(&size), 4);
@@ -878,7 +887,8 @@ bool runFileOfferRegression(QTextStream& err)
                                       Q_ARG(QByteArray, frame));
         };
         auto wait = [](const std::function<bool()>& condition) {
-            QElapsedTimer clock; clock.start();
+            QElapsedTimer clock;
+            clock.start();
             while (!condition() && clock.elapsed() < 5000) {
                 QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
                 QThread::msleep(1);
@@ -895,19 +905,24 @@ bool runFileOfferRegression(QTextStream& err)
             ok &= check(first.open(QIODevice::ReadOnly) && second.open(QIODevice::ReadOnly) &&
                             first.readAll() == "hello" && second.readAll() == "world",
                         "both clipboard file URLs contain downloaded bytes", err);
-            first.close(); second.close();
+            first.close();
+            second.close();
             ok &= check(outbound.isEmpty(), "host files are not echoed back", err);
             const QByteArray text("new remote text");
-            QByteArray frame; frame.append(char(1)); frame.append(char(ClipboardSync::KIND_TEXT));
+            QByteArray frame;
+            frame.append(char(1));
+            frame.append(char(ClipboardSync::KIND_TEXT));
             const quint32 token = 0, size = qToLittleEndian(quint32(text.size()));
             frame.append(reinterpret_cast<const char*>(&token), 4);
-            frame.append(reinterpret_cast<const char*>(&size), 4); frame.append(text);
+            frame.append(reinterpret_cast<const char*>(&size), 4);
+            frame.append(text);
             QMetaObject::invokeMethod(&sync, "onIncomingFrame", Qt::DirectConnection,
                                       Q_ARG(QByteArray, frame));
             ok &= check(clipboard->text() == QStringLiteral("new remote text"),
                         "new host text replaces its own files", err);
             QDir cached(QFileInfo(urls[0].toLocalFile()).absolutePath());
-            cached.cdUp(); cached.removeRecursively();
+            cached.cdUp();
+            cached.removeRecursively();
         }
         // Pause the TLS response until after the user has copied something
         // else, then wait for the cancelled download directory to disappear.
@@ -916,27 +931,35 @@ bool runFileOfferRegression(QTextStream& err)
         ok &= check(wait([&] { return !server.heldResponses.isEmpty(); }),
                     "old download is in flight before local copy", err);
         const QDir cache(materializedFileCacheRoot());
-        const auto pendingDirs = cache.entryList({QStringLiteral("item-*")}, QDir::Dirs | QDir::NoDotAndDotDot);
+        const auto pendingDirs =
+            cache.entryList({ QStringLiteral("item-*") }, QDir::Dirs | QDir::NoDotAndDotDot);
         ok &= check(pendingDirs.size() == 1, "one active temporary download", err);
         clipboard->setText(QStringLiteral("new local copy"));
         server.releaseResponses();
         ok &= check(wait([&] {
-            return cache.entryList({QStringLiteral("item-*")}, QDir::Dirs | QDir::NoDotAndDotDot).isEmpty();
-        }), "cancelled download has finished and cleaned up", err);
+                        return cache
+                            .entryList({ QStringLiteral("item-*") },
+                                       QDir::Dirs | QDir::NoDotAndDotDot)
+                            .isEmpty();
+                    }),
+                    "cancelled download has finished and cleaned up", err);
         ok &= check(clipboard->text() == QStringLiteral("new local copy"),
                     "local copy is not overwritten by completed old download", err);
         // Queue two newer offers: only the most recent should be published.
         incomingOffer(offerJson({ file("intermediate.txt", 5) }));
         incomingOffer(offerJson({ file("latest.txt", 5) }));
         ok &= check(wait([&] {
-            const auto current = clipboard->mimeData()->urls();
-            return current.size() == 1 && current.first().toLocalFile().endsWith("/latest.txt");
-        }), "latest queued offer wins after cancellation", err);
+                        const auto current = clipboard->mimeData()->urls();
+                        return current.size() == 1 &&
+                               current.first().toLocalFile().endsWith("/latest.txt");
+                    }),
+                    "latest queued offer wins after cancellation", err);
         const auto latest = clipboard->mimeData()->urls();
         clipboard->setText(QStringLiteral("done"));
         if (!latest.isEmpty()) {
             QDir cached(QFileInfo(latest.first().toLocalFile()).absolutePath());
-            cached.cdUp(); cached.removeRecursively();
+            cached.cdUp();
+            cached.removeRecursively();
         }
         sync.stop();
     }
