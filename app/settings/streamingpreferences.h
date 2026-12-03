@@ -56,6 +56,7 @@ public:
     void setVideoCodecConfig(VideoCodecConfig codec);
     VideoCodecConfig legacyVideoCodecConfig() const;
     bool pyrowaveRequested() const;
+    int bitrateForCodec(bool pyrowave, int width, int height, int fps, bool yuv444) const;
     void setBitrateForCodec(bool pyrowave, int kbps);
 
     enum VideoDecoderSelection

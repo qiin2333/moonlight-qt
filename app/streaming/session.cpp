@@ -1747,14 +1747,11 @@ bool Session::initialize(QQuickWindow* qtWindow)
     if (m_Preferences->pyrowaveRequested()) {
         // Keep a safe ordinary-codec target in the common-c configuration.
         // The separate PyroWave target is only consumed after RTSP negotiation.
-        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(
-            m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
+        m_StreamConfig.bitrate = m_Preferences->bitrateForCodec(
+            false, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
             m_Preferences->enableYUV444);
-        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->autoAdjustBitrate
-                                                 ? StreamingPreferences::getPyrowaveBitrate(
-                                                       m_StreamConfig.width, m_StreamConfig.height,
-                                                       m_StreamConfig.fps, m_Preferences->enableHdr)
-                                                 : m_Preferences->bitrateKbps;
+        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
+            true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
     }
     m_StreamConfig.videoFecPercentage = m_Preferences->fecPercentage;
 
@@ -4582,15 +4579,12 @@ bool Session::startConnectionAsync()
     }
 
     if (m_Preferences->pyrowaveRequested()) {
-        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(
-            m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
+        m_StreamConfig.bitrate = m_Preferences->bitrateForCodec(
+            false, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
             m_Preferences->enableYUV444 &&
                 (m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444));
-        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->autoAdjustBitrate
-                                                 ? StreamingPreferences::getPyrowaveBitrate(
-                                                       m_StreamConfig.width, m_StreamConfig.height,
-                                                       m_StreamConfig.fps, m_Preferences->enableHdr)
-                                                 : m_Preferences->bitrateKbps;
+        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
+            true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
     }
 
     // A reconnect reuses callbacks that moonlight-common-c already filled in
