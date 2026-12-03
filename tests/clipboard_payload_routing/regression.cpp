@@ -1,5 +1,6 @@
 #include "streaming/clipboardsync.h"
 #include "streaming/clipboardipc.h"
+#include "streaming/filetransfer/fileoffer.h"
 
 #include <QBuffer>
 #include <QClipboard>
@@ -12,6 +13,7 @@
 #include <QJsonObject>
 #include <QMimeData>
 #include <QNetworkAccessManager>
+#include <QNetworkReply>
 #include <QPointer>
 #include <QSslConfiguration>
 #include <QSslSocket>
@@ -139,9 +141,10 @@ public:
     QSslCertificate certificate{ fixture("server.pem") };
     QSslKey key{ fixture("server-key.pem"), QSsl::Rsa };
     QList<QPointer<QSslSocket>> requests;
+    QList<QByteArray> requestPaths;
     void answer(int index, const QByteArray& body, int declaredSize = -1)
     {
-        if (index >= requests.size() || requests[index].isNull() ||
+        if (index < 0 || index >= requests.size() || requests[index].isNull() ||
             requests[index]->state() != QAbstractSocket::ConnectedState)
             return;
         auto socket = requests[index];
@@ -182,6 +185,8 @@ protected:
             }
             if (buffer->size() < end + 4 + contentLength)
                 return;
+            const auto requestLine = buffer->left(buffer->indexOf('\n')).split(' ');
+            requestPaths.append(requestLine.value(1));
             buffer->remove(0, end + 4 + contentLength);
             requests.append(socket);
         });
@@ -397,6 +402,50 @@ public:
                         "oversized image header rejected", err);
         }
 #endif
+#ifdef Q_OS_MACOS
+        {
+            // Exercise file URL extraction and the offer directly without
+            // reading or changing the user's native macOS pasteboard.
+            QTemporaryDir dir;
+            const QString path = dir.filePath(QStringLiteral("report.txt"));
+            QFile file(path);
+            const bool written = file.open(QIODevice::WriteOnly) && file.write("contents") == 8;
+            file.close();
+            ok &= check(written, "macOS copied-file fixture created", err);
+            ClipboardSync sync;
+            QList<QByteArray> sent;
+            QObject::connect(&sync, &ClipboardSync::outboundFrame,
+                             [&](QByteArray b) { sent.append(b); });
+            QMimeData copied;
+            copied.setUrls(
+                { QUrl::fromLocalFile(path), QUrl(QStringLiteral("https://example.com/")) });
+            const QStringList paths = sync.localFilePaths(&copied);
+            ok &= check(paths == QStringList{ path }, "macOS extracts only local file URLs", err);
+            ok &= check(sync.offerLocalFiles(paths), "macOS creates a copied-file offer", err);
+            ok &=
+                check(sent.size() == 1 && sent[0][1] == ClipboardSync::KIND_FILE_OFFER &&
+                          sent[0].contains("report.txt") && !sent[0].contains(dir.path().toUtf8()),
+                      "macOS offers copied files without exposing their local path", err);
+            if (sent.size() == 1) {
+                FileOffer offer;
+                const bool parsed = FileOffer::parse(sent[0].mid(10), offer);
+                ok &= check(parsed, "macOS file offer parses", err);
+                if (parsed) {
+                    const auto chunk = sync.m_LocalFileOffers->read(offer.id, 0, 0, 8);
+                    ok &= check(chunk.error.isEmpty() && chunk.bytes == "contents",
+                                "macOS copied file can be read on demand", err);
+                }
+            }
+            ok &= check(sync.isRepeatedFileCopy(paths),
+                        "duplicate macOS file announcement suppressed", err);
+            QMimeData chat;
+            chat.setUrls({ QUrl::fromLocalFile(path) });
+            chat.setData("image/png", png);
+            QByteArray extracted;
+            ok &= check(sync.extractClipboardPng(&chat, extracted, nullptr) && extracted == png,
+                        "macOS chat image with a file URL remains transferable", err);
+        }
+#endif
         {
             ClipboardSync sync;
             QByteArray frame;
@@ -514,9 +563,14 @@ public:
                 const QByteArray json = bulkOffer(fills[i]);
                 ok &= check(json.size() > ClipboardSync::MAX_PAYLOAD,
                             "the bulk offer does not fit one control message", err);
-                const int index = server.requests.size();
+                const int start = server.requests.size();
                 incoming(sync, 3, tokens[i], offerRef("offer", json.size()));
-                ok &= check(waitFor([&] { return server.requests.size() > index; }),
+                int index = -1;
+                ok &= check(waitFor([&] {
+                                index = server.requestPaths.indexOf("/api/v1/clipboard/blob/offer",
+                                                                    start);
+                                return index >= 0;
+                            }),
                             tokens[i] ? "file offer REF with a token is fetched"
                                       : "file offer REF without a token is fetched",
                             err);
@@ -560,9 +614,14 @@ public:
                 cb->setText("before files");
             }
 #endif
-            const int index = server.requests.size();
+            const int start = server.requests.size();
             incoming(sync, 3, 78, offerRef("stale-offer", bulkOffer('c').size()));
-            ok &= check(waitFor([&] { return server.requests.size() > index; }),
+            int index = -1;
+            ok &= check(waitFor([&] {
+                            index = server.requestPaths.indexOf(
+                                "/api/v1/clipboard/blob/stale-offer", start);
+                            return index >= 0;
+                        }),
                         "pending file offer GET started", err);
             incoming(sync, 1, 0, "newer than the files");
             server.answer(index, bulkOffer('c'));
@@ -619,24 +678,41 @@ public:
             ok &= check(sync.m_BlobReplies.isEmpty() && cb->text() == "keep",
                         "reconfigure same host cancels prior generation", err);
         }
-        {
+        for (const bool trustFixture : { true, false }) {
             const QSslConfiguration previous = QSslConfiguration::defaultConfiguration();
             auto trusted = previous;
-            trusted.setCaCertificates({ server.certificate });
+            trusted.setCaCertificates(
+                { trustFixture ? server.certificate : QSslCertificate(fixture("other.pem")) });
             QSslConfiguration::setDefaultConfiguration(trusted);
             auto wrongHost = host;
             wrongHost.serverCertificate = QSslCertificate(fixture("other.pem"));
             ClipboardSync sync(wrongHost);
             sync.start();
-            int sslErrors = 0, encrypted = 0;
-            QObject::connect(sync.nam(), &QNetworkAccessManager::sslErrors, [&] { ++sslErrors; });
+            int sslErrors = 0, ignoredFixtureErrors = 0, encrypted = 0;
+            // Some TLS backends do not accept a test CA added to the Qt
+            // configuration. Simulate trust only for this exact fixture so
+            // the encrypted signal still exercises the paired-pin check.
+            QObject::connect(sync.nam(), &QNetworkAccessManager::sslErrors,
+                             [&](QNetworkReply* reply, const QList<QSslError>& errors) {
+                                 ++sslErrors;
+                                 if (reply->sslConfiguration().peerCertificate() ==
+                                     server.certificate) {
+                                     ++ignoredFixtureErrors;
+                                     reply->ignoreSslErrors(errors);
+                                 }
+                             });
             QObject::connect(sync.nam(), &QNetworkAccessManager::encrypted, [&] { ++encrypted; });
             const int count = server.requests.size();
             cb->setText(QString(60000, 'z'));
             ok &= check(waitFor([&] { return sync.m_BlobReplies.isEmpty(); }),
                         "wrong paired certificate rejected", err);
-            ok &= check(sslErrors == 0 && encrypted == 1 && server.requests.size() == count,
-                        "trusted but unpaired certificate receives no HTTP clipboard body", err);
+            ok &= check(sslErrors == ignoredFixtureErrors && encrypted == 1 &&
+                            server.requests.size() == count,
+                        "accepted but unpaired certificate receives no HTTP clipboard body", err);
+            if (!trustFixture) {
+                ok &= check(sslErrors > 0,
+                            "fixture-only TLS override exercises the untrusted backend path", err);
+            }
             QSslConfiguration::setDefaultConfiguration(previous);
         }
         return ok;

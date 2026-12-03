@@ -15,6 +15,12 @@ Column {
 
     signal languageChanged()
 
+    readonly property bool pyrowaveSelected: StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_FORCE_PYROWAVE
+    readonly property bool pyrowavePreferred: pyrowaveSelected ||
+        (StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_AUTO && StreamingPreferences.pyrowaveForcedByEnvironment)
+    readonly property bool pyrowaveCompatible: StreamingPreferences.pyrowaveAvailable &&
+        !StreamingPreferences.enableYUV444 && StreamingPreferences.pyrowaveColorOverridesCompatible
+
     // Piecewise-linear bitrate scale. Values are Kbps.
     readonly property int bitrateMinKbps: 500
     readonly property int bitrateMaxKbps: 800000
@@ -64,7 +70,7 @@ Column {
     // ================= 画面 =================
     SettingsCard {
         searchCategory: "basic"
-        title: qsTr("Video")
+        title: qsTr("Streaming quality")
         subtitle: qsTr("Setting values too high for your PC or network connection may cause lag, stuttering, or errors.")
 
         SettingsRow {
@@ -227,12 +233,6 @@ Column {
                             StreamingPreferences.width = selectedWidth
                             StreamingPreferences.height = selectedHeight
 
-                            if (StreamingPreferences.autoAdjustBitrate) {
-                                StreamingPreferences.bitrateKbps = StreamingPreferences.getDefaultBitrate(StreamingPreferences.width,
-                                                                                                          StreamingPreferences.height,
-                                                                                                          StreamingPreferences.fps,
-                                                                                                          StreamingPreferences.enableYUV444);
-                            }
                         }
 
                         lastIndexValue = currentIndex
@@ -399,12 +399,6 @@ Column {
                         if (StreamingPreferences.fps !== selectedFps) {
                             StreamingPreferences.fps = selectedFps
 
-                            if (StreamingPreferences.autoAdjustBitrate) {
-                                StreamingPreferences.bitrateKbps = StreamingPreferences.getDefaultBitrate(StreamingPreferences.width,
-                                                                                                          StreamingPreferences.height,
-                                                                                                          StreamingPreferences.fps,
-                                                                                                          StreamingPreferences.enableYUV444);
-                            }
                         }
 
                         lastIndexValue = currentIndex
@@ -616,7 +610,14 @@ Column {
 
         ChoiceRow {
             title: qsTranslate("LegacySettingsPage", "Video codec")
-            searchKeywords: "Video codec"
+            searchKeywords: "Video codec PyroWave"
+            description: !basicPage.pyrowavePreferred ? "" :
+                !StreamingPreferences.pyrowaveAvailable
+                    ? qsTranslate("LegacySettingsPage", "PyroWave support is not included in this build.")
+                    : (qsTr("PyroWave is experimental and designed for high-bandwidth local networks.") +
+                       "\n" + qsTr("The decoder and renderer are selected automatically for PyroWave.") +
+                       (basicPage.pyrowaveCompatible ? "" : "\n" + qsTr("PyroWave requires compatible 4:2:0 color settings. Otherwise, the stream uses another codec.")) +
+                       (!basicPage.pyrowaveSelected && StreamingPreferences.pyrowaveForcedByEnvironment ? "\n" + qsTr("PyroWave is enabled by the launch environment in Automatic mode.") : ""))
             selectedValue: StreamingPreferences.videoCodecConfig
             onValueActivated: function(value) { StreamingPreferences.videoCodecConfig = value }
 
@@ -625,29 +626,19 @@ Column {
                 ListElement { text: qsTranslate("LegacySettingsPage", "H.264"); val: StreamingPreferences.VCC_FORCE_H264 }
                 ListElement { text: qsTranslate("LegacySettingsPage", "HEVC (H.265)"); val: StreamingPreferences.VCC_FORCE_HEVC }
                 ListElement { text: qsTranslate("LegacySettingsPage", "AV1"); val: StreamingPreferences.VCC_FORCE_AV1 }
+                ListElement { text: qsTr("PyroWave (Experimental)"); val: StreamingPreferences.VCC_FORCE_PYROWAVE }
             }
-        }
-
-    }
-
-    SettingsCard {
-        searchCategory: "basic"
-        title: qsTr("Network and stability")
-        subtitle: qsTr("These settings apply to the next stream. Bitrate adjustment and packet loss protection can be used independently.")
-
-        ToggleRow {
-            title: qsTr("Automatically adjust bitrate (ABR)")
-            searchKeywords: "Automatically adjust bitrate (ABR)"
-            description: qsTr("Allows a compatible Sunshine host to lower the video bitrate when the network is congested, up to the limit below.")
-            checked: StreamingPreferences.enableSunshineAbr
-            onToggled: function(value) { StreamingPreferences.enableSunshineAbr = value }
         }
 
         SettingsRow {
             id: bitrateRow
             title: StreamingPreferences.enableSunshineAbr ? qsTr("Video bitrate limit") : qsTr("Video bitrate")
             searchKeywords: "Video bitrate limit Video bitrate"
-            description: (StreamingPreferences.enableSunshineAbr
+            description: (basicPage.pyrowaveSelected
+                          ? qsTr("Recommended PyroWave bitrate scales with resolution and frame rate. Actual encoder bitrate may be limited by the host.") + "\n" +
+                            qsTr("Estimated video bandwidth: %1 Mbps with PyroWave FEC, before packet headers and audio.").arg(Math.ceil(StreamingPreferences.bitrateKbps * 17 / 16000)) +
+                            (StreamingPreferences.bitrateKbps < StreamingPreferences.recommendedBitrateKbps ? "\n" + qsTr("Below the recommended bitrate, fine detail may be lost.") : "")
+                          : StreamingPreferences.enableSunshineAbr
                           ? qsTr("The highest video bitrate ABR may select. FEC adds extra bandwidth.")
                           : qsTr("Lower the bitrate on slower connections. Raise the bitrate to increase image quality.")) + "\n" +
                          (StreamingPreferences.autoAdjustBitrate
@@ -716,10 +707,8 @@ Column {
             HardButton {
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.spaceMd
-                text: qsTr("Use recommended bitrate (%1 Mbps)").arg(defaultBitrate / 1000)
-                readonly property int defaultBitrate: StreamingPreferences.getDefaultBitrate(
-                    StreamingPreferences.width, StreamingPreferences.height,
-                    StreamingPreferences.fps, StreamingPreferences.enableYUV444)
+                text: qsTr("Use recommended bitrate (%1 Mbps)").arg(Number(defaultBitrate / 1000).toLocaleString(Qt.locale(), "f", defaultBitrate % 1000 === 0 ? 0 : 1))
+                readonly property int defaultBitrate: StreamingPreferences.recommendedBitrateKbps
                 enabled: !StreamingPreferences.autoAdjustBitrate || StreamingPreferences.bitrateKbps !== defaultBitrate
                 onClicked: {
                     StreamingPreferences.autoAdjustBitrate = true
@@ -728,8 +717,31 @@ Column {
             }
         }
 
+    }
+
+    SettingsCard {
+        searchCategory: "basic"
+        title: qsTr("Network and stability")
+        subtitle: qsTr("These settings apply to the next stream. Bitrate adjustment and packet loss protection can be used independently.")
+
+        ToggleRow {
+            title: qsTr("Automatically adjust bitrate (ABR)")
+            searchKeywords: "Automatically adjust bitrate (ABR)"
+            description: qsTr("Allows a compatible Sunshine host to lower the video bitrate when the network is congested, up to the selected bitrate.") +
+                (basicPage.pyrowavePreferred ? "\n" + qsTr("Lowering PyroWave bitrate may noticeably reduce image quality.") : "")
+            checked: StreamingPreferences.enableSunshineAbr
+            onToggled: function(value) { StreamingPreferences.enableSunshineAbr = value }
+        }
+
+        SettingsRow {
+            applicable: basicPage.pyrowavePreferred && basicPage.pyrowaveCompatible
+            title: qsTr("Packet loss protection (FEC)")
+            description: qsTr("PyroWave uses built-in block-level FEC. Existing FEC settings are retained for fallback codecs.")
+        }
+
         SettingsRow {
             id: fecRow
+            applicable: !basicPage.pyrowavePreferred || !basicPage.pyrowaveCompatible
             title: qsTr("Packet loss protection (FEC)")
             searchKeywords: "Packet loss protection (FEC)"
             description: StreamingPreferences.fecPercentage === -2

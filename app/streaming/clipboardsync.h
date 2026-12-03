@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <atomic>
 #include <vector>
 
 #include "filetransfer/virtualfilesource.h"
@@ -27,6 +28,11 @@ class QNetworkAccessManager;
 class QNetworkReply;
 class QSslError;
 class QTimer;
+#ifdef Q_OS_MACOS
+class QThread;
+class FileOfferDownloader;
+struct MaterializedFiles;
+#endif
 
 struct ClipboardSyncHostContext
 {
@@ -308,6 +314,7 @@ private:
     void fetchBlob(const QString& id,
                    qint64 advertisedSize,
                    const std::function<void(const QByteArray&, const QString&)>& onFetched);
+    bool hasProtectedLocalFiles(const QMimeData* mime) const;
     void applyInboundText(const QByteArray& payload);
     void applyInboundFileOffer(const QByteArray& payload);
     // Files copied here: offer them to the host, and serve its chunk requests.
@@ -363,6 +370,13 @@ private:
 #endif
 
 #ifdef Q_OS_MACOS
+    std::shared_ptr<std::atomic_bool> m_MacFileCancel;
+    std::shared_ptr<FileOfferDownloader> m_MacFileSource;
+    std::shared_ptr<MaterializedFiles> m_MacFileResult;
+    QThread* m_MacFileWorker = nullptr;
+    QByteArray m_MacPendingFileOffer;
+    int m_MacPendingChangeCount = -1;
+    QByteArray m_HostFilePasteboardToken;
     QTimer* m_PasteboardPollTimer = nullptr;
     int m_LastPasteboardChangeCount = -1;
 #endif
