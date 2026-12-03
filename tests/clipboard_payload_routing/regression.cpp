@@ -618,8 +618,8 @@ public:
             incoming(sync, 3, 78, offerRef("stale-offer", bulkOffer('c').size()));
             int index = -1;
             ok &= check(waitFor([&] {
-                            index = server.requestPaths.indexOf("/api/v1/clipboard/blob/stale-offer",
-                                                                start);
+                            index = server.requestPaths.indexOf(
+                                "/api/v1/clipboard/blob/stale-offer", start);
                             return index >= 0;
                         }),
                         "pending file offer GET started", err);
