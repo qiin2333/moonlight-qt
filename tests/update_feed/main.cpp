@@ -235,9 +235,13 @@ Outcome runFetch(UpdateFeed& feed, const QVersionNumber& currentVersion,
     guard.start(timeoutMs);
     outcome.started = feed.fetch(currentVersion, assetKey);
     if (outcome.started) {
-        // 等第一个终结信号；到了之后再让事件循环转 30ms，数一数有没有重复信号
-        loop.exec();
+        // fetch() 可能在返回前就同步给出结果（例如全部源都在限流跳过状态），
+        // 那种情况下 quit() 发生在 exec() 之前会被忽略，不再空等超时。
+        if (outcome.terminalSignals == 0) {
+            loop.exec();
+        }
         if (outcome.terminalSignals > 0) {
+            // 让事件循环再转 30ms，数一数有没有重复的终结信号
             QTimer::singleShot(30, &loop, &QEventLoop::quit);
             loop.exec();
         }
@@ -257,7 +261,24 @@ void clearCache()
 
 QString cachedVersion()
 {
-    return QSettings().value(QStringLiteral("update-manifest/version")).toString();
+    // 缓存存的是签名信封；按测试信任表重新解析出当前 assetKey 的版本
+    const QByteArray envelope =
+        QSettings().value(QStringLiteral("update-manifest/envelope")).toByteArray();
+    if (envelope.isEmpty()) {
+        return QString();
+    }
+    UpdateManifest::Manifest manifest;
+    if (UpdateManifest::parse(envelope, ManifestTest::trustTable(),
+                              QStringLiteral("macos-universal"),
+                              manifest) != UpdateManifest::Status::Valid) {
+        return QString();
+    }
+    return manifest.version;
+}
+
+bool cacheHasEnvelope()
+{
+    return !QSettings().value(QStringLiteral("update-manifest/envelope")).toByteArray().isEmpty();
 }
 
 void setCacheAgeDays(int days)
@@ -478,6 +499,20 @@ bool theCacheAnswersWhenEverySourceIsOut(QTextStream& err)
                       cachedUpdate.result.asset.sha256 == ManifestTest::contentDigest(assetName),
                   QStringLiteral("a cached update is offered no matter how old it is"), err);
 
+    // 签名者被移出信任表（撤销/轮换）后，旧缓存不再生效
+    {
+        const QVector<UpdateManifest::TrustedKey> otherOnly = {
+            { QString::fromLatin1(ManifestTest::kOtherKeyId),
+              ManifestTest::fixture("other-cert.pem") },
+        };
+        UpdateFeed untrusted(&nam, otherOnly, QStringLiteral("Moonlight/test"));
+        untrusted.setTimingAndSourcesForTest({ source.url() }, kDeadlineMs, kGraceMs,
+                                             kDefaultTtlMs);
+        const Outcome revoked = runFetch(untrusted, QVersionNumber(6, 5, 11));
+        ok &= require(!revoked.succeeded && revoked.reason == FailureReason::NotFound,
+                      QStringLiteral("a cache signed by a removed key is ignored"), err);
+    }
+
     // “已是最新”的缓存：有效期内照常回答并带上取回日期，过期按失败处理
     clearCache();
     source.serve(ManifestTest::manifest("6.5.10"));
@@ -512,7 +547,7 @@ bool theCacheAnswersWhenEverySourceIsOut(QTextStream& err)
     clearCache();
     const Outcome nothing = runFetch(feed, QVersionNumber(6, 5, 11));
     ok &= require(!nothing.succeeded && nothing.terminalSignals == 1 &&
-                      nothing.reason == FailureReason::NotFound && cachedVersion().isEmpty(),
+                      nothing.reason == FailureReason::NotFound && !cacheHasEnvelope(),
                   QStringLiteral("without a cache the failure is reported and nothing is stored"),
                   err);
     return ok;
@@ -577,6 +612,13 @@ bool failureReasonsAreClassified(QTextStream& err)
                    [](QVector<SourceServer*>& s, QStringList& u) {
                        s[0]->reply(404);
                        u << s[0]->url() << refusedUrl();
+                   });
+    // 混合的 HTTP 失败（404 + 429）不是网络层失败，调用方还可以去试旧接口
+    ok &= scenario("404 beside 429", FailureReason::NotFound,
+                   [](QVector<SourceServer*>& s, QStringList& u) {
+                       s[0]->reply(404);
+                       s[1]->reply(429);
+                       u << s[0]->url() << s[1]->url();
                    });
     ok &= scenario("403", FailureReason::Rejected, only403);
     ok &= scenario("403 beside 429", FailureReason::Rejected,

@@ -28,7 +28,13 @@ win32 {
         QMAKE_POST_LINK += $$escape_expand(\\n\\t) $$QMAKE_COPY $$shell_quote($$shell_path($$manifestDll)) $$shell_quote($$shell_path($$OUT_PWD/$$manifestConfig/))
     }
 }
-unix {
+macx {
+    # Use the bundled OpenSSL like the app: CI runners have no usable system
+    # openssl.pc, and the bundled dylibs are universal for both arch jobs.
+    INCLUDEPATH += $$PWD/../../libs/mac/include
+    LIBS += -L$$PWD/../../libs/mac/lib -lssl.3 -lcrypto.3
+}
+unix:!macx {
     CONFIG += link_pkgconfig
     PKGCONFIG += openssl
 }

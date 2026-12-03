@@ -7,8 +7,10 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QTimer>
+#include <QTimeZone>
 
 #include <utility>
 
@@ -25,6 +27,55 @@ const int kDefaultRetryAfterSeconds = 10 * 60;
 const int kMaxRetryAfterSeconds = 60 * 60;
 
 const char kCacheGroup[] = "update-manifest";
+
+// Retry-After 有两种形态：秒数，或 HTTP 日期（RFC 9110）。两种都认；
+// 都不认时返回 -1，由调用方按默认时长处理。
+int parseRetryAfterSeconds(const QByteArray& header)
+{
+    const QString text = QString::fromLatin1(header).trimmed();
+    if (text.isEmpty()) {
+        return -1;
+    }
+
+    bool ok = false;
+    const int seconds = text.toInt(&ok);
+    if (ok) {
+        return seconds;
+    }
+
+    QDateTime when = QDateTime::fromString(text, Qt::RFC2822Date);
+    if (!when.isValid()) {
+        // IMF-fixdate（"Wed, 21 Oct 2015 07:28:00 GMT"）：不依赖 locale 手动解
+        static const QRegularExpression imfFixdate(
+            QStringLiteral("^(?:[A-Za-z]{3},\\s*)?(\\d{1,2})\\s+([A-Za-z]{3})\\s+(\\d{4})\\s+"
+                           "(\\d{2}):(\\d{2}):(\\d{2})\\s+GMT$"));
+        const QRegularExpressionMatch match = imfFixdate.match(text);
+        if (match.hasMatch()) {
+            static const char* const kMonths[] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                                   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+            const QString monthText = match.captured(2);
+            int month = 0;
+            for (int i = 0; i < 12; ++i) {
+                if (monthText.compare(QLatin1String(kMonths[i]), Qt::CaseInsensitive) == 0) {
+                    month = i + 1;
+                    break;
+                }
+            }
+            if (month > 0) {
+                const QDate date(match.captured(3).toInt(), month, match.captured(1).toInt());
+                const QTime time(match.captured(4).toInt(), match.captured(5).toInt(),
+                                 match.captured(6).toInt());
+                if (date.isValid() && time.isValid()) {
+                    when = QDateTime(date, time, QTimeZone::utc());
+                }
+            }
+        }
+    }
+    if (!when.isValid()) {
+        return -1;
+    }
+    return int(QDateTime::currentDateTimeUtc().secsTo(when.toUTC()));
+}
 
 QNetworkRequest manifestRequest(const QUrl& url, const QString& userAgent)
 {
@@ -174,12 +225,14 @@ void UpdateFeed::handleSourceFinished()
     const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
     if (reply->error() == QNetworkReply::NoError && httpStatus / 100 == 2) {
+        const QByteArray body = reply->readAll();
         UpdateManifest::Manifest manifest;
         const UpdateManifest::Status status =
-            UpdateManifest::parse(reply->readAll(), m_TrustedKeys, m_AssetKey, manifest);
+            UpdateManifest::parse(body, m_TrustedKeys, m_AssetKey, manifest);
         if (status == UpdateManifest::Status::Valid) {
             source.kind = SourceState::Valid;
             source.manifest = manifest;
+            source.envelope = body;
             startGraceTimer();
         } else {
             qWarning() << "Update manifest from" << m_SourceUrls.at(index)
@@ -193,8 +246,10 @@ void UpdateFeed::handleSourceFinished()
         source.kind =
             httpStatus == 404 || httpStatus == 410 ? SourceState::Missing : SourceState::Server;
     } else if (httpStatus == 403 || httpStatus == 429) {
-        const QByteArray retryAfter = reply->rawHeader("Retry-After");
-        int seconds = retryAfter.isEmpty() ? kDefaultRetryAfterSeconds : retryAfter.toInt();
+        int seconds = parseRetryAfterSeconds(reply->rawHeader("Retry-After"));
+        if (seconds < 0) {
+            seconds = kDefaultRetryAfterSeconds;
+        }
         seconds = qBound(1, seconds, kMaxRetryAfterSeconds);
         m_RetryNotBefore.insert(m_SourceUrls.at(index),
                                 QDateTime::currentDateTime().addSecs(seconds));
@@ -335,6 +390,14 @@ UpdateFeed::FailureReason UpdateFeed::classifyFailure(bool deadlineHit) const
     if (anyServer) {
         return FailureReason::Server;
     }
+    // 混合的 HTTP 失败（例如一个源 404、另一个 429）归不了上面的整类，
+    // 但响应说明网络是通的，仍按非网络层处理，让调用方可以去试旧接口。
+    if (responses > 0 && missing > 0) {
+        return FailureReason::NotFound;
+    }
+    if (responses > 0 && rejected > 0) {
+        return FailureReason::Rejected;
+    }
     if (anyTimedOut || deadlineHit) {
         return FailureReason::Timeout;
     }
@@ -345,40 +408,35 @@ UpdateManifest::Manifest UpdateFeed::loadCache(bool& valid) const
 {
     valid = false;
     const QSettings settings;
-    const QString version = settings.value(QString(kCacheGroup) + "/version").toString();
+    const QByteArray envelope = settings.value(QString(kCacheGroup) + "/envelope").toByteArray();
     const QDateTime fetchedAt = QDateTime::fromMSecsSinceEpoch(
         settings.value(QString(kCacheGroup) + "/fetchedAt").toLongLong());
-    if (version.isEmpty() || !fetchedAt.isValid()) {
+    if (envelope.isEmpty() || !fetchedAt.isValid()) {
         return UpdateManifest::Manifest();
     }
 
+    // 缓存的是信封原文：按当前的信任表和 assetKey 重新验签解析。
+    // 证书从信任表里移除（撤销/轮换）之后，用旧证书签的缓存也随之失效；
+    // 条目也按当前 assetKey 重新选，不会拿别的平台的包顶上。
     UpdateManifest::Manifest manifest;
-    manifest.version = version;
-    manifest.publishedAt = settings.value(QString(kCacheGroup) + "/publishedAt").toString();
-    manifest.notesUrl = settings.value(QString(kCacheGroup) + "/notesUrl").toString();
-    manifest.asset.name = settings.value(QString(kCacheGroup) + "/assetName").toString();
-    manifest.asset.size = settings.value(QString(kCacheGroup) + "/assetSize").toLongLong();
-    manifest.asset.sha256 = settings.value(QString(kCacheGroup) + "/assetSha256").toString();
-    manifest.asset.url = settings.value(QString(kCacheGroup) + "/assetUrl").toString();
-    manifest.asset.osMin = settings.value(QString(kCacheGroup) + "/assetOsMin").toString();
+    if (UpdateManifest::parse(envelope, m_TrustedKeys, m_AssetKey, manifest) !=
+        UpdateManifest::Status::Valid) {
+        qWarning() << "Cached update manifest is no longer trusted; discarding";
+        return UpdateManifest::Manifest();
+    }
 
-    // 缓存只存验签通过的内容；版本还是要能解析，防止被外部改动过
-    valid = !VersionUtils::parseRelease(manifest.version).isNull() && !manifest.notesUrl.isEmpty();
+    valid = true;
     return manifest;
 }
 
-void UpdateFeed::storeCache(const UpdateManifest::Manifest& manifest) const
+void UpdateFeed::storeCache(const QByteArray& envelope) const
 {
+    if (envelope.isEmpty()) {
+        return;
+    }
     QSettings settings;
     settings.beginGroup(kCacheGroup);
-    settings.setValue("version", manifest.version);
-    settings.setValue("publishedAt", manifest.publishedAt);
-    settings.setValue("notesUrl", manifest.notesUrl);
-    settings.setValue("assetName", manifest.asset.name);
-    settings.setValue("assetSize", manifest.asset.size);
-    settings.setValue("assetSha256", manifest.asset.sha256);
-    settings.setValue("assetUrl", manifest.asset.url);
-    settings.setValue("assetOsMin", manifest.asset.osMin);
+    settings.setValue("envelope", envelope);
     settings.setValue("fetchedAt", QDateTime::currentMSecsSinceEpoch());
     settings.endGroup();
 }
@@ -440,6 +498,7 @@ void UpdateFeed::decide(bool deadlineHit)
 
     // 1) 在线结果：取版本最高的有效清单
     UpdateManifest::Manifest best;
+    QByteArray bestEnvelope;
     bool haveBest = false;
     for (const SourceState& source : std::as_const(m_Sources)) {
         if (source.kind != SourceState::Valid) {
@@ -448,6 +507,7 @@ void UpdateFeed::decide(bool deadlineHit)
         if (!haveBest || VersionUtils::compare(VersionUtils::parseRelease(source.manifest.version),
                                                VersionUtils::parseRelease(best.version)) > 0) {
             best = source.manifest;
+            bestEnvelope = source.envelope;
             haveBest = true;
         }
     }
@@ -471,7 +531,7 @@ void UpdateFeed::decide(bool deadlineHit)
                 return;
             }
         } else {
-            storeCache(best);
+            storeCache(bestEnvelope);
         }
 
         Result result;

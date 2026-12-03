@@ -53,6 +53,18 @@ bool isBase64(const QString& text)
     return !text.isEmpty() && pattern.match(text).hasMatch();
 }
 
+// 比较系统版本前先去掉尾部的 0 段：Windows 11 的 productVersion() 是 "11"，
+// 清单里写 "11.0"，不归一的话 11 < 11.0 会把本可用的更新压掉。
+QVersionNumber normalizedOsVersion(const QString& text)
+{
+    const QVersionNumber version = QVersionNumber::fromString(text.trimmed());
+    QVector<int> segments = version.segments();
+    while (segments.size() > 1 && segments.last() == 0) {
+        segments.removeLast();
+    }
+    return segments.isEmpty() ? QVersionNumber() : QVersionNumber(segments);
+}
+
 QString stringValue(const QJsonObject& object, const char* name)
 {
     const QJsonValue value = object.value(name);
@@ -316,6 +328,12 @@ bool UpdateManifest::osMeetsMinimum(const QString& osMin, const QString& osVersi
     if (osMin.isEmpty() || osVersion.isEmpty()) {
         return true;
     }
-    return QVersionNumber::compare(QVersionNumber::fromString(osVersion),
-                                   QVersionNumber::fromString(osMin)) >= 0;
+
+    const QVersionNumber minimum = normalizedOsVersion(osMin);
+    const QVersionNumber current = normalizedOsVersion(osVersion);
+    // 探测不到系统版本（比如 QSysInfo 返回 "unknown"）时放行，按满足处理
+    if (minimum.isNull() || current.isNull()) {
+        return true;
+    }
+    return QVersionNumber::compare(current, minimum) >= 0;
 }

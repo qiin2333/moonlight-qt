@@ -122,6 +122,13 @@ QString AutoUpdateChecker::releasePageUrl() const
         .arg(GITHUB_OWNER, GITHUB_REPO);
 }
 
+bool AutoUpdateChecker::canInstallUpdate(const QString& url) const
+{
+    // 发布页兜底（没有摘要）不该进安装器：交给浏览器
+    return m_PortableUpdateInstaller->supportsInAppUpdate() && url == m_UpdateDownloadUrl &&
+           !m_UpdateAssetDigest.isEmpty();
+}
+
 void AutoUpdateChecker::installUpdate(QString url)
 {
     const QString expectedDigest = url == m_UpdateDownloadUrl ? m_UpdateAssetDigest : QString();
@@ -146,6 +153,7 @@ bool AutoUpdateChecker::checkForUpdates()
     }
 
     m_UpdateCheckInProgress = true;
+    m_UpdateCheckClock.start();
     emit onUpdateCheckStarted();
 
 #if defined(Q_OS_WIN32) || defined(Q_OS_DARWIN) || defined(STEAM_LINK) || defined(APP_IMAGE)
@@ -219,6 +227,15 @@ void AutoUpdateChecker::handleManifestFailed(UpdateFeed::FailureReason reason)
 void AutoUpdateChecker::startLegacyApiCheck()
 {
 #if defined(Q_OS_WIN32) || defined(Q_OS_DARWIN) || defined(STEAM_LINK) || defined(APP_IMAGE)
+    // 整个检查（清单 + 旧接口）共用一个总时限：清单源可能已经用掉大半，
+    // 旧接口只拿剩下的时间，不能再来一个完整的 15 秒。
+    static const qint64 kTotalCheckBudgetMs = 15000;
+    const qint64 remainingMs = kTotalCheckBudgetMs - m_UpdateCheckClock.elapsed();
+    if (remainingMs <= 0) {
+        failCheck(QStringLiteral("timeout"));
+        return;
+    }
+
     // Query GitHub Releases API for the latest release
     QUrl url(QString("https://api.github.com/repos/%1/%2/releases/latest")
                  .arg(GITHUB_OWNER, GITHUB_REPO));
@@ -227,7 +244,7 @@ void AutoUpdateChecker::startLegacyApiCheck()
 #if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
     // Keep a manual check from leaving its button busy forever when the
     // network is unavailable but the connection never closes.
-    request.setTransferTimeout(15000);
+    request.setTransferTimeout(int(remainingMs));
 #endif
 
     // GitHub API requires a User-Agent header
@@ -262,7 +279,7 @@ void AutoUpdateChecker::startLegacyApiCheck()
             failCheck(QStringLiteral("timeout"));
         }
     });
-    timeout->start(15000);
+    timeout->start(int(remainingMs));
 #else
     failCheck(QStringLiteral("offline"));
 #endif
@@ -360,19 +377,19 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
         finishCheck(updateAvailable);
     };
     auto fail = [this, reply]() {
-        if (reply->error() == QNetworkReply::NoError) {
-            const int httpStatus =
-                reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            if (httpStatus == 403 || httpStatus == 429) {
-                // 记下限流窗口，窗口结束前不再去撞
-                const QByteArray reset = reply->rawHeader("x-ratelimit-reset");
-                bool valid = false;
-                const qint64 resetSeconds = reset.toLongLong(&valid);
-                if (valid && resetSeconds > 0) {
-                    m_LegacyApiBlockedUntil = QDateTime::fromSecsSinceEpoch(resetSeconds + 1);
-                } else {
-                    m_LegacyApiBlockedUntil = QDateTime::currentDateTime().addSecs(10 * 60);
-                }
+        // 限流看的是 HTTP 状态码：Qt 对 403/429 报的是 ContentAccessDenied，
+        // 不能放在 NoError 分支里，否则限流窗口永远记不下来。传输层错误
+        // 没有状态码（0），自然被跳过。
+        const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (httpStatus == 403 || httpStatus == 429) {
+            // 记下限流窗口，窗口结束前不再去撞
+            const QByteArray reset = reply->rawHeader("x-ratelimit-reset");
+            bool valid = false;
+            const qint64 resetSeconds = reset.toLongLong(&valid);
+            if (valid && resetSeconds > 0) {
+                m_LegacyApiBlockedUntil = QDateTime::fromSecsSinceEpoch(resetSeconds + 1);
+            } else {
+                m_LegacyApiBlockedUntil = QDateTime::currentDateTime().addSecs(10 * 60);
             }
         }
         failCheck(legacyFailureReason(reply));

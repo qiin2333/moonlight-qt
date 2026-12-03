@@ -89,6 +89,8 @@ private:
             SkippedRateLimited,
         } kind = Pending;
         UpdateManifest::Manifest manifest;
+        // 验签通过的那份信封原文，进缓存用
+        QByteArray envelope;
     };
 
     void startGraceTimer();
@@ -97,7 +99,8 @@ private:
     UpdateFeed::FailureReason classifyFailure(bool deadlineHit) const;
 
     UpdateManifest::Manifest loadCache(bool& valid) const;
-    void storeCache(const UpdateManifest::Manifest& manifest) const;
+    // 缓存存的是验签通过的信封原文；读出时会按当前信任表和 assetKey 重新验签解析
+    void storeCache(const QByteArray& envelope) const;
     Result cacheToResult(const UpdateManifest::Manifest& manifest, bool& usable) const;
     void abortSource(int index);
 

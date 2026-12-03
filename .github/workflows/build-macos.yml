@@ -146,6 +146,12 @@ jobs:
     - name: Test update manifest and feed logic
       run: |
         # 清单验签直接链接 OpenSSL；取流测试只连本机随机端口，不访问外网。
+        # 仓库自带 OpenSSL dylib 的 install_name 是 @loader_path/../Frameworks，
+        # 测试二进制独立于 .app 运行，按相同的相对位置放一份。
+        mkdir -p "$RUNNER_TEMP/Frameworks"
+        cp "$GITHUB_WORKSPACE/libs/mac/lib/libssl.3.dylib" \
+           "$GITHUB_WORKSPACE/libs/mac/lib/libcrypto.3.dylib" \
+           "$RUNNER_TEMP/Frameworks/"
         for test in update_manifest update_feed; do
           mkdir -p "$RUNNER_TEMP/$test"
           pushd "$RUNNER_TEMP/$test"

@@ -150,12 +150,18 @@ bool testAssetKeys(QTextStream& err)
                       err);
     }
 
-    // 这个测试跑在哪种构建上，都要能给自己选出一个条目。
+    // 这个构建要能给自己选出一个条目；没有平台名（比如未定义 APP_IMAGE 的
+    // 本地 Linux 构建）时，按约定选不出条目。
     const QString platform = UpdateManifest::platformForThisBuild();
-    ok &= require(!platform.isEmpty(), QStringLiteral("this build has a platform name"), err);
-    ok &= require(
-        !UpdateManifest::assetKeyFor(platform, QSysInfo::buildCpuArchitecture(), false).isEmpty(),
-        QStringLiteral("this build can find its own package in a manifest"), err);
+    const QString ownKey =
+        UpdateManifest::assetKeyFor(platform, QSysInfo::buildCpuArchitecture(), false);
+    if (platform.isEmpty()) {
+        ok &= require(ownKey.isEmpty(),
+                      QStringLiteral("a build without a platform selects no package"), err);
+    } else {
+        ok &= require(!ownKey.isEmpty(),
+                      QStringLiteral("this build can find its own package in a manifest"), err);
+    }
     return ok;
 }
 
@@ -433,6 +439,15 @@ bool testPayloadValidation(QTextStream& err)
     ok &= require(UpdateManifest::osMeetsMinimum(QStringLiteral(""), QStringLiteral("14.5")) &&
                       UpdateManifest::osMeetsMinimum(QStringLiteral("14.0"), QStringLiteral("")),
                   QStringLiteral("an empty os_min or unknown OS version never blocks"), err);
+    // Windows 11 的 productVersion() 是 "11"，清单里可能写 "11.0"：尾零不改变比较结果
+    ok &=
+        require(UpdateManifest::osMeetsMinimum(QStringLiteral("11.0"), QStringLiteral("11")) &&
+                    UpdateManifest::osMeetsMinimum(QStringLiteral("11"), QStringLiteral("11.0")) &&
+                    !UpdateManifest::osMeetsMinimum(QStringLiteral("12.0"), QStringLiteral("11")),
+                QStringLiteral("trailing zero segments do not change the comparison"), err);
+    // 系统版本探测不到（QSysInfo 可能返回 "unknown"）时放行
+    ok &= require(UpdateManifest::osMeetsMinimum(QStringLiteral("15.0"), QStringLiteral("unknown")),
+                  QStringLiteral("an unparseable OS version never blocks"), err);
 
     // 别的条目坏了，整份清单也不采信
     QJsonObject oneBadEntry = payloadObject();

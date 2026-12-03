@@ -976,6 +976,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+    # 清单步骤要用 scripts/build-update-manifest.py；先 checkout，下载产物在其后
+    # （checkout 会清理未跟踪文件）。
+    - name: Check out repository
+      uses: actions/checkout@v4
+
     - name: Verify existing release before replacing assets
       if: github.event_name == 'workflow_dispatch'
       env:

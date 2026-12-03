@@ -68,8 +68,8 @@
 `SHA256SUMS.txt`（清单最后上传，随后经公共 URL 自检签名）。这一步依赖仓库 secret：
 
 - `UPDATE_SIGNING_KEY_PEM`：更新清单签名私钥（PEM 全文；只做离线备份，不得入库）。
-  缺失时发布 job 会明确报错并停止。预发布（prerelease）不生成清单，重建 tag 的
-  workflow_dispatch 也一样。
+  缺失时发布 job 会明确报错并停止。预发布（prerelease）不生成清单；对稳定版 tag
+  手工触发重建（workflow_dispatch）会重新生成并覆盖上传清单。
 
 清单生成与校验脚本：`scripts/build-update-manifest.py`；设计与客户端消费方式见
 `docs/update-feed-design.md`。
