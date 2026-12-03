@@ -100,6 +100,31 @@ jobs:
         fi
         popd
 
+    - name: Test macOS clipboard file transfers
+      run: |
+        for test in clipboard_payload_routing file_materializer; do
+          mkdir -p "$RUNNER_TEMP/$test"
+          pushd "$RUNNER_TEMP/$test"
+          qmake "$GITHUB_WORKSPACE/tests/$test/$test.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+          make -j"$(sysctl -n hw.ncpu)"
+          lipo "./$test" -verify_arch "$MOONLIGHT_ARCH"
+          if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+            "./$test"
+          fi
+          popd
+        done
+        for test in clipboard_helper_finder_mock clipboard_helper_inbound_mock; do
+          mkdir -p "$RUNNER_TEMP/$test"
+          pushd "$RUNNER_TEMP/$test"
+          qmake "$GITHUB_WORKSPACE/tests/$test/$test.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+          make -j"$(sysctl -n hw.ncpu)"
+          lipo "./$test" -verify_arch "$MOONLIGHT_ARCH"
+          if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+            python3 "$GITHUB_WORKSPACE/tests/$test/smoke.py" "$PWD/$test"
+          fi
+          popd
+        done
+
     - name: Build macOS app
       id: build
       env:

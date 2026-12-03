@@ -42,7 +42,17 @@ protected:
             if (!line.empty() && line.back() == '\r') {
                 line.pop_back();
             }
-            emit lineReceived(QByteArray(line.data(), static_cast<int>(line.size())));
+            const QByteArray input(line.data(), static_cast<int>(line.size()));
+            ClipboardIpc::Message message;
+            QString error;
+            const bool stopping = ClipboardIpc::decodeLine(input, message, error) &&
+                                  message.type == ClipboardIpc::MessageType::Stop;
+            emit lineReceived(input);
+            if (stopping) {
+                // The GUI event loop quits while delivering stop. Reading again
+                // can either block forever or queue a second stop after EOF.
+                return;
+            }
         }
         emit lineReceived(ClipboardIpc::encodeStop(0));
     }

@@ -610,8 +610,9 @@ std::unique_ptr<VirtualFiles::Reader> FileOfferDownloader::open(std::size_t inde
     }
     auto st = std::make_shared<StreamState>();
     st->expected = m_Core->entries[index].size - offset;
-    if (st->expected == 0) {
-        // Nothing to fetch (an empty file, or a seek to its end).
+    if (st->expected == 0 && offset != 0) {
+        // Seeking to the end needs no request. An empty file at offset zero
+        // still needs a GET to validate that the offer and file remain valid.
         st->done = true;
         return std::make_unique<HttpReader>(m_Core, st);
     }
@@ -634,6 +635,16 @@ void LocalFileOffers::expire()
     while (!m_Offers.empty() && m_Clock.elapsed() - m_Offers.front().createdMs > TTL_MS) {
         m_Offers.pop_front();
     }
+}
+
+bool LocalFileOffers::contains(const QString& id) const
+{
+    for (const Offer& offer : m_Offers) {
+        if (offer.id == id && m_Clock.elapsed() - offer.createdMs < TTL_MS) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void LocalFileOffers::clear()

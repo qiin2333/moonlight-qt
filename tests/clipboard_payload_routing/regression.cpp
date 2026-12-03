@@ -1,5 +1,6 @@
 #include "streaming/clipboardsync.h"
 #include "streaming/clipboardipc.h"
+#include "streaming/filetransfer/fileoffer.h"
 
 #include <QBuffer>
 #include <QClipboard>
@@ -395,6 +396,49 @@ public:
             QImage decoded;
             ok &= check(!ClipboardSync::decodeImage(bmp, decoded),
                         "oversized image header rejected", err);
+        }
+#endif
+#ifdef Q_OS_MACOS
+        {
+            // Exercise file URL extraction and the offer directly without
+            // reading or changing the user's native macOS pasteboard.
+            QTemporaryDir dir;
+            const QString path = dir.filePath(QStringLiteral("report.txt"));
+            QFile file(path);
+            const bool written = file.open(QIODevice::WriteOnly) && file.write("contents") == 8;
+            file.close();
+            ok &= check(written, "macOS copied-file fixture created", err);
+            ClipboardSync sync;
+            QList<QByteArray> sent;
+            QObject::connect(&sync, &ClipboardSync::outboundFrame,
+                             [&](QByteArray b) { sent.append(b); });
+            QMimeData copied;
+            copied.setUrls(
+                { QUrl::fromLocalFile(path), QUrl(QStringLiteral("https://example.com/")) });
+            const QStringList paths = sync.localFilePaths(&copied);
+            ok &= check(paths == QStringList{ path }, "macOS extracts only local file URLs", err);
+            ok &= check(sync.offerLocalFiles(paths), "macOS creates a copied-file offer", err);
+            ok &= check(sent.size() == 1 && sent[0][1] == ClipboardSync::KIND_FILE_OFFER &&
+                            sent[0].contains("report.txt") && !sent[0].contains(dir.path().toUtf8()),
+                        "macOS offers copied files without exposing their local path", err);
+            if (sent.size() == 1) {
+                FileOffer offer;
+                const bool parsed = FileOffer::parse(sent[0].mid(10), offer);
+                ok &= check(parsed, "macOS file offer parses", err);
+                if (parsed) {
+                    const auto chunk = sync.m_LocalFileOffers->read(offer.id, 0, 0, 8);
+                    ok &= check(chunk.error.isEmpty() && chunk.bytes == "contents",
+                                "macOS copied file can be read on demand", err);
+                }
+            }
+            ok &= check(sync.isRepeatedFileCopy(paths),
+                        "duplicate macOS file announcement suppressed", err);
+            QMimeData chat;
+            chat.setUrls({ QUrl::fromLocalFile(path) });
+            chat.setData("image/png", png);
+            QByteArray extracted;
+            ok &= check(sync.extractClipboardPng(&chat, extracted, nullptr) && extracted == png,
+                        "macOS chat image with a file URL remains transferable", err);
         }
 #endif
         {

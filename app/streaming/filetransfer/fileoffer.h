@@ -105,6 +105,7 @@ public:
     Chunk read(const QString& id, qint64 index, quint64 offset, quint64 length);
 
     void clear();
+    bool contains(const QString& id) const;
 
 private:
     struct Item
