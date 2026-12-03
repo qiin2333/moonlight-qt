@@ -19,6 +19,8 @@ Column {
 
     signal languageChanged()
 
+    readonly property bool pyrowavePreferred: StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_FORCE_PYROWAVE ||
+        (StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_AUTO && StreamingPreferences.pyrowaveForcedByEnvironment)
     property string category: ""
     // 关闭捕获时保留用户上次选择的作用范围，重新开启后恢复原模式。
     property int captureSysKeysSelection: StreamingPreferences.CSK_FULLSCREEN
@@ -747,6 +749,7 @@ Column {
         ChoiceRow {
             title: qsTr("Video decoder")
             searchKeywords: "Video decoder"
+            description: settingsPage.pyrowavePreferred ? qsTr("Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.") : ""
             selectedValue: StreamingPreferences.videoDecoderSelection
             onValueActivated: function(value) { StreamingPreferences.videoDecoderSelection = value }
 
@@ -761,6 +764,7 @@ Column {
             applicable: SystemProperties.isDarwin
             title: qsTr("Renderer")
             searchKeywords: "Renderer"
+            description: settingsPage.pyrowavePreferred ? qsTr("Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.") : ""
             selectedValue: StreamingPreferences.rendererSelection
             onValueActivated: function(value) { StreamingPreferences.rendererSelection = value }
 

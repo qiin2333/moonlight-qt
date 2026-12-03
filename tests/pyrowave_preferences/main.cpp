@@ -80,6 +80,25 @@ int main(int argc, char* argv[])
     ok &= require(!prefs->pyrowaveAvailable(), "disabled build hides PyroWave availability");
 #endif
     using P = StreamingPreferences;
+    // Every saved decoder/renderer combination must resolve to the dedicated
+    // PyroWave path, while all conventional codecs keep the original choice.
+    for (auto savedDecoder : {P::VDS_AUTO, P::VDS_FORCE_SOFTWARE, P::VDS_FORCE_HARDWARE}) {
+        for (auto savedRenderer : {P::RS_AUTO, P::RS_VULKAN, P::RS_METAL, P::RS_AVSBDL,
+                                   P::RS_PROBE_ONLY}) {
+            auto decoder = savedDecoder;
+            auto renderer = savedRenderer;
+            P::resolveVideoPipeline(VIDEO_FORMAT_PYROWAVE, decoder, renderer);
+            ok &= require(decoder == P::VDS_FORCE_HARDWARE && renderer == P::RS_VULKAN,
+                          "PyroWave selects its dedicated pipeline");
+            for (int format : {VIDEO_FORMAT_H264, VIDEO_FORMAT_H265, VIDEO_FORMAT_AV1_MAIN8}) {
+                decoder = savedDecoder;
+                renderer = savedRenderer;
+                P::resolveVideoPipeline(format, decoder, renderer);
+                ok &= require(decoder == savedDecoder && renderer == savedRenderer,
+                              "legacy fallback preserves decoder and renderer");
+            }
+        }
+    }
     ok &= require(P::getPyrowaveBitrate(1280, 720, 60, false) == 125000, "720p quality anchor");
     ok &= require(P::getPyrowaveBitrate(1920, 1080, 60, false) == 220000, "1080p quality anchor");
     ok &= require(P::getPyrowaveBitrate(3840, 2160, 60, false) == 300000, "4K quality anchor");
@@ -96,6 +115,8 @@ int main(int argc, char* argv[])
     prefs->enableHdr = false;
     prefs->enableYUV444 = false;
     prefs->streamResolutionScale = false;
+    prefs->videoDecoderSelection = P::VDS_FORCE_SOFTWARE;
+    prefs->rendererSelection = P::RS_METAL;
     prefs->autoAdjustBitrate = false;
     prefs->bitrateKbps = 42000;
     const int index = prefs->metaObject()->indexOfProperty("videoCodecConfig");
@@ -110,6 +131,9 @@ int main(int argc, char* argv[])
     ok &= require(prefs->videoCodecConfig == P::VCC_FORCE_PYROWAVE && prefs->pyrowaveRequested() &&
                       prefs->legacyVideoCodecConfig() == P::VCC_AUTO,
                   "PyroWave opt-in with automatic fallback");
+    ok &= require(prefs->videoDecoderSelection == P::VDS_FORCE_SOFTWARE &&
+                      prefs->rendererSelection == P::RS_METAL,
+                  "selecting PyroWave does not rewrite legacy pipeline preferences");
     ok &= require(prefs->autoAdjustBitrate && prefs->bitrateKbps == 220000,
                   "new PyroWave recommendation");
     ok &= require(prefs->setProperty("fps", 120) && prefs->bitrateKbps == 440000,

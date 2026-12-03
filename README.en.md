@@ -98,7 +98,10 @@ Its recommended bitrate uses a separate intra-frame budget that scales with
 resolution and frame rate; manual bitrate preferences are kept separate from
 conventional codecs. Use a high-bandwidth local network and allow extra bandwidth
 for FEC and packet headers. Actual encoder bitrate remains subject to host limits.
-This tries PyroWave with the automatic or Vulkan renderer for full-range YUV420 streams:
+PyroWave automatically selects its dedicated Vulkan decoder and renderer on
+supported platforms (MoltenVK on macOS). Saved decoder and renderer preferences
+remain unchanged and apply to conventional codecs, including negotiation fallback.
+Full-range YUV420 streams are supported:
 8-bit BT.709 SDR, or 10-bit BT.2020 HDR10/PQ and HLG using the existing HDR settings.
 Custom `COLOR_SPACE_OVERRIDE` values must match the selected signal (BT.709 for SDR,
 BT.2020 for HDR), and `COLOR_RANGE_OVERRIDE` must remain full range. Incompatible

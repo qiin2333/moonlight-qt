@@ -445,10 +445,6 @@
         <translation>PyroWave 為實驗性編碼器，適用於高頻寬區域網路。</translation>
     </message>
     <message>
-        <source>PyroWave requires hardware decoding, automatic or Vulkan rendering, and compatible 4:2:0 color settings. The stream will use another codec if these requirements are not met.</source>
-        <translation>PyroWave 需要硬體解碼、自動或 Vulkan 渲染，以及相容的 4:2:0 色彩設定。不符合條件時將使用其他編碼器。</translation>
-    </message>
-    <message>
         <source>PyroWave is enabled by the launch environment in Automatic mode.</source>
         <translation>自動模式下，PyroWave 已由啟動環境啟用。</translation>
     </message>
@@ -475,6 +471,14 @@
     <message>
         <source>PyroWave uses built-in block-level FEC. Existing FEC settings are retained for fallback codecs.</source>
         <translation>PyroWave 使用內建區塊級糾錯。現有 FEC 設定保留給回退編碼器。</translation>
+    </message>
+    <message>
+        <source>The decoder and renderer are selected automatically for PyroWave.</source>
+        <translation>PyroWave 自動配對解碼器和渲染器。</translation>
+    </message>
+    <message>
+        <source>PyroWave requires compatible 4:2:0 color settings. Otherwise, the stream uses another codec.</source>
+        <translation>PyroWave 需要相容的 4:2:0 色彩設定，否則本次串流將使用其他編碼器。</translation>
     </message>
 </context>
 <context>
@@ -1654,6 +1658,10 @@
     <message>
         <source>Floating button (default)</source>
         <translation>浮動按鈕（預設）</translation>
+    </message>
+    <message>
+        <source>Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.</source>
+        <translation>用於回退編碼器。PyroWave 自動配對解碼器與渲染器。</translation>
     </message>
 </context>
 <context>
@@ -2946,8 +2954,12 @@
         <translation>絕對滑鼠模式可能導致部分遊戲出現問題。</translation>
     </message>
     <message>
-        <source>PyroWave requires hardware decoding, an automatic or Vulkan renderer, and full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session.</source>
-        <translation>PyroWave 需要硬體解碼、自動或 Vulkan 渲染器，以及 BT.709 SDR 或 BT.2020 HDR10/HLG 全範圍 4:2:0 視訊。本次串流將使用其他編碼器。</translation>
+        <source>PyroWave requires full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session.</source>
+        <translation>PyroWave 需要 BT.709 SDR 或 BT.2020 HDR10/HLG 全範圍 4:2:0 視訊。本次串流將使用其他編碼器。</translation>
+    </message>
+    <message>
+        <source>PyroWave support is not included in this build. Using another codec for this session.</source>
+        <translation>目前版本未編入 PyroWave 支援。本次串流將使用其他編碼器。</translation>
     </message>
 </context>
 <context>

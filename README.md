@@ -94,7 +94,8 @@ PyroWave 解码是可选的实验路径。Unix 和 macOS 构建通过 pkg-config
 PyroWave（实验性），也可在自动编码器模式下设置 `MOONLIGHT_ENABLE_PYROWAVE=1`。
 推荐码率使用独立的帧内编码预算，随分辨率和帧率调整；手动码率与传统编码器分别保存。
 PyroWave 适用于高带宽局域网，实际编码预算仍受主机限制，FEC 与包头需要额外带宽。
-启用后会在自动或 Vulkan 渲染器下
+选择后自动使用该平台的 PyroWave Vulkan 解码与渲染链路（macOS 通过 MoltenVK），
+无需更改原有解码器或渲染器偏好；这些偏好仅用于传统编码及协商回退。
 为 full-range YUV420 串流尝试协商 PyroWave：支持 8-bit BT.709 SDR，以及使用现有 HDR 设置的
 10-bit BT.2020 HDR10/PQ 和 HLG。自定义 `COLOR_SPACE_OVERRIDE` 必须与信号一致（SDR 为 BT.709，
 HDR 为 BT.2020），`COLOR_RANGE_OVERRIDE` 只接受 full range；不兼容的设置会使用传统编码。

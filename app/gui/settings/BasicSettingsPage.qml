@@ -19,9 +19,6 @@ Column {
     readonly property bool pyrowavePreferred: pyrowaveSelected ||
         (StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_AUTO && StreamingPreferences.pyrowaveForcedByEnvironment)
     readonly property bool pyrowaveCompatible: StreamingPreferences.pyrowaveAvailable &&
-        StreamingPreferences.videoDecoderSelection !== StreamingPreferences.VDS_FORCE_SOFTWARE &&
-        (StreamingPreferences.rendererSelection === StreamingPreferences.RS_AUTO ||
-         StreamingPreferences.rendererSelection === StreamingPreferences.RS_VULKAN) &&
         !StreamingPreferences.enableYUV444 && StreamingPreferences.pyrowaveColorOverridesCompatible
 
     // Piecewise-linear bitrate scale. Values are Kbps.
@@ -618,7 +615,8 @@ Column {
                 !StreamingPreferences.pyrowaveAvailable
                     ? qsTranslate("LegacySettingsPage", "PyroWave support is not included in this build.")
                     : (qsTr("PyroWave is experimental and designed for high-bandwidth local networks.") +
-                       (basicPage.pyrowaveCompatible ? "" : "\n" + qsTr("PyroWave requires hardware decoding, automatic or Vulkan rendering, and compatible 4:2:0 color settings. The stream will use another codec if these requirements are not met.")) +
+                       "\n" + qsTr("The decoder and renderer are selected automatically for PyroWave.") +
+                       (basicPage.pyrowaveCompatible ? "" : "\n" + qsTr("PyroWave requires compatible 4:2:0 color settings. Otherwise, the stream uses another codec.")) +
                        (!basicPage.pyrowaveSelected && StreamingPreferences.pyrowaveForcedByEnvironment ? "\n" + qsTr("PyroWave is enabled by the launch environment in Automatic mode.") : ""))
             selectedValue: StreamingPreferences.videoCodecConfig
             onValueActivated: function(value) { StreamingPreferences.videoCodecConfig = value }

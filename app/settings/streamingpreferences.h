@@ -77,6 +77,11 @@ public:
     };
     Q_ENUM(RendererSelection)
 
+    // Resolve requirements of the actual video format without modifying the
+    // saved preferences. Conventional formats retain the caller's selection.
+    static void resolveVideoPipeline(int videoFormat, VideoDecoderSelection& decoder,
+                                     RendererSelection& renderer);
+
     enum WindowMode
     {
         WM_FULLSCREEN,

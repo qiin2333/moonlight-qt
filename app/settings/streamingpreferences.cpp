@@ -245,6 +245,15 @@ bool StreamingPreferences::pyrowaveForcedByEnvironment() const
     return qEnvironmentVariableIntValue("MOONLIGHT_ENABLE_PYROWAVE") == 1;
 }
 
+void StreamingPreferences::resolveVideoPipeline(int videoFormat, VideoDecoderSelection& decoder,
+                                                RendererSelection& renderer)
+{
+    if (videoFormat == VIDEO_FORMAT_PYROWAVE) {
+        decoder = VDS_FORCE_HARDWARE;
+        renderer = RS_VULKAN;
+    }
+}
+
 bool StreamingPreferences::pyrowaveColorOverridesCompatible() const
 {
     if (enableHdr && hdrMode != HDR_PQ && hdrMode != HDR_HLG) {

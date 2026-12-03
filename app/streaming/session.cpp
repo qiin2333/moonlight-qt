@@ -999,6 +999,7 @@ bool Session::chooseDecoder(StreamingPreferences::VideoDecoderSelection vds,
                             bool ignoreAspectRatio, bool testOnly, IVideoDecoder*& chosenDecoder,
                             int hdrMode, bool forcePullDecoder)
 {
+    StreamingPreferences::resolveVideoPipeline(videoFormat, vds, renderer);
     DECODER_PARAMETERS params = {};
 
     // We should never have vsync enabled for test-mode.
@@ -1032,6 +1033,23 @@ bool Session::chooseDecoder(StreamingPreferences::VideoDecoderSelection vds,
                 "V-sync %s",
                 enableVsync ? "enabled" : "disabled");
 
+    // PyroWave is a dedicated compute decoder, not an FFmpeg/Vulkan Video or
+    // SLVideo codec. Route it before conventional decoder selection on every
+    // platform, including probe and decoder recreation.
+    if (videoFormat == VIDEO_FORMAT_PYROWAVE) {
+#ifdef HAVE_PYROWAVE
+        chosenDecoder = new PyrowaveVideoDecoder(testOnly);
+        if (chosenDecoder->initialize(&params)) {
+            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "PyroWave video decoder chosen");
+            return true;
+        }
+        delete chosenDecoder;
+#endif
+        chosenDecoder = nullptr;
+        // Never send the experimental format to a conventional decoder.
+        return false;
+    }
+
 #ifdef HAVE_SLVIDEO
     // The callback contract is selected before the host negotiates a codec. If
     // the preferred decoder uses pull mode, keep all fallback choices in pull
@@ -1047,21 +1065,6 @@ bool Session::chooseDecoder(StreamingPreferences::VideoDecoderSelection vds,
             delete chosenDecoder;
             chosenDecoder = nullptr;
         }
-    }
-#endif
-
-#ifdef HAVE_PYROWAVE
-    if (videoFormat == VIDEO_FORMAT_PYROWAVE) {
-        chosenDecoder = new PyrowaveVideoDecoder(testOnly);
-        if (chosenDecoder->initialize(&params)) {
-            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "PyroWave video decoder chosen");
-            return true;
-        }
-        delete chosenDecoder;
-        chosenDecoder = nullptr;
-        // FFmpeg only accepts the legacy video formats. Falling through here
-        // can trip its format assertion when the PyroWave probe fails.
-        return false;
     }
 #endif
 
@@ -1979,13 +1982,9 @@ bool Session::initialize(QQuickWindow* qtWindow)
     // for both SDR and HDR and must not be classified by the legacy 10-bit mask.
     const bool pyrowaveRequested = m_Preferences->pyrowaveRequested();
     if (pyrowaveRequested &&
-        (m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_SOFTWARE ||
-         (m_Preferences->rendererSelection != StreamingPreferences::RS_AUTO &&
-          m_Preferences->rendererSelection != StreamingPreferences::RS_VULKAN) ||
-         m_Preferences->enableYUV444 || !m_Preferences->pyrowaveColorOverridesCompatible())) {
+        (m_Preferences->enableYUV444 || !m_Preferences->pyrowaveColorOverridesCompatible())) {
         emitLaunchWarning(
-            tr("PyroWave requires hardware decoding, an automatic or Vulkan renderer, "
-               "and full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. "
+            tr("PyroWave requires full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. "
                "Using another codec for this session."));
     } else if (pyrowaveRequested) {
         IVideoDecoder* pyrowaveDecoder = nullptr;
@@ -2003,6 +2002,11 @@ bool Session::initialize(QQuickWindow* qtWindow)
             emitLaunchWarning(tr("PyroWave could not initialize on this device. Using another "
                                  "codec for this session."));
         }
+    }
+#else
+    if (m_Preferences->pyrowaveRequested()) {
+        emitLaunchWarning(tr("PyroWave support is not included in this build. "
+                             "Using another codec for this session."));
     }
 #endif
 
@@ -2106,7 +2110,8 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         emitLaunchWarning(tr("Absolute mouse mode may cause problems in games."));
     }
 
-    if (m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_SOFTWARE) {
+    if (!(m_SupportedVideoFormats & VIDEO_FORMAT_PYROWAVE) &&
+        m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_SOFTWARE) {
         emitLaunchWarning(tr("Your settings selection to force software decoding may cause poor streaming performance."));
     }
 
@@ -2365,7 +2370,8 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         }
     }
 
-    if (m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_HARDWARE &&
+    if (!(m_SupportedVideoFormats & VIDEO_FORMAT_PYROWAVE) &&
+        m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_HARDWARE &&
         !(m_SupportedVideoFormats &
           VIDEO_FORMAT_MASK_10BIT) && // HDR was already checked for hardware decode support above
         getDecoderAvailability(testWindow, m_Preferences->videoDecoderSelection,
