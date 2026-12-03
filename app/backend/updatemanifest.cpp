@@ -36,7 +36,7 @@ bool isVersionString(const QString& text)
 // 或带 build 号的 10.0.<build>。段数不固定，格式校验只要求是数字段。
 bool isOsVersionString(const QString& text)
 {
-    static const QRegularExpression pattern("^\\d+(\\.\\d+){1,3}$");
+    static const QRegularExpression pattern("^\\d+(\\.\\d+){0,3}$");
     return pattern.match(text).hasMatch();
 }
 

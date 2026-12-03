@@ -437,6 +437,15 @@ bool testPayloadValidation(QTextStream& err)
     ok &= require(!UpdateManifest::osMeetsMinimum(manifest.asset.osMin, QStringLiteral("14.5")) &&
                       UpdateManifest::osMeetsMinimum(manifest.asset.osMin, QStringLiteral("15.1")),
                   QStringLiteral("os_min decides whether the update is offered"), err);
+    // 单段 os_min（Windows 的 "10"/"11"）也是合法写法
+    QJsonObject singleSegment = assetObject();
+    singleSegment.insert("os_min", "11");
+    ok &= expectStatus(
+        "an entry with a single-segment os_min",
+        withTopField(base, "assets", QJsonObject{ { "macos-universal", singleSegment } }),
+        Status::Valid, err, manifest);
+    ok &= require(manifest.asset.osMin == QStringLiteral("11"),
+                  QStringLiteral("a single-segment os_min is parsed"), err);
     ok &= require(UpdateManifest::osMeetsMinimum(QStringLiteral(""), QStringLiteral("14.5")) &&
                       UpdateManifest::osMeetsMinimum(QStringLiteral("14.0"), QStringLiteral("")),
                   QStringLiteral("an empty os_min or unknown OS version never blocks"), err);
