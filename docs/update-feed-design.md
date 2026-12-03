@@ -272,7 +272,7 @@ Windows ARM64 只有便携版，所以没有 `win-aarch64-setup`。Windows 安�
   macOS 现在的行为一致。
 - 下载顺序是先 `url`，失败再试 `mirrors`。首期 `mirrors` 为空。
 - 启动时清理不属于存活进程、且超过 24 小时的 `.MoonlightUpdate-*` 和
-  `MoonlightPortableUpdate-*` 工作目录。
+  `MoonlightPortableUpdate-*` 工作目录。名字对得上的符号链接和 junction 不动，也不跟随。
 - 现有的挂载、暂存、回滚脚本不动。
 
 ### 2.5 代码结构

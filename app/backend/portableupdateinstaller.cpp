@@ -317,6 +317,16 @@ void PortableUpdateInstaller::cleanUpStaleWorkspaces() const
         root.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
     const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
     for (const QFileInfo& entry : entries) {
+        // 符号链接和 Windows 的 junction 一律不动：removeRecursively() 会顺着链接删掉
+        // 目标目录里的内容。Qt 6 把 junction 和符号链接分开标记，要各判各的。
+        if (entry.isSymLink()
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+            || entry.isJunction()
+#endif
+        ) {
+            continue;
+        }
+
         const QRegularExpressionMatch match = namePattern.match(entry.fileName());
         if (!match.hasMatch()) {
             continue;
