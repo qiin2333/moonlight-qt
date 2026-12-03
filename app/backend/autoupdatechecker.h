@@ -21,7 +21,6 @@ public:
     Q_INVOKABLE bool supportsUpdateCheck() const;
     // Returns true only when a new check was started.
     Q_INVOKABLE bool checkForUpdates();
-    Q_INVOKABLE bool supportsInAppUpdate() const;
     // url 是不是可以直接交给应用内安装的安装包。发布页链接（没有摘要）走浏览器。
     Q_INVOKABLE bool canInstallUpdate(const QString& url) const;
     Q_INVOKABLE void installUpdate(QString url);

@@ -21,8 +21,6 @@ struct TrustedKey
 
 struct Asset
 {
-    QString name;
-    qint64 size = 0;
     // 小写十六进制，不带 "sha256:" 前缀
     QString sha256;
     QString url;
@@ -33,7 +31,6 @@ struct Asset
 struct Manifest
 {
     QString version;
-    QString publishedAt;
     QString notesUrl;
     // 本平台的安装包。清单里没有这个平台的条目时 url 为空，调用方改用 notesUrl。
     Asset asset;

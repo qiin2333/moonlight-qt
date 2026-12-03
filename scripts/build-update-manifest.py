@@ -142,22 +142,15 @@ def check_signing_key(signing_key: Path, certificate: Path) -> None:
         )
 
 
-def sign_payload(payload: bytes, signing_key: Path, certificate: Path) -> bytes:
+def sign_payload(payload: bytes, signing_key: Path) -> bytes:
     with tempfile.TemporaryDirectory(prefix="moonlight-manifest-") as work:
         work_dir = Path(work)
         payload_path = work_dir / "payload.json"
         signature_path = work_dir / "payload.sig"
-        public_key_path = work_dir / "public-key.pem"
         payload_path.write_bytes(payload)
-        public_key_path.write_bytes(public_key_of(certificate))
         run_openssl(
             "dgst", "-sha256", "-sign", str(signing_key),
             "-out", str(signature_path), str(payload_path),
-        )
-        # The signature is checked with nothing but what clients have: the certificate.
-        run_openssl(
-            "dgst", "-sha256", "-verify", str(public_key_path),
-            "-signature", str(signature_path), str(payload_path),
         )
         return signature_path.read_bytes()
 
@@ -305,7 +298,7 @@ def command_build(args: argparse.Namespace) -> int:
         "assets": assets,
     }
     payload_bytes = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    signature = sign_payload(payload_bytes, Path(args.signing_key), Path(args.certificate))
+    signature = sign_payload(payload_bytes, Path(args.signing_key))
 
     envelope = {
         "key_id": KEY_ID,

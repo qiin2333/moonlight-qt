@@ -139,24 +139,16 @@ bool UpdateFeed::fetch(const QVersionNumber& currentVersion, const QString& asse
         if (QDateTime::currentDateTime() < m_RetryNotBefore.value(m_SourceUrls.at(i))) {
             // 这个源上次把我们拒了，本回合直接跳过
             m_Sources[i].kind = SourceState::SkippedRateLimited;
-            m_Sources[i].decided = true;
             continue;
         }
 
         QNetworkReply* reply = m_Nam->get(manifestRequest(QUrl(m_SourceUrls.at(i)), m_UserAgent));
         m_Sources[i].reply = reply;
-        // Steam Link 的 Qt 5.14 没有 setTransferTimeout()，用手工定时器兜住挂住的连接。
-        // 定时器挂在 reply 下面，不会比请求活得更久。
-        QTimer* timeout = new QTimer(reply);
-        timeout->setSingleShot(true);
-        connect(reply, &QNetworkReply::finished, timeout, &QTimer::stop);
-        connect(timeout, &QTimer::timeout, this,
-                [this, i, reply]() { handleSourceTimedOut(i, reply); });
-        timeout->start(m_TotalDeadlineMs);
-        m_Sources[i].timeoutTimer = timeout;
         connect(reply, &QNetworkReply::finished, this, &UpdateFeed::handleSourceFinished);
     }
 
+    // Steam Link 的 Qt 5.14 没有 setTransferTimeout()，用定时器兜住挂住的连接：
+    // 到点取消所有还没回来的源，用手里的结果做决定。
     m_DeadlineTimer = new QTimer(this);
     m_DeadlineTimer->setSingleShot(true);
     connect(m_DeadlineTimer, &QTimer::timeout, this, [this]() {
@@ -164,29 +156,15 @@ bool UpdateFeed::fetch(const QVersionNumber& currentVersion, const QString& asse
         for (int i = 0; i < m_Sources.size(); ++i) {
             if (m_Sources.at(i).kind == SourceState::Pending) {
                 m_Sources[i].kind = SourceState::TimedOut;
-                m_Sources[i].decided = true;
                 abortSource(i);
             }
         }
-        decide(true);
+        decide();
     });
     m_DeadlineTimer->start(m_TotalDeadlineMs);
 
     tryToDecide();
     return true;
-}
-
-void UpdateFeed::handleSourceTimedOut(int index, QNetworkReply* reply)
-{
-    if (index >= m_Sources.size() || m_Sources.at(index).reply != reply || !reply->isRunning()) {
-        return;
-    }
-
-    qWarning() << "Update manifest source timed out:" << m_SourceUrls.at(index);
-    m_Sources[index].kind = SourceState::TimedOut;
-    m_Sources[index].decided = true;
-    abortSource(index);
-    tryToDecide();
 }
 
 void UpdateFeed::handleSourceFinished()
@@ -206,21 +184,7 @@ void UpdateFeed::handleSourceFinished()
     }
     SourceState& source = m_Sources[index];
     // 回复马上要被回收：指针先摘掉，回合收尾时不再去碰它。
-    // 超时定时器挂在回复下面，跟着一起销毁。
     source.reply = nullptr;
-    source.timeoutTimer = nullptr;
-
-    if (source.decided) {
-        // 已经被宽限期或总时限取消过
-        return;
-    }
-    source.decided = true;
-
-    if (source.kind == SourceState::TimedOut) {
-        // 定时器先到，把它标的超时保留下来
-        tryToDecide();
-        return;
-    }
 
     const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
@@ -289,7 +253,6 @@ void UpdateFeed::startGraceTimer()
         for (int i = 0; i < m_Sources.size(); ++i) {
             if (m_Sources.at(i).kind == SourceState::Pending) {
                 m_Sources[i].kind = SourceState::Cancelled;
-                m_Sources[i].decided = true;
                 abortSource(i);
             }
         }
@@ -305,7 +268,6 @@ void UpdateFeed::abortSource(int index)
     // 找不到这个回复，就不会把刚标好的取消/超时改写成别的结果。
     QNetworkReply* reply = source.reply;
     source.reply = nullptr;
-    source.timeoutTimer = nullptr;
     if (reply != nullptr && reply->isRunning()) {
         reply->abort();
     }
@@ -326,13 +288,12 @@ void UpdateFeed::tryToDecide()
 
     // 有有效清单时再等满宽限期收齐其他源；全都定局了就不等了
     if (allDecided || (anyValid && m_GraceElapsed)) {
-        decide(false);
+        decide();
     }
 }
 
-UpdateFeed::FailureReason UpdateFeed::classifyFailure(bool deadlineHit) const
+UpdateFeed::FailureReason UpdateFeed::classifyFailure() const
 {
-    int responses = 0;
     int missing = 0;
     int rejected = 0;
     bool anyInvalid = false;
@@ -346,24 +307,17 @@ UpdateFeed::FailureReason UpdateFeed::classifyFailure(bool deadlineHit) const
             break;
         case SourceState::Invalid:
             anyInvalid = true;
-            ++responses;
             break;
         case SourceState::Missing:
             ++missing;
-            ++responses;
             break;
         case SourceState::Rejected:
-            ++rejected;
-            ++responses;
-            break;
         case SourceState::SkippedRateLimited:
-            // 上一回合刚被拒，这一回合连问都没问：视同被拒
+            // 上一回合刚被拒、这一回合连问都没问的，视同被拒
             ++rejected;
-            ++responses;
             break;
         case SourceState::Server:
             anyServer = true;
-            ++responses;
             break;
         case SourceState::Network:
             // 连接层就没打通，不算响应
@@ -377,56 +331,50 @@ UpdateFeed::FailureReason UpdateFeed::classifyFailure(bool deadlineHit) const
         }
     }
 
-    // 设计稿 2.1 的顺序：invalid > 全 404/410 > 全 403/429 > 有 5xx > 没有响应
+    // 设计稿 2.1 的顺序：invalid > 全是 404/410 > 全是 403/429 > 有 5xx > 没有响应。
+    // 全是 404 或全是 403/429 时不可能同时有 5xx，所以 5xx 可以先判。
     if (anyInvalid) {
         return FailureReason::Invalid;
-    }
-    if (responses > 0 && responses == missing) {
-        return FailureReason::NotFound;
-    }
-    if (responses > 0 && responses == rejected) {
-        return FailureReason::Rejected;
     }
     if (anyServer) {
         return FailureReason::Server;
     }
-    // 混合的 HTTP 失败（例如一个源 404、另一个 429）归不了上面的整类，
-    // 但响应说明网络是通的，仍按非网络层处理，让调用方可以去试旧接口。
-    if (responses > 0 && missing > 0) {
+    // 混合的 HTTP 失败（例如一个源 404、另一个 429）归不了整类，但响应说明网络是通的，
+    // 仍按非网络层处理，让调用方可以去试旧接口。
+    if (missing > 0) {
         return FailureReason::NotFound;
     }
-    if (responses > 0 && rejected > 0) {
+    if (rejected > 0) {
         return FailureReason::Rejected;
     }
-    if (anyTimedOut || deadlineHit) {
+    if (anyTimedOut) {
         return FailureReason::Timeout;
     }
     return FailureReason::Offline;
 }
 
-UpdateManifest::Manifest UpdateFeed::loadCache(bool& valid) const
+UpdateFeed::CachedManifest UpdateFeed::loadCache() const
 {
-    valid = false;
+    CachedManifest cached;
     const QSettings settings;
     const QByteArray envelope = settings.value(QString(kCacheGroup) + "/envelope").toByteArray();
-    const QDateTime fetchedAt = QDateTime::fromMSecsSinceEpoch(
+    cached.fetchedAt = QDateTime::fromMSecsSinceEpoch(
         settings.value(QString(kCacheGroup) + "/fetchedAt").toLongLong());
-    if (envelope.isEmpty() || !fetchedAt.isValid()) {
-        return UpdateManifest::Manifest();
+    if (envelope.isEmpty() || !cached.fetchedAt.isValid()) {
+        return CachedManifest();
     }
 
     // 缓存的是信封原文：按当前的信任表和 assetKey 重新验签解析。
     // 证书从信任表里移除（撤销/轮换）之后，用旧证书签的缓存也随之失效；
     // 条目也按当前 assetKey 重新选，不会拿别的平台的包顶上。
-    UpdateManifest::Manifest manifest;
-    if (UpdateManifest::parse(envelope, m_TrustedKeys, m_AssetKey, manifest) !=
+    if (UpdateManifest::parse(envelope, m_TrustedKeys, m_AssetKey, cached.manifest) !=
         UpdateManifest::Status::Valid) {
         qWarning() << "Cached update manifest is no longer trusted; discarding";
-        return UpdateManifest::Manifest();
+        return CachedManifest();
     }
 
-    valid = true;
-    return manifest;
+    cached.valid = true;
+    return cached;
 }
 
 void UpdateFeed::storeCache(const QByteArray& envelope) const
@@ -441,42 +389,36 @@ void UpdateFeed::storeCache(const QByteArray& envelope) const
     settings.endGroup();
 }
 
-UpdateFeed::Result UpdateFeed::cacheToResult(const UpdateManifest::Manifest& manifest,
-                                             bool& usable) const
+UpdateFeed::Result UpdateFeed::toResult(const UpdateManifest::Manifest& manifest) const
 {
-    usable = false;
-    const QVersionNumber version = VersionUtils::parseRelease(manifest.version);
-    if (version.isNull()) {
-        return Result();
-    }
-
     Result result;
-    result.version = version;
-    result.publishedAt = manifest.publishedAt;
+    result.version = VersionUtils::parseRelease(manifest.version);
     result.notesUrl = manifest.notesUrl;
     result.asset = manifest.asset;
     result.updateAvailable = VersionUtils::compare(result.version, m_CurrentVersion) > 0;
-
-    if (result.updateAvailable) {
-        // 缓存说有新版本：照常提示。地址带版本号、摘要在缓存里，缓存再旧也不会变。
-        usable = true;
-        return result;
-    }
-
-    // 缓存说已是最新：只在有效期内回答，过期按失败处理
-    QSettings settings;
-    const QDateTime fetchedAt = QDateTime::fromMSecsSinceEpoch(
-        settings.value(QString(kCacheGroup) + "/fetchedAt").toLongLong());
-    if (fetchedAt.isValid() &&
-        fetchedAt.msecsTo(QDateTime::currentDateTime()) <= m_UpToDateCacheTtlMs) {
-        usable = true;
-    } else {
-        qDebug() << "Cached update manifest is expired";
-    }
     return result;
 }
 
-void UpdateFeed::decide(bool deadlineHit)
+bool UpdateFeed::answerFromCache(const CachedManifest& cached)
+{
+    if (!cached.valid) {
+        return false;
+    }
+
+    const Result result = toResult(cached.manifest);
+    // 缓存说有新版本：照常提示。地址带版本号、摘要在缓存里，缓存再旧也不会变。
+    // 缓存说已是最新：只在有效期内回答，过期按失败处理。
+    if (!result.updateAvailable &&
+        cached.fetchedAt.msecsTo(QDateTime::currentDateTime()) > m_UpToDateCacheTtlMs) {
+        qDebug() << "Cached update manifest is expired";
+        return false;
+    }
+
+    emit succeeded(result, true, cached.fetchedAt);
+    return true;
+}
+
+void UpdateFeed::decide()
 {
     if (m_Decided) {
         return;
@@ -513,53 +455,30 @@ void UpdateFeed::decide(bool deadlineHit)
     }
 
     if (haveBest) {
-        // 在线结果比缓存旧时保留缓存（2.2）。缓存过期不能回答时，手里的在线结果
-        // 仍然有效。
-        bool cacheValid = false;
-        const UpdateManifest::Manifest cached = loadCache(cacheValid);
-        if (cacheValid && VersionUtils::compare(VersionUtils::parseRelease(cached.version),
-                                                VersionUtils::parseRelease(best.version)) > 0) {
+        // 在线结果比缓存旧时继续用缓存（2.2）。
+        const CachedManifest cached = loadCache();
+        if (cached.valid &&
+            VersionUtils::compare(VersionUtils::parseRelease(cached.manifest.version),
+                                  VersionUtils::parseRelease(best.version)) > 0) {
             qDebug() << "Update manifest sources are behind the cache:" << best.version << "<"
-                     << cached.version;
-            bool usable = false;
-            const Result result = cacheToResult(cached, usable);
-            if (usable) {
-                emit succeeded(
-                    result, true,
-                    QDateTime::fromMSecsSinceEpoch(
-                        QSettings().value(QString(kCacheGroup) + "/fetchedAt").toLongLong()));
+                     << cached.manifest.version;
+            // 缓存过期、答不了这次检查时，用在线结果回答并写回缓存；
+            // 否则这次在线成功之后，紧接着的离线检查仍然只能失败。
+            if (answerFromCache(cached)) {
                 return;
             }
-            // 更新的缓存已过期、答不了这次检查：用在线结果回答，并把它写回缓存，
-            // 否则这次在线成功之后，紧接着的离线检查仍然只能失败。
         }
         storeCache(bestEnvelope);
 
-        Result result;
-        result.version = VersionUtils::parseRelease(best.version);
-        result.publishedAt = best.publishedAt;
-        result.notesUrl = best.notesUrl;
-        result.asset = best.asset;
-        result.updateAvailable = VersionUtils::compare(result.version, m_CurrentVersion) > 0;
-        emit succeeded(result, false, QDateTime());
+        emit succeeded(toResult(best), false, QDateTime());
         return;
     }
 
     // 2) 全部源出局：缓存（2.2）
-    bool cacheValid = false;
-    const UpdateManifest::Manifest cached = loadCache(cacheValid);
-    if (cacheValid) {
-        bool usable = false;
-        const Result result = cacheToResult(cached, usable);
-        if (usable) {
-            emit succeeded(
-                result, true,
-                QDateTime::fromMSecsSinceEpoch(
-                    QSettings().value(QString(kCacheGroup) + "/fetchedAt").toLongLong()));
-            return;
-        }
+    if (answerFromCache(loadCache())) {
+        return;
     }
 
     // 3) 失败分类（2.1）
-    emit failed(classifyFailure(deadlineHit));
+    emit failed(classifyFailure());
 }

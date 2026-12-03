@@ -37,7 +37,6 @@ public:
     struct Result
     {
         QVersionNumber version;
-        QString publishedAt;
         QString notesUrl;
         UpdateManifest::Asset asset;
         bool updateAvailable = false;
@@ -66,15 +65,12 @@ signals:
 
 private slots:
     void handleSourceFinished();
-    void handleSourceTimedOut(int index, QNetworkReply* reply);
 
 private:
     struct SourceState
     {
         QNetworkReply* reply = nullptr;
-        QTimer* timeoutTimer = nullptr;
-        bool decided = false;
-        // 回合结束时的归类；skippedSources > 0 且没有任何别的响应时用于决定 Rejected
+        // 回合结束时这个源的归类
         enum Kind
         {
             Pending,
@@ -93,15 +89,25 @@ private:
         QByteArray envelope;
     };
 
-    void startGraceTimer();
-    void decide(bool deadlineHit);
-    void tryToDecide();
-    UpdateFeed::FailureReason classifyFailure(bool deadlineHit) const;
+    // 读出来的缓存；valid 为 false 时其余字段不保证有内容
+    struct CachedManifest
+    {
+        UpdateManifest::Manifest manifest;
+        QDateTime fetchedAt;
+        bool valid = false;
+    };
 
-    UpdateManifest::Manifest loadCache(bool& valid) const;
+    void startGraceTimer();
+    void decide();
+    void tryToDecide();
+    UpdateFeed::FailureReason classifyFailure() const;
+
     // 缓存存的是验签通过的信封原文；读出时会按当前信任表和 assetKey 重新验签解析
+    CachedManifest loadCache() const;
     void storeCache(const QByteArray& envelope) const;
-    Result cacheToResult(const UpdateManifest::Manifest& manifest, bool& usable) const;
+    Result toResult(const UpdateManifest::Manifest& manifest) const;
+    // 缓存能回答这次检查时发出 succeeded 并返回 true
+    bool answerFromCache(const CachedManifest& cached);
     void abortSource(int index);
 
     QNetworkAccessManager* m_Nam;

@@ -132,6 +132,7 @@ bool readAsset(const QJsonObject& object, UpdateManifest::Asset& asset)
     const QJsonValue osMin = object.value("os_min");
 
     static const QRegularExpression sha256Pattern("^[0-9a-f]{64}$");
+    // name 和 size 只校验格式，客户端不读它们的内容
     const double sizeValue = size.isDouble() ? size.toDouble() : 0;
     if (!name.isString() || name.toString().isEmpty() || sizeValue < 1 || sizeValue > 1e12 ||
         std::floor(sizeValue) != sizeValue || !sha256.isString() ||
@@ -141,8 +142,6 @@ bool readAsset(const QJsonObject& object, UpdateManifest::Asset& asset)
         return false;
     }
 
-    asset.name = name.toString();
-    asset.size = static_cast<qint64>(sizeValue);
     asset.sha256 = sha256.toString();
     asset.url = url.toString();
     asset.osMin = osMin.isUndefined() ? QString() : osMin.toString();
@@ -183,7 +182,6 @@ bool parsePayload(const QByteArray& payload, const QString& assetKey,
     if (!publishedAt.isUndefined() && !publishedAt.isString()) {
         return false;
     }
-    manifest.publishedAt = stringValue(object, "published_at");
 
     // 每个条目都要合法，不认识的条目名和字段忽略
     const QJsonValue assets = object.value("assets");
@@ -294,10 +292,6 @@ UpdateManifest::Status UpdateManifest::parse(const QByteArray& envelope,
             break;
         }
     }
-    if (key == nullptr) {
-        return Status::UntrustedKey;
-    }
-
     if (key == nullptr) {
         return Status::UntrustedKey;
     }

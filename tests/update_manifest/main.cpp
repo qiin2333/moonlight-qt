@@ -27,13 +27,20 @@ bool require(bool condition, const QString& message, QTextStream& err)
     return condition;
 }
 
+// 包在 release 里的下载地址
+QString downloadUrlFor(const QString& name)
+{
+    return QStringLiteral("https://github.com/qiin2333/moonlight-qt/releases/download/v6.5.12/") +
+           name;
+}
+
 QJsonObject assetObject(const QString& name = QString::fromLatin1(kMacAsset))
 {
     return QJsonObject{
         { "name", name },
         { "size", 107939906 },
         { "sha256", QString(64, QLatin1Char('a')) },
-        { "url", "https://github.com/qiin2333/moonlight-qt/releases/download/v6.5.12/" + name },
+        { "url", downloadUrlFor(name) },
     };
 }
 
@@ -67,19 +74,14 @@ bool testReleaseScriptFixture(QTextStream& err)
         QCryptographicHash::hash(QByteArray(kMacAsset), QCryptographicHash::Sha256).repeated(257);
     ok &= require(manifest.version == QStringLiteral("6.5.12"),
                   QStringLiteral("manifest version: %1").arg(manifest.version), err);
-    ok &= require(manifest.publishedAt == QStringLiteral("2026-12-03T06:29:14Z"),
-                  QStringLiteral("manifest published_at: %1").arg(manifest.publishedAt), err);
     ok &= require(manifest.notesUrl ==
                       "https://github.com/qiin2333/moonlight-qt/releases/tag/v6.5.12",
                   QStringLiteral("manifest notes_url: %1").arg(manifest.notesUrl), err);
     ok &= require(
-        manifest.asset.name == QLatin1String(kMacAsset) && manifest.asset.size == content.size() &&
-            manifest.asset.sha256 ==
+        manifest.asset.sha256 ==
                 QString::fromLatin1(
                     QCryptographicHash::hash(content, QCryptographicHash::Sha256).toHex()) &&
-            manifest.asset.url ==
-                "https://github.com/qiin2333/moonlight-qt/releases/download/v6.5.12/" +
-                    QString::fromLatin1(kMacAsset) &&
+            manifest.asset.url == downloadUrlFor(QString::fromLatin1(kMacAsset)) &&
             manifest.asset.osMin.isEmpty(),
         QStringLiteral("macOS package does not match the release script's payload"), err);
 
@@ -98,7 +100,7 @@ bool testReleaseScriptFixture(QTextStream& err)
         Manifest other;
         ok &=
             require(UpdateManifest::parse(envelope, trust, row.assetKey, other) == Status::Valid &&
-                        other.asset.name == QLatin1String(row.name),
+                        other.asset.url == downloadUrlFor(QString::fromLatin1(row.name)),
                     QStringLiteral("asset %1 must select %2").arg(row.assetKey, row.name), err);
     }
 
@@ -107,8 +109,7 @@ bool testReleaseScriptFixture(QTextStream& err)
     ok &=
         require(UpdateManifest::parse(envelope, trust, "win-aarch64-setup", withoutAsset) ==
                         Status::Valid &&
-                    withoutAsset.asset.url.isEmpty() && withoutAsset.asset.name.isEmpty() &&
-                    withoutAsset.notesUrl == manifest.notesUrl,
+                    withoutAsset.asset.url.isEmpty() && withoutAsset.notesUrl == manifest.notesUrl,
                 QStringLiteral("a platform without a package falls back to the release page"), err);
     return ok;
 }
@@ -381,8 +382,6 @@ bool testPayloadValidation(QTextStream& err)
     QJsonObject undated = base;
     undated.remove("published_at");
     ok &= expectStatus("a missing published_at", undated, Status::Valid, err, manifest);
-    ok &= require(manifest.publishedAt.isEmpty(),
-                  QStringLiteral("a missing published_at stays empty"), err);
 
     // assets
     ok &= expectStatus("missing assets", withoutTopField(base, "assets"), Status::Malformed, err,
@@ -494,7 +493,7 @@ bool testPayloadValidation(QTextStream& err)
     ok &= require(
         UpdateManifest::parse(QJsonDocument(extendedEnvelope).toJson(QJsonDocument::Compact),
                               trustTable(), "macos-universal", manifest) == Status::Valid &&
-            manifest.asset.name == QLatin1String(kMacAsset) &&
+            manifest.asset.url == downloadUrlFor(QString::fromLatin1(kMacAsset)) &&
             manifest.asset.sha256 == assetObject().value("sha256").toString() &&
             manifest.asset.osMin.isEmpty(),
         QStringLiteral("unknown fields and entries must be ignored, known ones intact"), err);

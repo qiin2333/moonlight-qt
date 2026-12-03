@@ -54,9 +54,6 @@ QString legacyFailureReason(QNetworkReply* reply)
     if (reply->error() == QNetworkReply::OperationCanceledError) {
         return QStringLiteral("timeout");
     }
-    if (httpStatus >= 500) {
-        return QStringLiteral("server");
-    }
     if (httpStatus != 0) {
         return QStringLiteral("server");
     }
@@ -105,11 +102,6 @@ AutoUpdateChecker::AutoUpdateChecker(QObject* parent) : QObject(parent)
             this, &AutoUpdateChecker::onPortableUpdateStatusChanged);
     connect(m_PortableUpdateInstaller, &PortableUpdateInstaller::onPortableUpdateFailed, this,
             &AutoUpdateChecker::onPortableUpdateFailed);
-}
-
-bool AutoUpdateChecker::supportsInAppUpdate() const
-{
-    return m_PortableUpdateInstaller->supportsInAppUpdate();
 }
 
 bool AutoUpdateChecker::supportsUpdateCheck() const
@@ -231,7 +223,6 @@ void AutoUpdateChecker::handleManifestFailed(UpdateFeed::FailureReason reason)
 
 void AutoUpdateChecker::startLegacyApiCheck()
 {
-#if defined(Q_OS_WIN32) || defined(Q_OS_DARWIN) || defined(STEAM_LINK) || defined(APP_IMAGE)
     // 整个检查（清单 + 旧接口）共用一个总时限：清单源可能已经用掉大半，
     // 旧接口只拿剩下的时间，不能再来一个完整的 15 秒。
     static const qint64 kTotalCheckBudgetMs = 15000;
@@ -285,9 +276,6 @@ void AutoUpdateChecker::startLegacyApiCheck()
         }
     });
     timeout->start(int(remainingMs));
-#else
-    failCheck(QStringLiteral("offline"));
-#endif
 }
 
 void AutoUpdateChecker::finishCheck(bool updateAvailable)
@@ -378,9 +366,6 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
     Q_ASSERT(reply->isFinished());
 
     // 清单源出局后旧接口是最后一道兜底；它自己失败时也要给出原因
-    auto finish = [this](bool updateAvailable) {
-        finishCheck(updateAvailable);
-    };
     auto fail = [this, reply]() {
         // 限流看的是 HTTP 状态码：Qt 对 403/429 报的是 ContentAccessDenied，
         // 不能放在 NoError 分支里，否则限流窗口永远记不下来。传输层错误
@@ -447,7 +432,7 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
         // Skip pre-releases and drafts
         if (releaseObj["prerelease"].toBool(false) || releaseObj["draft"].toBool(false)) {
             qDebug() << "Latest GitHub release is a pre-release or draft, skipping";
-            finish(false);
+            finishCheck(false);
             return;
         }
 
@@ -558,13 +543,13 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
             m_UpdateAssetDigest = assetDigest;
 
             emit onUpdateAvailable(tagName, downloadUrl);
-            finish(true);
+            finishCheck(true);
         } else if (res > 0) {
             qDebug() << "Current version is newer than latest release";
-            finish(false);
+            finishCheck(false);
         } else {
             qDebug() << "Current version matches latest release";
-            finish(false);
+            finishCheck(false);
         }
     } else {
         qWarning() << "Update checking failed:" << reply->error() << reply->errorString();

@@ -312,12 +312,11 @@ bool sourcesAreFetchedInParallelAndHighestVersionWins(QTextStream& err)
     ok &= require(outcome.result.version == QVersionNumber(6, 5, 13) && !outcome.fromCache &&
                       outcome.result.updateAvailable,
                   QStringLiteral("the highest version wins"), err);
-    ok &= require(outcome.result.asset.name == ManifestTest::assetNameFor("6.5.13") &&
-                      outcome.result.asset.sha256 ==
-                          ManifestTest::contentDigest(ManifestTest::assetNameFor("6.5.13")) &&
+    const QString chosenAsset = ManifestTest::assetNameFor("6.5.13");
+    ok &= require(outcome.result.asset.sha256 == ManifestTest::contentDigest(chosenAsset) &&
                       outcome.result.asset.url ==
                           "https://github.com/qiin2333/moonlight-qt/releases/download/v6.5.13/" +
-                              ManifestTest::assetNameFor("6.5.13"),
+                              chosenAsset,
                   QStringLiteral("the chosen manifest's package is passed through"), err);
     ok &= require(first.requestCount() == 1 && second.requestCount() == 1 &&
                       stuck.requestCount() == 1,
@@ -495,7 +494,6 @@ bool theCacheAnswersWhenEverySourceIsOut(QTextStream& err)
     ok &= require(cachedUpdate.succeeded && cachedUpdate.fromCache &&
                       cachedUpdate.result.updateAvailable &&
                       cachedUpdate.result.version == QVersionNumber(6, 5, 20) &&
-                      cachedUpdate.result.asset.name == assetName &&
                       cachedUpdate.result.asset.sha256 == ManifestTest::contentDigest(assetName),
                   QStringLiteral("a cached update is offered no matter how old it is"), err);
 
@@ -779,7 +777,6 @@ bool aPlatformWithoutItsOwnPackageStillGetsTheNotesUrl(QTextStream& err)
     UpdateFeed feed(&nam, ManifestTest::trustTable(), QStringLiteral("Moonlight/test"));
     SourceServer source;
     bool ok = require(source.start(), QStringLiteral("local source must listen"), err);
-    source.serve(ManifestTest::manifest("6.5.13"));
     feed.setTimingAndSourcesForTest({ source.url() }, kDeadlineMs, kGraceMs, kDefaultTtlMs);
 
     // os_min 也原样带出来，供调用方判断
