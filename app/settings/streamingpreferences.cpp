@@ -1033,15 +1033,16 @@ void StreamingPreferences::setVideoCodecConfig(VideoCodecConfig codec)
 }
 
 int StreamingPreferences::bitrateForCodec(bool pyrowave, int width, int height, int fps,
-                                         bool yuv444) const
+                                          bool yuv444) const
 {
     // The public fields describe the selected settings profile, not necessarily
     // the negotiated codec. Environment opt-in and fallback use the other profile.
     const bool active = pyrowave == (videoCodecConfig == VCC_FORCE_PYROWAVE);
-    const int saved = active ? bitrateKbps
-                             : (pyrowave ? m_PyrowaveBitrateKbps : m_LegacyBitrateKbps);
-    const bool automatic = active ? autoAdjustBitrate
-                                  : (pyrowave ? m_PyrowaveAutoAdjustBitrate : m_LegacyAutoAdjustBitrate);
+    const int saved =
+        active ? bitrateKbps : (pyrowave ? m_PyrowaveBitrateKbps : m_LegacyBitrateKbps);
+    const bool automatic =
+        active ? autoAdjustBitrate
+               : (pyrowave ? m_PyrowaveAutoAdjustBitrate : m_LegacyAutoAdjustBitrate);
     if (!automatic && saved > 0) {
         return saved;
     }

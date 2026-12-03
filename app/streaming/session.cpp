@@ -1747,9 +1747,9 @@ bool Session::initialize(QQuickWindow* qtWindow)
     if (m_Preferences->pyrowaveRequested()) {
         // Keep a safe ordinary-codec target in the common-c configuration.
         // The separate PyroWave target is only consumed after RTSP negotiation.
-        m_StreamConfig.bitrate = m_Preferences->bitrateForCodec(
-            false, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
-            m_Preferences->enableYUV444);
+        m_StreamConfig.bitrate =
+            m_Preferences->bitrateForCodec(false, m_StreamConfig.width, m_StreamConfig.height,
+                                           m_StreamConfig.fps, m_Preferences->enableYUV444);
         m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
             true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
     }
