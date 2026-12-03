@@ -64,6 +64,16 @@
 ### 发布版本
 在 GitHub 上创建新的 Release 时，会自动构建并上传所有平台的构建产物。
 
+发布 job 最后还会生成并上传签名的更新清单 `moonlight-vplus-update.json` 与
+`SHA256SUMS.txt`（清单最后上传，随后经公共 URL 自检签名）。这一步依赖仓库 secret：
+
+- `UPDATE_SIGNING_KEY_PEM`：更新清单签名私钥（PEM 全文；只做离线备份，不得入库）。
+  缺失时发布 job 会明确报错并停止。预发布（prerelease）不生成清单，重建 tag 的
+  workflow_dispatch 也一样。
+
+清单生成与校验脚本：`scripts/build-update-manifest.py`；设计与客户端消费方式见
+`docs/update-feed-design.md`。
+
 ### 查看构建状态
 - 在仓库主页查看构建状态
 - 在 Actions 页面查看详细日志

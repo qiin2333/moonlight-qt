@@ -42,6 +42,26 @@ Column {
     property bool updateCheckInProgress: false
     property string pendingUpdateVersion: ""
     property string updateStatus: ""
+    // 手动检查失败：状态行下给出「发布页」链接
+    property bool updateCheckFailed: false
+    // 用缓存回答「已是最新」时记下取回日期，状态行写成「截至某日」
+    property string cachedCheckDate: ""
+
+    function failureStatusText(reason) {
+        switch (reason) {
+        case "offline":
+            return qsTr("Unable to connect to the update service. You can download the latest version from the release page.")
+        case "timeout":
+            return qsTr("The update check timed out. You can download the latest version from the release page.")
+        case "rejected":
+            return qsTr("The update service refused the request for now. Please try again later.")
+        case "server":
+            return qsTr("The update service is temporarily unavailable. Please try again later.")
+        case "invalid":
+            return qsTr("The update information failed verification. Please download the latest version from the release page.")
+        }
+        return qsTr("Unable to check for updates.")
+    }
 
     function openExternal(url) {
         if (!Qt.openUrlExternally(url)) {
@@ -62,6 +82,8 @@ Column {
         updateCheckRequested = true
         updateCheckInProgress = true
         pendingUpdateVersion = ""
+        updateCheckFailed = false
+        cachedCheckDate = ""
         updateStatus = qsTr("Checking for updates...")
         if (!AutoUpdateChecker.checkForUpdates()) {
             if (!AutoUpdateChecker.supportsUpdateCheck()) {
@@ -92,19 +114,32 @@ Column {
 
         aboutPage.updateCheckRequested = false
         aboutPage.updateCheckInProgress = false
-        aboutPage.updateStatus = updateAvailable && aboutPage.pendingUpdateVersion !== ""
-                ? qsTr("Update available: Version %1").arg(aboutPage.pendingUpdateVersion)
-                : qsTr("You are using the latest version.")
+        if (updateAvailable && aboutPage.pendingUpdateVersion !== "") {
+            aboutPage.updateStatus = qsTr("Update available: Version %1").arg(aboutPage.pendingUpdateVersion)
+        } else if (!updateAvailable && aboutPage.cachedCheckDate !== "") {
+            aboutPage.updateStatus = qsTr("Up to date as of %1.").arg(aboutPage.cachedCheckDate)
+        } else {
+            aboutPage.updateStatus = qsTr("You are using the latest version.")
+        }
     }
 
-    function handleUpdateCheckFailed() {
+    function handleUpdateCheckFailed(reason) {
         if (!aboutPage.updateCheckRequested) {
             return
         }
 
         aboutPage.updateCheckRequested = false
         aboutPage.updateCheckInProgress = false
-        aboutPage.updateStatus = qsTr("Unable to check for updates.")
+        aboutPage.updateCheckFailed = true
+        aboutPage.updateStatus = aboutPage.failureStatusText(reason)
+    }
+
+    function handleUpdateCheckUsedCache(fetchedOn) {
+        if (!aboutPage.updateCheckRequested) {
+            return
+        }
+
+        aboutPage.cachedCheckDate = fetchedOn
     }
 
     Component.onCompleted: {
@@ -112,6 +147,7 @@ Column {
         AutoUpdateChecker.onUpdateAvailable.connect(aboutPage.handleUpdateAvailable)
         AutoUpdateChecker.onUpdateCheckFinished.connect(aboutPage.handleUpdateCheckFinished)
         AutoUpdateChecker.onUpdateCheckFailed.connect(aboutPage.handleUpdateCheckFailed)
+        AutoUpdateChecker.onUpdateCheckUsedCache.connect(aboutPage.handleUpdateCheckUsedCache)
     }
 
     Component.onDestruction: {
@@ -119,6 +155,7 @@ Column {
         AutoUpdateChecker.onUpdateAvailable.disconnect(aboutPage.handleUpdateAvailable)
         AutoUpdateChecker.onUpdateCheckFinished.disconnect(aboutPage.handleUpdateCheckFinished)
         AutoUpdateChecker.onUpdateCheckFailed.disconnect(aboutPage.handleUpdateCheckFailed)
+        AutoUpdateChecker.onUpdateCheckUsedCache.disconnect(aboutPage.handleUpdateCheckUsedCache)
     }
 
     SettingsCard {
@@ -184,6 +221,14 @@ Column {
                     font.family: Theme.fontSans
                     font.pointSize: Theme.fontSettingsSubtitle
                     wrapMode: Text.Wrap
+                }
+
+                HardLink {
+                    // 手动检查失败时的去处：发布页
+                    visible: aboutPage.updateCheckFailed && !aboutPage.updateCheckInProgress
+                    text: qsTr("Release page")
+                    prominent: true
+                    onClicked: aboutPage.openExternal(AutoUpdateChecker.releasePageUrl())
                 }
             }
 

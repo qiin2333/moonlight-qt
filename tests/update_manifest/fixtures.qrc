@@ -1,0 +1,13 @@
+<RCC>
+<qresource prefix="/update-manifest-test">
+<file alias="signing-key.pem">fixtures/signing-key.pem</file>
+<file alias="signing-cert.pem">fixtures/signing-cert.pem</file>
+<file alias="other-key.pem">fixtures/other-key.pem</file>
+<file alias="other-cert.pem">fixtures/other-cert.pem</file>
+<file alias="release-script-manifest.json">fixtures/release-script-manifest.json</file>
+</qresource>
+<!-- Same runtime path as in app/resources.qrc, so trustedKeys() loads the real certificate. -->
+<qresource prefix="/data">
+<file alias="qt-update-signing.pem">../../app/backend/qt-update-signing.pem</file>
+</qresource>
+</RCC>

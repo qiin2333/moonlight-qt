@@ -1,7 +1,8 @@
 #include "autoupdatechecker.h"
 #include "buildversion.h"
-#include "portableupdateinstaller.h"
 #include "path.h"
+#include "portableupdateinstaller.h"
+#include "updatemanifest.h"
 #include "versionutils.h"
 
 #include <QDir>
@@ -17,10 +18,58 @@
 
 // GitHub repository for update checks
 #define GITHUB_OWNER "qiin2333"
-#define GITHUB_REPO  "moonlight-qt"
+#define GITHUB_REPO "moonlight-qt"
 
-AutoUpdateChecker::AutoUpdateChecker(QObject *parent) :
-    QObject(parent)
+namespace {
+
+QString failureReasonCode(UpdateFeed::FailureReason reason)
+{
+    switch (reason) {
+    case UpdateFeed::FailureReason::Offline:
+        return QStringLiteral("offline");
+    case UpdateFeed::FailureReason::Timeout:
+        return QStringLiteral("timeout");
+    case UpdateFeed::FailureReason::Rejected:
+        return QStringLiteral("rejected");
+    case UpdateFeed::FailureReason::Server:
+        return QStringLiteral("server");
+    case UpdateFeed::FailureReason::Invalid:
+        return QStringLiteral("invalid");
+    case UpdateFeed::FailureReason::NotFound:
+        // 不是失败：调用方已经退回旧 API，这里到不了
+        return QStringLiteral("server");
+    }
+    return QStringLiteral("server");
+}
+
+// 旧接口失败时的原因归类，口径和清单源一致
+QString legacyFailureReason(QNetworkReply* reply)
+{
+    const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (httpStatus == 403 || httpStatus == 429) {
+        return QStringLiteral("rejected");
+    }
+    if (httpStatus >= 500) {
+        return QStringLiteral("server");
+    }
+    if (httpStatus != 0) {
+        return QStringLiteral("server");
+    }
+    switch (reply->error()) {
+    case QNetworkReply::ConnectionRefusedError:
+    case QNetworkReply::RemoteHostClosedError:
+    case QNetworkReply::HostNotFoundError:
+    case QNetworkReply::UnknownNetworkError:
+        return QStringLiteral("offline");
+    default:
+        // 超时和中断都归到这里：本机现在的网络发不出这个请求
+        return QStringLiteral("timeout");
+    }
+}
+
+} // namespace
+
+AutoUpdateChecker::AutoUpdateChecker(QObject* parent) : QObject(parent)
 {
     m_Nam = new QNetworkAccessManager(this);
     m_PortableUpdateInstaller = new PortableUpdateInstaller(this);
@@ -31,8 +80,14 @@ AutoUpdateChecker::AutoUpdateChecker(QObject *parent) :
     // Allow HTTP redirects
     m_Nam->setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
 
-    connect(m_Nam, &QNetworkAccessManager::finished,
-            this, &AutoUpdateChecker::handleUpdateCheckRequestFinished);
+    connect(m_Nam, &QNetworkAccessManager::finished, this,
+            &AutoUpdateChecker::handleUpdateCheckRequestFinished);
+
+    m_UpdateFeed = new UpdateFeed(m_Nam, UpdateManifest::trustedKeys(),
+                                  QString("Moonlight/%1").arg(VERSION_STR), this);
+    connect(m_UpdateFeed, &UpdateFeed::succeeded, this,
+            &AutoUpdateChecker::handleManifestSucceeded);
+    connect(m_UpdateFeed, &UpdateFeed::failed, this, &AutoUpdateChecker::handleManifestFailed);
 
     QString currentVersion(VERSION_STR);
     qDebug() << "Current Moonlight version:" << currentVersion;
@@ -43,8 +98,8 @@ AutoUpdateChecker::AutoUpdateChecker(QObject *parent) :
 
     connect(m_PortableUpdateInstaller, &PortableUpdateInstaller::onPortableUpdateStatusChanged,
             this, &AutoUpdateChecker::onPortableUpdateStatusChanged);
-    connect(m_PortableUpdateInstaller, &PortableUpdateInstaller::onPortableUpdateFailed,
-            this, &AutoUpdateChecker::onPortableUpdateFailed);
+    connect(m_PortableUpdateInstaller, &PortableUpdateInstaller::onPortableUpdateFailed, this,
+            &AutoUpdateChecker::onPortableUpdateFailed);
 }
 
 bool AutoUpdateChecker::supportsInAppUpdate() const
@@ -59,6 +114,12 @@ bool AutoUpdateChecker::supportsUpdateCheck() const
 #else
     return false;
 #endif
+}
+
+QString AutoUpdateChecker::releasePageUrl() const
+{
+    return QStringLiteral("https://github.com/%1/%2/releases/latest")
+        .arg(GITHUB_OWNER, GITHUB_REPO);
 }
 
 void AutoUpdateChecker::installUpdate(QString url)
@@ -88,14 +149,76 @@ bool AutoUpdateChecker::checkForUpdates()
     emit onUpdateCheckStarted();
 
 #if defined(Q_OS_WIN32) || defined(Q_OS_DARWIN) || defined(STEAM_LINK) || defined(APP_IMAGE)
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0) && QT_VERSION < QT_VERSION_CHECK(5, 15, 1) && !defined(QT_NO_BEARERMANAGEMENT)
-    // HACK: Set network accessibility to work around QTBUG-80947 (introduced in Qt 5.14.0 and fixed in Qt 5.15.1)
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0) && QT_VERSION < QT_VERSION_CHECK(5, 15, 1) &&         \
+    !defined(QT_NO_BEARERMANAGEMENT)
+    // HACK: Set network accessibility to work around QTBUG-80947 (introduced in Qt 5.14.0 and fixed
+    // in Qt 5.15.1)
     QT_WARNING_PUSH
     QT_WARNING_DISABLE_DEPRECATED
     m_Nam->setNetworkAccessible(QNetworkAccessManager::Accessible);
     QT_WARNING_POP
 #endif
 
+    // 并行取所有清单源；全部失败才按原因考虑退回旧接口
+    const QString assetKey =
+        UpdateManifest::assetKeyFor(UpdateManifest::platformForThisBuild(),
+                                    QSysInfo::buildCpuArchitecture(), isPortableInstall());
+    m_UpdateFeed->fetch(m_CurrentVersion, assetKey);
+#endif
+
+    return true;
+}
+
+void AutoUpdateChecker::handleManifestSucceeded(const UpdateFeed::Result& result, bool fromCache,
+                                                const QDateTime& fetchedAt)
+{
+    if (!result.updateAvailable) {
+        if (fromCache) {
+            // 缓存只能保证“截至某日”是最新
+            emit onUpdateCheckUsedCache(fetchedAt.date().toString(QStringLiteral("yyyy-MM-dd")));
+        }
+        finishCheck(false);
+        return;
+    }
+
+    // 本平台的包要求更新的系统时不下发：装上就打不开的包不如不提示
+    if (!result.asset.url.isEmpty() &&
+        !UpdateManifest::osMeetsMinimum(result.asset.osMin, QSysInfo::productVersion())) {
+        qDebug() << "Update" << result.version << "requires" << result.asset.osMin
+                 << "or newer; not offering it";
+        finishCheck(false);
+        return;
+    }
+
+    const QString url = !result.asset.url.isEmpty() ? result.asset.url : result.notesUrl;
+    m_UpdateDownloadUrl = url;
+    m_UpdateAssetDigest = result.asset.sha256;
+
+    // 清单里的版本不带 v，对外保持和旧接口一样的 tag 形态
+    emit onUpdateAvailable(QStringLiteral("v") + result.version.toString(), url);
+    finishCheck(true);
+}
+
+void AutoUpdateChecker::handleManifestFailed(UpdateFeed::FailureReason reason)
+{
+    if (UpdateFeed::isNetworkLayerFailure(reason)) {
+        // 断网或超时时旧接口同样不通，不再等一轮
+        failCheck(failureReasonCode(reason));
+        return;
+    }
+
+    // invalid / rejected / server / 还没有清单：退回旧接口
+    if (QDateTime::currentDateTime() < m_LegacyApiBlockedUntil) {
+        qDebug() << "GitHub API is rate limited until" << m_LegacyApiBlockedUntil;
+        failCheck(QStringLiteral("rejected"));
+        return;
+    }
+    startLegacyApiCheck();
+}
+
+void AutoUpdateChecker::startLegacyApiCheck()
+{
+#if defined(Q_OS_WIN32) || defined(Q_OS_DARWIN) || defined(STEAM_LINK) || defined(APP_IMAGE)
     // Query GitHub Releases API for the latest release
     QUrl url(QString("https://api.github.com/repos/%1/%2/releases/latest")
                  .arg(GITHUB_OWNER, GITHUB_REPO));
@@ -108,8 +231,7 @@ bool AutoUpdateChecker::checkForUpdates()
 #endif
 
     // GitHub API requires a User-Agent header
-    request.setHeader(QNetworkRequest::UserAgentHeader,
-                      QString("Moonlight/%1").arg(VERSION_STR));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QString("Moonlight/%1").arg(VERSION_STR));
     // Request JSON response
     request.setRawHeader("Accept", "application/vnd.github+json");
 
@@ -119,6 +241,7 @@ bool AutoUpdateChecker::checkForUpdates()
     request.setAttribute(QNetworkRequest::HTTP2AllowedAttribute, true);
 #endif
     QNetworkReply* reply = m_Nam->get(request);
+    m_LegacyReply = reply;
     // Some macOS network paths can remain in DNS/connect state without
     // honoring QNetworkRequest::setTransferTimeout(). Abort explicitly so
     // the UI always receives a terminal result. Parent the timer to the
@@ -133,15 +256,28 @@ bool AutoUpdateChecker::checkForUpdates()
 
         qWarning() << "Update check timed out";
         reply->abort();
+        // abort() 会同步触发 handleUpdateCheckRequestFinished()，它先把回合
+        // 结束掉；这里只在它没来得及处理时兜底，失败原因只发一次。
         if (m_UpdateCheckInProgress) {
-            m_UpdateCheckInProgress = false;
-            emit onUpdateCheckFailed();
+            failCheck(QStringLiteral("timeout"));
         }
     });
     timeout->start(15000);
+#else
+    failCheck(QStringLiteral("offline"));
 #endif
+}
 
-    return true;
+void AutoUpdateChecker::finishCheck(bool updateAvailable)
+{
+    m_UpdateCheckInProgress = false;
+    emit onUpdateCheckFinished(updateAvailable);
+}
+
+void AutoUpdateChecker::failCheck(const QString& reason)
+{
+    m_UpdateCheckInProgress = false;
+    emit onUpdateCheckFailed(reason);
 }
 
 QString AutoUpdateChecker::getPreferredAssetSuffix() const
@@ -202,8 +338,7 @@ QString AutoUpdateChecker::getCurrentBuildArch() const
 
     if (buildArch == "x86_64") {
         return QStringLiteral("x64");
-    }
-    else if (buildArch == "i386") {
+    } else if (buildArch == "i386") {
         return QStringLiteral("x86");
     }
 
@@ -212,15 +347,35 @@ QString AutoUpdateChecker::getCurrentBuildArch() const
 
 void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
 {
+    if (reply != m_LegacyReply) {
+        // 清单源也走 m_Nam，它们的回复由 UpdateFeed 自己处理
+        return;
+    }
+    m_LegacyReply = nullptr;
+
     Q_ASSERT(reply->isFinished());
 
+    // 清单源出局后旧接口是最后一道兜底；它自己失败时也要给出原因
     auto finish = [this](bool updateAvailable) {
-        m_UpdateCheckInProgress = false;
-        emit onUpdateCheckFinished(updateAvailable);
+        finishCheck(updateAvailable);
     };
-    auto fail = [this]() {
-        m_UpdateCheckInProgress = false;
-        emit onUpdateCheckFailed();
+    auto fail = [this, reply]() {
+        if (reply->error() == QNetworkReply::NoError) {
+            const int httpStatus =
+                reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            if (httpStatus == 403 || httpStatus == 429) {
+                // 记下限流窗口，窗口结束前不再去撞
+                const QByteArray reset = reply->rawHeader("x-ratelimit-reset");
+                bool valid = false;
+                const qint64 resetSeconds = reset.toLongLong(&valid);
+                if (valid && resetSeconds > 0) {
+                    m_LegacyApiBlockedUntil = QDateTime::fromSecsSinceEpoch(resetSeconds + 1);
+                } else {
+                    m_LegacyApiBlockedUntil = QDateTime::currentDateTime().addSecs(10 * 60);
+                }
+            }
+        }
+        failCheck(legacyFailureReason(reply));
     };
 
     if (reply->error() == QNetworkReply::NoError) {
@@ -304,7 +459,8 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
 
             QString preferredSuffix = getPreferredAssetSuffix();
 
-            if (!expectedSuffix.isEmpty() && releaseObj.contains("assets") && releaseObj["assets"].isArray()) {
+            if (!expectedSuffix.isEmpty() && releaseObj.contains("assets") &&
+                releaseObj["assets"].isArray()) {
                 QJsonArray assets = releaseObj["assets"].toArray();
 
                 // 后备候选：后缀对得上但不带本机架构后缀的那个（旧 release 的命名）
@@ -316,25 +472,28 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
                     if (asset.isObject()) {
                         QJsonObject assetObj = asset.toObject();
                         QString assetName = assetObj["name"].toString();
-                        bool prefixMatches = expectedPrefix.isEmpty() ||
-                                             assetName.startsWith(expectedPrefix, Qt::CaseInsensitive);
+                        bool prefixMatches =
+                            expectedPrefix.isEmpty() ||
+                            assetName.startsWith(expectedPrefix, Qt::CaseInsensitive);
 #if defined(Q_OS_WIN32)
                         // Accept pre-rebrand assets while users transition from Moonlight PC.
                         if (!prefixMatches) {
-                            const QString legacyPrefix = isPortableInstall()
-                                    ? QStringLiteral("MoonlightPortable-%1-").arg(getCurrentBuildArch())
-                                    : QStringLiteral("MoonlightSetup-");
+                            const QString legacyPrefix =
+                                isPortableInstall() ? QStringLiteral("MoonlightPortable-%1-")
+                                                          .arg(getCurrentBuildArch())
+                                                    : QStringLiteral("MoonlightSetup-");
                             prefixMatches = assetName.startsWith(legacyPrefix, Qt::CaseInsensitive);
                         }
 #endif
-                        bool suffixMatches = assetName.endsWith(expectedSuffix, Qt::CaseInsensitive);
+                        bool suffixMatches =
+                            assetName.endsWith(expectedSuffix, Qt::CaseInsensitive);
 
                         if (!prefixMatches || !suffixMatches) {
                             continue;
                         }
 
                         if (!preferredSuffix.isEmpty() &&
-                                assetName.endsWith(preferredSuffix, Qt::CaseInsensitive)) {
+                            assetName.endsWith(preferredSuffix, Qt::CaseInsensitive)) {
                             downloadUrl = assetObj["browser_download_url"].toString();
                             assetDigest = assetObj["digest"].toString();
                             qDebug() << "Found matching asset for this architecture:" << assetName;
@@ -344,11 +503,14 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
                         // Universal and legacy unqualified assets are valid fallbacks.
                         // Leave another architecture's package for its own clients.
                         bool isOtherArchAsset =
-                                assetName.endsWith(QStringLiteral("-arm64.dmg"), Qt::CaseInsensitive) ||
-                                assetName.endsWith(QStringLiteral("-x86_64.dmg"), Qt::CaseInsensitive) ||
-                                (!preferredSuffix.isEmpty() &&
-                                 (assetName.endsWith(QStringLiteral("-aarch64.AppImage"), Qt::CaseInsensitive) ||
-                                  assetName.endsWith(QStringLiteral("-x86_64.AppImage"), Qt::CaseInsensitive)));
+                            assetName.endsWith(QStringLiteral("-arm64.dmg"), Qt::CaseInsensitive) ||
+                            assetName.endsWith(QStringLiteral("-x86_64.dmg"),
+                                               Qt::CaseInsensitive) ||
+                            (!preferredSuffix.isEmpty() &&
+                             (assetName.endsWith(QStringLiteral("-aarch64.AppImage"),
+                                                 Qt::CaseInsensitive) ||
+                              assetName.endsWith(QStringLiteral("-x86_64.AppImage"),
+                                                 Qt::CaseInsensitive)));
 
                         if (fallbackUrl.isEmpty() && !isOtherArchAsset) {
                             fallbackUrl = assetObj["browser_download_url"].toString();
@@ -375,17 +537,14 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
 
             emit onUpdateAvailable(tagName, downloadUrl);
             finish(true);
-        }
-        else if (res > 0) {
+        } else if (res > 0) {
             qDebug() << "Current version is newer than latest release";
             finish(false);
-        }
-        else {
+        } else {
             qDebug() << "Current version matches latest release";
             finish(false);
         }
-    }
-    else {
+    } else {
         qWarning() << "Update checking failed:" << reply->error() << reply->errorString();
         reply->deleteLater();
         fail();

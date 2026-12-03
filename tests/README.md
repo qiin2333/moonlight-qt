@@ -50,6 +50,8 @@ main() 短、被测逻辑走生产源文件直编(见各 .pro 的 SOURCES)。
 | status_notifier_host | 私有 D-Bus 会话中检查真实 Host 状态查询（无 watcher、无 host、host 已注册、错误类型、属性查询失败与超时） | Linux |
 | linux_display_event_monitor | Linux 显示事件唤醒 | Linux |
 | reconnect_video_callbacks | 会话内重连时拉取式渲染器的回调(真实 fixupMissingCallbacks);python 门禁:拉取的帧也标记已收到视频 | Windows + Linux(python) |
+| update_manifest | 更新清单信封的验签、条目校验、密钥选择，含发布脚本生成清单的互通样例；同目录另有发布脚本的 python unittest(version-tests 里跑) | Windows + macOS |
+| update_feed | 多源并行取流、宽限期选最高版本、429/403 跳过、缓存降级与失败分类；只连本机随机端口的 HTTP 源 | Windows + macOS |
 
 ## 仅本地/手动
 

@@ -1,8 +1,11 @@
 #pragma once
 
+#include <QDateTime>
 #include <QObject>
 #include <QNetworkAccessManager>
 #include <QVersionNumber>
+
+#include "updatefeed.h"
 
 class QNetworkReply;
 class PortableUpdateInstaller;
@@ -11,7 +14,7 @@ class AutoUpdateChecker : public QObject
 {
     Q_OBJECT
 public:
-    explicit AutoUpdateChecker(QObject *parent = nullptr);
+    explicit AutoUpdateChecker(QObject* parent = nullptr);
 
     Q_INVOKABLE void start();
     Q_INVOKABLE bool supportsUpdateCheck() const;
@@ -19,17 +22,25 @@ public:
     Q_INVOKABLE bool checkForUpdates();
     Q_INVOKABLE bool supportsInAppUpdate() const;
     Q_INVOKABLE void installUpdate(QString url);
+    // 发布页。检查失败时界面引导用户到这里手动下载。
+    Q_INVOKABLE QString releasePageUrl() const;
 
 signals:
     void onUpdateCheckStarted();
     void onUpdateCheckFinished(bool updateAvailable);
-    void onUpdateCheckFailed();
+    // reason 取 offline / timeout / rejected / server / invalid 之一
+    void onUpdateCheckFailed(QString reason);
     void onUpdateAvailable(QString newVersion, QString url);
+    // 这次的回答来自缓存：fetchedOn 是缓存的取回日期（yyyy-MM-dd）
+    void onUpdateCheckUsedCache(QString fetchedOn);
     void onPortableUpdateStatusChanged(QString message);
     void onPortableUpdateFailed(QString message);
 
 private slots:
     void handleUpdateCheckRequestFinished(QNetworkReply* reply);
+    void handleManifestSucceeded(const UpdateFeed::Result& result, bool fromCache,
+                                 const QDateTime& fetchedAt);
+    void handleManifestFailed(UpdateFeed::FailureReason reason);
 
 private:
     bool isPortableInstall() const;
@@ -39,10 +50,19 @@ private:
     QString getPreferredAssetSuffix() const;
     QString getCurrentBuildArch() const;
 
+    void startLegacyApiCheck();
+    void finishCheck(bool updateAvailable);
+    void failCheck(const QString& reason);
+
     QVersionNumber m_CurrentVersion;
     QNetworkAccessManager* m_Nam;
     PortableUpdateInstaller* m_PortableUpdateInstaller;
+    UpdateFeed* m_UpdateFeed;
     bool m_UpdateCheckInProgress = false;
     QString m_UpdateDownloadUrl;
     QString m_UpdateAssetDigest;
+    // 清单源和旧接口共用 m_Nam；只有旧接口的回复在这个槽里处理
+    QNetworkReply* m_LegacyReply = nullptr;
+    // 旧 API 上次限流的重置时间：在那之前不再去撞
+    QDateTime m_LegacyApiBlockedUntil;
 };
