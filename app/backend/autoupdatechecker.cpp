@@ -49,6 +49,11 @@ QString legacyFailureReason(QNetworkReply* reply)
     if (httpStatus == 403 || httpStatus == 429) {
         return QStringLiteral("rejected");
     }
+    // 总时限到点 abort() 的回复可能已经带着响应头的状态码：
+    // 取消要先于状态码归类为超时，否则界面会显示成服务器错误。
+    if (reply->error() == QNetworkReply::OperationCanceledError) {
+        return QStringLiteral("timeout");
+    }
     if (httpStatus >= 500) {
         return QStringLiteral("server");
     }

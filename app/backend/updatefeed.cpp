@@ -530,9 +530,10 @@ void UpdateFeed::decide(bool deadlineHit)
                         QSettings().value(QString(kCacheGroup) + "/fetchedAt").toLongLong()));
                 return;
             }
-        } else {
-            storeCache(bestEnvelope);
+            // 更新的缓存已过期、答不了这次检查：用在线结果回答，并把它写回缓存，
+            // 否则这次在线成功之后，紧接着的离线检查仍然只能失败。
         }
+        storeCache(bestEnvelope);
 
         Result result;
         result.version = VersionUtils::parseRelease(best.version);
