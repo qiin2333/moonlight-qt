@@ -332,6 +332,7 @@ HEADERS += \
     backend/nvcomputer.h \
     backend/hostphysicaldisplaymode.h \
     backend/nvhttp.h \
+    backend/reconnectbudget.h \
     backend/usbforwardingcapability.h \
     backend/nvpairingmanager.h \
     backend/computermanager.h \

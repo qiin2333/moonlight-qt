@@ -1,5 +1,6 @@
 #include "nvcomputer.h"
 #include "pairedcertificate.h"
+#include "reconnectbudget.h"
 #include <Limelight.h>
 
 #include <QHostInfo>
@@ -699,6 +700,9 @@ NvHTTP::openConnection(QUrl baseUrl,
                        NvLogLevel logLevel,
                        qint64 maxResponseBytes)
 {
+    if (m_ReconnectBudget && m_ReconnectBudget->stopped()) {
+        throw QtNetworkReplyException(QNetworkReply::OperationCanceledError, "Reconnect stopped");
+    }
     // Port must be set
     Q_ASSERT(baseUrl.port(0) != 0);
 
@@ -768,7 +772,13 @@ NvHTTP::openConnection(QUrl baseUrl,
     if (logLevel >= NvLogLevel::NVLL_VERBOSE) {
         qInfo() << "Executing request:" << url.toString();
     }
-    loop.exec(QEventLoop::ExcludeUserInputEvents);
+    if (!reply->isFinished()) {
+        if (m_ReconnectBudget) {
+            m_ReconnectBudget->waitForRequest(loop);
+        } else {
+            loop.exec(QEventLoop::ExcludeUserInputEvents);
+        }
+    }
 
     // Abort the request if it timed out
     if (!reply->isFinished())
@@ -854,6 +864,9 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
                            int timeoutMs,
                            NvLogLevel logLevel)
 {
+    if (m_ReconnectBudget && m_ReconnectBudget->stopped()) {
+        throw QtNetworkReplyException(QNetworkReply::OperationCanceledError, "Reconnect stopped");
+    }
     // Port must be set
     Q_ASSERT(baseUrl.port(0) != 0);
 
@@ -893,7 +906,13 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
     if (logLevel >= NvLogLevel::NVLL_VERBOSE) {
         qInfo() << "Executing JSON request:" << url.toString();
     }
-    loop.exec(QEventLoop::ExcludeUserInputEvents);
+    if (!reply->isFinished()) {
+        if (m_ReconnectBudget) {
+            m_ReconnectBudget->waitForRequest(loop);
+        } else {
+            loop.exec(QEventLoop::ExcludeUserInputEvents);
+        }
+    }
 
     if (!reply->isFinished())
     {

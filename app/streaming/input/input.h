@@ -270,6 +270,7 @@ public:
 
     // 公开 performSpecialKeyCombo 以便从悬浮菜单调用
     void performSpecialKeyCombo(KeyCombo combo);
+    KeyCombo matchSpecialKeyCombo(const SDL_KeyboardEvent& event) const;
 
     // The Sunshine shortcut needs actual modifier key events, not only the
     // modifier bitmask. Only the overlay invokes this synthetic chord.
