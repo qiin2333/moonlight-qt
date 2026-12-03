@@ -23,6 +23,9 @@ def encoded(data):
 class Host(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.server.requests.put(self.path)
+        if self.path == self.server.stall_path:
+            self.server.release_stall.wait(timeout=30)
+            return
         if self.path == self.server.fail_path:
             self.send_response(410)
             self.send_header("Content-Length", "0")
@@ -50,7 +53,7 @@ def wait_until(predicate, description, timeout=10):
     raise RuntimeError("timed out waiting for " + description)
 
 
-def run_case(executable, cert, key, server, root, failure):
+def run_case(executable, cert, key, server, root, failure, stall=False):
     cache = root / "cache"
     observation = root / "clipboard.json"
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", TMPDIR=str(root),
@@ -64,7 +67,8 @@ def run_case(executable, cert, key, server, root, failure):
         for line in proc.stdout:
             messages.put(line)
 
-    threading.Thread(target=read_stdout, daemon=True).start()
+    stdout_reader = threading.Thread(target=read_stdout, daemon=True)
+    stdout_reader.start()
 
     def send(obj):
         obj["version"] = 1
@@ -84,6 +88,8 @@ def run_case(executable, cert, key, server, root, failure):
     server.requests = queue.Queue()
     server.files = {prefix + "1": data, prefix + "3": b"", prefix + "4": top}
     server.fail_path = prefix + "4" if failure else None
+    server.stall_path = prefix + "1" if stall else None
+    server.release_stall = threading.Event()
     offer = {"version": 2, "id": offer_id, "type": "files", "source": "clipboard",
              "total_size": len(data) + len(top), "expires_in": 3600,
              "files": [{"path": folder, "size": 0, "dir": True},
@@ -104,7 +110,10 @@ def run_case(executable, cert, key, server, root, failure):
         assert json.loads(observation.read_text())["text"] == "existing local clipboard"
         observation.unlink()
         send({"type": "hostFrame", "sequence": 2, "payload": encoded(frame)})
-        if failure:
+        if stall:
+            assert server.requests.get(timeout=5) == prefix + "1"
+            wait_until(lambda: list(cache.glob("item-*")), "stalled staging directory")
+        elif failure:
             wait_until(lambda: logs_contain("host file download failed"), "failed download")
             assert not observation.exists(), "partial download was published to the clipboard"
             wait_until(lambda: not cache.exists() or not list(cache.glob("item-*")),
@@ -127,14 +136,20 @@ def run_case(executable, cert, key, server, root, failure):
             assert (by_name[folder] / "empty.bin").read_bytes() == b""
             assert (by_name[folder] / "empty dir").is_dir()
             assert by_name["top.txt"].read_bytes() == top
-        requests = [server.requests.get(timeout=5) for _ in range(3)]
-        assert requests == [prefix + "1", prefix + "3", prefix + "4"], requests
-        # The helper must not echo the host's file offer back to the host.
-        assert messages.empty(), "host file offer was echoed back"
+        if not stall:
+            requests = [server.requests.get(timeout=5) for _ in range(3)]
+            assert requests == [prefix + "1", prefix + "3", prefix + "4"], requests
         send({"type": "stop", "sequence": 3})
         proc.stdin.close()
         assert proc.wait(timeout=10) == 0
-        if not failure:
+        # Drain stdout before checking that the helper did not echo the offer.
+        stdout_reader.join(timeout=5)
+        assert not stdout_reader.is_alive(), "stdout reader did not finish"
+        assert messages.empty(), "host file offer was echoed back"
+        if stall:
+            assert not list(cache.glob("item-*")), "stalled staging directory survived stop"
+            assert not observation.exists(), "stalled transfer was published"
+        elif not failure:
             # Finder may paste after helper shutdown; published files must survive it.
             assert by_name["top.txt"].read_bytes() == top
     except Exception:
@@ -142,6 +157,7 @@ def run_case(executable, cert, key, server, root, failure):
         print(stderr.read(), file=sys.stderr)
         raise
     finally:
+        server.release_stall.set()
         if proc.poll() is None:
             proc.kill()
             proc.wait(timeout=5)
@@ -167,10 +183,13 @@ def main():
             root = Path(tmp)
             success = root / "success"
             failure = root / "failure"
+            stalled = root / "stalled"
             success.mkdir()
             failure.mkdir()
+            stalled.mkdir()
             run_case(sys.argv[1], cert, key, server, success, False)
             run_case(sys.argv[1], cert, key, server, failure, True)
+            run_case(sys.argv[1], cert, key, server, stalled, False, stall=True)
         print("clipboard_helper_inbound_mock=passed")
     finally:
         server.shutdown()

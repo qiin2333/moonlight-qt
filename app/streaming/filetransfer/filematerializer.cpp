@@ -7,6 +7,8 @@
 #include <QSet>
 #include <QStorageInfo>
 #include <QUrl>
+#include <fcntl.h>
+#include <sys/stat.h>
 
 #ifdef MOONLIGHT_CLIPBOARD_TESTING
 static QString testCacheRoot;
@@ -198,14 +200,17 @@ MaterializedFiles materializeFiles(const FileOffer& offer, VirtualFiles::Source&
     // Set directory times after their children are created, which otherwise
     // would update the parent directory's modification time again.
     for (auto it = offer.entries.rbegin(); it != offer.entries.rend(); ++it) {
+        if (cancelled.load()) {
+            result.error = QStringLiteral("cancelled");
+            return result;
+        }
         if (it->dir && it->mtime > 0) {
             QString relative = QString::fromStdU16String(it->path);
             relative.replace(QLatin1Char('\\'), QLatin1Char('/'));
-            QFile directory(base.filePath(relative));
-            if (directory.open(QIODevice::ReadOnly)) {
-                directory.setFileTime(QDateTime::fromSecsSinceEpoch(it->mtime),
-                                      QFileDevice::FileModificationTime);
-            }
+            const struct timespec times[2] = {
+                { 0, UTIME_OMIT }, { static_cast<time_t>(it->mtime), 0 }
+            };
+            ::utimensat(AT_FDCWD, QFile::encodeName(base.filePath(relative)).constData(), times, 0);
         }
     }
     return result;

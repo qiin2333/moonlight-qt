@@ -61,3 +61,5 @@ extern "C" bool ClipboardHelperWritePasteboardCompound(const char*, const unsign
 {
     return false;
 }
+
+#include "../clipboard_file_pasteboard_stub.h"

@@ -36,3 +36,10 @@ extern "C" bool ClipboardHelperWritePasteboardCompound(const char*, const unsign
     // Exercise ClipboardSync's Qt fallback; no native pasteboard exists here.
     return false;
 }
+
+#include "../clipboard_file_pasteboard_stub.h"
+
+void replaceFilePasteboardOnWriteForTest(const QString& path)
+{
+    replacementPathForTest = path;
+}

@@ -28,6 +28,11 @@ class QNetworkAccessManager;
 class QNetworkReply;
 class QSslError;
 class QTimer;
+#ifdef Q_OS_MACOS
+class QThread;
+class FileOfferDownloader;
+struct MaterializedFiles;
+#endif
 
 struct ClipboardSyncHostContext
 {
@@ -366,11 +371,12 @@ private:
 
 #ifdef Q_OS_MACOS
     std::shared_ptr<std::atomic_bool> m_MacFileCancel;
-    bool m_MacFileWorkerRunning = false;
+    std::shared_ptr<FileOfferDownloader> m_MacFileSource;
+    std::shared_ptr<MaterializedFiles> m_MacFileResult;
+    QThread* m_MacFileWorker = nullptr;
     QByteArray m_MacPendingFileOffer;
     int m_MacPendingChangeCount = -1;
-    int m_HostFilePasteboardChangeCount = -1;
-    bool m_PublishingHostFiles = false;
+    QByteArray m_HostFilePasteboardToken;
     QTimer* m_PasteboardPollTimer = nullptr;
     int m_LastPasteboardChangeCount = -1;
 #endif

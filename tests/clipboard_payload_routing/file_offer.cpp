@@ -30,9 +30,13 @@
 #include <atomic>
 #include <functional>
 #include <thread>
+#ifdef Q_OS_MACOS
+#include <sys/stat.h>
+#endif
 
 #ifdef Q_OS_MACOS
 void setFinderPasteboardForTest(bool isFinder);
+void replaceFilePasteboardOnWriteForTest(const QString& path);
 #endif
 
 namespace {
@@ -382,6 +386,26 @@ bool runLocalFileOffers(QTextStream& err)
     ok &= check(!local.add({ root.filePath("other/A.TXT"), root.filePath("dir/a.txt") }, json),
                 "two copied files with the same name are refused", err);
     ok &= check(!local.add({ root.filePath("missing") }, json), "a missing path is refused", err);
+
+#ifdef Q_OS_MACOS
+    {
+        const QString fifo = root.filePath("dir/pipe");
+        ok &= check(::mkfifo(QFile::encodeName(fifo).constData(), 0600) == 0, "FIFO fixture", err);
+        ok &= check(!local.add({ fifo }, json), "a FIFO is refused", err);
+        ok &= check(!local.add({ root.filePath("dir") }, json), "a nested FIFO is refused", err);
+        QFile::remove(fifo);
+        const QString replaced = root.filePath("replace.txt");
+        FileOffer replacement;
+        ok &= check(writeFile(replaced, "hello") && local.add({ replaced }, json) &&
+                        FileOffer::parse(json, replacement),
+                    "regular file offered before FIFO replacement", err);
+        QFile::remove(replaced);
+        ok &= check(::mkfifo(QFile::encodeName(replaced).constData(), 0600) == 0,
+                    "replacement FIFO fixture", err);
+        ok &= check(!local.read(replacement.id, 0, 0, 5).error.isEmpty(),
+                    "file replaced with FIFO cannot block a pull", err);
+    }
+#endif
 
     for (int i = 0; i < LocalFileOffers::MAX_OFFERS; ++i) {
         local.add({ root.filePath("dir/a.txt") }, json);
@@ -935,14 +959,14 @@ bool runFileOfferRegression(QTextStream& err)
             cache.entryList({ QStringLiteral("item-*") }, QDir::Dirs | QDir::NoDotAndDotDot);
         ok &= check(pendingDirs.size() == 1, "one active temporary download", err);
         clipboard->setText(QStringLiteral("new local copy"));
-        server.releaseResponses();
         ok &= check(wait([&] {
                         return cache
                             .entryList({ QStringLiteral("item-*") },
                                        QDir::Dirs | QDir::NoDotAndDotDot)
                             .isEmpty();
                     }),
-                    "cancelled download has finished and cleaned up", err);
+                    "cancelled stalled download has finished and cleaned up", err);
+        server.releaseResponses();
         ok &= check(clipboard->text() == QStringLiteral("new local copy"),
                     "local copy is not overwritten by completed old download", err);
         // Queue two newer offers: only the most recent should be published.
@@ -961,7 +985,49 @@ bool runFileOfferRegression(QTextStream& err)
             cached.cdUp();
             cached.removeRecursively();
         }
+        // Simulate another process replacing the pasteboard immediately after
+        // our file publication, before the engine can record its ownership.
+        QTemporaryDir local;
+        const QString localPath = local.filePath("local.txt");
+        ok &= check(writeFile(localPath, "local"), "clipboard race fixture", err);
+        replaceFilePasteboardOnWriteForTest(localPath);
+        incomingOffer(offerJson({ file("remote.txt", 5) }));
+        ok &= check(wait([&] {
+                        return clipboard->mimeData()->urls() ==
+                               QList<QUrl>{ QUrl::fromLocalFile(localPath) };
+                    }),
+                    "concurrent local file copy wins", err);
+        const QByteArray text("remote text after local copy");
+        QByteArray frame;
+        frame.append(char(1));
+        frame.append(char(ClipboardSync::KIND_TEXT));
+        const quint32 token = 0, size = qToLittleEndian(quint32(text.size()));
+        frame.append(reinterpret_cast<const char*>(&token), 4);
+        frame.append(reinterpret_cast<const char*>(&size), 4);
+        frame.append(text);
+        QMetaObject::invokeMethod(&sync, "onIncomingFrame", Qt::DirectConnection,
+                                  Q_ARG(QByteArray, frame));
+        ok &= check(clipboard->mimeData()->urls() ==
+                        QList<QUrl>{ QUrl::fromLocalFile(localPath) },
+                    "inbound text preserves a concurrent local file copy", err);
+
+        // Stopping must also clean staging files before returning, without
+        // waiting for the server to release its stalled response.
+        server.holdResponses = true;
+        incomingOffer(offerJson({ file("stop.txt", 5) }));
+        ok &= check(wait([&] { return !server.heldResponses.isEmpty(); }),
+                    "download stalled before stop", err);
+        const auto beforeStop =
+            cache.entryList({ QStringLiteral("item-*") }, QDir::Dirs | QDir::NoDotAndDotDot);
         sync.stop();
+        const auto afterStop =
+            cache.entryList({ QStringLiteral("item-*") }, QDir::Dirs | QDir::NoDotAndDotDot);
+        ok &= check(beforeStop.size() == afterStop.size() + 1,
+                    "stop joins and removes the stalled staging directory", err);
+        server.releaseResponses();
+        for (const QString& dir : afterStop) {
+            QDir(cache.filePath(dir)).removeRecursively();
+        }
     }
     ok &= runMacInboundFailures(server, host, err);
 #endif

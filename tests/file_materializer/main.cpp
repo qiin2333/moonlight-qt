@@ -50,7 +50,7 @@ int main(int argc, char** argv)
 {
     QCoreApplication app(argc, argv);
     FileOffer offer;
-    offer.entries = { { u"folder", 0, true, 0 },
+    offer.entries = { { u"folder", 0, true, 1700000000 },
                       { u"folder\\a.txt", 7, false, 0 },
                       { u"empty.txt", 0, false, 0 } };
     Source source;
@@ -63,7 +63,8 @@ int main(int argc, char** argv)
         dir = result.directory->path();
         QFile file(dir + "/files/folder/a.txt");
         if (!file.open(QIODevice::ReadOnly) || file.readAll() != "payload" ||
-            !QFileInfo::exists(dir + "/files/empty.txt"))
+            !QFileInfo::exists(dir + "/files/empty.txt") ||
+            QFileInfo(dir + "/files/folder").lastModified().toSecsSinceEpoch() != 1700000000)
             return 2;
     }
     if (QFileInfo::exists(dir))
