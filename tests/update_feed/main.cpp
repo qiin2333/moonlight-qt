@@ -208,6 +208,18 @@ QByteArray tamperedManifest()
         ManifestTest::sign(ManifestTest::payloadBytes(ManifestTest::payloadForVersion("6.5.12"))));
 }
 
+// 一份 macOS 条目带 os_min 的合法清单
+QByteArray manifestRequiring(const QString& version, const char* osMin)
+{
+    QJsonObject payload = ManifestTest::payloadForVersion(version);
+    QJsonObject assets = payload.value("assets").toObject();
+    QJsonObject asset = assets.value("macos-universal").toObject();
+    asset.insert("os_min", osMin);
+    assets.insert("macos-universal", asset);
+    payload.insert("assets", assets);
+    return ManifestTest::signedPayload(payload);
+}
+
 struct Outcome
 {
     bool started = false;
@@ -223,7 +235,7 @@ struct Outcome
 // 重复的终结信号是 bug，一样要被抓出来。
 Outcome runFetch(UpdateFeed& feed, const QVersionNumber& currentVersion,
                  const QString& assetKey = QStringLiteral("macos-universal"),
-                 int timeoutMs = kDeadlineMs + 4000)
+                 int timeoutMs = kDeadlineMs + 4000, const QString& osVersion = QString())
 {
     Outcome outcome;
     QEventLoop loop;
@@ -254,7 +266,7 @@ Outcome runFetch(UpdateFeed& feed, const QVersionNumber& currentVersion,
                                       });
 
     guard.start(timeoutMs);
-    outcome.started = feed.fetch(currentVersion, assetKey);
+    outcome.started = feed.fetch(currentVersion, assetKey, osVersion);
     if (outcome.started) {
         // fetch() 可能在返回前就同步给出结果（例如全部源都在限流跳过状态），
         // 那种情况下 quit() 发生在 exec() 之前会被忽略，不再空等超时。
@@ -827,14 +839,8 @@ bool aPlatformWithoutItsOwnPackageStillGetsTheNotesUrl(QTextStream& err)
     bool ok = require(source.start(), QStringLiteral("local source must listen"), err);
     feed.setTimingAndSourcesForTest({ source.url() }, kDeadlineMs, kGraceMs, kDefaultTtlMs);
 
-    // os_min 也原样带出来，供调用方判断
-    QJsonObject capped = ManifestTest::payloadForVersion("6.5.14");
-    QJsonObject asset = capped.value("assets").toObject().value("macos-universal").toObject();
-    asset.insert("os_min", "15.0");
-    QJsonObject assets = capped.value("assets").toObject();
-    assets.insert("macos-universal", asset);
-    capped.insert("assets", assets);
-    source.serve(ManifestTest::signedPayload(capped));
+    // os_min 也原样带出来
+    source.serve(manifestRequiring("6.5.14", "15.0"));
     const Outcome outcome =
         runFetch(feed, QVersionNumber(6, 5, 11), QStringLiteral("win-aarch64-setup"));
     ok &= require(
@@ -847,7 +853,60 @@ bool aPlatformWithoutItsOwnPackageStillGetsTheNotesUrl(QTextStream& err)
     const Outcome withOsMin =
         runFetch(feed, QVersionNumber(6, 5, 11), QStringLiteral("macos-universal"));
     ok &= require(withOsMin.succeeded && withOsMin.result.asset.osMin == QStringLiteral("15.0"),
-                  QStringLiteral("os_min is passed through for the caller to judge"), err);
+                  QStringLiteral("os_min is passed through"), err);
+    return ok;
+}
+
+// 本机不满足 os_min 的版本不算可用的更新：在线时不提示。它进了缓存以后和“已是最新”一样，
+// 只在有效期内回答（带取回日期），过期按失败处理，不会拿几个月前的旧缓存说“已是最新”。
+bool anIncompatibleReleaseIsTreatedAsUpToDate(QTextStream& err)
+{
+    clearCache();
+    QNetworkAccessManager nam;
+    UpdateFeed feed(&nam, ManifestTest::trustTable(), QStringLiteral("Moonlight/test"));
+    SourceServer source;
+    bool ok = require(source.start(), QStringLiteral("local source must listen"), err);
+    feed.setTimingAndSourcesForTest({ source.url() }, kDeadlineMs, kGraceMs, kDefaultTtlMs);
+    source.serve(manifestRequiring("6.5.20", "15.0"));
+
+    auto fetchOn = [&feed](const QString& osVersion) {
+        return runFetch(feed, QVersionNumber(6, 5, 11), QStringLiteral("macos-universal"),
+                        kDeadlineMs + 4000, osVersion);
+    };
+
+    // 系统版本够：照常提示
+    const Outcome compatible = fetchOn(QStringLiteral("15.3"));
+    ok &= require(compatible.succeeded && !compatible.fromCache &&
+                      compatible.result.updateAvailable &&
+                      compatible.result.version == QVersionNumber(6, 5, 20),
+                  QStringLiteral("a release the machine can run is offered"), err);
+
+    // 系统版本不够：同一个版本不提示
+    const Outcome incompatible = fetchOn(QStringLiteral("14.5"));
+    ok &= require(incompatible.succeeded && !incompatible.fromCache &&
+                      !incompatible.result.updateAvailable &&
+                      incompatible.result.version == QVersionNumber(6, 5, 20) &&
+                      incompatible.result.asset.osMin == QStringLiteral("15.0"),
+                  QStringLiteral("a release whose os_min is not met is not offered"), err);
+
+    // 全部源出局之后：有效期内的缓存照常回答并带上取回日期，过期的按失败处理
+    source.reply(404);
+    setCacheAgeDays(3);
+    const Outcome cachedFresh = fetchOn(QStringLiteral("14.5"));
+    ok &= require(cachedFresh.succeeded && cachedFresh.fromCache &&
+                      !cachedFresh.result.updateAvailable && cachedFresh.fetchedAt.isValid(),
+                  QStringLiteral("a fresh cache of an incompatible release answers as up to date"),
+                  err);
+    setCacheAgeDays(30);
+    const Outcome cachedStale = fetchOn(QStringLiteral("14.5"));
+    ok &= require(!cachedStale.succeeded && cachedStale.reason == FailureReason::NotFound,
+                  QStringLiteral("an expired cache of an incompatible release is a failure"), err);
+
+    // 同一份过期缓存，对满足 os_min 的机器仍是可装的更新，再旧也照常提示
+    const Outcome stillOffered = fetchOn(QStringLiteral("15.3"));
+    ok &= require(
+        stillOffered.succeeded && stillOffered.fromCache && stillOffered.result.updateAvailable,
+        QStringLiteral("the same cache still offers the update to a compatible machine"), err);
     return ok;
 }
 
@@ -879,6 +938,7 @@ int main(int argc, char* argv[])
     ok &= aSecondFetchIsRefusedWhileOneIsRunning(err);
     ok &= everyFailureHasARuleForTheLegacyApi(err);
     ok &= aPlatformWithoutItsOwnPackageStillGetsTheNotesUrl(err);
+    ok &= anIncompatibleReleaseIsTreatedAsUpToDate(err);
 
     if (ok) {
         QTextStream(stdout) << "update_feed=passed\n";

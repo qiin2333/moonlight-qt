@@ -229,7 +229,8 @@ Windows ARM64 只有便携版，所以没有 `win-aarch64-setup`。Windows 安�
 - 选出的版本低于缓存里的版本：继续用缓存，见 2.2。
 - 所有源都出局：有缓存按 2.2 处理。没有缓存时，只有失败原因不是网络层的才退回旧 API，
   因为断网时 API 同样会超时，再等一轮没有意义。
-- 清单版本不高于当前版本：已是最新。本平台条目存在但不满足 `os_min`：不提示。
+- 清单版本不高于当前版本：已是最新。本平台条目存在但不满足 `os_min`：不提示。两者对
+  缓存来说是同一种回答，见 2.2。
 
 全部出局时按下面的顺序定原因，取第一条满足的：
 
@@ -246,8 +247,8 @@ Windows ARM64 只有便携版，所以没有 `win-aarch64-setup`。Windows 安�
 - 在线拿到的清单版本不低于缓存里的版本，才替换缓存。某个源一直卡在旧版本时，用户不会
   被它拉回去。
 - 所有源都出局时才用缓存。缓存说“有新版本”：照常提示，下载地址带版本号、摘要在清单
-  里，缓存再旧也不会变。缓存说“已是最新”：7 天内按缓存回答并注明“截至某日”，超过
-  7 天按失败处理。
+  里，缓存再旧也不会变。缓存说“已是最新”（版本不比当前高，或者更高但本机不满足它的
+  `os_min`）：7 天内按缓存回答并注明“截至某日”，超过 7 天按失败处理。
 
 启动时的自动检查保持每次启动一次。清单只有几 KB，每次都全量取，不用条件请求。
 
@@ -281,7 +282,7 @@ Windows ARM64 只有便携版，所以没有 `win-aarch64-setup`。Windows 安�
 | 文件 | 职责 |
 |---|---|
 | `app/backend/updatemanifest.h/.cpp`（新） | 信封解析、验签、payload 校验、平台条目选择。全部是纯函数，平台和架构作为入参，在任何系统上都能测到全部分支 |
-| `app/backend/updatefeed.h/.cpp`（新） | 多源取流、超时预算、缓存读写、失败分类。`QNetworkAccessManager` 由外部注入 |
+| `app/backend/updatefeed.h/.cpp`（新） | 多源取流、超时预算、响应大小上限、按 `os_min` 过滤、缓存读写、失败分类。`QNetworkAccessManager` 由外部注入 |
 | `app/backend/autoupdatechecker.cpp` | 瘦成接线层，保留旧 API 路径作兜底。对外接口有小改，见“实现记录” |
 | `scripts/build-update-manifest.py`（新） | CI 里生成清单、签名、写 `SHA256SUMS.txt` |
 | `tests/update_manifest/`、`tests/update_feed/`（新） | 见测试计划 |
@@ -389,6 +390,11 @@ MirrorChyan 作为大陆的安装包镜像值得评估，但需要官方资源 I
   这个文件里。对外接口也有改动：`onUpdateCheckFailed()` 多了原因参数，新增
   `onUpdateCheckUsedCache`、`canInstallUpdate()` 和 `releasePageUrl()`，去掉了没有调用方的
   `supportsInAppUpdate()`。
+- **`os_min` 在 `UpdateFeed` 里判断**，设计稿没有写放在哪一层。放在这里缓存的有效期才看
+  得到“版本更高、但本机装不了”的清单，它不会绕过 7 天的期限；调用方对所有来自缓存的
+  “没有更新”回答统一标注截至日期。
+- 发布 job 为取清单脚本做的 checkout 放在工作区之外：工作区随后按 `**/*.exe` 这样的
+  通配符上传 release 资产，仓库自带的构建工具不能混进去。
 - **客户端源列表只带了一条 GitHub 清单地址**。设计里说阶段 2 一次带上全部源（含 CDN 占位），
   实际先只发 GitHub 一条：CDN 地址属于阶段 3 的决策，没定下来之前写死一条 404 地址只会
   给每次检查增加一次无效请求。加源只需改 `updatefeed.cpp` 的常量。

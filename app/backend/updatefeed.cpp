@@ -120,7 +120,8 @@ void UpdateFeed::setTimingAndSourcesForTest(const QStringList& sourceUrls, int t
     m_RetryNotBefore.clear();
 }
 
-bool UpdateFeed::fetch(const QVersionNumber& currentVersion, const QString& assetKey)
+bool UpdateFeed::fetch(const QVersionNumber& currentVersion, const QString& assetKey,
+                       const QString& osVersion)
 {
     if (m_DeadlineTimer != nullptr) {
         // 上一回合还没结束
@@ -129,6 +130,7 @@ bool UpdateFeed::fetch(const QVersionNumber& currentVersion, const QString& asse
 
     m_CurrentVersion = currentVersion;
     m_AssetKey = assetKey;
+    m_OsVersion = osVersion;
     m_Decided = false;
     m_GraceElapsed = false;
 
@@ -413,7 +415,16 @@ UpdateFeed::Result UpdateFeed::toResult(const UpdateManifest::Manifest& manifest
     result.version = VersionUtils::parseRelease(manifest.version);
     result.notesUrl = manifest.notesUrl;
     result.asset = manifest.asset;
-    result.updateAvailable = VersionUtils::compare(result.version, m_CurrentVersion) > 0;
+
+    // os_min 不满足的包不下发：装上就打不开的包不如不提示。判断放在这里而不是调用方，
+    // 缓存的有效期才看得到它：缓存里的版本再高，对本机也只是“已是最新”。
+    const bool newer = VersionUtils::compare(result.version, m_CurrentVersion) > 0;
+    const bool runnable = UpdateManifest::osMeetsMinimum(result.asset.osMin, m_OsVersion);
+    if (newer && !runnable) {
+        qDebug() << "Update" << manifest.version << "requires" << result.asset.osMin
+                 << "or newer; not offering it";
+    }
+    result.updateAvailable = newer && runnable;
     return result;
 }
 
@@ -425,7 +436,7 @@ bool UpdateFeed::answerFromCache(const CachedManifest& cached)
 
     const Result result = toResult(cached.manifest);
     // 缓存说有新版本：照常提示。地址带版本号、摘要在缓存里，缓存再旧也不会变。
-    // 缓存说已是最新：只在有效期内回答，过期按失败处理。
+    // 缓存说已是最新（包括版本更高、但本机不满足 os_min）：只在有效期内回答，过期按失败处理。
     if (!result.updateAvailable &&
         cached.fetchedAt.msecsTo(QDateTime::currentDateTime()) > m_UpToDateCacheTtlMs) {
         qDebug() << "Cached update manifest is expired";

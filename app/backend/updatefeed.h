@@ -39,6 +39,7 @@ public:
         QVersionNumber version;
         QString notesUrl;
         UpdateManifest::Asset asset;
+        // 版本比当前高，并且本机满足条目的 os_min
         bool updateAvailable = false;
     };
 
@@ -51,7 +52,9 @@ public:
     static bool isNetworkLayerFailure(UpdateFeed::FailureReason reason);
 
     // 开始一次检查。已有检查在跑时返回 false。结果只经信号给出。
-    bool fetch(const QVersionNumber& currentVersion, const QString& assetKey);
+    // osVersion 是当前系统版本（QSysInfo::productVersion()），用来判断条目的 os_min。
+    bool fetch(const QVersionNumber& currentVersion, const QString& assetKey,
+               const QString& osVersion = QString());
 
     // 测试钩子：换掉源列表、缩短计时。生产代码不要调。
     void setTimingAndSourcesForTest(const QStringList& sourceUrls, int totalDeadlineMs, int graceMs,
@@ -124,6 +127,7 @@ private:
     int m_UpToDateCacheTtlMs = 7 * 24 * 3600 * 1000;
     QVersionNumber m_CurrentVersion;
     QString m_AssetKey;
+    QString m_OsVersion;
     // 403/429 之后到这个时间为止不再请求这个源（内存态，不持久化）
     QHash<QString, QDateTime> m_RetryNotBefore;
 };

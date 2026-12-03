@@ -168,7 +168,7 @@ bool AutoUpdateChecker::checkForUpdates()
     const QString assetKey =
         UpdateManifest::assetKeyFor(UpdateManifest::platformForThisBuild(),
                                     QSysInfo::buildCpuArchitecture(), isPortableInstall());
-    m_UpdateFeed->fetch(m_CurrentVersion, assetKey);
+    m_UpdateFeed->fetch(m_CurrentVersion, assetKey, QSysInfo::productVersion());
 #endif
 
     return true;
@@ -177,20 +177,12 @@ bool AutoUpdateChecker::checkForUpdates()
 void AutoUpdateChecker::handleManifestSucceeded(const UpdateFeed::Result& result, bool fromCache,
                                                 const QDateTime& fetchedAt)
 {
+    // 没有可装的更新：版本不比当前高，或者本机不满足它的 os_min。缓存只能保证
+    // “截至某日”如此，所以来自缓存的回答都带上取回日期。
     if (!result.updateAvailable) {
         if (fromCache) {
-            // 缓存只能保证“截至某日”是最新
             emit onUpdateCheckUsedCache(fetchedAt.date().toString(QStringLiteral("yyyy-MM-dd")));
         }
-        finishCheck(false);
-        return;
-    }
-
-    // 本平台的包要求更新的系统时不下发：装上就打不开的包不如不提示
-    if (!result.asset.url.isEmpty() &&
-        !UpdateManifest::osMeetsMinimum(result.asset.osMin, QSysInfo::productVersion())) {
-        qDebug() << "Update" << result.version << "requires" << result.asset.osMin
-                 << "or newer; not offering it";
         finishCheck(false);
         return;
     }
