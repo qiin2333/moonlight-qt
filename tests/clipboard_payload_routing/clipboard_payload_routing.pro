@@ -12,7 +12,12 @@ SOURCES += \
     main.cpp \
     ../../app/streaming/clipboardsync.cpp
 
-macx:SOURCES += ../../clipboard-helper/macos.mm
+macx {
+    DEFINES += MOONLIGHT_CLIPBOARD_TESTING
+    # The test forces Qt's offscreen platform and must not access the real pasteboard.
+    SOURCES += macos_offscreen_stub.cpp ../../app/streaming/filetransfer/filematerializer.cpp
+    HEADERS += ../../app/streaming/filetransfer/filematerializer.h
+}
 
 HEADERS += \
     ../../app/streaming/clipboardlogging.h \
