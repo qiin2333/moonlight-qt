@@ -33,10 +33,11 @@ bool isVersionString(const QString& text)
 }
 
 // os_min 是系统版本：macOS 用产品版本（15.2），Windows 用市场版本（10/11）
-// 或带 build 号的 10.0.<build>。段数不固定，格式校验只要求是数字段。
+// 或带 build 号的 10.0.<build>。最多 3 段：客户端只能比较到 Windows 的 build 号，
+// 再长的（比如带 UBR 的 10.0.22631.1）比较不了，会被当成不满足而压掉更新。
 bool isOsVersionString(const QString& text)
 {
-    static const QRegularExpression pattern("^\\d+(\\.\\d+){0,3}$");
+    static const QRegularExpression pattern("^\\d+(\\.\\d+){0,2}$");
     return pattern.match(text).hasMatch();
 }
 

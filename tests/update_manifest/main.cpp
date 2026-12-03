@@ -414,6 +414,8 @@ bool testPayloadValidation(QTextStream& err)
         { "name", "" },
         { "os_min", "fourteen" },
         { "os_min", QJsonValue(QJsonValue::Null) },
+        // 四段（比如带 UBR 的 10.0.22631.1）客户端比较不了，按格式错误拒绝
+        { "os_min", "10.0.22631.1" },
     };
     for (const auto& badField : badFields) {
         QJsonObject asset = assetObject();
@@ -445,6 +447,15 @@ bool testPayloadValidation(QTextStream& err)
         Status::Valid, err, manifest);
     ok &= require(manifest.asset.osMin == QStringLiteral("11"),
                   QStringLiteral("a single-segment os_min is parsed"), err);
+    // 带 build 号的三段写法是客户端能比较的上限
+    QJsonObject withBuild = assetObject();
+    withBuild.insert("os_min", "10.0.22631");
+    ok &=
+        expectStatus("an entry with a three-segment os_min",
+                     withTopField(base, "assets", QJsonObject{ { "macos-universal", withBuild } }),
+                     Status::Valid, err, manifest);
+    ok &= require(manifest.asset.osMin == QStringLiteral("10.0.22631"),
+                  QStringLiteral("a three-segment os_min is parsed"), err);
     ok &= require(UpdateManifest::osMeetsMinimum(QStringLiteral(""), QStringLiteral("14.5")) &&
                       UpdateManifest::osMeetsMinimum(QStringLiteral("14.0"), QStringLiteral("")),
                   QStringLiteral("an empty os_min or unknown OS version never blocks"), err);
