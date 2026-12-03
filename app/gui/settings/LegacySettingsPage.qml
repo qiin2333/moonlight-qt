@@ -19,6 +19,8 @@ Column {
 
     signal languageChanged()
 
+    readonly property bool pyrowavePreferred: StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_FORCE_PYROWAVE ||
+        (StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_AUTO && StreamingPreferences.pyrowaveForcedByEnvironment)
     property string category: ""
     // 关闭捕获时保留用户上次选择的作用范围，重新开启后恢复原模式。
     property int captureSysKeysSelection: StreamingPreferences.CSK_FULLSCREEN
@@ -773,6 +775,7 @@ Column {
         ChoiceRow {
             title: qsTr("Video decoder")
             searchKeywords: "Video decoder"
+            description: settingsPage.pyrowavePreferred ? qsTr("Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.") : ""
             selectedValue: StreamingPreferences.videoDecoderSelection
             onValueActivated: function(value) { StreamingPreferences.videoDecoderSelection = value }
 
@@ -787,6 +790,7 @@ Column {
             applicable: SystemProperties.isDarwin
             title: qsTr("Renderer")
             searchKeywords: "Renderer"
+            description: settingsPage.pyrowavePreferred ? qsTr("Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.") : ""
             selectedValue: StreamingPreferences.rendererSelection
             onValueActivated: function(value) { StreamingPreferences.rendererSelection = value }
 
@@ -798,28 +802,6 @@ Column {
             }
         }
 
-        ToggleRow {
-            title: qsTr("Try PyroWave decoding (Experimental)")
-            searchKeywords: "PyroWave decoding Experimental"
-            readonly property bool requested: StreamingPreferences.enablePyrowave || StreamingPreferences.pyrowaveForcedByEnvironment
-            controlEnabled: StreamingPreferences.pyrowaveAvailable && !StreamingPreferences.pyrowaveForcedByEnvironment
-            checked: StreamingPreferences.pyrowaveAvailable && requested
-            description: !StreamingPreferences.pyrowaveAvailable
-                         ? qsTr("PyroWave support is not included in this build.")
-                         : (qsTr("Attempts PyroWave when both this device and the host support it. Otherwise, the stream uses the preferred video codec. Supports SDR, HDR10 and HLG in YUV 4:2:0. Requires automatic codec selection, automatic or Vulkan rendering, and hardware decoding.") +
-                            (StreamingPreferences.pyrowaveForcedByEnvironment
-                             ? "\n" + qsTr("Enabled by MOONLIGHT_ENABLE_PYROWAVE=1. Remove it from the launch environment to change this setting.") : "") +
-                            (requested && !StreamingPreferences.pyrowaveColorOverridesCompatible
-                             ? "\n" + qsTr("Custom color overrides must use full range and match the stream: BT.709 for SDR, BT.2020 for HDR.") : "") +
-                            (requested &&
-                             (StreamingPreferences.videoCodecConfig !== StreamingPreferences.VCC_AUTO ||
-                              StreamingPreferences.videoDecoderSelection === StreamingPreferences.VDS_FORCE_SOFTWARE ||
-                              (StreamingPreferences.rendererSelection !== StreamingPreferences.RS_AUTO &&
-                               StreamingPreferences.rendererSelection !== StreamingPreferences.RS_VULKAN) ||
-                              StreamingPreferences.enableYUV444)
-                             ? "\n" + qsTr("Current video settings are incompatible; the preferred video codec will be used.") : ""))
-            onToggled: function(value) { StreamingPreferences.enablePyrowave = value }
-        }
 
         ToggleRow {
             title: qsTr("Enable YUV 4:4:4")
@@ -832,13 +814,6 @@ Column {
                 }
 
                 StreamingPreferences.enableYUV444 = value
-                if (StreamingPreferences.autoAdjustBitrate) {
-                    StreamingPreferences.bitrateKbps = StreamingPreferences.getDefaultBitrate(
-                        StreamingPreferences.width,
-                        StreamingPreferences.height,
-                        StreamingPreferences.fps,
-                        value)
-                }
             }
         }
     }

@@ -4,6 +4,10 @@
 #include <QMimeData>
 #include <QTextStream>
 #include <QUrl>
+#ifdef Q_OS_MACOS
+#include "streaming/filetransfer/filematerializer.h"
+#include <QTemporaryDir>
+#endif
 
 bool runClipboardRegression(QTextStream& err);
 bool runFileOfferRegression(QTextStream& err);
@@ -22,6 +26,12 @@ int main(int argc, char* argv[])
 {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QGuiApplication app(argc, argv);
+#ifdef Q_OS_MACOS
+    QTemporaryDir isolatedCache;
+    if (!isolatedCache.isValid())
+        return 1;
+    setMaterializedFileCacheRootForTest(isolatedCache.path() + QStringLiteral("/cache"));
+#endif
     QTextStream out(stdout);
     QTextStream err(stderr);
 

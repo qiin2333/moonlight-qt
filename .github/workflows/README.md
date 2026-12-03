@@ -35,8 +35,10 @@
 - 生成调试符号包
 
 ### macOS 构建
-- 在 macOS 15 上并行编译两种架构。PR 在 Intel runner 上交叉编译 ARM64，主分支和发布在两种处理器上分别运行原生测试
-- 将两个应用合并并签名，挂载最终 DMG 后逐个验证 Mach-O 文件包含两种架构
+- PR、主分支、发布均在 macOS 15 Intel runner 上构建 x86_64 和交叉编译 ARM64。Intel 原生测试、ARM64 交叉编译及 Mach-O 双架构检查仍是主流水线的一部分。
+- 将两个应用合并并签名，挂载最终 DMG 后逐个验证 Mach-O 文件包含两种架构，并在 Intel 上执行应用冒烟测试。
+- 原生 Apple Silicon 验证由独立的 `macos-native-arm64.yml` 每周执行一次，也可在 Actions 中手动选择分支/标签及 `macos-15` 或 `macos-26` runner。只构建 ARM64 并执行原生测试，不重复打包 DMG；不设为主流水线必需检查。发布前如涉及 macOS 原生行为或 ARM64 特有代码，应手动对发布候选 SHA/标签完成原生验收。
+- Intel 交叉构建通过不等于 ARM64 运行测试通过；每个 macOS job 的 Summary 会明确标注本次验证模式。
 - 需要 Node.js 和 create-dmg
 
 ### Linux 构建
@@ -52,7 +54,12 @@
 ## 使用说明
 
 ### 自动构建
-每次推送代码或创建 PR 时，会自动触发构建。
+每次推送代码或创建 PR 时，会自动触发构建。C++ 格式门禁先于 Windows、Linux、macOS 和 SteamLink 的构建及 Windows 回归测试，避免仅因格式错误占用多台 runner。
+
+提交前先用 `pipx install clang-format==21.1.8` 安装固定版本，
+运行 `bash scripts/cpp-format.sh --check`；失败时执行
+`bash scripts/cpp-format.sh --fix` 并检查 diff。也可传入明确的 base-ref。
+仍仅格式化 PR 触及的行，不自动推送或修改整仓。
 
 ### 发布版本
 在 GitHub 上创建新的 Release 时，会自动构建并上传所有平台的构建产物。

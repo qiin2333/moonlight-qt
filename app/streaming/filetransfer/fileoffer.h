@@ -58,6 +58,9 @@ public:
     FileOfferDownloader(const ClipboardSyncHostContext& host, const FileOffer& offer);
     ~FileOfferDownloader() override;
 
+    // Cancels all reads of this offer and wakes blocked readers.
+    void cancel();
+
     std::unique_ptr<VirtualFiles::Reader> open(std::size_t index, std::uint64_t offset) override;
 
     // Shared with readers so a stream outlives the clipboard object that made it.
@@ -105,6 +108,7 @@ public:
     Chunk read(const QString& id, qint64 index, quint64 offset, quint64 length);
 
     void clear();
+    bool contains(const QString& id) const;
 
 private:
     struct Item

@@ -52,9 +52,19 @@ public:
         VCC_FORCE_H264,
         VCC_FORCE_HEVC,
         VCC_FORCE_HEVC_HDR_DEPRECATED, // Kept for backwards compatibility
-        VCC_FORCE_AV1
+        VCC_FORCE_AV1,
+        VCC_FORCE_PYROWAVE
     };
     Q_ENUM(VideoCodecConfig)
+
+    static int getPyrowaveBitrate(int width, int height, int fps, bool hdr);
+    int recommendedBitrateKbps() const;
+    VideoCodecConfig selectedVideoCodec() const { return videoCodecConfig; }
+    void setVideoCodecConfig(VideoCodecConfig codec);
+    VideoCodecConfig legacyVideoCodecConfig() const;
+    bool pyrowaveRequested() const;
+    int bitrateForCodec(bool pyrowave, int width, int height, int fps, bool yuv444) const;
+    void setBitrateForCodec(bool pyrowave, int kbps);
 
     enum VideoDecoderSelection
     {
@@ -74,6 +84,11 @@ public:
         RS_AVSBDL
     };
     Q_ENUM(RendererSelection)
+
+    // Resolve requirements of the actual video format without modifying the
+    // saved preferences. Conventional formats retain the caller's selection.
+    static void resolveVideoPipeline(int videoFormat, VideoDecoderSelection& decoder,
+                                     RendererSelection& renderer);
 
     enum WindowMode
     {
@@ -285,8 +300,10 @@ public:
                    spatialAudioConfigChanged)
     Q_PROPERTY(
         bool spatialHeadTracking MEMBER spatialHeadTracking NOTIFY spatialHeadTrackingChanged)
-    Q_PROPERTY(VideoCodecConfig videoCodecConfig MEMBER videoCodecConfig NOTIFY videoCodecConfigChanged)
-    Q_PROPERTY(bool enablePyrowave MEMBER enablePyrowave NOTIFY enablePyrowaveChanged)
+    Q_PROPERTY(VideoCodecConfig videoCodecConfig READ selectedVideoCodec WRITE setVideoCodecConfig
+                   NOTIFY videoCodecConfigChanged)
+    Q_PROPERTY(
+        int recommendedBitrateKbps READ recommendedBitrateKbps NOTIFY recommendedBitrateChanged)
     Q_PROPERTY(bool pyrowaveAvailable READ pyrowaveAvailable CONSTANT)
     Q_PROPERTY(bool pyrowaveForcedByEnvironment READ pyrowaveForcedByEnvironment CONSTANT)
     Q_PROPERTY(bool pyrowaveColorOverridesCompatible READ pyrowaveColorOverridesCompatible NOTIFY
@@ -399,7 +416,6 @@ public:
     SpatialAudioConfig spatialAudioConfig;
     bool spatialHeadTracking;
     VideoCodecConfig videoCodecConfig;
-    bool enablePyrowave;
     bool pyrowaveAvailable() const;
     bool pyrowaveForcedByEnvironment() const;
     bool pyrowaveColorOverridesCompatible() const;
@@ -449,7 +465,7 @@ signals:
     void spatialAudioConfigChanged();
     void spatialHeadTrackingChanged();
     void videoCodecConfigChanged();
-    void enablePyrowaveChanged();
+    void recommendedBitrateChanged();
     void pyrowaveCompatibilityChanged();
     void enableHdrChanged();
     void hdrModeChanged();
@@ -503,6 +519,14 @@ private:
     explicit StreamingPreferences(QQmlEngine *qmlEngine);
 
     QString getSuffixFromLanguage(Language lang);
+    void refreshRecommendedBitrate();
+
+    // The existing bitrate and auto-adjust fields represent the active profile.
+    // Keep the two codec families' inactive values separate.
+    int m_LegacyBitrateKbps = 0;
+    bool m_LegacyAutoAdjustBitrate = true;
+    int m_PyrowaveBitrateKbps = 0;
+    bool m_PyrowaveAutoAdjustBitrate = true;
 
     QStringList m_UsbForwardingBoundDevices;
 
