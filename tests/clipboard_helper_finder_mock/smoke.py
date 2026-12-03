@@ -50,6 +50,8 @@ def check_stop_without_eof(executable, env):
         proc.stdin.write('{"version":1,"type":"stop","sequence":10}\n')
         proc.stdin.flush()
         assert proc.wait(timeout=10) == 0
+        stderr.seek(0)
+        assert "forcing stdin reader termination" not in stderr.read()
     except Exception:
         stderr.seek(0)
         print(stderr.read(), file=sys.stderr)

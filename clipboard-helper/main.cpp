@@ -352,6 +352,7 @@ int main(int argc, char* argv[])
         }
     }
     if (!stdinThread.wait(1000)) {
+        std::fputs("ClipboardHelper: forcing stdin reader termination\n", stderr);
         stdinThread.terminate();
         stdinThread.wait();
     }

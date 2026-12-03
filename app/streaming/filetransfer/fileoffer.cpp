@@ -634,8 +634,8 @@ void FileOfferDownloader::cancel()
 std::unique_ptr<VirtualFiles::Reader> FileOfferDownloader::open(std::size_t index,
                                                                 std::uint64_t offset)
 {
-    if (m_Core->cancelled.load() || index >= m_Core->entries.size() ||
-        m_Core->entries[index].dir || offset > m_Core->entries[index].size) {
+    if (m_Core->cancelled.load() || index >= m_Core->entries.size() || m_Core->entries[index].dir ||
+        offset > m_Core->entries[index].size) {
         return std::make_unique<FailedReader>();
     }
     auto st = std::make_shared<StreamState>();

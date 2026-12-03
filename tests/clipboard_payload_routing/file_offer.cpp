@@ -1007,8 +1007,7 @@ bool runFileOfferRegression(QTextStream& err)
         frame.append(text);
         QMetaObject::invokeMethod(&sync, "onIncomingFrame", Qt::DirectConnection,
                                   Q_ARG(QByteArray, frame));
-        ok &= check(clipboard->mimeData()->urls() ==
-                        QList<QUrl>{ QUrl::fromLocalFile(localPath) },
+        ok &= check(clipboard->mimeData()->urls() == QList<QUrl>{ QUrl::fromLocalFile(localPath) },
                     "inbound text preserves a concurrent local file copy", err);
 
         // Stopping must also clean staging files before returning, without

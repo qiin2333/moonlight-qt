@@ -207,9 +207,8 @@ MaterializedFiles materializeFiles(const FileOffer& offer, VirtualFiles::Source&
         if (it->dir && it->mtime > 0) {
             QString relative = QString::fromStdU16String(it->path);
             relative.replace(QLatin1Char('\\'), QLatin1Char('/'));
-            const struct timespec times[2] = {
-                { 0, UTIME_OMIT }, { static_cast<time_t>(it->mtime), 0 }
-            };
+            const struct timespec times[2] = { { 0, UTIME_OMIT },
+                                               { static_cast<time_t>(it->mtime), 0 } };
             ::utimensat(AT_FDCWD, QFile::encodeName(base.filePath(relative)).constData(), times, 0);
         }
     }

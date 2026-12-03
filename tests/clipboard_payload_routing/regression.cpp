@@ -141,9 +141,10 @@ public:
     QSslCertificate certificate{ fixture("server.pem") };
     QSslKey key{ fixture("server-key.pem"), QSsl::Rsa };
     QList<QPointer<QSslSocket>> requests;
+    QList<QByteArray> requestPaths;
     void answer(int index, const QByteArray& body, int declaredSize = -1)
     {
-        if (index >= requests.size() || requests[index].isNull() ||
+        if (index < 0 || index >= requests.size() || requests[index].isNull() ||
             requests[index]->state() != QAbstractSocket::ConnectedState)
             return;
         auto socket = requests[index];
@@ -184,6 +185,8 @@ protected:
             }
             if (buffer->size() < end + 4 + contentLength)
                 return;
+            const auto requestLine = buffer->left(buffer->indexOf('\n')).split(' ');
+            requestPaths.append(requestLine.value(1));
             buffer->remove(0, end + 4 + contentLength);
             requests.append(socket);
         });
@@ -560,9 +563,14 @@ public:
                 const QByteArray json = bulkOffer(fills[i]);
                 ok &= check(json.size() > ClipboardSync::MAX_PAYLOAD,
                             "the bulk offer does not fit one control message", err);
-                const int index = server.requests.size();
+                const int start = server.requests.size();
                 incoming(sync, 3, tokens[i], offerRef("offer", json.size()));
-                ok &= check(waitFor([&] { return server.requests.size() > index; }),
+                int index = -1;
+                ok &= check(waitFor([&] {
+                                index = server.requestPaths.indexOf("/api/v1/clipboard/blob/offer",
+                                                                    start);
+                                return index >= 0;
+                            }),
                             tokens[i] ? "file offer REF with a token is fetched"
                                       : "file offer REF without a token is fetched",
                             err);
@@ -606,9 +614,14 @@ public:
                 cb->setText("before files");
             }
 #endif
-            const int index = server.requests.size();
+            const int start = server.requests.size();
             incoming(sync, 3, 78, offerRef("stale-offer", bulkOffer('c').size()));
-            ok &= check(waitFor([&] { return server.requests.size() > index; }),
+            int index = -1;
+            ok &= check(waitFor([&] {
+                            index = server.requestPaths.indexOf("/api/v1/clipboard/blob/stale-offer",
+                                                                start);
+                            return index >= 0;
+                        }),
                         "pending file offer GET started", err);
             incoming(sync, 1, 0, "newer than the files");
             server.answer(index, bulkOffer('c'));
