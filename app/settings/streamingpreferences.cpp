@@ -27,7 +27,9 @@
 #define SER_MULTICONT "multicontroller"
 #define SER_AUDIOCFG "audiocfg"
 #define SER_VIDEOCFG "videocfg"
-#define SER_PYROWAVE "enablepyrowave"
+#define SER_LEGACY_PYROWAVE "enablepyrowave"
+#define SER_PYROWAVEBITRATE "pyrowavebitrate"
+#define SER_PYROWAVEAUTOADJUSTBITRATE "pyrowaveautoadjustbitrate"
 #define SER_HDR "hdr"
 #define SER_YUV444 "yuv444"
 #define SER_VIDEODEC "videodec"
@@ -180,6 +182,16 @@ StreamingPreferences::StreamingPreferences(QQmlEngine* qmlEngine)
             &StreamingPreferences::pyrowaveCompatibilityChanged);
     connect(this, &StreamingPreferences::hdrModeChanged, this,
             &StreamingPreferences::pyrowaveCompatibilityChanged);
+    connect(this, &StreamingPreferences::displayModeChanged, this,
+            &StreamingPreferences::refreshRecommendedBitrate);
+    connect(this, &StreamingPreferences::enableYUV444Changed, this,
+            &StreamingPreferences::refreshRecommendedBitrate);
+    connect(this, &StreamingPreferences::enableHdrChanged, this,
+            &StreamingPreferences::refreshRecommendedBitrate);
+    connect(this, &StreamingPreferences::streamResolutionScaleChanged, this,
+            &StreamingPreferences::refreshRecommendedBitrate);
+    connect(this, &StreamingPreferences::streamResolutionScaleRatioChanged, this,
+            &StreamingPreferences::refreshRecommendedBitrate);
 }
 
 StreamingPreferences* StreamingPreferences::get(QQmlEngine *qmlEngine)
@@ -231,6 +243,15 @@ bool StreamingPreferences::pyrowaveAvailable() const
 bool StreamingPreferences::pyrowaveForcedByEnvironment() const
 {
     return qEnvironmentVariableIntValue("MOONLIGHT_ENABLE_PYROWAVE") == 1;
+}
+
+void StreamingPreferences::resolveVideoPipeline(int videoFormat, VideoDecoderSelection& decoder,
+                                                RendererSelection& renderer)
+{
+    if (videoFormat == VIDEO_FORMAT_PYROWAVE) {
+        decoder = VDS_FORCE_HARDWARE;
+        renderer = RS_VULKAN;
+    }
 }
 
 bool StreamingPreferences::pyrowaveColorOverridesCompatible() const
@@ -388,7 +409,11 @@ void StreamingPreferences::reload()
                                                   static_cast<int>(AudioConfig::AC_STEREO)).toInt());
     videoCodecConfig = static_cast<VideoCodecConfig>(settings.value(SER_VIDEOCFG,
                                                   static_cast<int>(VideoCodecConfig::VCC_AUTO)).toInt());
-    enablePyrowave = settings.value(SER_PYROWAVE, false).toBool();
+    const bool migratePyrowave =
+        videoCodecConfig == VCC_AUTO && settings.value(SER_LEGACY_PYROWAVE, false).toBool();
+    if (videoCodecConfig < VCC_AUTO || videoCodecConfig > VCC_FORCE_PYROWAVE) {
+        videoCodecConfig = VCC_AUTO;
+    }
     videoDecoderSelection = static_cast<VideoDecoderSelection>(settings.value(SER_VIDEODEC,
                                                   static_cast<int>(VideoDecoderSelection::VDS_AUTO)).toInt());
     rendererSelection = static_cast<RendererSelection>(settings.value(SER_RENDERER,
@@ -475,6 +500,26 @@ void StreamingPreferences::reload()
     if (videoCodecConfig == VCC_FORCE_HEVC_HDR_DEPRECATED) {
         videoCodecConfig = VCC_AUTO;
         enableHdr = true;
+    }
+
+    m_LegacyBitrateKbps = bitrateKbps;
+    m_LegacyAutoAdjustBitrate = autoAdjustBitrate;
+    m_PyrowaveBitrateKbps = settings.value(SER_PYROWAVEBITRATE, 0).toInt();
+    m_PyrowaveAutoAdjustBitrate = settings.value(SER_PYROWAVEAUTOADJUSTBITRATE, true).toBool();
+    if (migratePyrowave) {
+        videoCodecConfig = VCC_FORCE_PYROWAVE;
+        // The old single manual value belonged to the requested PyroWave
+        // session. Do not let it become a high-bitrate legacy fallback.
+        if (!settings.contains(SER_PYROWAVEBITRATE)) {
+            m_PyrowaveBitrateKbps = bitrateKbps;
+            m_PyrowaveAutoAdjustBitrate = autoAdjustBitrate;
+        }
+        m_LegacyBitrateKbps = getDefaultBitrate(width, height, fps, enableYUV444);
+        m_LegacyAutoAdjustBitrate = true;
+    }
+    if (videoCodecConfig == VCC_FORCE_PYROWAVE) {
+        autoAdjustBitrate = m_PyrowaveAutoAdjustBitrate || m_PyrowaveBitrateKbps <= 0;
+        bitrateKbps = autoAdjustBitrate ? recommendedBitrateKbps() : m_PyrowaveBitrateKbps;
     }
 }
 
@@ -797,11 +842,16 @@ void StreamingPreferences::save()
     settings.setValue(SER_WIDTH, width);
     settings.setValue(SER_HEIGHT, height);
     settings.setValue(SER_FPS, fps);
-    settings.setValue(SER_BITRATE, bitrateKbps);
+    const bool pyrowave = videoCodecConfig == VCC_FORCE_PYROWAVE;
+    settings.setValue(SER_BITRATE, pyrowave ? m_LegacyBitrateKbps : bitrateKbps);
+    settings.setValue(SER_PYROWAVEBITRATE, pyrowave ? bitrateKbps : m_PyrowaveBitrateKbps);
+    settings.setValue(SER_PYROWAVEAUTOADJUSTBITRATE,
+                      pyrowave ? autoAdjustBitrate : m_PyrowaveAutoAdjustBitrate);
     settings.setValue("fecPercentage", fecPercentage);
     settings.setValue("fixedFecPercentage",
                       fecPercentage >= 0 ? fecPercentage : fixedFecPercentage);
-    settings.setValue(SER_AUTOADJUSTBITRATE, autoAdjustBitrate);
+    settings.setValue(SER_AUTOADJUSTBITRATE,
+                      pyrowave ? m_LegacyAutoAdjustBitrate : autoAdjustBitrate);
     settings.setValue(SER_SUNSHINEABR, enableSunshineAbr);
     settings.setValue(SER_IGNORE_ASPECT_RATIO, ignoreAspectRatio);
     settings.setValue(SER_VSYNC, enableVsync);
@@ -840,7 +890,7 @@ void StreamingPreferences::save()
     settings.setValue(SER_HDRMAXAVERAGEBRIGHTNESS, hdrMaxAverageBrightness);
     settings.setValue(SER_YUV444, enableYUV444);
     settings.setValue(SER_VIDEOCFG, static_cast<int>(videoCodecConfig));
-    settings.setValue(SER_PYROWAVE, enablePyrowave);
+    settings.remove(SER_LEGACY_PYROWAVE);
     settings.setValue(SER_VIDEODEC, static_cast<int>(videoDecoderSelection));
     settings.setValue(SER_RENDERER, static_cast<int>(rendererSelection));
     settings.setValue(SER_WINDOWMODE, static_cast<int>(windowMode));
@@ -875,6 +925,145 @@ void StreamingPreferences::save()
     settings.setValue(SER_AUTOUPDATECHECK, autoUpdateCheck);
     settings.setValue(SER_USBFORWARDING, usbForwardingEnabled);
     settings.setValue(SER_USBFORWARDINGBOUND, m_UsbForwardingBoundDevices);
+}
+
+StreamingPreferences::VideoCodecConfig StreamingPreferences::legacyVideoCodecConfig() const
+{
+    return videoCodecConfig == VCC_FORCE_PYROWAVE ? VCC_AUTO : videoCodecConfig;
+}
+
+bool StreamingPreferences::pyrowaveRequested() const
+{
+    return videoCodecConfig == VCC_FORCE_PYROWAVE ||
+           (videoCodecConfig == VCC_AUTO && pyrowaveForcedByEnvironment());
+}
+
+int StreamingPreferences::getPyrowaveBitrate(int width, int height, int fps, bool hdr)
+{
+    // Initial 4:2:0 recommendation, approximating the upstream 35 dB / H=2
+    // objective quality curve at 60 FPS. These are engineering anchors, not
+    // guaranteed quality thresholds. HDR uses provisional 20% headroom.
+    // https://github.com/Themaister/pyrowave/blob/master/eval-results/objective-bitrate-evaluation.md
+    static const struct
+    {
+        qint64 pixels;
+        int kbps;
+    } anchors[] = {
+        { 1280 * 720, 125000 },
+        { 1920 * 1080, 220000 },
+        { 2560 * 1440, 290000 },
+        { 3840 * 2160, 300000 },
+    };
+
+    if (width <= 0 || height <= 0 || fps <= 0) {
+        return 500;
+    }
+    const qint64 pixels = static_cast<qint64>(width) * height;
+    double at60 = anchors[0].kbps * (static_cast<double>(pixels) / anchors[0].pixels);
+    for (int i = 1; i < 4 && pixels > anchors[0].pixels; ++i) {
+        if (pixels <= anchors[i].pixels) {
+            at60 = anchors[i - 1].kbps + (anchors[i].kbps - anchors[i - 1].kbps) *
+                                             (static_cast<double>(pixels - anchors[i - 1].pixels) /
+                                              (anchors[i].pixels - anchors[i - 1].pixels));
+            break;
+        }
+        if (i == 3) {
+            at60 = anchors[i].kbps * (static_cast<double>(pixels) / anchors[i].pixels);
+        }
+    }
+    // Every frame is independent: unlike HEVC/AV1, FPS scales linearly.
+    return qRound(qBound(500.0, at60 * fps / 60.0 * (hdr ? 1.2 : 1.0), 800000.0));
+}
+
+int StreamingPreferences::recommendedBitrateKbps() const
+{
+    if (videoCodecConfig != VCC_FORCE_PYROWAVE) {
+        return getDefaultBitrate(width, height, fps, enableYUV444);
+    }
+    const int scaledWidth = streamResolutionScale && streamResolutionScaleRatio != 100
+                                ? (width * streamResolutionScaleRatio / 100 / 8) * 8
+                                : width;
+    const int scaledHeight = streamResolutionScale && streamResolutionScaleRatio != 100
+                                 ? (height * streamResolutionScaleRatio / 100 / 8) * 8
+                                 : height;
+    return getPyrowaveBitrate(scaledWidth, scaledHeight, fps, enableHdr);
+}
+
+void StreamingPreferences::refreshRecommendedBitrate()
+{
+    if (autoAdjustBitrate) {
+        const int recommended = recommendedBitrateKbps();
+        if (bitrateKbps != recommended) {
+            bitrateKbps = recommended;
+            emit bitrateChanged();
+        }
+    }
+    emit recommendedBitrateChanged();
+}
+
+void StreamingPreferences::setVideoCodecConfig(VideoCodecConfig codec)
+{
+    if (codec == videoCodecConfig || codec < VCC_AUTO || codec > VCC_FORCE_PYROWAVE ||
+        codec == VCC_FORCE_HEVC_HDR_DEPRECATED) {
+        return;
+    }
+    const bool wasPyrowave = videoCodecConfig == VCC_FORCE_PYROWAVE;
+    const bool nowPyrowave = codec == VCC_FORCE_PYROWAVE;
+    if (wasPyrowave != nowPyrowave) {
+        if (wasPyrowave) {
+            m_PyrowaveBitrateKbps = bitrateKbps;
+            m_PyrowaveAutoAdjustBitrate = autoAdjustBitrate;
+            bitrateKbps = m_LegacyBitrateKbps;
+            autoAdjustBitrate = m_LegacyAutoAdjustBitrate || bitrateKbps <= 0;
+        } else {
+            m_LegacyBitrateKbps = bitrateKbps;
+            m_LegacyAutoAdjustBitrate = autoAdjustBitrate;
+            bitrateKbps = m_PyrowaveBitrateKbps;
+            autoAdjustBitrate = m_PyrowaveAutoAdjustBitrate || bitrateKbps <= 0;
+        }
+    }
+    videoCodecConfig = codec;
+    if (autoAdjustBitrate) {
+        bitrateKbps = recommendedBitrateKbps();
+    }
+    emit videoCodecConfigChanged();
+    emit bitrateChanged();
+    emit autoAdjustBitrateChanged();
+    emit recommendedBitrateChanged();
+}
+
+int StreamingPreferences::bitrateForCodec(bool pyrowave, int width, int height, int fps,
+                                          bool yuv444) const
+{
+    // The public fields describe the selected settings profile, not necessarily
+    // the negotiated codec. Environment opt-in and fallback use the other profile.
+    const bool active = pyrowave == (videoCodecConfig == VCC_FORCE_PYROWAVE);
+    const int saved =
+        active ? bitrateKbps : (pyrowave ? m_PyrowaveBitrateKbps : m_LegacyBitrateKbps);
+    const bool automatic =
+        active ? autoAdjustBitrate
+               : (pyrowave ? m_PyrowaveAutoAdjustBitrate : m_LegacyAutoAdjustBitrate);
+    if (!automatic && saved > 0) {
+        return saved;
+    }
+    return pyrowave ? getPyrowaveBitrate(width, height, fps, enableHdr)
+                    : getDefaultBitrate(width, height, fps, yuv444);
+}
+
+void StreamingPreferences::setBitrateForCodec(bool pyrowave, int kbps)
+{
+    if (pyrowave == (videoCodecConfig == VCC_FORCE_PYROWAVE)) {
+        bitrateKbps = kbps;
+        autoAdjustBitrate = false;
+        emit bitrateChanged();
+        emit autoAdjustBitrateChanged();
+    } else if (pyrowave) {
+        m_PyrowaveBitrateKbps = kbps;
+        m_PyrowaveAutoAdjustBitrate = false;
+    } else {
+        m_LegacyBitrateKbps = kbps;
+        m_LegacyAutoAdjustBitrate = false;
+    }
 }
 
 int StreamingPreferences::getDefaultBitrate(int width, int height, int fps, bool yuv444)

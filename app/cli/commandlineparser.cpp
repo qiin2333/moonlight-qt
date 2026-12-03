@@ -317,10 +317,11 @@ StreamCommandLineParser::StreamCommandLineParser()
         {"7.1.4-surround", StreamingPreferences::AC_714_SURROUND},
     };
     m_VideoCodecMap = {
-        {"auto",  StreamingPreferences::VCC_AUTO},
-        {"H.264", StreamingPreferences::VCC_FORCE_H264},
-        {"HEVC",  StreamingPreferences::VCC_FORCE_HEVC},
-        {"AV1", StreamingPreferences::VCC_FORCE_AV1},
+        { "auto", StreamingPreferences::VCC_AUTO },
+        { "H.264", StreamingPreferences::VCC_FORCE_H264 },
+        { "HEVC", StreamingPreferences::VCC_FORCE_HEVC },
+        { "AV1", StreamingPreferences::VCC_FORCE_AV1 },
+        { "PyroWave", StreamingPreferences::VCC_FORCE_PYROWAVE },
     };
     m_VideoDecoderMap = {
         {"auto",     StreamingPreferences::VDS_AUTO},
@@ -439,17 +440,6 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
         if (!inRange(preferences->fps, 10, 480)) {
             fprintf(stderr, "Warning: FPS is out of the supported range (10 - 480 FPS). Performance may suffer!\n");
         }
-    }
-
-    // Resolve --bitrate option
-    if (parser.isSet("bitrate")) {
-        preferences->bitrateKbps = parser.getIntOption("bitrate");
-        if (!inRange(preferences->bitrateKbps, 500, 800000)) {
-            parser.showError("Bitrate must be in range: 500 - 800000");
-        }
-    } else if (displaySet || parser.isSet("fps")) {
-        preferences->bitrateKbps = preferences->getDefaultBitrate(
-            preferences->width, preferences->height, preferences->fps, preferences->enableYUV444);
     }
 
     // Resolve --packet-size option
@@ -579,7 +569,20 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
 
     // Resolve --video-codec option
     if (parser.isSet("video-codec")) {
-        preferences->videoCodecConfig = mapValue(m_VideoCodecMap, parser.getChoiceOptionValue("video-codec"));
+        preferences->setVideoCodecConfig(
+            mapValue(m_VideoCodecMap, parser.getChoiceOptionValue("video-codec")));
+    }
+
+    // Resolve bitrate after codec and color settings are known.
+    if (parser.isSet("bitrate")) {
+        preferences->bitrateKbps = parser.getIntOption("bitrate");
+        if (!inRange(preferences->bitrateKbps, 500, 800000)) {
+            parser.showError("Bitrate must be in range: 500 - 800000");
+        }
+        preferences->autoAdjustBitrate = false;
+    } else if (displaySet || parser.isSet("fps")) {
+        preferences->bitrateKbps = preferences->recommendedBitrateKbps();
+        preferences->autoAdjustBitrate = true;
     }
 
     // Resolve --video-decoder option
