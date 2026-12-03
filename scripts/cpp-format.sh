@@ -20,7 +20,8 @@ fi
 base="${2:-$(git merge-base origin/master HEAD)}"
 args=(--binary "$(command -v clang-format)" --style file --extensions c,cpp,h,mm)
 if [[ "$mode" == "--fix" ]]; then
-  git clang-format "${args[@]}" "$base"
+  # Explicit repair operates on the working tree, including unstaged edits.
+  git clang-format --force "${args[@]}" "$base"
 elif output=$(git clang-format --diff "${args[@]}" "$base" 2>&1); then
   echo "C++ formatting passed."
 else
