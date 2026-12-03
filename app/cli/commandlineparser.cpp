@@ -317,11 +317,11 @@ StreamCommandLineParser::StreamCommandLineParser()
         {"7.1.4-surround", StreamingPreferences::AC_714_SURROUND},
     };
     m_VideoCodecMap = {
-        {"auto",  StreamingPreferences::VCC_AUTO},
-        {"H.264", StreamingPreferences::VCC_FORCE_H264},
-        {"HEVC",  StreamingPreferences::VCC_FORCE_HEVC},
-        {"AV1", StreamingPreferences::VCC_FORCE_AV1},
-        {"PyroWave", StreamingPreferences::VCC_FORCE_PYROWAVE},
+        { "auto", StreamingPreferences::VCC_AUTO },
+        { "H.264", StreamingPreferences::VCC_FORCE_H264 },
+        { "HEVC", StreamingPreferences::VCC_FORCE_HEVC },
+        { "AV1", StreamingPreferences::VCC_FORCE_AV1 },
+        { "PyroWave", StreamingPreferences::VCC_FORCE_PYROWAVE },
     };
     m_VideoDecoderMap = {
         {"auto",     StreamingPreferences::VDS_AUTO},
@@ -569,7 +569,8 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
 
     // Resolve --video-codec option
     if (parser.isSet("video-codec")) {
-        preferences->setVideoCodecConfig(mapValue(m_VideoCodecMap, parser.getChoiceOptionValue("video-codec")));
+        preferences->setVideoCodecConfig(
+            mapValue(m_VideoCodecMap, parser.getChoiceOptionValue("video-codec")));
     }
 
     // Resolve bitrate after codec and color settings are known.

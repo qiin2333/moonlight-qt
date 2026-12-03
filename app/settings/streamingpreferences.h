@@ -283,8 +283,10 @@ public:
     Q_PROPERTY(bool detectNetworkBlocking MEMBER detectNetworkBlocking NOTIFY detectNetworkBlockingChanged)
     Q_PROPERTY(bool showPerformanceOverlay MEMBER showPerformanceOverlay NOTIFY showPerformanceOverlayChanged)
     Q_PROPERTY(AudioConfig audioConfig MEMBER audioConfig NOTIFY audioConfigChanged)
-    Q_PROPERTY(VideoCodecConfig videoCodecConfig READ selectedVideoCodec WRITE setVideoCodecConfig NOTIFY videoCodecConfigChanged)
-    Q_PROPERTY(int recommendedBitrateKbps READ recommendedBitrateKbps NOTIFY recommendedBitrateChanged)
+    Q_PROPERTY(VideoCodecConfig videoCodecConfig READ selectedVideoCodec WRITE setVideoCodecConfig
+                   NOTIFY videoCodecConfigChanged)
+    Q_PROPERTY(
+        int recommendedBitrateKbps READ recommendedBitrateKbps NOTIFY recommendedBitrateChanged)
     Q_PROPERTY(bool pyrowaveAvailable READ pyrowaveAvailable CONSTANT)
     Q_PROPERTY(bool pyrowaveForcedByEnvironment READ pyrowaveForcedByEnvironment CONSTANT)
     Q_PROPERTY(bool pyrowaveColorOverridesCompatible READ pyrowaveColorOverridesCompatible NOTIFY

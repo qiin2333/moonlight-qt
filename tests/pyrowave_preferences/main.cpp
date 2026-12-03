@@ -59,13 +59,14 @@ int main(int argc, char* argv[])
     ok &=
         require(prefs->closeAction == StreamingPreferences::CA_EXIT, "invalid close action exits");
 
-    ok &= require(prefs->videoCodecConfig == StreamingPreferences::VCC_AUTO, "PyroWave defaults to disabled");
+    ok &= require(prefs->videoCodecConfig == StreamingPreferences::VCC_AUTO,
+                  "PyroWave defaults to disabled");
     ok &=
         require(!prefs->pyrowaveForcedByEnvironment(), "environment override defaults to disabled");
     qputenv("MOONLIGHT_ENABLE_PYROWAVE", "1");
     ok &= require(prefs->pyrowaveForcedByEnvironment(), "environment override enables PyroWave");
-    ok &=
-        require(prefs->videoCodecConfig == StreamingPreferences::VCC_AUTO, "environment opt-in does not change the saved preference");
+    ok &= require(prefs->videoCodecConfig == StreamingPreferences::VCC_AUTO,
+                  "environment opt-in does not change the saved preference");
     qputenv("MOONLIGHT_ENABLE_PYROWAVE", "0");
     ok &= require(!prefs->pyrowaveForcedByEnvironment(), "zero does not enable PyroWave");
     qputenv("MOONLIGHT_ENABLE_PYROWAVE", "2");
@@ -86,7 +87,8 @@ int main(int argc, char* argv[])
     ok &= require(P::getPyrowaveBitrate(3840, 2160, 120, true) == 720000, "HDR headroom");
     ok &= require(P::getPyrowaveBitrate(3840, 2160, 240, true) == 800000, "client ceiling");
     ok &= require(P::getPyrowaveBitrate(0, 2160, 60, false) == 500, "invalid dimensions bounded");
-    ok &= require(P::getDefaultBitrate(1920, 1080, 60, false) == 20000, "legacy recommendation unchanged");
+    ok &= require(P::getDefaultBitrate(1920, 1080, 60, false) == 20000,
+                  "legacy recommendation unchanged");
 
     prefs->width = 1920;
     prefs->height = 1080;
@@ -100,13 +102,16 @@ int main(int argc, char* argv[])
     ok &= require(index >= 0, "codec preference available to QML");
     if (index >= 0) {
         const QMetaProperty property = prefs->metaObject()->property(index);
-        ok &= require(property.isWritable() && property.hasNotifySignal(), "codec writable and observable");
+        ok &= require(property.isWritable() && property.hasNotifySignal(),
+                      "codec writable and observable");
         ok &= require(property.write(prefs, QVariant::fromValue(P::VCC_FORCE_PYROWAVE)),
                       "select PyroWave through QML property");
     }
     ok &= require(prefs->videoCodecConfig == P::VCC_FORCE_PYROWAVE && prefs->pyrowaveRequested() &&
-                  prefs->legacyVideoCodecConfig() == P::VCC_AUTO, "PyroWave opt-in with automatic fallback");
-    ok &= require(prefs->autoAdjustBitrate && prefs->bitrateKbps == 220000, "new PyroWave recommendation");
+                      prefs->legacyVideoCodecConfig() == P::VCC_AUTO,
+                  "PyroWave opt-in with automatic fallback");
+    ok &= require(prefs->autoAdjustBitrate && prefs->bitrateKbps == 220000,
+                  "new PyroWave recommendation");
     ok &= require(prefs->setProperty("fps", 120) && prefs->bitrateKbps == 440000,
                   "recommended bitrate follows FPS");
     prefs->setBitrateForCodec(true, 315000);
@@ -119,7 +124,8 @@ int main(int argc, char* argv[])
     ok &= require(!prefs->autoAdjustBitrate && prefs->bitrateKbps == 315000,
                   "PyroWave manual profile restored");
     prefs->setBitrateForCodec(false, 51000);
-    ok &= require(prefs->bitrateKbps == 315000, "fallback adjustment does not change PyroWave profile");
+    ok &= require(prefs->bitrateKbps == 315000,
+                  "fallback adjustment does not change PyroWave profile");
     prefs->save();
     prefs->reload();
     ok &= require(prefs->videoCodecConfig == P::VCC_FORCE_PYROWAVE && prefs->bitrateKbps == 315000,
@@ -138,7 +144,7 @@ int main(int argc, char* argv[])
     }
     prefs->reload();
     ok &= require(prefs->videoCodecConfig == P::VCC_FORCE_PYROWAVE &&
-                  prefs->bitrateKbps == 350000 && !prefs->autoAdjustBitrate,
+                      prefs->bitrateKbps == 350000 && !prefs->autoAdjustBitrate,
                   "old enabled preference and manual bitrate migrate");
     prefs->setVideoCodecConfig(P::VCC_AUTO);
     ok &= require(prefs->autoAdjustBitrate && prefs->bitrateKbps == 20000,

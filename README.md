@@ -90,9 +90,11 @@ python3 setup-deps.py
 PyroWave 解码是可选的实验路径。Unix 和 macOS 构建通过 pkg-config 检测
 `pyrowave-shared`，同时需要 FFmpeg 和 libplacebo。请使用提供高位深 CPU 输出和颜色信息 API 的
 [AlkaidLab PyroWave 分支](https://github.com/AlkaidLab/pyrowave)；qmake 会编译并链接探测这些接口，
-依赖不兼容时不启用实验解码器。可在设置的“兼容性与诊断 → 视频处理”
-中启用“尝试 PyroWave 解码（实验性）”，也可设置 `MOONLIGHT_ENABLE_PYROWAVE=1`。
-启用后会在自动编码格式、自动或 Vulkan 渲染器下
+依赖不兼容时不启用实验解码器。可在“基本设置 → 串流质量 → 视频编码器”中选择
+PyroWave（实验性），也可在自动编码器模式下设置 `MOONLIGHT_ENABLE_PYROWAVE=1`。
+推荐码率使用独立的帧内编码预算，随分辨率和帧率调整；手动码率与传统编码器分别保存。
+PyroWave 适用于高带宽局域网，实际编码预算仍受主机限制，FEC 与包头需要额外带宽。
+启用后会在自动或 Vulkan 渲染器下
 为 full-range YUV420 串流尝试协商 PyroWave：支持 8-bit BT.709 SDR，以及使用现有 HDR 设置的
 10-bit BT.2020 HDR10/PQ 和 HLG。自定义 `COLOR_SPACE_OVERRIDE` 必须与信号一致（SDR 为 BT.709，
 HDR 为 BT.2020），`COLOR_RANGE_OVERRIDE` 只接受 full range；不兼容的设置会使用传统编码。

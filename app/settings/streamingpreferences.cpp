@@ -400,8 +400,8 @@ void StreamingPreferences::reload()
                                                   static_cast<int>(AudioConfig::AC_STEREO)).toInt());
     videoCodecConfig = static_cast<VideoCodecConfig>(settings.value(SER_VIDEOCFG,
                                                   static_cast<int>(VideoCodecConfig::VCC_AUTO)).toInt());
-    const bool migratePyrowave = videoCodecConfig == VCC_AUTO &&
-        settings.value(SER_LEGACY_PYROWAVE, false).toBool();
+    const bool migratePyrowave =
+        videoCodecConfig == VCC_AUTO && settings.value(SER_LEGACY_PYROWAVE, false).toBool();
     if (videoCodecConfig < VCC_AUTO || videoCodecConfig > VCC_FORCE_PYROWAVE) {
         videoCodecConfig = VCC_AUTO;
     }
@@ -841,7 +841,8 @@ void StreamingPreferences::save()
     settings.setValue("fecPercentage", fecPercentage);
     settings.setValue("fixedFecPercentage",
                       fecPercentage >= 0 ? fecPercentage : fixedFecPercentage);
-    settings.setValue(SER_AUTOADJUSTBITRATE, pyrowave ? m_LegacyAutoAdjustBitrate : autoAdjustBitrate);
+    settings.setValue(SER_AUTOADJUSTBITRATE,
+                      pyrowave ? m_LegacyAutoAdjustBitrate : autoAdjustBitrate);
     settings.setValue(SER_SUNSHINEABR, enableSunshineAbr);
     settings.setValue(SER_IGNORE_ASPECT_RATIO, ignoreAspectRatio);
     settings.setValue(SER_VSYNC, enableVsync);
@@ -934,7 +935,8 @@ int StreamingPreferences::getPyrowaveBitrate(int width, int height, int fps, boo
     // objective quality curve at 60 FPS. These are engineering anchors, not
     // guaranteed quality thresholds. HDR uses provisional 20% headroom.
     // https://github.com/Themaister/pyrowave/blob/master/eval-results/objective-bitrate-evaluation.md
-    static const struct {
+    static const struct
+    {
         qint64 pixels;
         int kbps;
     } anchors[] = {
@@ -951,10 +953,9 @@ int StreamingPreferences::getPyrowaveBitrate(int width, int height, int fps, boo
     double at60 = anchors[0].kbps * (static_cast<double>(pixels) / anchors[0].pixels);
     for (int i = 1; i < 4 && pixels > anchors[0].pixels; ++i) {
         if (pixels <= anchors[i].pixels) {
-            at60 = anchors[i - 1].kbps +
-                (anchors[i].kbps - anchors[i - 1].kbps) *
-                (static_cast<double>(pixels - anchors[i - 1].pixels) /
-                 (anchors[i].pixels - anchors[i - 1].pixels));
+            at60 = anchors[i - 1].kbps + (anchors[i].kbps - anchors[i - 1].kbps) *
+                                             (static_cast<double>(pixels - anchors[i - 1].pixels) /
+                                              (anchors[i].pixels - anchors[i - 1].pixels));
             break;
         }
         if (i == 3) {
@@ -971,9 +972,11 @@ int StreamingPreferences::recommendedBitrateKbps() const
         return getDefaultBitrate(width, height, fps, enableYUV444);
     }
     const int scaledWidth = streamResolutionScale && streamResolutionScaleRatio != 100
-        ? (width * streamResolutionScaleRatio / 100 / 8) * 8 : width;
+                                ? (width * streamResolutionScaleRatio / 100 / 8) * 8
+                                : width;
     const int scaledHeight = streamResolutionScale && streamResolutionScaleRatio != 100
-        ? (height * streamResolutionScaleRatio / 100 / 8) * 8 : height;
+                                 ? (height * streamResolutionScaleRatio / 100 / 8) * 8
+                                 : height;
     return getPyrowaveBitrate(scaledWidth, scaledHeight, fps, enableHdr);
 }
 
