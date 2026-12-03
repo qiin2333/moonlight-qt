@@ -1741,6 +1741,17 @@ bool Session::initialize(QQuickWindow* qtWindow)
 
     m_StreamConfig.fps = m_Preferences->fps;
     m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
+    if (m_Preferences->pyrowaveRequested()) {
+        // Keep a safe ordinary-codec target in the common-c configuration.
+        // The separate PyroWave target is only consumed after RTSP negotiation.
+        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(
+            m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
+            m_Preferences->enableYUV444);
+        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->autoAdjustBitrate
+            ? StreamingPreferences::getPyrowaveBitrate(m_StreamConfig.width,
+                  m_StreamConfig.height, m_StreamConfig.fps, m_Preferences->enableHdr)
+            : m_Preferences->bitrateKbps;
+    }
     m_StreamConfig.videoFecPercentage = m_Preferences->fecPercentage;
 
 #ifndef STEAM_LINK
@@ -1809,7 +1820,7 @@ bool Session::initialize(QQuickWindow* qtWindow)
     m_SupportedVideoFormats.append(VIDEO_FORMAT_H264_HIGH8_444);
     m_SupportedVideoFormats.append(VIDEO_FORMAT_H264);
 
-    switch (m_Preferences->videoCodecConfig)
+    switch (m_Preferences->legacyVideoCodecConfig())
     {
     case StreamingPreferences::VCC_AUTO:
     {
@@ -1966,18 +1977,16 @@ bool Session::initialize(QQuickWindow* qtWindow)
 #ifdef HAVE_PYROWAVE
     // Probe after ordering the legacy formats: PyroWave uses one format ID
     // for both SDR and HDR and must not be classified by the legacy 10-bit mask.
-    const bool pyrowaveRequested =
-        m_Preferences->enablePyrowave || m_Preferences->pyrowaveForcedByEnvironment();
+    const bool pyrowaveRequested = m_Preferences->pyrowaveRequested();
     if (pyrowaveRequested &&
-        (m_Preferences->videoCodecConfig != StreamingPreferences::VCC_AUTO ||
-         m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_SOFTWARE ||
+        (m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_SOFTWARE ||
          (m_Preferences->rendererSelection != StreamingPreferences::RS_AUTO &&
           m_Preferences->rendererSelection != StreamingPreferences::RS_VULKAN) ||
          m_Preferences->enableYUV444 || !m_Preferences->pyrowaveColorOverridesCompatible())) {
         emitLaunchWarning(
-            tr("PyroWave requires automatic video codec, hardware decoding, an "
-               "automatic or Vulkan renderer, and full-range 4:2:0 video with "
-               "BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session."));
+            tr("PyroWave requires hardware decoding, an automatic or Vulkan renderer, "
+               "and full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. "
+               "Using another codec for this session."));
     } else if (pyrowaveRequested) {
         IVideoDecoder* pyrowaveDecoder = nullptr;
         if (chooseDecoder(m_Preferences->videoDecoderSelection, m_Preferences->rendererSelection,
@@ -2103,7 +2112,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
 
     if (m_SupportedVideoFormats & VIDEO_FORMAT_MASK_AV1) {
         if (m_SupportedVideoFormats.maskByServerCodecModes(m_Computer->serverCodecModeSupport & SCM_MASK_AV1) == 0) {
-            if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_AV1) {
+            if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_AV1) {
                 emitLaunchWarning(tr("Your host software or GPU doesn't support encoding AV1."));
             }
 
@@ -2115,7 +2124,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         else {
             if (!m_Preferences->enableHdr && // HDR is checked below
                  m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_AUTO && // Force hardware decoding checked below
-                 m_Preferences->videoCodecConfig != StreamingPreferences::VCC_AUTO && // Auto VCC is already checked in initialize()
+                 m_Preferences->legacyVideoCodecConfig() != StreamingPreferences::VCC_AUTO && // Auto VCC is already checked in initialize()
                  getDecoderAvailability(testWindow,
                                         m_Preferences->videoDecoderSelection,
                                         VIDEO_FORMAT_AV1_MAIN8,
@@ -2125,7 +2134,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
                 emitLaunchWarning(tr("Using software decoding due to your selection to force AV1 without GPU support. This may cause poor streaming performance."));
             }
 
-            if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_AV1) {
+            if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_AV1) {
                 m_SupportedVideoFormats.removeByMask(~VIDEO_FORMAT_MASK_AV1);
             }
         }
@@ -2133,7 +2142,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
 
     if (m_SupportedVideoFormats & VIDEO_FORMAT_MASK_H265) {
         if (m_Computer->maxLumaPixelsHEVC == 0) {
-            if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_HEVC) {
+            if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_HEVC) {
                 emitLaunchWarning(tr("Your host PC doesn't support encoding HEVC."));
             }
 
@@ -2145,7 +2154,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         else {
             if (!m_Preferences->enableHdr && // HDR is checked below
                  m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_AUTO && // Force hardware decoding checked below
-                 m_Preferences->videoCodecConfig != StreamingPreferences::VCC_AUTO && // Auto VCC is already checked in initialize()
+                 m_Preferences->legacyVideoCodecConfig() != StreamingPreferences::VCC_AUTO && // Auto VCC is already checked in initialize()
                  getDecoderAvailability(testWindow,
                                         m_Preferences->videoDecoderSelection,
                                         VIDEO_FORMAT_H265,
@@ -2155,7 +2164,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
                 emitLaunchWarning(tr("Using software decoding due to your selection to force HEVC without GPU support. This may cause poor streaming performance."));
             }
 
-            if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_HEVC) {
+            if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_HEVC) {
                 m_SupportedVideoFormats.removeByMask(~VIDEO_FORMAT_MASK_H265);
             }
         }
@@ -2170,7 +2179,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
                                    m_StreamConfig.height,
                                    m_StreamConfig.fps) != DecoderAvailability::Hardware) {
 
-        if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_H264) {
+        if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_H264) {
             emitLaunchWarning(tr("Using software decoding due to your selection to force H.264 without GPU support. This may cause poor streaming performance."));
         }
         else {
@@ -2194,7 +2203,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         // negotiated PyroWave HDR path. Still filter legacy fallback formats,
         // but do not report HDR as unavailable while PyroWave remains viable.
         const bool pyrowaveHdr = (m_SupportedVideoFormats & VIDEO_FORMAT_PYROWAVE) != 0;
-        if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_H264) {
+        if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_H264) {
             emitLaunchWarning(tr("HDR is not supported using the H.264 codec."));
             m_SupportedVideoFormats.removeByMask(VIDEO_FORMAT_MASK_10BIT);
         }
@@ -2211,7 +2220,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
             }
             m_SupportedVideoFormats.removeByMask(VIDEO_FORMAT_MASK_10BIT);
         }
-        else if (m_Preferences->videoCodecConfig != StreamingPreferences::VCC_AUTO) { // Auto was already checked during init
+        else if (m_Preferences->legacyVideoCodecConfig() != StreamingPreferences::VCC_AUTO) { // Auto was already checked during init
             bool displayedHdrSoftwareDecodeWarning = false;
 
             // Check that the available HDR-capable codecs on the client and server are compatible
@@ -2364,7 +2373,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
                                m_SupportedVideoFormats.front(), m_StreamConfig.width,
                                m_StreamConfig.height, m_StreamConfig.fps,
                                m_StreamConfig.hdrMode) != DecoderAvailability::Hardware) {
-        if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_AUTO) {
+        if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_AUTO) {
             emit displayLaunchError(tr("Your selection to force hardware decoding cannot be satisfied due to missing hardware decoding support on this PC's GPU."));
         }
         else {
@@ -2945,7 +2954,8 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
 
     // Update dynamic state before showing
     m_MenuPanel->updateMicrophoneState(m_MicStream != nullptr);
-    m_MenuPanel->updateBitrateState(m_Preferences->bitrateKbps);
+    const int currentBitrate = m_AbrCurrentBitrateKbps->load();
+    m_MenuPanel->updateBitrateState(currentBitrate > 0 ? currentBitrate : negotiatedBitrateKbps());
     m_MenuPanel->updateGamepadMouseState(m_InputHandler->isMouseEmulationActive());
     m_MenuPanel->updateMenuPositionState(
             menuPlacementActionForPreference(m_Preferences->overlayMenuPosition));
@@ -3531,6 +3541,12 @@ void Session::startRuntimeBitrateWorker()
     worker->start();
 }
 
+int Session::negotiatedBitrateKbps() const
+{
+    return m_ActiveVideoFormat == VIDEO_FORMAT_PYROWAVE && m_StreamConfig.pyrowaveBitrateKbps > 0
+        ? m_StreamConfig.pyrowaveBitrateKbps : m_StreamConfig.bitrate;
+}
+
 void Session::startSunshineAbr()
 {
     m_SunshineAbrEnabled = false;
@@ -3551,7 +3567,7 @@ void Session::startSunshineAbr()
 
         QJsonObject configResponse = http.configureAbr(true,
                                                        0,
-                                                       m_Preferences->bitrateKbps,
+                                                       negotiatedBitrateKbps(),
                                                        "balanced",
                                                        2000);
         if (!configResponse.value("success").toBool(false)) {
@@ -3560,7 +3576,7 @@ void Session::startSunshineAbr()
             return;
         }
 
-        int initialBitrate = configResponse.value("initialBitrate").toInt(m_StreamConfig.bitrate);
+        int initialBitrate = configResponse.value("initialBitrate").toInt(negotiatedBitrateKbps());
         m_AbrCurrentBitrateKbps->store(initialBitrate);
         m_AbrFeedbackInFlight->store(false);
 
@@ -4563,6 +4579,17 @@ bool Session::startConnectionAsync()
                                                                          false);
     }
 
+    if (m_Preferences->pyrowaveRequested()) {
+        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(
+            m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
+            m_Preferences->enableYUV444 &&
+                (m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444));
+        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->autoAdjustBitrate
+            ? StreamingPreferences::getPyrowaveBitrate(m_StreamConfig.width,
+                  m_StreamConfig.height, m_StreamConfig.fps, m_Preferences->enableHdr)
+            : m_Preferences->bitrateKbps;
+    }
+
     // A reconnect reuses callbacks that moonlight-common-c already filled in
     prepareVideoCallbacksForConnection(&m_VideoCallbacks);
 
@@ -4587,6 +4614,7 @@ bool Session::startConnectionAsync()
     }
 
     emit connectionStarted();
+    m_AbrCurrentBitrateKbps->store(negotiatedBitrateKbps());
     startSunshineAbr();
     startFileMappingUxProbe();
     startFileMappingSmokeProbe();
@@ -5208,8 +5236,8 @@ void Session::exec()
     });
     m_MenuPanel->setBitrateChangeCallback([this](int bitrateKbps) {
         // Manual adjustment takes over from the settings page auto-recompute.
-        m_Preferences->autoAdjustBitrate = false;
-        m_Preferences->bitrateKbps = bitrateKbps;
+        m_Preferences->setBitrateForCodec(m_ActiveVideoFormat == VIDEO_FORMAT_PYROWAVE,
+                                            bitrateKbps);
         m_Preferences->save();
         // Applied asynchronously; the toast confirms the value the host
         // actually accepted (see startRuntimeBitrateWorker()).
