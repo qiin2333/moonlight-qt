@@ -2,7 +2,7 @@
 
 日期：2026-12-03
 
-状态：阶段 1（发布侧）、阶段 2（客户端）已实现，未合入；阶段 3、4 未做。偏差见文末“实现记录”
+状态：阶段 1（发布侧）、阶段 2（客户端）已实现（PR #338）；阶段 3、4 未做。偏差见文末“实现记录”
 
 ## 背景
 
@@ -281,7 +281,7 @@ Windows ARM64 只有便携版，所以没有 `win-aarch64-setup`。Windows 安�
 |---|---|
 | `app/backend/updatemanifest.h/.cpp`（新） | 信封解析、验签、payload 校验、平台条目选择。全部是纯函数，平台和架构作为入参，在任何系统上都能测到全部分支 |
 | `app/backend/updatefeed.h/.cpp`（新） | 多源取流、超时预算、缓存读写、失败分类。`QNetworkAccessManager` 由外部注入 |
-| `app/backend/autoupdatechecker.cpp` | 瘦成接线层。对外信号不变，保留旧 API 路径作兜底 |
+| `app/backend/autoupdatechecker.cpp` | 瘦成接线层，保留旧 API 路径作兜底。对外接口有小改，见“实现记录” |
 | `scripts/build-update-manifest.py`（新） | CI 里生成清单、签名、写 `SHA256SUMS.txt` |
 | `tests/update_manifest/`、`tests/update_feed/`（新） | 见测试计划 |
 
@@ -360,7 +360,7 @@ MirrorChyan 作为大陆的安装包镜像值得评估，但需要官方资源 I
 | CDN 缓存了旧清单 | 客户端在几个源里取版本最高的，只要有一个源是新的就能拿到新版。清单仍用 5 到 10 分钟的短缓存 |
 | 并行请求多发了流量 | 清单只有几 KB，每次检查多发两三个请求，可以忽略 |
 | GitHub 的 `latest/download` 行为变化 | 还有 CDN 源和旧 API。清单里的 `url` 不依赖它 |
-| 上游合并冲突 | 新逻辑全在新文件里。`autoupdatechecker.cpp` 本次只减不增 |
+| 上游合并冲突 | 核心逻辑在新文件里。`autoupdatechecker.cpp` 增加的是接线代码，冲突面集中在这一处 |
 | 新方案上线前的旧客户端 | 无解，只能手动下载。发布页和官网保持直链 |
 
 ## 7. 需要你确认的事
@@ -380,10 +380,14 @@ MirrorChyan 作为大陆的安装包镜像值得评估，但需要官方资源 I
   当临时补丁，不适合当长期方案。
 - **自建动态更新接口**：要维护服务端。静态清单加 CDN 已经够用，将来要做灰度再上。
 
-## 6. 实现记录（2026-12-03）
+## 8. 实现记录（2026-12-03）
 
 阶段 1、阶段 2 已按本稿实现，与设计稿一致的要点不再重复，这里只记偏差和落地细节：
 
+- **`autoupdatechecker.cpp` 没有做到“只减不增”**：清单、旧接口兜底和总时限的接线都放在
+  这个文件里。对外接口也有改动：`onUpdateCheckFailed()` 多了原因参数，新增
+  `onUpdateCheckUsedCache`、`canInstallUpdate()` 和 `releasePageUrl()`，去掉了没有调用方的
+  `supportsInAppUpdate()`。
 - **客户端源列表只带了一条 GitHub 清单地址**。设计里说阶段 2 一次带上全部源（含 CDN 占位），
   实际先只发 GitHub 一条：CDN 地址属于阶段 3 的决策，没定下来之前写死一条 404 地址只会
   给每次检查增加一次无效请求。加源只需改 `updatefeed.cpp` 的常量。
