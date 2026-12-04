@@ -867,6 +867,31 @@
         <translation>Для отображения удалённого курсора используется локальный указатель. Форма курсора зависит от поддержки на хосте. Требуется абсолютный режим мыши.</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>Блокировка области указателя</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>Ограничивает курсор мыши областью видео трансляции в абсолютном режиме мыши. Автоматически блокирует в полноэкранном режиме при одном мониторе или в эксклюзивном полноэкранном режиме.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>Вы можете переключить эту настройку во время стрима нажатием Ctrl+Alt+Shift+L.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>Выкл.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>Всегда</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation>Настройки звука</translation>

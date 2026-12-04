@@ -17,6 +17,7 @@
 #endif
 #include "backend/richpresencemanager.h"
 #include "backend/nvhttp.h"
+#include "backend/reconnectbudget.h"
 #include "backend/identitymanager.h"
 #include "backend/usbforwardingbackend.h"
 #include "backend/usbforwardingenvironment.h"
@@ -574,6 +575,9 @@ void Session::clStageStarting(int stage)
 
 void Session::clStageFailed(int stage, int errorCode)
 {
+    if (s_ActiveSession->isReconnecting()) {
+        return;
+    }
     // Perform the port test now, while we're on the async connection thread and not blocking the UI.
     unsigned int portFlags = LiGetPortFlagsFromStage(stage);
     s_ActiveSession->m_PortTestResults = LiTestClientConnectivity(CONN_TEST_SERVER, 443, portFlags);
@@ -581,18 +585,18 @@ void Session::clStageFailed(int stage, int errorCode)
     char failingPorts[128];
     LiStringifyPortFlags(portFlags, ", ", failingPorts, sizeof(failingPorts));
 
-    // Suppress the failure popup while we're silently retrying a reconnect
-    if (s_ActiveSession->m_SuppressConnectionErrorDialog) {
-        return;
-    }
-
     emit s_ActiveSession->stageFailed(QString::fromLocal8Bit(LiGetStageName(stage)), errorCode, QString(failingPorts));
 }
 
 void Session::clConnectionTerminated(int errorCode)
 {
-    unsigned int portFlags = LiGetPortFlagsFromTerminationErrorCode(errorCode);
-    s_ActiveSession->m_PortTestResults = LiTestClientConnectivity(CONN_TEST_SERVER, 443, portFlags);
+    auto expected = ReconnectState::Attempt;
+    if (s_ActiveSession->m_ReconnectState.compare_exchange_strong(expected,
+                                                                  ReconnectState::Terminated) ||
+        expected == ReconnectState::Terminated) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Reconnect attempt terminated: %d", errorCode);
+        return;
+    }
 
     // Decide whether this looks like a transient network interruption that we
     // should try to silently reconnect from, rather than tearing down the
@@ -637,6 +641,8 @@ void Session::clConnectionTerminated(int errorCode)
     }
 
     // Display the termination dialog if this was not intended
+    unsigned int portFlags = LiGetPortFlagsFromTerminationErrorCode(errorCode);
+    s_ActiveSession->m_PortTestResults = LiTestClientConnectivity(CONN_TEST_SERVER, 443, portFlags);
     s_ActiveSession->displayTerminationError(errorCode);
 
     SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
@@ -999,6 +1005,7 @@ bool Session::chooseDecoder(StreamingPreferences::VideoDecoderSelection vds,
                             bool ignoreAspectRatio, bool testOnly, IVideoDecoder*& chosenDecoder,
                             int hdrMode, bool forcePullDecoder)
 {
+    StreamingPreferences::resolveVideoPipeline(videoFormat, vds, renderer);
     DECODER_PARAMETERS params = {};
 
     // We should never have vsync enabled for test-mode.
@@ -1032,6 +1039,23 @@ bool Session::chooseDecoder(StreamingPreferences::VideoDecoderSelection vds,
                 "V-sync %s",
                 enableVsync ? "enabled" : "disabled");
 
+    // PyroWave is a dedicated compute decoder, not an FFmpeg/Vulkan Video or
+    // SLVideo codec. Route it before conventional decoder selection on every
+    // platform, including probe and decoder recreation.
+    if (videoFormat == VIDEO_FORMAT_PYROWAVE) {
+#ifdef HAVE_PYROWAVE
+        chosenDecoder = new PyrowaveVideoDecoder(testOnly);
+        if (chosenDecoder->initialize(&params)) {
+            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "PyroWave video decoder chosen");
+            return true;
+        }
+        delete chosenDecoder;
+#endif
+        chosenDecoder = nullptr;
+        // Never send the experimental format to a conventional decoder.
+        return false;
+    }
+
 #ifdef HAVE_SLVIDEO
     // The callback contract is selected before the host negotiates a codec. If
     // the preferred decoder uses pull mode, keep all fallback choices in pull
@@ -1047,21 +1071,6 @@ bool Session::chooseDecoder(StreamingPreferences::VideoDecoderSelection vds,
             delete chosenDecoder;
             chosenDecoder = nullptr;
         }
-    }
-#endif
-
-#ifdef HAVE_PYROWAVE
-    if (videoFormat == VIDEO_FORMAT_PYROWAVE) {
-        chosenDecoder = new PyrowaveVideoDecoder(testOnly);
-        if (chosenDecoder->initialize(&params)) {
-            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "PyroWave video decoder chosen");
-            return true;
-        }
-        delete chosenDecoder;
-        chosenDecoder = nullptr;
-        // FFmpeg only accepts the legacy video formats. Falling through here
-        // can trip its format assertion when the PyroWave probe fails.
-        return false;
     }
 #endif
 
@@ -1318,8 +1327,8 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
       m_WaylandStreamWindow(nullptr), m_WaylandOverlayShortcutPressed(false),
       m_UnexpectedTermination(true), // Failure prior to streaming is unexpected
       m_InputHandler(nullptr), m_MouseEmulationRefCount(0), m_FlushingWindowEventsRef(0),
-      m_ShouldExit(false), m_ConnectionInterrupted(false), m_SuppressConnectionErrorDialog(false),
-      m_HasReceivedVideo(false), m_LastTerminationErrorCode(0), m_AsyncConnectionSuccess(false),
+      m_ShouldExit(false), m_ConnectionInterrupted(false), m_HasReceivedVideo(false),
+      m_LastTerminationErrorCode(0), m_AsyncConnectionSuccess(false),
       m_LastClientSdrWhiteNits(0.0f), m_PortTestResults(0), m_OpusDecoder(nullptr),
       m_AudioRenderer(nullptr), m_DualSenseHapticsRenderer(nullptr), m_AudioSampleCount(0),
       m_DropAudioEndTime(0), m_MenuPanel(nullptr), m_DeferCaptureRestore(false),
@@ -1741,6 +1750,15 @@ bool Session::initialize(QQuickWindow* qtWindow)
 
     m_StreamConfig.fps = m_Preferences->fps;
     m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
+    if (m_Preferences->pyrowaveRequested()) {
+        // Keep a safe ordinary-codec target in the common-c configuration.
+        // The separate PyroWave target is only consumed after RTSP negotiation.
+        m_StreamConfig.bitrate =
+            m_Preferences->bitrateForCodec(false, m_StreamConfig.width, m_StreamConfig.height,
+                                           m_StreamConfig.fps, m_Preferences->enableYUV444);
+        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
+            true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
+    }
     m_StreamConfig.videoFecPercentage = m_Preferences->fecPercentage;
 
 #ifndef STEAM_LINK
@@ -1809,10 +1827,9 @@ bool Session::initialize(QQuickWindow* qtWindow)
     m_SupportedVideoFormats.append(VIDEO_FORMAT_H264_HIGH8_444);
     m_SupportedVideoFormats.append(VIDEO_FORMAT_H264);
 
-    switch (m_Preferences->videoCodecConfig)
-    {
-    case StreamingPreferences::VCC_AUTO:
-    {
+    switch (m_Preferences->videoCodecConfig) {
+    case StreamingPreferences::VCC_FORCE_PYROWAVE:
+    case StreamingPreferences::VCC_AUTO: {
         // Codecs are checked in order of ascending decode complexity to ensure
         // the the deprioritized list prefers lighter codecs for software decoding
 
@@ -1966,18 +1983,12 @@ bool Session::initialize(QQuickWindow* qtWindow)
 #ifdef HAVE_PYROWAVE
     // Probe after ordering the legacy formats: PyroWave uses one format ID
     // for both SDR and HDR and must not be classified by the legacy 10-bit mask.
-    const bool pyrowaveRequested =
-        m_Preferences->enablePyrowave || m_Preferences->pyrowaveForcedByEnvironment();
+    const bool pyrowaveRequested = m_Preferences->pyrowaveRequested();
     if (pyrowaveRequested &&
-        (m_Preferences->videoCodecConfig != StreamingPreferences::VCC_AUTO ||
-         m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_SOFTWARE ||
-         (m_Preferences->rendererSelection != StreamingPreferences::RS_AUTO &&
-          m_Preferences->rendererSelection != StreamingPreferences::RS_VULKAN) ||
-         m_Preferences->enableYUV444 || !m_Preferences->pyrowaveColorOverridesCompatible())) {
+        (m_Preferences->enableYUV444 || !m_Preferences->pyrowaveColorOverridesCompatible())) {
         emitLaunchWarning(
-            tr("PyroWave requires automatic video codec, hardware decoding, an "
-               "automatic or Vulkan renderer, and full-range 4:2:0 video with "
-               "BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session."));
+            tr("PyroWave requires full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. "
+               "Using another codec for this session."));
     } else if (pyrowaveRequested) {
         IVideoDecoder* pyrowaveDecoder = nullptr;
         if (chooseDecoder(m_Preferences->videoDecoderSelection, m_Preferences->rendererSelection,
@@ -1994,6 +2005,11 @@ bool Session::initialize(QQuickWindow* qtWindow)
             emitLaunchWarning(tr("PyroWave could not initialize on this device. Using another "
                                  "codec for this session."));
         }
+    }
+#else
+    if (m_Preferences->pyrowaveRequested()) {
+        emitLaunchWarning(tr("PyroWave support is not included in this build. "
+                             "Using another codec for this session."));
     }
 #endif
 
@@ -2097,13 +2113,14 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         emitLaunchWarning(tr("Absolute mouse mode may cause problems in games."));
     }
 
-    if (m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_SOFTWARE) {
+    if (!(m_SupportedVideoFormats & VIDEO_FORMAT_PYROWAVE) &&
+        m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_SOFTWARE) {
         emitLaunchWarning(tr("Your settings selection to force software decoding may cause poor streaming performance."));
     }
 
     if (m_SupportedVideoFormats & VIDEO_FORMAT_MASK_AV1) {
         if (m_SupportedVideoFormats.maskByServerCodecModes(m_Computer->serverCodecModeSupport & SCM_MASK_AV1) == 0) {
-            if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_AV1) {
+            if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_AV1) {
                 emitLaunchWarning(tr("Your host software or GPU doesn't support encoding AV1."));
             }
 
@@ -2114,18 +2131,18 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         }
         else {
             if (!m_Preferences->enableHdr && // HDR is checked below
-                 m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_AUTO && // Force hardware decoding checked below
-                 m_Preferences->videoCodecConfig != StreamingPreferences::VCC_AUTO && // Auto VCC is already checked in initialize()
-                 getDecoderAvailability(testWindow,
-                                        m_Preferences->videoDecoderSelection,
-                                        VIDEO_FORMAT_AV1_MAIN8,
-                                        m_StreamConfig.width,
-                                        m_StreamConfig.height,
-                                        m_StreamConfig.fps) != DecoderAvailability::Hardware) {
+                m_Preferences->videoDecoderSelection ==
+                    StreamingPreferences::VDS_AUTO && // Force hardware decoding checked below
+                m_Preferences->legacyVideoCodecConfig() !=
+                    StreamingPreferences::VCC_AUTO && // Auto VCC is already checked in initialize()
+                getDecoderAvailability(testWindow, m_Preferences->videoDecoderSelection,
+                                       VIDEO_FORMAT_AV1_MAIN8, m_StreamConfig.width,
+                                       m_StreamConfig.height,
+                                       m_StreamConfig.fps) != DecoderAvailability::Hardware) {
                 emitLaunchWarning(tr("Using software decoding due to your selection to force AV1 without GPU support. This may cause poor streaming performance."));
             }
 
-            if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_AV1) {
+            if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_AV1) {
                 m_SupportedVideoFormats.removeByMask(~VIDEO_FORMAT_MASK_AV1);
             }
         }
@@ -2133,7 +2150,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
 
     if (m_SupportedVideoFormats & VIDEO_FORMAT_MASK_H265) {
         if (m_Computer->maxLumaPixelsHEVC == 0) {
-            if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_HEVC) {
+            if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_HEVC) {
                 emitLaunchWarning(tr("Your host PC doesn't support encoding HEVC."));
             }
 
@@ -2144,18 +2161,18 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         }
         else {
             if (!m_Preferences->enableHdr && // HDR is checked below
-                 m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_AUTO && // Force hardware decoding checked below
-                 m_Preferences->videoCodecConfig != StreamingPreferences::VCC_AUTO && // Auto VCC is already checked in initialize()
-                 getDecoderAvailability(testWindow,
-                                        m_Preferences->videoDecoderSelection,
-                                        VIDEO_FORMAT_H265,
-                                        m_StreamConfig.width,
-                                        m_StreamConfig.height,
-                                        m_StreamConfig.fps) != DecoderAvailability::Hardware) {
+                m_Preferences->videoDecoderSelection ==
+                    StreamingPreferences::VDS_AUTO && // Force hardware decoding checked below
+                m_Preferences->legacyVideoCodecConfig() !=
+                    StreamingPreferences::VCC_AUTO && // Auto VCC is already checked in initialize()
+                getDecoderAvailability(testWindow, m_Preferences->videoDecoderSelection,
+                                       VIDEO_FORMAT_H265, m_StreamConfig.width,
+                                       m_StreamConfig.height,
+                                       m_StreamConfig.fps) != DecoderAvailability::Hardware) {
                 emitLaunchWarning(tr("Using software decoding due to your selection to force HEVC without GPU support. This may cause poor streaming performance."));
             }
 
-            if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_HEVC) {
+            if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_HEVC) {
                 m_SupportedVideoFormats.removeByMask(~VIDEO_FORMAT_MASK_H265);
             }
         }
@@ -2170,10 +2187,9 @@ bool Session::validateLaunch(SDL_Window* testWindow)
                                    m_StreamConfig.height,
                                    m_StreamConfig.fps) != DecoderAvailability::Hardware) {
 
-        if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_H264) {
+        if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_H264) {
             emitLaunchWarning(tr("Using software decoding due to your selection to force H.264 without GPU support. This may cause poor streaming performance."));
-        }
-        else {
+        } else {
             if (m_Computer->maxLumaPixelsHEVC == 0 &&
                     getDecoderAvailability(testWindow,
                                            m_Preferences->videoDecoderSelection,
@@ -2194,24 +2210,24 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         // negotiated PyroWave HDR path. Still filter legacy fallback formats,
         // but do not report HDR as unavailable while PyroWave remains viable.
         const bool pyrowaveHdr = (m_SupportedVideoFormats & VIDEO_FORMAT_PYROWAVE) != 0;
-        if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_FORCE_H264) {
+        if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_FORCE_H264) {
             emitLaunchWarning(tr("HDR is not supported using the H.264 codec."));
             m_SupportedVideoFormats.removeByMask(VIDEO_FORMAT_MASK_10BIT);
-        }
-        else if (!(m_SupportedVideoFormats & VIDEO_FORMAT_MASK_10BIT)) {
+        } else if (!(m_SupportedVideoFormats & VIDEO_FORMAT_MASK_10BIT)) {
             if (!pyrowaveHdr) {
                 emitLaunchWarning(tr("This PC's GPU doesn't support 10-bit HEVC or AV1 decoding "
                                      "for HDR streaming."));
             }
         }
         // Check that the server GPU supports HDR
-        else if (m_SupportedVideoFormats.maskByServerCodecModes(m_Computer->serverCodecModeSupport & SCM_MASK_10BIT) == 0) {
+        else if (m_SupportedVideoFormats.maskByServerCodecModes(m_Computer->serverCodecModeSupport &
+                                                                SCM_MASK_10BIT) == 0) {
             if (!pyrowaveHdr) {
                 emitLaunchWarning(tr("Your host PC doesn't support HDR streaming."));
             }
             m_SupportedVideoFormats.removeByMask(VIDEO_FORMAT_MASK_10BIT);
-        }
-        else if (m_Preferences->videoCodecConfig != StreamingPreferences::VCC_AUTO) { // Auto was already checked during init
+        } else if (m_Preferences->legacyVideoCodecConfig() !=
+                   StreamingPreferences::VCC_AUTO) { // Auto was already checked during init
             bool displayedHdrSoftwareDecodeWarning = false;
 
             // Check that the available HDR-capable codecs on the client and server are compatible
@@ -2357,17 +2373,17 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         }
     }
 
-    if (m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_HARDWARE &&
+    if (!(m_SupportedVideoFormats & VIDEO_FORMAT_PYROWAVE) &&
+        m_Preferences->videoDecoderSelection == StreamingPreferences::VDS_FORCE_HARDWARE &&
         !(m_SupportedVideoFormats &
           VIDEO_FORMAT_MASK_10BIT) && // HDR was already checked for hardware decode support above
         getDecoderAvailability(testWindow, m_Preferences->videoDecoderSelection,
                                m_SupportedVideoFormats.front(), m_StreamConfig.width,
                                m_StreamConfig.height, m_StreamConfig.fps,
                                m_StreamConfig.hdrMode) != DecoderAvailability::Hardware) {
-        if (m_Preferences->videoCodecConfig == StreamingPreferences::VCC_AUTO) {
+        if (m_Preferences->legacyVideoCodecConfig() == StreamingPreferences::VCC_AUTO) {
             emit displayLaunchError(tr("Your selection to force hardware decoding cannot be satisfied due to missing hardware decoding support on this PC's GPU."));
-        }
-        else {
+        } else {
             emit displayLaunchError(tr("Your codec selection and force hardware decoding setting are not compatible. This PC's GPU lacks support for decoding your chosen codec."));
         }
 
@@ -2951,7 +2967,8 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
 
     // Update dynamic state before showing
     m_MenuPanel->updateMicrophoneState(m_MicStream != nullptr);
-    m_MenuPanel->updateBitrateState(m_Preferences->bitrateKbps);
+    const int currentBitrate = m_AbrCurrentBitrateKbps->load();
+    m_MenuPanel->updateBitrateState(currentBitrate > 0 ? currentBitrate : negotiatedBitrateKbps());
     m_MenuPanel->updateGamepadMouseState(m_InputHandler->isMouseEmulationActive());
     m_MenuPanel->updateMenuPositionState(
             menuPlacementActionForPreference(m_Preferences->overlayMenuPosition));
@@ -3103,7 +3120,7 @@ void Session::dispatchQtMenuAction(OverlayMenuPanel::MenuAction action)
 {
     // Reconnect pumps Qt events while the control stream is being replaced.
     // Avoid sending mouse actions or replacing the reconnect notification.
-    if ((m_ConnectionInterrupted || m_SuppressConnectionErrorDialog) &&
+    if ((m_ConnectionInterrupted || isReconnecting()) &&
         (action == OverlayMenuPanel::MenuAction::ToggleMouseMode ||
          action == OverlayMenuPanel::MenuAction::ToggleCursorHide ||
          action == OverlayMenuPanel::MenuAction::ToggleHostCursor ||
@@ -3537,7 +3554,14 @@ void Session::startRuntimeBitrateWorker()
     worker->start();
 }
 
-void Session::startSunshineAbr()
+int Session::negotiatedBitrateKbps() const
+{
+    return m_ActiveVideoFormat == VIDEO_FORMAT_PYROWAVE && m_StreamConfig.pyrowaveBitrateKbps > 0
+               ? m_StreamConfig.pyrowaveBitrateKbps
+               : m_StreamConfig.bitrate;
+}
+
+void Session::startSunshineAbr(const ReconnectBudget* budget)
 {
     m_SunshineAbrEnabled = false;
 
@@ -3549,24 +3573,22 @@ void Session::startSunshineAbr()
         NvHTTP http(m_Computer);
 
         int hostMaxBitrate = 0;
+        http.setReconnectBudget(budget);
         if (!http.getAbrCapabilities(&hostMaxBitrate)) {
             SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                         "Host does not advertise Sunshine ABR support");
             return;
         }
 
-        QJsonObject configResponse = http.configureAbr(true,
-                                                       0,
-                                                       m_Preferences->bitrateKbps,
-                                                       "balanced",
-                                                       2000);
+        QJsonObject configResponse =
+            http.configureAbr(true, 0, negotiatedBitrateKbps(), "balanced", 2000);
         if (!configResponse.value("success").toBool(false)) {
             SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
                         "Sunshine ABR configure rejected by host");
             return;
         }
 
-        int initialBitrate = configResponse.value("initialBitrate").toInt(m_StreamConfig.bitrate);
+        int initialBitrate = configResponse.value("initialBitrate").toInt(negotiatedBitrateKbps());
         m_AbrCurrentBitrateKbps->store(initialBitrate);
         m_AbrFeedbackInFlight->store(false);
 
@@ -4068,23 +4090,24 @@ void Session::handleSdlUserEvent(const SDL_UserEvent& event)
 class AsyncConnectionStartThread : public QThread
 {
 public:
-    AsyncConnectionStartThread(Session* session) :
-        QThread(nullptr),
-        m_Session(session)
+    AsyncConnectionStartThread(Session* session, const ReconnectBudget* budget = nullptr)
+        : QThread(nullptr), m_Session(session), m_Budget(budget)
     {
         setObjectName("Async Conn Start");
     }
 
     void run() override
     {
-        m_Session->m_AsyncConnectionSuccess = m_Session->startConnectionAsync();
+        m_Session->m_AsyncConnectionSuccess = m_Session->startConnectionAsync(m_Budget);
     }
 
     Session* m_Session;
+    const ReconnectBudget* m_Budget;
 };
 
 bool Session::tryReconnect()
 {
+    ReconnectBudget budget(60000);
     // Drop any forwarded USB device so the reconnect starts from a clean state.
     teardownUsbTunnel();
 
@@ -4114,19 +4137,16 @@ bool Session::tryReconnect()
         m_DualSenseHapticsRenderer->reset();
     }
 
-    // Total time budget for reconnect attempts before giving up
-    const Uint32 graceMs = 60 * 1000;
-    const Uint32 startTicks = SDL_GetTicks();
     int backoffMs = 1000;
 
     // Suppress connection error dialogs during silent retries
-    m_SuppressConnectionErrorDialog = true;
+    m_ReconnectState = ReconnectState::Attempt;
 
     bool reconnected = false;
     bool cancelled = false;
 
     // Returns true if the user wants to cancel the reconnect (close/quit/Esc)
-    auto isCancelEvent = [](const SDL_Event& ev) -> bool {
+    auto isCancelEvent = [this](const SDL_Event& ev) -> bool {
         if (ev.type == SDL_QUIT) {
             return true;
         }
@@ -4135,6 +4155,14 @@ bool Session::tryReconnect()
         }
         if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_ESCAPE) {
             return true;
+        }
+        if (ev.type == SDL_KEYDOWN && m_InputHandler) {
+            const auto combo = m_InputHandler->matchSpecialKeyCombo(ev.key);
+            if (combo == SdlInputHandler::KeyComboQuitAndExit) {
+                m_ShouldExit = true;
+                return true;
+            }
+            return combo == SdlInputHandler::KeyComboQuit;
         }
         return false;
     };
@@ -4165,9 +4193,9 @@ bool Session::tryReconnect()
         processQtOverlayEvents();
     };
 
-    while (!cancelled && SDL_GetTicks() - startTicks < graceMs) {
+    while (!cancelled && !budget.stopped()) {
         // Update the on-screen indicator (re-shown each attempt so it stays up)
-        Uint32 remainingMs = graceMs - (SDL_GetTicks() - startTicks);
+        const auto remainingMs = budget.remainingMs();
         showStreamingToast(tr("Connection interrupted. Reconnecting... (%1s)")
                                .arg((remainingMs + 999) / 1000),
                            2500);
@@ -4176,7 +4204,8 @@ bool Session::tryReconnect()
         m_AsyncConnectionSuccess = false;
         m_HasReceivedVideo = false;
         updateDualSenseHapticsControllerTarget();
-        AsyncConnectionStartThread thread(this);
+        m_ReconnectState = ReconnectState::Attempt;
+        AsyncConnectionStartThread thread(this, &budget);
         thread.start();
 
         while (thread.isRunning()) {
@@ -4184,9 +4213,10 @@ bool Session::tryReconnect()
             while (SDL_PollEvent(&ev)) {
                 if (handleReconnectEvent(ev)) {
                     cancelled = true;
+                    budget.cancel();
                 }
             }
-            if (cancelled) {
+            if (budget.stopped()) {
                 // Abort the in-progress connection attempt
                 LiInterruptConnection();
             }
@@ -4195,11 +4225,9 @@ bool Session::tryReconnect()
         }
         thread.wait();
 
-        if (cancelled) {
-            break;
-        }
-
-        if (m_AsyncConnectionSuccess) {
+        auto expected = ReconnectState::Attempt;
+        if (!budget.stopped() && m_AsyncConnectionSuccess &&
+            m_ReconnectState.compare_exchange_strong(expected, ReconnectState::Inactive)) {
             reconnected = true;
             if (m_ClipboardHelper != nullptr) {
                 m_ClipboardHelper->updateHostContext();
@@ -4225,9 +4253,8 @@ bool Session::tryReconnect()
             m_DualSenseHapticsRenderer->reset();
         }
 
-        Uint32 backoffUntil = SDL_GetTicks() + backoffMs;
-        while (SDL_GetTicks() < backoffUntil &&
-               SDL_GetTicks() - startTicks < graceMs) {
+        QDeadlineTimer backoff(backoffMs);
+        while (!backoff.hasExpired() && !budget.stopped()) {
             SDL_Event ev;
             while (SDL_PollEvent(&ev)) {
                 if (handleReconnectEvent(ev)) {
@@ -4245,8 +4272,6 @@ bool Session::tryReconnect()
         // Exponential backoff, capped at 8 seconds
         backoffMs = (backoffMs * 2 > 8000) ? 8000 : backoffMs * 2;
     }
-
-    m_SuppressConnectionErrorDialog = false;
 
     if (reconnected) {
         // moonlight-common-c has already called drSetup() with the new video
@@ -4268,10 +4293,12 @@ bool Session::tryReconnect()
         return true;
     }
 
-    if (cancelled) {
-        // User asked to quit during reconnect; honor it without an error dialog
-        m_ShouldExit = true;
-        m_UnexpectedTermination = false;
+    m_ReconnectState = ReconnectState::Inactive;
+    m_UnexpectedTermination = true; // The host is unreachable; don't issue /cancel on teardown.
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Reconnect ended: %s",
+                cancelled ? "user cancelled" : "deadline expired");
+    if (!cancelled && !m_ShouldExit) {
+        displayTerminationError(m_LastTerminationErrorCode);
     }
 
     return false;
@@ -4385,7 +4412,7 @@ void prepareServerInformation(const HostConnectionInfoSnapshot& snapshot,
 } // namespace
 
 // Called in a non-main thread
-bool Session::startConnectionAsync()
+bool Session::startConnectionAsync(const ReconnectBudget* budget)
 {
     // The UI should have ensured the old game was already quit
     // if we decide to stream a different game.
@@ -4465,6 +4492,7 @@ bool Session::startConnectionAsync()
 
     try {
         NvHTTP http(m_Computer);
+        http.setReconnectBudget(budget);
         RemoteStreamConfig remoteStreamConfig(
             m_Preferences->remoteResolution,
             m_Preferences->remoteResolutionWidth,
@@ -4503,18 +4531,21 @@ bool Session::startConnectionAsync()
                         qPrintable(e.toQString()));
         }
     } catch (const GfeHttpResponseException& e) {
-        if (!m_SuppressConnectionErrorDialog) {
+        if (!budget) {
             emit displayLaunchError(tr("Host returned error: %1").arg(e.toQString()));
         }
         return false;
     } catch (const QtNetworkReplyException& e) {
-        if (!m_SuppressConnectionErrorDialog) {
+        if (!budget) {
             emit displayLaunchError(e.toQString());
         }
         return false;
     }
 
     PreparedServerInformation preparedHostInfo;
+    if (budget && budget->stopped()) {
+        return false;
+    }
     prepareServerInformation(hostConnectionInfo, rtspSessionUrl, &preparedHostInfo);
 
     if (m_Preferences->packetSize != 0) {
@@ -4569,9 +4600,21 @@ bool Session::startConnectionAsync()
                                                                          false);
     }
 
+    if (m_Preferences->pyrowaveRequested()) {
+        m_StreamConfig.bitrate = m_Preferences->bitrateForCodec(
+            false, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
+            m_Preferences->enableYUV444 &&
+                (m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444));
+        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
+            true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
+    }
+
     // A reconnect reuses callbacks that moonlight-common-c already filled in
     prepareVideoCallbacksForConnection(&m_VideoCallbacks);
 
+    if (budget && budget->stopped()) {
+        return false;
+    }
     int err = LiStartConnection(&preparedHostInfo.info, &m_StreamConfig, &k_ConnCallbacks,
                                 &m_VideoCallbacks, &m_AudioCallbacks,
                                 NULL, 0, NULL, 0);
@@ -4593,7 +4636,8 @@ bool Session::startConnectionAsync()
     }
 
     emit connectionStarted();
-    startSunshineAbr();
+    m_AbrCurrentBitrateKbps->store(negotiatedBitrateKbps());
+    startSunshineAbr(budget);
     startFileMappingUxProbe();
     startFileMappingSmokeProbe();
     if (m_Preferences->enableMicrophone) {
@@ -5215,8 +5259,8 @@ void Session::exec()
     });
     m_MenuPanel->setBitrateChangeCallback([this](int bitrateKbps) {
         // Manual adjustment takes over from the settings page auto-recompute.
-        m_Preferences->autoAdjustBitrate = false;
-        m_Preferences->bitrateKbps = bitrateKbps;
+        m_Preferences->setBitrateForCodec(m_ActiveVideoFormat == VIDEO_FORMAT_PYROWAVE,
+                                          bitrateKbps);
         m_Preferences->save();
         // Applied asynchronously; the toast confirms the value the host
         // actually accepted (see startRuntimeBitrateWorker()).
@@ -5509,13 +5553,6 @@ void Session::exec()
                 if (tryReconnect()) {
                     // Streaming resumed; keep running the event loop
                     continue;
-                }
-
-                // Reconnect gave up or was cancelled. Show the original
-                // termination error (unless the user asked to quit) and
-                // fall through to cleanup.
-                if (!m_ShouldExit) {
-                    displayTerminationError(m_LastTerminationErrorCode);
                 }
             }
             SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,

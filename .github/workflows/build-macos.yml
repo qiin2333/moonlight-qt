@@ -14,8 +14,13 @@ on:
         type: string
         default: '6.11.1'
       arm_runner:
+        description: Runner for the ARM64 target (Intel can cross-compile)
         type: string
-        default: macos-15
+        default: macos-15-intel
+      arm64_only:
+        description: Build and execute only the native ARM64 slice; do not package a universal DMG
+        type: boolean
+        default: false
       upload_symbols:
         type: boolean
         default: false
@@ -28,16 +33,12 @@ env:
 
 jobs:
   native:
-    name: Build ${{ matrix.arch }} app (${{ matrix.runner }})
+    name: Build ${{ matrix.arch }} app (${{ matrix.arch == 'arm64' && inputs.arm_runner || 'macos-15-intel' }})
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: arm64
-            runner: ${{ inputs.arm_runner }}
-          - arch: x86_64
-            runner: macos-15-intel
-    runs-on: ${{ matrix.runner }}
+        arch: ${{ fromJSON(inputs.arm64_only && '["arm64"]' || '["arm64","x86_64"]') }}
+    runs-on: ${{ matrix.arch == 'arm64' && inputs.arm_runner || 'macos-15-intel' }}
     env:
       MOONLIGHT_ARCH: ${{ matrix.arch }}
       CCACHE_MAXSIZE: 300M
@@ -48,6 +49,23 @@ jobs:
       with:
         persist-credentials: false
         fetch-depth: ${{ inputs.fetch_depth }}
+
+    - name: Report macOS validation mode
+      env:
+        NATIVE_ARM_ONLY: ${{ inputs.arm64_only }}
+      run: |
+        host_arch=$(uname -m)
+        if [[ "$NATIVE_ARM_ONLY" == "true" && "$host_arch" != "arm64" ]]; then
+          echo "::error::Native ARM64 validation requires an Apple Silicon runner."
+          exit 1
+        fi
+        if [[ "$host_arch" == "$MOONLIGHT_ARCH" ]]; then
+          mode="Native build and runtime tests"
+        else
+          mode="Cross-build and architecture checks only (target runtime tests not executed)"
+          echo "::notice::$mode"
+        fi
+        echo "macOS target: $MOONLIGHT_ARCH; runner: $host_arch; $mode" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Checkout macOS submodules
       run: |
@@ -99,6 +117,52 @@ jobs:
           DYLD_LIBRARY_PATH="$PWD/../../libs/mac/lib" ./overlay_button_native_wake
         fi
         popd
+
+    - name: Test macOS clipboard file transfers
+      run: |
+        for test in clipboard_payload_routing file_materializer; do
+          mkdir -p "$RUNNER_TEMP/$test"
+          pushd "$RUNNER_TEMP/$test"
+          qmake "$GITHUB_WORKSPACE/tests/$test/$test.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+          make -j"$(sysctl -n hw.ncpu)"
+          lipo "./$test" -verify_arch "$MOONLIGHT_ARCH"
+          if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+            "./$test"
+          fi
+          popd
+        done
+        for test in clipboard_helper_finder_mock clipboard_helper_inbound_mock; do
+          mkdir -p "$RUNNER_TEMP/$test"
+          pushd "$RUNNER_TEMP/$test"
+          qmake "$GITHUB_WORKSPACE/tests/$test/$test.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+          make -j"$(sysctl -n hw.ncpu)"
+          lipo "./$test" -verify_arch "$MOONLIGHT_ARCH"
+          if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+            python3 "$GITHUB_WORKSPACE/tests/$test/smoke.py" "$PWD/$test"
+          fi
+          popd
+        done
+
+    - name: Test update manifest and feed logic
+      run: |
+        # 清单验签直接链接 OpenSSL；取流测试只连本机随机端口，不访问外网。
+        # 仓库自带 OpenSSL dylib 的 install_name 是 @loader_path/../Frameworks，
+        # 测试二进制独立于 .app 运行，按相同的相对位置放一份。
+        mkdir -p "$RUNNER_TEMP/Frameworks"
+        cp "$GITHUB_WORKSPACE/libs/mac/lib/libssl.3.dylib" \
+           "$GITHUB_WORKSPACE/libs/mac/lib/libcrypto.3.dylib" \
+           "$RUNNER_TEMP/Frameworks/"
+        for test in update_manifest update_feed; do
+          mkdir -p "$RUNNER_TEMP/$test"
+          pushd "$RUNNER_TEMP/$test"
+          qmake "$GITHUB_WORKSPACE/tests/$test/$test.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+          make -j"$(sysctl -n hw.ncpu)"
+          lipo "./$test" -verify_arch "$MOONLIGHT_ARCH"
+          if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+            "./$test"
+          fi
+          popd
+        done
 
     - name: Build macOS app
       id: build
@@ -157,6 +221,7 @@ jobs:
 
   package:
     name: Universal DMG
+    if: ${{ !inputs.arm64_only }}
     needs: native
     runs-on: macos-15-intel
     env:

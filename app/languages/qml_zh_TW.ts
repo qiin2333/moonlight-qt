@@ -432,6 +432,54 @@
         <source>Fixed FEC percentage</source>
         <translation>固定 FEC 比例</translation>
     </message>
+    <message>
+        <source>Streaming quality</source>
+        <translation>串流品質</translation>
+    </message>
+    <message>
+        <source>PyroWave (Experimental)</source>
+        <translation>PyroWave（實驗性）</translation>
+    </message>
+    <message>
+        <source>PyroWave is experimental and designed for high-bandwidth local networks.</source>
+        <translation>PyroWave 為實驗性編碼器，適用於高頻寬區域網路。</translation>
+    </message>
+    <message>
+        <source>PyroWave is enabled by the launch environment in Automatic mode.</source>
+        <translation>自動模式下，PyroWave 已由啟動環境啟用。</translation>
+    </message>
+    <message>
+        <source>Recommended PyroWave bitrate scales with resolution and frame rate. Actual encoder bitrate may be limited by the host.</source>
+        <translation>PyroWave 建議位元率隨解析度和影格率變化。實際編碼位元率可能受主機限制。</translation>
+    </message>
+    <message>
+        <source>Estimated video bandwidth: %1 Mbps with PyroWave FEC, before packet headers and audio.</source>
+        <translation>預估視訊頻寬：%1 Mbps（含 PyroWave 糾錯，不含封包標頭和音訊）。</translation>
+    </message>
+    <message>
+        <source>Below the recommended bitrate, fine detail may be lost.</source>
+        <translation>低於建議位元率時，畫面細節可能損失。</translation>
+    </message>
+    <message>
+        <source>Allows a compatible Sunshine host to lower the video bitrate when the network is congested, up to the selected bitrate.</source>
+        <translation>需要相容的 Sunshine 主機。網路壅塞時自動降低視訊位元率，最高不超過所選位元率。</translation>
+    </message>
+    <message>
+        <source>Lowering PyroWave bitrate may noticeably reduce image quality.</source>
+        <translation>降低 PyroWave 位元率可能明顯影響畫質。</translation>
+    </message>
+    <message>
+        <source>PyroWave uses built-in block-level FEC. Existing FEC settings are retained for fallback codecs.</source>
+        <translation>PyroWave 使用內建區塊級糾錯。現有 FEC 設定保留給回退編碼器。</translation>
+    </message>
+    <message>
+        <source>The decoder and renderer are selected automatically for PyroWave.</source>
+        <translation>PyroWave 自動配對解碼器和渲染器。</translation>
+    </message>
+    <message>
+        <source>PyroWave requires compatible 4:2:0 color settings. Otherwise, the stream uses another codec.</source>
+        <translation>PyroWave 需要相容的 4:2:0 色彩設定，否則本次串流將使用其他編碼器。</translation>
+    </message>
 </context>
 <context>
     <name>CliPair</name>
@@ -989,6 +1037,31 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="434"/>
         <source>Use the local pointer to show the remote cursor. Cursor shape depends on host support. Requires absolute mouse mode.</source>
         <translation>使用本機指標顯示遠端游標。游標形狀取決於主機是否支援。需要啟用絕對滑鼠模式。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>指標區域鎖定</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>在絕對滑鼠模式下將滑鼠游標限制在串流視訊區域內。自動模式會在單顯示器全螢幕或獨佔全螢幕時鎖定。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>串流時可以使用 Ctrl+Alt+Shift+L 切換此項。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>關閉</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>始終</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
@@ -1585,6 +1658,10 @@
     <message>
         <source>Floating button (default)</source>
         <translation>浮動按鈕（預設）</translation>
+    </message>
+    <message>
+        <source>Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.</source>
+        <translation>用於回退編碼器。PyroWave 自動配對解碼器與渲染器。</translation>
     </message>
 </context>
 <context>
@@ -2875,6 +2952,14 @@
     <message>
         <source>Absolute mouse mode may cause problems in games.</source>
         <translation>絕對滑鼠模式可能導致部分遊戲出現問題。</translation>
+    </message>
+    <message>
+        <source>PyroWave requires full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session.</source>
+        <translation>PyroWave 需要 BT.709 SDR 或 BT.2020 HDR10/HLG 全範圍 4:2:0 視訊。本次串流將使用其他編碼器。</translation>
+    </message>
+    <message>
+        <source>PyroWave support is not included in this build. Using another codec for this session.</source>
+        <translation>目前版本未編入 PyroWave 支援。本次串流將使用其他編碼器。</translation>
     </message>
 </context>
 <context>

@@ -118,6 +118,8 @@ public:
     }
 };
 
+class ReconnectBudget;
+
 class Session : public QObject
 {
     Q_OBJECT
@@ -203,7 +205,7 @@ private:
 
     void exec();
 
-    bool startConnectionAsync();
+    bool startConnectionAsync(const ReconnectBudget* budget);
 
     // Attempt to silently re-establish a streaming session after an
     // unexpected network interruption. Returns true if streaming resumed.
@@ -364,7 +366,8 @@ private:
     void startMicrophone();
     void stopMicrophone();
 
-    void startSunshineAbr();
+    int negotiatedBitrateKbps() const;
+    void startSunshineAbr(const ReconnectBudget* budget);
     void stopSunshineAbr();
     void sendSunshineAbrFeedback();
     void startFileMappingUxProbe();
@@ -409,11 +412,18 @@ private:
     int m_MouseEmulationRefCount;
     int m_FlushingWindowEventsRef;
     QStringList m_LaunchWarnings;
-    bool m_ShouldExit;
+    std::atomic_bool m_ShouldExit;
 
     // Graceful reconnect state
-    bool m_ConnectionInterrupted;        // set by clConnectionTerminated for recoverable errors
-    bool m_SuppressConnectionErrorDialog; // suppress error dialogs during reconnect attempts
+    std::atomic_bool m_ConnectionInterrupted;
+    enum class ReconnectState
+    {
+        Inactive,
+        Attempt,
+        Terminated
+    };
+    std::atomic<ReconnectState> m_ReconnectState{ ReconnectState::Inactive };
+    bool isReconnecting() const { return m_ReconnectState.load() != ReconnectState::Inactive; }
     // True after the first decode unit of the current connection. Set on the
     // decoder thread (push or pull renderer), read on the connection thread.
     std::atomic<bool> m_HasReceivedVideo;

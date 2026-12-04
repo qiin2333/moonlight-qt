@@ -133,5 +133,6 @@
         <file alias="vt_renderer.metal">shaders/vt_renderer.metal</file>
         <file alias="install-portable-update.ps1">deploy/windows/install-portable-update.ps1</file>
         <file alias="install-dmg-update.sh">deploy/macos/install-dmg-update.sh</file>
+        <file alias="qt-update-signing.pem">backend/qt-update-signing.pem</file>
     </qresource>
 </RCC>

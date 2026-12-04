@@ -14,7 +14,10 @@ SOURCES += \
     ../app/streaming/clipboardipc.cpp \
     ../app/streaming/clipboardsync.cpp
 
-macx:SOURCES += macos.mm
+macx {
+    SOURCES += macos.mm ../app/streaming/filetransfer/filematerializer.cpp
+    HEADERS += ../app/streaming/filetransfer/filematerializer.h
+}
 
 HEADERS += \
     ../app/streaming/clipboardipc.h \

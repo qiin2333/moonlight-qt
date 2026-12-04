@@ -29,9 +29,12 @@
 #include <io.h>
 #else
 #include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
 #endif
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <condition_variable>
@@ -307,6 +310,9 @@ struct FileOfferDownloader::Core
     QThread thread;
     QObject* context = nullptr;           // lives on `thread`
     QNetworkAccessManager* nam = nullptr; // child of context
+    std::atomic_bool cancelled{ false };
+    // Only touched on the network thread.
+    std::vector<std::weak_ptr<StreamState>> streams;
 
     Core(const ClipboardSyncHostContext& h, const FileOffer& offer)
         : host(h), offerId(offer.id), singleFileRoute(offer.singleFileRoute), entries(offer.entries)
@@ -393,6 +399,14 @@ struct FileOfferDownloader::Core
     // Worker thread.
     void start(const std::shared_ptr<StreamState>& st, std::size_t index, quint64 offset)
     {
+        if (cancelled.load()) {
+            failStream(st);
+            return;
+        }
+        streams.erase(std::remove_if(streams.begin(), streams.end(),
+                                     [](const auto& stream) { return stream.expired(); }),
+                      streams.end());
+        streams.emplace_back(st);
         QUrl url;
         url.setScheme(QStringLiteral("https"));
         url.setHost(host.address);
@@ -601,17 +615,34 @@ FileOfferDownloader::FileOfferDownloader(const ClipboardSyncHostContext& host,
 
 FileOfferDownloader::~FileOfferDownloader() = default;
 
+void FileOfferDownloader::cancel()
+{
+    Core* core = m_Core.get();
+    core->cancelled.store(true);
+    QMetaObject::invokeMethod(
+        core->context,
+        [core]() {
+            for (const auto& weak : core->streams) {
+                if (const auto stream = weak.lock()) {
+                    Core::failStream(stream);
+                }
+            }
+        },
+        Qt::QueuedConnection);
+}
+
 std::unique_ptr<VirtualFiles::Reader> FileOfferDownloader::open(std::size_t index,
                                                                 std::uint64_t offset)
 {
-    if (index >= m_Core->entries.size() || m_Core->entries[index].dir ||
+    if (m_Core->cancelled.load() || index >= m_Core->entries.size() || m_Core->entries[index].dir ||
         offset > m_Core->entries[index].size) {
         return std::make_unique<FailedReader>();
     }
     auto st = std::make_shared<StreamState>();
     st->expected = m_Core->entries[index].size - offset;
-    if (st->expected == 0) {
-        // Nothing to fetch (an empty file, or a seek to its end).
+    if (st->expected == 0 && offset != 0) {
+        // Seeking to the end needs no request. An empty file at offset zero
+        // still needs a GET to validate that the offer and file remain valid.
         st->done = true;
         return std::make_unique<HttpReader>(m_Core, st);
     }
@@ -624,6 +655,31 @@ std::unique_ptr<VirtualFiles::Reader> FileOfferDownloader::open(std::size_t inde
 
 // ---- Files copied on this client ----
 
+static bool openLocalRegularFile(QFile& file)
+{
+#ifdef Q_OS_WIN
+    return file.open(QIODevice::ReadOnly);
+#else
+    // POSIX FIFOs and devices must never block the clipboard engine. Check
+    // before opening, then validate the actual nonblocking descriptor too.
+    if (!QFileInfo(file).isFile()) {
+        return false;
+    }
+    const int fd = ::open(QFile::encodeName(file.fileName()).constData(),
+                          O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0) {
+        return false;
+    }
+    struct stat st;
+    if (::fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) ||
+        !file.open(fd, QIODevice::ReadOnly, QFileDevice::AutoCloseHandle)) {
+        ::close(fd);
+        return false;
+    }
+    return true;
+#endif
+}
+
 LocalFileOffers::LocalFileOffers()
 {
     m_Clock.start();
@@ -634,6 +690,16 @@ void LocalFileOffers::expire()
     while (!m_Offers.empty() && m_Clock.elapsed() - m_Offers.front().createdMs > TTL_MS) {
         m_Offers.pop_front();
     }
+}
+
+bool LocalFileOffers::contains(const QString& id) const
+{
+    for (const Offer& offer : m_Offers) {
+        if (offer.id == id && m_Clock.elapsed() - offer.createdMs < TTL_MS) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void LocalFileOffers::clear()
@@ -676,7 +742,7 @@ bool LocalFileOffers::add(const QStringList& paths, QByteArray& json, QString* e
         if (!dir) {
             // Opened once now: a file that cannot be read fails here, not at the paste.
             QFile file(item.localPath);
-            if (!file.open(QIODevice::ReadOnly) || !identityOf(file, item.volume, item.fileId)) {
+            if (!openLocalRegularFile(file) || !identityOf(file, item.volume, item.fileId)) {
                 failure = QStringLiteral("cannot read file: ") + item.localPath;
                 return false;
             }
@@ -818,7 +884,7 @@ LocalFileOffers::Chunk LocalFileOffers::read(const QString& id, qint64 index, qu
     }
     const Item& item = offer->items[static_cast<std::size_t>(index)];
     QFile file(item.localPath);
-    if (!file.open(QIODevice::ReadOnly)) {
+    if (!openLocalRegularFile(file)) {
         out.error = "gone";
         return out;
     }

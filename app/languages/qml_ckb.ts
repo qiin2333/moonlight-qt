@@ -867,6 +867,31 @@
         <translation>نیشاندەری ناوخۆ بۆ پیشاندانی نیشاندەری دوور بەکاربهێنە. شێوەی نیشاندەر بە پشتگیریی میواندار پەیوەستە. پێویستی بە دۆخی ڕەهای مشک هەیە.</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>قفڵکردنی ناوچەی نیشاندەر</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>نیشاندەری مشک لە ناوچەی ڤیدیۆی پەخش سنووردار دەکات لە دۆخی ڕەهای مشکدا. دۆخی خۆکار لە پڕشاشەی یەک-پیشاندەر یان پڕشاشەی ڕاستەقینەدا قفڵ دەکات.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>دەتوانیت لە کاتی پەخشدا بە Ctrl+Alt+Shift+L ئەمە بگۆڕیت.</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>کوژاوە</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>هەمیشە</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
         <source>Audio Settings</source>
         <translation type="unfinished"></translation>

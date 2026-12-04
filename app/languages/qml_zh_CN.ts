@@ -48,6 +48,34 @@
         <translation>无法检查更新。</translation>
     </message>
     <message>
+        <source>Unable to connect to the update service. You can download the latest version from the release page.</source>
+        <translation>无法连接更新服务，可以直接去发布页下载最新版。</translation>
+    </message>
+    <message>
+        <source>The update check timed out. You can download the latest version from the release page.</source>
+        <translation>检查更新超时，可以直接去发布页下载最新版。</translation>
+    </message>
+    <message>
+        <source>The update service refused the request for now. Please try again later.</source>
+        <translation>更新服务暂时拒绝了请求，请稍后再试。</translation>
+    </message>
+    <message>
+        <source>The update service is temporarily unavailable. Please try again later.</source>
+        <translation>更新服务暂时不可用，请稍后再试。</translation>
+    </message>
+    <message>
+        <source>The update information failed verification. Please download the latest version from the release page.</source>
+        <translation>更新信息校验失败，请到发布页手动下载。</translation>
+    </message>
+    <message>
+        <source>Up to date as of %1.</source>
+        <translation>截至 %1 已是最新版本。</translation>
+    </message>
+    <message>
+        <source>Release page</source>
+        <translation>发布页</translation>
+    </message>
+    <message>
         <source>Website</source>
         <translation>官网</translation>
     </message>
@@ -684,6 +712,54 @@
     <message>
         <source>Fixed FEC percentage</source>
         <translation>固定 FEC 比例</translation>
+    </message>
+    <message>
+        <source>Streaming quality</source>
+        <translation>串流质量</translation>
+    </message>
+    <message>
+        <source>PyroWave (Experimental)</source>
+        <translation>PyroWave（实验性）</translation>
+    </message>
+    <message>
+        <source>PyroWave is experimental and designed for high-bandwidth local networks.</source>
+        <translation>PyroWave 为实验性编码器，适用于高带宽局域网。</translation>
+    </message>
+    <message>
+        <source>PyroWave is enabled by the launch environment in Automatic mode.</source>
+        <translation>自动模式下，PyroWave 已由启动环境启用。</translation>
+    </message>
+    <message>
+        <source>Recommended PyroWave bitrate scales with resolution and frame rate. Actual encoder bitrate may be limited by the host.</source>
+        <translation>PyroWave 推荐码率随分辨率和帧率变化。实际编码码率可能受主机限制。</translation>
+    </message>
+    <message>
+        <source>Estimated video bandwidth: %1 Mbps with PyroWave FEC, before packet headers and audio.</source>
+        <translation>预计视频带宽：%1 Mbps（含 PyroWave 纠错，不含包头和音频）。</translation>
+    </message>
+    <message>
+        <source>Below the recommended bitrate, fine detail may be lost.</source>
+        <translation>低于推荐码率时，画面细节可能损失。</translation>
+    </message>
+    <message>
+        <source>Allows a compatible Sunshine host to lower the video bitrate when the network is congested, up to the selected bitrate.</source>
+        <translation>需要兼容的 Sunshine 主机。网络拥塞时自动降低视频码率，最高不超过所选码率。</translation>
+    </message>
+    <message>
+        <source>Lowering PyroWave bitrate may noticeably reduce image quality.</source>
+        <translation>降低 PyroWave 码率可能明显影响画质。</translation>
+    </message>
+    <message>
+        <source>PyroWave uses built-in block-level FEC. Existing FEC settings are retained for fallback codecs.</source>
+        <translation>PyroWave 使用内置块级纠错。现有 FEC 设置保留给回退编码器。</translation>
+    </message>
+    <message>
+        <source>The decoder and renderer are selected automatically for PyroWave.</source>
+        <translation>PyroWave 自动匹配解码器和渲染器。</translation>
+    </message>
+    <message>
+        <source>PyroWave requires compatible 4:2:0 color settings. Otherwise, the stream uses another codec.</source>
+        <translation>PyroWave 需要兼容的 4:2:0 色彩设置，否则本次串流将使用其他编码器。</translation>
     </message>
 </context>
 <context>
@@ -1457,6 +1533,31 @@
         <translation>使用本地指针显示远程光标。光标形状取决于主机是否支持。需要启用绝对鼠标模式。</translation>
     </message>
     <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
+        <source>Pointer region lock</source>
+        <translation>指针区域锁定</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
+        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+        <translation>在绝对鼠标模式下将鼠标光标限制在串流视频区域内。自动模式会在单显示器全屏或真全屏时锁定。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
+        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
+        <translation>串流时可以使用 Ctrl+Alt+Shift+L 切换此项。</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
+        <source>Off</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
+        <source>Always</source>
+        <translation>始终</translation>
+    </message>
+    <message>
         <source>Audio Settings</source>
         <translation>音频设置</translation>
     </message>
@@ -2103,6 +2204,10 @@
     <message>
         <source>Floating button (default)</source>
         <translation>悬浮按钮（默认）</translation>
+    </message>
+    <message>
+        <source>Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.</source>
+        <translation>用于回退编码器。PyroWave 自动匹配解码器与渲染器。</translation>
     </message>
 </context>
 <context>
@@ -3461,6 +3566,14 @@
     <message>
         <source>Absolute mouse mode may cause problems in games.</source>
         <translation>绝对鼠标模式可能导致部分游戏出现问题。</translation>
+    </message>
+    <message>
+        <source>PyroWave requires full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session.</source>
+        <translation>PyroWave 需要 BT.709 SDR 或 BT.2020 HDR10/HLG 全范围 4:2:0 视频。本次串流将使用其他编码器。</translation>
+    </message>
+    <message>
+        <source>PyroWave support is not included in this build. Using another codec for this session.</source>
+        <translation>当前版本未编入 PyroWave 支持。本次串流将使用其他编码器。</translation>
     </message>
 </context>
 <context>

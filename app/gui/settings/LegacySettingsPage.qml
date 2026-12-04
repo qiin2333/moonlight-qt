@@ -19,6 +19,8 @@ Column {
 
     signal languageChanged()
 
+    readonly property bool pyrowavePreferred: StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_FORCE_PYROWAVE ||
+        (StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_AUTO && StreamingPreferences.pyrowaveForcedByEnvironment)
     property string category: ""
     // 关闭捕获时保留用户上次选择的作用范围，重新开启后恢复原模式。
     property int captureSysKeysSelection: StreamingPreferences.CSK_FULLSCREEN
@@ -130,6 +132,24 @@ Column {
             id: languageRow
             title: qsTr("Language")
             searchKeywords: "Language"
+            // Search in the language the user wants, even if they can't read the current UI.
+            readonly property var searchAliases: {
+                // Keep translations of the setting title searchable in every UI language,
+                // including locales whose catalog still falls back to English.
+                var names = ["Език", "زمان", "Jazyk", "Sprache", "Γλώσσα", "Lingvo",
+                             "Idioma", "Keel", "Langue", "שפה", "भाषा", "Nyelv", "Lingua",
+                             "言語", "언어", "Kalba", "Språk", "Taal", "Język", "Língua",
+                             "Язык", "மொழி", "ภาษา", "Dil", "Мова", "Ngôn ngữ",
+                             "语言", "語言", "中文", "英语", "英語", "英文",
+                             "简体", "簡體", "繁体", "繁體", "Chinese", "locale"]
+                if (model) {
+                    for (var i = 0; i < model.count; ++i) {
+                        if (model.get(i).val !== StreamingPreferences.LANG_AUTO)
+                            names.push(model.get(i).text)
+                    }
+                }
+                return names
+            }
             maximumControlWidth: 260
             controlWidth: 260
             selectedValue: StreamingPreferences.language
@@ -464,6 +484,24 @@ Column {
             }
         }
 
+        ChoiceRow {
+            title: qsTr("Pointer region lock")
+            searchKeywords: "Pointer region lock confine cursor mouse free multi monitor"
+            description: qsTr("Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.") + " " +
+                         qsTr("You can toggle this while streaming using Ctrl+Alt+Shift+L.")
+            controlEnabled: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
+            selectedValue: StreamingPreferences.pointerRegionLockMode
+            onValueActivated: function(value) {
+                StreamingPreferences.pointerRegionLockMode = value
+            }
+
+            model: ListModel {
+                ListElement { text: qsTr("Automatic"); val: StreamingPreferences.PRL_AUTO }
+                ListElement { text: qsTr("Off"); val: StreamingPreferences.PRL_OFF }
+                ListElement { text: qsTr("Always"); val: StreamingPreferences.PRL_ALWAYS }
+            }
+        }
+
         ToggleRow {
             title: qsTr("Swap left and right mouse buttons")
             searchKeywords: "Swap left and right mouse buttons"
@@ -773,6 +811,7 @@ Column {
         ChoiceRow {
             title: qsTr("Video decoder")
             searchKeywords: "Video decoder"
+            description: settingsPage.pyrowavePreferred ? qsTr("Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.") : ""
             selectedValue: StreamingPreferences.videoDecoderSelection
             onValueActivated: function(value) { StreamingPreferences.videoDecoderSelection = value }
 
@@ -787,6 +826,7 @@ Column {
             applicable: SystemProperties.isDarwin
             title: qsTr("Renderer")
             searchKeywords: "Renderer"
+            description: settingsPage.pyrowavePreferred ? qsTr("Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.") : ""
             selectedValue: StreamingPreferences.rendererSelection
             onValueActivated: function(value) { StreamingPreferences.rendererSelection = value }
 
@@ -798,28 +838,6 @@ Column {
             }
         }
 
-        ToggleRow {
-            title: qsTr("Try PyroWave decoding (Experimental)")
-            searchKeywords: "PyroWave decoding Experimental"
-            readonly property bool requested: StreamingPreferences.enablePyrowave || StreamingPreferences.pyrowaveForcedByEnvironment
-            controlEnabled: StreamingPreferences.pyrowaveAvailable && !StreamingPreferences.pyrowaveForcedByEnvironment
-            checked: StreamingPreferences.pyrowaveAvailable && requested
-            description: !StreamingPreferences.pyrowaveAvailable
-                         ? qsTr("PyroWave support is not included in this build.")
-                         : (qsTr("Attempts PyroWave when both this device and the host support it. Otherwise, the stream uses the preferred video codec. Supports SDR, HDR10 and HLG in YUV 4:2:0. Requires automatic codec selection, automatic or Vulkan rendering, and hardware decoding.") +
-                            (StreamingPreferences.pyrowaveForcedByEnvironment
-                             ? "\n" + qsTr("Enabled by MOONLIGHT_ENABLE_PYROWAVE=1. Remove it from the launch environment to change this setting.") : "") +
-                            (requested && !StreamingPreferences.pyrowaveColorOverridesCompatible
-                             ? "\n" + qsTr("Custom color overrides must use full range and match the stream: BT.709 for SDR, BT.2020 for HDR.") : "") +
-                            (requested &&
-                             (StreamingPreferences.videoCodecConfig !== StreamingPreferences.VCC_AUTO ||
-                              StreamingPreferences.videoDecoderSelection === StreamingPreferences.VDS_FORCE_SOFTWARE ||
-                              (StreamingPreferences.rendererSelection !== StreamingPreferences.RS_AUTO &&
-                               StreamingPreferences.rendererSelection !== StreamingPreferences.RS_VULKAN) ||
-                              StreamingPreferences.enableYUV444)
-                             ? "\n" + qsTr("Current video settings are incompatible; the preferred video codec will be used.") : ""))
-            onToggled: function(value) { StreamingPreferences.enablePyrowave = value }
-        }
 
         ToggleRow {
             title: qsTr("Enable YUV 4:4:4")
@@ -832,13 +850,6 @@ Column {
                 }
 
                 StreamingPreferences.enableYUV444 = value
-                if (StreamingPreferences.autoAdjustBitrate) {
-                    StreamingPreferences.bitrateKbps = StreamingPreferences.getDefaultBitrate(
-                        StreamingPreferences.width,
-                        StreamingPreferences.height,
-                        StreamingPreferences.fps,
-                        value)
-                }
             }
         }
     }
