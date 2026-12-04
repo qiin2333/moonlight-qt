@@ -25,11 +25,6 @@
 #define ML_HAPTIC_SIMPLE_RUMBLE     (1U << 17)
 #define ML_HAPTIC_GC_TRIGGER_RUMBLE (1U << 18)
 
-// Controller arrival capability from the Foundation controller-arrival extension:
-// identifies a DualSense whether or not PCM haptics are active. The pinned
-// moonlight-common-c does not define this bit.
-#define LI_CCAP_DUALSENSE_IDENTITY 0x400
-
 const int SdlInputHandler::k_ButtonMap[] = {
     A_FLAG, B_FLAG, X_FLAG, Y_FLAG,
     BACK_FLAG, SPECIAL_FLAG, PLAY_FLAG,
