@@ -25,6 +25,11 @@
 #define ML_HAPTIC_SIMPLE_RUMBLE     (1U << 17)
 #define ML_HAPTIC_GC_TRIGGER_RUMBLE (1U << 18)
 
+// Controller arrival capability from the Foundation controller-arrival extension:
+// identifies a DualSense whether or not PCM haptics are active. The pinned
+// moonlight-common-c does not define this bit.
+#define LI_CCAP_DUALSENSE_IDENTITY 0x400
+
 const int SdlInputHandler::k_ButtonMap[] = {
     A_FLAG, B_FLAG, X_FLAG, Y_FLAG,
     BACK_FLAG, SPECIAL_FLAG, PLAY_FLAG,
@@ -883,6 +888,11 @@ void SdlInputHandler::handleControllerDeviceEvent(SDL_ControllerDeviceEvent* eve
         }
         if (SDL_GameControllerHasLED(state->controller)) {
             capabilities |= LI_CCAP_RGB_LED;
+        }
+        // The host picks the emulated controller type from this bit, so it must
+        // not depend on whether DualSense PCM haptics are active.
+        if (SDL_GameControllerGetType(state->controller) == SDL_CONTROLLER_TYPE_PS5) {
+            capabilities |= LI_CCAP_DUALSENSE_IDENTITY;
         }
 #ifdef HAVE_PHYSICAL_DS5_HAPTICS
         if (m_EnableDualSenseHaptics &&
