@@ -34,7 +34,7 @@ Column {
     readonly property string officialSiteUrl: useMainlandLinks
         ? "https://www.alkaidlab.cn/"
         : "https://www.alkaidlab.com/"
-    readonly property string bilibiliUrl: "https://space.bilibili.com/3690974838524514"
+    readonly property string bilibiliUrl: "https://space.bilibili.com/3747591091129910"
     readonly property string licenseUrl: "https://github.com/AlkaidLab/foundation-sunshine/blob/master/LICENSE"
     readonly property string noticeUrl: "https://github.com/AlkaidLab/foundation-sunshine/blob/master/NOTICE"
     readonly property string usbipdcppUrl: "https://github.com/yunsmall/usbipdcpp"
