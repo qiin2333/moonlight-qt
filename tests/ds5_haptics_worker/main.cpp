@@ -1,10 +1,12 @@
 // Compile the production worker with fake endpoint/SDL boundaries, not a second pump.
 #define SDL_MAIN_HANDLED
 #include "SDL_compat.h"
+#include "streaming/audio/dualsensehapticsbt.h"
 #include <algorithm>
 #include <array>
 #include <chrono>
 #include <condition_variable>
+#include <functional>
 #include <future>
 #include <iostream>
 #include <mutex>
@@ -33,10 +35,11 @@ public:
     }
     bool isOpen() const { return m_Open; }
     bool isStarted() const { return m_Started; }
-    unsigned bufferFrames() const { return 2400; }
+    unsigned bufferFrames() const;
     unsigned maxQueuedPackets() const { return 0; }
     bool start();
     void reset();
+    bool finishStream();
     WriteResult tryWrite(const Packet& packet);
 
 private:
@@ -58,7 +61,23 @@ struct Device
     std::vector<Event> events;
     unsigned frames = 0, attempts = 0, failures = 0;
     bool block = false, entered = false, resume = false;
+    // Bluetooth mode: PCM goes through the production report assembler, the
+    // way BtHidHapticsEndpoint uses it, and the finished 0x34 reports are kept.
+    bool bluetooth = false;
+    // Runs once on the worker thread when it sizes the prebuffer for new PCM.
+    std::function<void()> onPrebuffer;
+    // Runs once after PCM reaches the endpoint, before the worker can go idle.
+    std::function<void()> onWrite;
+    dualsense_haptics::bt::ReportAssembler assembler;
+    std::vector<std::vector<std::uint8_t>> reports;
 } device;
+
+bool captureReport(const std::uint8_t* report)
+{
+    device.reports.emplace_back(report, report + dualsense_haptics::bt::ReportLength);
+    device.changed.notify_all();
+    return true;
+}
 
 SDL_GameController* mockController(SDL_JoystickID id)
 {
@@ -125,16 +144,35 @@ bool MockEndpoint::start()
     device.changed.notify_all();
     return true;
 }
+unsigned MockEndpoint::bufferFrames() const
+{
+    std::function<void()> hook;
+    unsigned frames;
+    {
+        std::lock_guard lock(device.mutex);
+        hook = std::exchange(device.onPrebuffer, nullptr);
+        frames = device.bluetooth ? 9600 : 2400;
+    }
+    if (hook)
+        hook();
+    return frames;
+}
+bool MockEndpoint::finishStream()
+{
+    std::lock_guard lock(device.mutex);
+    return !device.bluetooth || device.assembler.flush(captureReport);
+}
 void MockEndpoint::reset()
 {
     std::lock_guard lock(device.mutex);
     m_Started = false;
+    device.assembler.reset();
     device.events.push_back({ 'R' });
     device.changed.notify_all();
 }
 WriteResult MockEndpoint::tryWrite(const Packet& packet)
 {
-    std::lock_guard lock(device.mutex);
+    std::unique_lock lock(device.mutex);
     if (packet.pcm.size() != packet.frameCount * packet.channelCount * 2u)
         throw std::runtime_error("PCM payload changed");
     device.frames += packet.frameCount;
@@ -145,6 +183,13 @@ WriteResult MockEndpoint::tryWrite(const Packet& packet)
                                         packet.channelCount, [](std::int16_t s) { return s; });
     device.events.push_back(std::move(event));
     device.changed.notify_all();
+    if (device.bluetooth && !device.assembler.push(pcmSamples(packet), packet.frameCount,
+                                                   packet.channelCount, captureReport))
+        return WriteResult::Failed;
+    auto hook = std::exchange(device.onWrite, nullptr);
+    lock.unlock();
+    if (hook)
+        hook();
     return WriteResult::Ok;
 }
 
@@ -164,6 +209,11 @@ void clear()
     device.events.clear();
     device.frames = device.attempts = device.failures = 0;
     device.block = device.entered = device.resume = false;
+    device.bluetooth = false;
+    device.assembler.reset();
+    device.reports.clear();
+    device.onPrebuffer = nullptr;
+    device.onWrite = nullptr;
 }
 std::vector<Event> snapshot()
 {
@@ -187,6 +237,35 @@ LI_DS5_HAPTICS_PCM_FRAME frame(std::uint8_t flags, unsigned sequence = 0)
     pcm.pcmData = samples.data();
     pcm.pcmDataLength = static_cast<std::uint32_t>(samples.size());
     return pcm;
+}
+
+// Bluetooth tails through the real worker and report assembler.
+namespace bt = dualsense_haptics::bt;
+
+LI_DS5_HAPTICS_PCM_FRAME pcmFrame(std::uint8_t flags, unsigned sequence,
+                                  const std::vector<std::int16_t>& samples, unsigned channels)
+{
+    auto pcm = frame(flags, sequence);
+    pcm.channelCount = static_cast<std::uint8_t>(channels);
+    pcm.frameCount = static_cast<std::uint16_t>(samples.size() / channels);
+    pcm.pcmData = reinterpret_cast<const std::uint8_t*>(samples.data());
+    pcm.pcmDataLength = static_cast<std::uint32_t>(samples.size() * sizeof(std::int16_t));
+    return pcm;
+}
+
+// Output frames in a report whose haptics are not silent.
+std::size_t audibleFrames(const std::vector<std::uint8_t>& report)
+{
+    std::size_t audible = 0;
+    for (std::size_t i = 0; i < bt::FramesPerReport; i++)
+        audible += report[bt::AudioOffset + i * 2] != 0 || report[bt::AudioOffset + i * 2 + 1] != 0;
+    return audible;
+}
+
+std::vector<std::vector<std::uint8_t>> btReports()
+{
+    std::lock_guard lock(device.mutex);
+    return device.reports;
 }
 
 void blockedControl()
@@ -269,10 +348,15 @@ void blockedControl()
     CHECK(final.effect[10] == 5 && final.effect[21] == 5);
 }
 
-void shortEffects()
+void shortEffects(bool bluetooth)
 {
     for (int kind = 0; kind < 3; ++kind) {
         clear();
+        {
+            // Bluetooth holds partial reports back, so tails are observable.
+            std::lock_guard lock(device.mutex);
+            device.bluetooth = bluetooth;
+        }
         DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
         renderer.setControllerTarget(0, 7);
         renderer.submit(frame(kind == 0 ? 3 : 1));
@@ -282,8 +366,11 @@ void shortEffects()
             end.pcmDataLength = 0;
             renderer.submit(end);
         }
-        // kind 2 deliberately omits END, exercising idle prebuffer flushing.
-        await([] {
+        // kind 2 deliberately omits END, exercising idle prebuffer flushing and
+        // the idle tail flush on Bluetooth.
+        await([bluetooth] {
+            if (bluetooth)
+                return !device.reports.empty();
             return std::any_of(device.events.begin(), device.events.end(),
                                [](const auto& e) { return e.kind == 'S'; });
         });
@@ -292,6 +379,9 @@ void shortEffects()
             std::find_if(events.begin(), events.end(), [](const auto& e) { return e.kind == 'P'; });
         CHECK(first != events.end());
         CHECK(std::none_of(first, events.end(), [](const auto& e) { return e.kind == 'R'; }));
+        // The 240-frame Bluetooth effect reaches the controller as one padded report.
+        if (bluetooth)
+            CHECK(btReports().size() == 1);
         CHECK(!renderer.hasControl(0)); // Old hosts keep the SDL compatibility path.
     }
 }
@@ -336,6 +426,162 @@ void fourChannelPlayback()
             std::find_if(events.begin(), events.end(), [](const auto& e) { return e.kind == 'P'; });
         CHECK(played != events.end() && played->channels == 4);
         CHECK(played->pcm == std::vector<std::int16_t>(samples.begin(), samples.end()));
+    }
+}
+
+void bluetoothTails()
+{
+    const std::vector<std::int16_t> haptics(240 * 2, 12000);
+    std::vector<std::int16_t> speakerOnly(240 * 4, 0);
+    for (std::size_t i = 0; i < 240; i++)
+        speakerOnly[i * 4] = speakerOnly[i * 4 + 1] = 12000;
+
+    // A 5 ms effect with END, a 5 ms effect without END (released after the
+    // idle delay), and four-channel speaker audio that must not become haptics.
+    for (int kind = 0; kind < 3; ++kind) {
+        clear();
+        {
+            std::lock_guard lock(device.mutex);
+            device.bluetooth = true;
+        }
+        DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
+        renderer.setControllerTarget(0, 7);
+        const auto started = std::chrono::steady_clock::now();
+        if (kind == 2)
+            renderer.submit(pcmFrame(3, 0, speakerOnly, 4));
+        else
+            renderer.submit(pcmFrame(kind == 0 ? 3 : 1, 0, haptics, 2));
+        await([] { return !device.reports.empty(); });
+        const auto elapsed = std::chrono::steady_clock::now() - started;
+        std::this_thread::sleep_for(100ms); // Nothing else may follow.
+        const auto reports = btReports();
+        CHECK(reports.size() == 1);
+        CHECK(bt::outputReportCrc(reports[0].data(), bt::CrcOffset) ==
+              (reports[0][bt::CrcOffset] | reports[0][bt::CrcOffset + 1] << 8 |
+               reports[0][bt::CrcOffset + 2] << 16 |
+               static_cast<std::uint32_t>(reports[0][bt::CrcOffset + 3]) << 24));
+        // 240 frames at 48 kHz are ~10 of the report's 63 output frames.
+        const auto audible = audibleFrames(reports[0]);
+        if (kind == 2)
+            CHECK(audible == 0);
+        else
+            CHECK(audible >= 8 && audible <= 13);
+        if (kind == 1)
+            CHECK(elapsed >= 45ms); // Released by the idle delay, not right away.
+    }
+
+    // Start with a short prebuffer that must drain on idle. Queue the remaining
+    // contiguous PCM from the first write, before the worker can go idle again.
+    // The prebuffer drain must not pad a report, nor may pending PCM be padded
+    // while the worker has queued input. The final idle tail is tested below.
+    clear();
+    {
+        std::lock_guard lock(device.mutex);
+        device.bluetooth = true;
+    }
+    {
+        DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
+        renderer.setControllerTarget(0, 7);
+        {
+            std::lock_guard lock(device.mutex);
+            device.onWrite = [&] {
+                for (unsigned i = 1; i < 16; ++i)
+                    renderer.submit(pcmFrame(0, i, haptics, 2));
+            };
+        }
+        renderer.submit(pcmFrame(1, 0, haptics, 2));
+        await([] { return device.reports.size() >= 3; }); // 3840 frames: 2 full + tail.
+        std::this_thread::sleep_for(100ms);
+        const auto reports = btReports();
+        CHECK(reports.size() == 3);
+        CHECK(audibleFrames(reports[1]) == bt::FramesPerReport);
+        CHECK(audibleFrames(reports[2]) < bt::FramesPerReport);
+    }
+
+    // A new stream discards the old stream's partial report instead of replaying it.
+    clear();
+    {
+        std::lock_guard lock(device.mutex);
+        device.bluetooth = true;
+    }
+    {
+        DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
+        renderer.setControllerTarget(0, 7);
+        {
+            std::lock_guard lock(device.mutex);
+            device.onWrite = [&] {
+                renderer.submit(pcmFrame(3, 1, haptics, 2));
+            };
+        }
+        renderer.submit(pcmFrame(1, 0, haptics, 2));
+        await([] { return !device.reports.empty(); });
+        std::this_thread::sleep_for(100ms);
+        const auto reports = btReports();
+        CHECK(reports.size() == 1);
+        CHECK(audibleFrames(reports[0]) <= 13);
+    }
+
+    // A control update that keeps failing does not hold back the tail of PCM
+    // that already reached the endpoint.
+    clear();
+    {
+        std::lock_guard lock(device.mutex);
+        device.bluetooth = true;
+    }
+    {
+        DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
+        renderer.setControllerTarget(0, 7);
+        const std::uint8_t state[8] = {};
+        {
+            std::lock_guard lock(device.mutex);
+            device.onWrite = [&] {
+                {
+                    std::lock_guard lock(device.mutex);
+                    device.failures = 1000;
+                }
+                renderer.updateControl(0, state);
+            };
+        }
+        renderer.submit(pcmFrame(1, 0, haptics, 2));
+        await([] { return device.attempts >= 2; }); // Still retrying the control update.
+        await([] { return !device.reports.empty(); });
+        const auto reports = btReports();
+        CHECK(reports.size() == 1);
+        CHECK(audibleFrames(reports[0]) >= 8);
+    }
+
+    // The tail expires during control retries while the PCM is still in the
+    // prebuffer; once control recovers, the started stream gets its own idle flush.
+    clear();
+    {
+        std::lock_guard lock(device.mutex);
+        device.bluetooth = true;
+        device.failures = 1000;
+    }
+    {
+        DualSenseHapticsRenderer renderer(DualSenseHapticsRenderer::Mode::Physical);
+        renderer.setControllerTarget(0, 7);
+        const std::uint8_t state[8] = {};
+        // The control change arrives while the worker is buffering the PCM, so
+        // it fails before the 8 ms prebuffer flush.
+        {
+            std::lock_guard lock(device.mutex);
+            device.onPrebuffer = [&] {
+                renderer.updateControl(0, state);
+            };
+        }
+        renderer.submit(pcmFrame(1, 0, haptics, 2));
+        await([] { return device.attempts >= 3; }); // Past the tail delay.
+        {
+            std::lock_guard lock(device.mutex);
+            device.failures = 0;
+            device.changed.notify_all();
+        }
+        await([] { return device.frames == 240; });
+        await([] { return !device.reports.empty(); });
+        const auto reports = btReports();
+        CHECK(reports.size() == 1);
+        CHECK(audibleFrames(reports[0]) >= 8);
     }
 }
 
@@ -473,8 +719,10 @@ int main()
 {
     try {
         blockedControl();
-        shortEffects();
+        shortEffects(false);
+        shortEffects(true);
         fourChannelPlayback();
+        bluetoothTails();
         audioControlsWaitForNativeState();
         failedControlRetriesBeforePcm();
         failedStopRetriesWithoutResettingAudio();
@@ -483,7 +731,7 @@ int main()
         std::cerr << error.what() << '\n';
         return 1;
     }
-    std::cout
-        << "DS5 worker ordering, nonblocking acceptance, routing, release and PCM tails passed\n";
+    std::cout << "DS5 worker ordering, nonblocking acceptance, routing, release, PCM and Bluetooth "
+                 "tails passed\n";
     return 0;
 }

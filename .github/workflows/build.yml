@@ -82,6 +82,9 @@ jobs:
     - name: Check pull renderers report received video
       run: python3 -m unittest discover -s tests/reconnect_video_callbacks -p 'test_*.py'
 
+    - name: Check the update manifest is built and signed correctly
+      run: python3 -m unittest discover -s tests/update_manifest -p 'test_*.py'
+
   pyrowave-tests:
     runs-on: ubuntu-latest
     permissions:
@@ -287,6 +290,7 @@ jobs:
         for %%T in (
           ds5_ir_renderer
           ds5_haptics_worker
+          ds5_bt_haptics
           pen_history_selection
           stylus_replay
         ) do (
@@ -360,6 +364,20 @@ jobs:
         )
         rem usb_forwarding_tunnel 是需要真实 USB/IP 会话的手动联调探针,不进 CI,
         rem 用法见 tests/README.md。
+
+    - name: Test update manifest and feed logic
+      timeout-minutes: 10
+      shell: cmd
+      run: |
+        setlocal EnableDelayedExpansion
+        rem 清单验签直接链接 OpenSSL;取流测试只连本机随机端口,不访问外网。
+        for %%T in (
+          update_manifest
+          update_feed
+        ) do (
+          call scripts\run-test.bat %%T %%T
+          if errorlevel 1 exit /b !ERRORLEVEL!
+        )
 
   build-windows:
     needs: [version-tests, build-windows-arch, windows-tests]
@@ -959,6 +977,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+    # 清单步骤要用 scripts/build-update-manifest.py 和内置证书。checkout 放在工作区之外：
+    # 工作区随后会下载构建产物，并按 `**/*.exe` 这样的通配符上传 release 资产，仓库自带的
+    # scripts/jom.exe、vswhere.exe 不能混进去。
+    - name: Check out repository for the manifest script
+      uses: actions/checkout@v4
+      with:
+        path: ${{ runner.temp }}/manifest-repo
+
     - name: Verify existing release before replacing assets
       if: github.event_name == 'workflow_dispatch'
       env:
@@ -1005,3 +1031,89 @@ jobs:
             gh release delete-asset "$RELEASE_TAG" "$old" --repo "$GITHUB_REPOSITORY" --yes
           fi
         done
+
+    # 更新清单排在所有资产之后：客户端看到清单时，它描述的安装包一定都已经在了。
+    - name: Decide whether to publish the update manifest
+      id: update_manifest
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+      run: |
+        # 预发布版不出清单，客户端不该被引导去装预发布版。
+        if [[ "${{ github.event_name }}" == "release" ]]; then
+          prerelease="$RELEASE_PRERELEASE"
+          published_at="${{ github.event.release.published_at }}"
+        else
+          prerelease=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)
+          published_at=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json publishedAt --jq .publishedAt)
+        fi
+        echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+        echo "published_at=$published_at" >> "$GITHUB_OUTPUT"
+        echo "publish=$([[ "$prerelease" == "true" ]] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+
+    - name: Load the update manifest signing key
+      if: steps.update_manifest.outputs.publish == 'true'
+      env:
+        UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+      run: |
+        if [ -z "${UPDATE_SIGNING_KEY_PEM}" ]; then
+          echo "::error::缺少 Actions secret UPDATE_SIGNING_KEY_PEM，更新清单没有签名。安装包已经上传完，新客户端这次会退回 GitHub API；补上 secret 后重新运行本工作流"
+          exit 1
+        fi
+        printf '%s' "${UPDATE_SIGNING_KEY_PEM}" > "${RUNNER_TEMP}/qt-update-signing-key.pem"
+        chmod 600 "${RUNNER_TEMP}/qt-update-signing-key.pem"
+
+    - name: Confirm the release packages are uploaded and intact
+      if: steps.update_manifest.outputs.publish == 'true'
+      env:
+        GH_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+        RELEASE_TAG: ${{ steps.update_manifest.outputs.tag }}
+      run: |
+        # 上传步骤返回不代表 GitHub 已经登记完每个资产，核对不上就稍等再看。
+        for attempt in 1 2 3 4; do
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets > "${RUNNER_TEMP}/release-assets.json"
+          if python3 "${RUNNER_TEMP}/manifest-repo/scripts/build-update-manifest.py" check-uploaded \
+               --tag "$RELEASE_TAG" --assets-dir . \
+               --release-assets-json "${RUNNER_TEMP}/release-assets.json"; then
+            exit 0
+          fi
+          if [ "${attempt}" -eq 4 ]; then
+            exit 1
+          fi
+          echo "Release packages are not ready yet; retrying in 15 seconds"
+          sleep 15
+        done
+
+    - name: Generate and sign the update manifest
+      if: steps.update_manifest.outputs.publish == 'true'
+      run: |
+        python3 "${RUNNER_TEMP}/manifest-repo/scripts/build-update-manifest.py" build \
+          --tag "${{ steps.update_manifest.outputs.tag }}" \
+          --assets-dir . \
+          --repo "${GITHUB_REPOSITORY}" \
+          --signing-key "${RUNNER_TEMP}/qt-update-signing-key.pem" \
+          --published-at "${{ steps.update_manifest.outputs.published_at }}" \
+          --output-dir "${RUNNER_TEMP}/update-manifest"
+
+    - name: Upload the update manifest last
+      if: steps.update_manifest.outputs.publish == 'true'
+      env:
+        GH_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+        RELEASE_TAG: ${{ steps.update_manifest.outputs.tag }}
+      run: |
+        # --clobber 是给按 tag 重建的流程用的：那一次会替换资产，清单也要跟着换。
+        gh release upload "$RELEASE_TAG" "${RUNNER_TEMP}/update-manifest/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY" --clobber
+        gh release upload "$RELEASE_TAG" "${RUNNER_TEMP}/update-manifest/moonlight-vplus-update.json" --repo "$GITHUB_REPOSITORY" --clobber
+
+    - name: Verify the published update manifest
+      if: steps.update_manifest.outputs.publish == 'true'
+      run: |
+        # 按客户端取清单的公开地址取回来验签，不经过 API，也不带令牌。
+        curl --fail --silent --show-error --location \
+          --retry 6 --retry-delay 10 --retry-all-errors \
+          --output "${RUNNER_TEMP}/published-update-manifest.json" \
+          "https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ steps.update_manifest.outputs.tag }}/moonlight-vplus-update.json"
+        python3 "${RUNNER_TEMP}/manifest-repo/scripts/build-update-manifest.py" verify \
+          --manifest "${RUNNER_TEMP}/published-update-manifest.json" \
+          --tag "${{ steps.update_manifest.outputs.tag }}"

@@ -17,6 +17,7 @@
 #endif
 #include "backend/richpresencemanager.h"
 #include "backend/nvhttp.h"
+#include "backend/reconnectbudget.h"
 #include "backend/identitymanager.h"
 #include "backend/usbforwardingbackend.h"
 #include "backend/usbforwardingenvironment.h"
@@ -574,6 +575,9 @@ void Session::clStageStarting(int stage)
 
 void Session::clStageFailed(int stage, int errorCode)
 {
+    if (s_ActiveSession->isReconnecting()) {
+        return;
+    }
     // Perform the port test now, while we're on the async connection thread and not blocking the UI.
     unsigned int portFlags = LiGetPortFlagsFromStage(stage);
     s_ActiveSession->m_PortTestResults = LiTestClientConnectivity(CONN_TEST_SERVER, 443, portFlags);
@@ -581,18 +585,18 @@ void Session::clStageFailed(int stage, int errorCode)
     char failingPorts[128];
     LiStringifyPortFlags(portFlags, ", ", failingPorts, sizeof(failingPorts));
 
-    // Suppress the failure popup while we're silently retrying a reconnect
-    if (s_ActiveSession->m_SuppressConnectionErrorDialog) {
-        return;
-    }
-
     emit s_ActiveSession->stageFailed(QString::fromLocal8Bit(LiGetStageName(stage)), errorCode, QString(failingPorts));
 }
 
 void Session::clConnectionTerminated(int errorCode)
 {
-    unsigned int portFlags = LiGetPortFlagsFromTerminationErrorCode(errorCode);
-    s_ActiveSession->m_PortTestResults = LiTestClientConnectivity(CONN_TEST_SERVER, 443, portFlags);
+    auto expected = ReconnectState::Attempt;
+    if (s_ActiveSession->m_ReconnectState.compare_exchange_strong(expected,
+                                                                  ReconnectState::Terminated) ||
+        expected == ReconnectState::Terminated) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Reconnect attempt terminated: %d", errorCode);
+        return;
+    }
 
     // Decide whether this looks like a transient network interruption that we
     // should try to silently reconnect from, rather than tearing down the
@@ -637,6 +641,8 @@ void Session::clConnectionTerminated(int errorCode)
     }
 
     // Display the termination dialog if this was not intended
+    unsigned int portFlags = LiGetPortFlagsFromTerminationErrorCode(errorCode);
+    s_ActiveSession->m_PortTestResults = LiTestClientConnectivity(CONN_TEST_SERVER, 443, portFlags);
     s_ActiveSession->displayTerminationError(errorCode);
 
     SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
@@ -1321,8 +1327,8 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
       m_WaylandStreamWindow(nullptr), m_WaylandOverlayShortcutPressed(false),
       m_UnexpectedTermination(true), // Failure prior to streaming is unexpected
       m_InputHandler(nullptr), m_MouseEmulationRefCount(0), m_FlushingWindowEventsRef(0),
-      m_ShouldExit(false), m_ConnectionInterrupted(false), m_SuppressConnectionErrorDialog(false),
-      m_HasReceivedVideo(false), m_LastTerminationErrorCode(0), m_AsyncConnectionSuccess(false),
+      m_ShouldExit(false), m_ConnectionInterrupted(false), m_HasReceivedVideo(false),
+      m_LastTerminationErrorCode(0), m_AsyncConnectionSuccess(false),
       m_LastClientSdrWhiteNits(0.0f), m_PortTestResults(0), m_OpusDecoder(nullptr),
       m_AudioRenderer(nullptr), m_DualSenseHapticsRenderer(nullptr), m_AudioSampleCount(0),
       m_DropAudioEndTime(0), m_MenuPanel(nullptr), m_DeferCaptureRestore(false),
@@ -2388,9 +2394,15 @@ bool Session::validateLaunch(SDL_Window* testWindow)
 #ifdef HAVE_PHYSICAL_DS5_HAPTICS
     if (m_Preferences->dualSenseHapticsMode == StreamingPreferences::DSHM_PHYSICAL) {
         if (!DualSenseHapticsRenderer::isAvailable()) {
+#ifdef Q_OS_WIN32
+            emitLaunchWarning(tr(
+                "Physical DualSense haptics was selected, but no DualSense was found yet, neither "
+                "over USB nor over Bluetooth. Moonlight will keep checking during this stream."));
+#else
             emitLaunchWarning(tr(
                 "Physical DualSense haptics was selected, but no active USB DualSense four-channel "
                 "audio endpoint was found yet. Moonlight will keep checking during this stream."));
+#endif
         }
     }
 #endif
@@ -3108,7 +3120,7 @@ void Session::dispatchQtMenuAction(OverlayMenuPanel::MenuAction action)
 {
     // Reconnect pumps Qt events while the control stream is being replaced.
     // Avoid sending mouse actions or replacing the reconnect notification.
-    if ((m_ConnectionInterrupted || m_SuppressConnectionErrorDialog) &&
+    if ((m_ConnectionInterrupted || isReconnecting()) &&
         (action == OverlayMenuPanel::MenuAction::ToggleMouseMode ||
          action == OverlayMenuPanel::MenuAction::ToggleCursorHide ||
          action == OverlayMenuPanel::MenuAction::ToggleHostCursor ||
@@ -3549,7 +3561,7 @@ int Session::negotiatedBitrateKbps() const
                : m_StreamConfig.bitrate;
 }
 
-void Session::startSunshineAbr()
+void Session::startSunshineAbr(const ReconnectBudget* budget)
 {
     m_SunshineAbrEnabled = false;
 
@@ -3561,6 +3573,7 @@ void Session::startSunshineAbr()
         NvHTTP http(m_Computer);
 
         int hostMaxBitrate = 0;
+        http.setReconnectBudget(budget);
         if (!http.getAbrCapabilities(&hostMaxBitrate)) {
             SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                         "Host does not advertise Sunshine ABR support");
@@ -4077,23 +4090,24 @@ void Session::handleSdlUserEvent(const SDL_UserEvent& event)
 class AsyncConnectionStartThread : public QThread
 {
 public:
-    AsyncConnectionStartThread(Session* session) :
-        QThread(nullptr),
-        m_Session(session)
+    AsyncConnectionStartThread(Session* session, const ReconnectBudget* budget = nullptr)
+        : QThread(nullptr), m_Session(session), m_Budget(budget)
     {
         setObjectName("Async Conn Start");
     }
 
     void run() override
     {
-        m_Session->m_AsyncConnectionSuccess = m_Session->startConnectionAsync();
+        m_Session->m_AsyncConnectionSuccess = m_Session->startConnectionAsync(m_Budget);
     }
 
     Session* m_Session;
+    const ReconnectBudget* m_Budget;
 };
 
 bool Session::tryReconnect()
 {
+    ReconnectBudget budget(60000);
     // Drop any forwarded USB device so the reconnect starts from a clean state.
     teardownUsbTunnel();
 
@@ -4123,19 +4137,16 @@ bool Session::tryReconnect()
         m_DualSenseHapticsRenderer->reset();
     }
 
-    // Total time budget for reconnect attempts before giving up
-    const Uint32 graceMs = 60 * 1000;
-    const Uint32 startTicks = SDL_GetTicks();
     int backoffMs = 1000;
 
     // Suppress connection error dialogs during silent retries
-    m_SuppressConnectionErrorDialog = true;
+    m_ReconnectState = ReconnectState::Attempt;
 
     bool reconnected = false;
     bool cancelled = false;
 
     // Returns true if the user wants to cancel the reconnect (close/quit/Esc)
-    auto isCancelEvent = [](const SDL_Event& ev) -> bool {
+    auto isCancelEvent = [this](const SDL_Event& ev) -> bool {
         if (ev.type == SDL_QUIT) {
             return true;
         }
@@ -4144,6 +4155,14 @@ bool Session::tryReconnect()
         }
         if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_ESCAPE) {
             return true;
+        }
+        if (ev.type == SDL_KEYDOWN && m_InputHandler) {
+            const auto combo = m_InputHandler->matchSpecialKeyCombo(ev.key);
+            if (combo == SdlInputHandler::KeyComboQuitAndExit) {
+                m_ShouldExit = true;
+                return true;
+            }
+            return combo == SdlInputHandler::KeyComboQuit;
         }
         return false;
     };
@@ -4174,9 +4193,9 @@ bool Session::tryReconnect()
         processQtOverlayEvents();
     };
 
-    while (!cancelled && SDL_GetTicks() - startTicks < graceMs) {
+    while (!cancelled && !budget.stopped()) {
         // Update the on-screen indicator (re-shown each attempt so it stays up)
-        Uint32 remainingMs = graceMs - (SDL_GetTicks() - startTicks);
+        const auto remainingMs = budget.remainingMs();
         showStreamingToast(tr("Connection interrupted. Reconnecting... (%1s)")
                                .arg((remainingMs + 999) / 1000),
                            2500);
@@ -4185,7 +4204,8 @@ bool Session::tryReconnect()
         m_AsyncConnectionSuccess = false;
         m_HasReceivedVideo = false;
         updateDualSenseHapticsControllerTarget();
-        AsyncConnectionStartThread thread(this);
+        m_ReconnectState = ReconnectState::Attempt;
+        AsyncConnectionStartThread thread(this, &budget);
         thread.start();
 
         while (thread.isRunning()) {
@@ -4193,9 +4213,10 @@ bool Session::tryReconnect()
             while (SDL_PollEvent(&ev)) {
                 if (handleReconnectEvent(ev)) {
                     cancelled = true;
+                    budget.cancel();
                 }
             }
-            if (cancelled) {
+            if (budget.stopped()) {
                 // Abort the in-progress connection attempt
                 LiInterruptConnection();
             }
@@ -4204,11 +4225,9 @@ bool Session::tryReconnect()
         }
         thread.wait();
 
-        if (cancelled) {
-            break;
-        }
-
-        if (m_AsyncConnectionSuccess) {
+        auto expected = ReconnectState::Attempt;
+        if (!budget.stopped() && m_AsyncConnectionSuccess &&
+            m_ReconnectState.compare_exchange_strong(expected, ReconnectState::Inactive)) {
             reconnected = true;
             if (m_ClipboardHelper != nullptr) {
                 m_ClipboardHelper->updateHostContext();
@@ -4234,9 +4253,8 @@ bool Session::tryReconnect()
             m_DualSenseHapticsRenderer->reset();
         }
 
-        Uint32 backoffUntil = SDL_GetTicks() + backoffMs;
-        while (SDL_GetTicks() < backoffUntil &&
-               SDL_GetTicks() - startTicks < graceMs) {
+        QDeadlineTimer backoff(backoffMs);
+        while (!backoff.hasExpired() && !budget.stopped()) {
             SDL_Event ev;
             while (SDL_PollEvent(&ev)) {
                 if (handleReconnectEvent(ev)) {
@@ -4254,8 +4272,6 @@ bool Session::tryReconnect()
         // Exponential backoff, capped at 8 seconds
         backoffMs = (backoffMs * 2 > 8000) ? 8000 : backoffMs * 2;
     }
-
-    m_SuppressConnectionErrorDialog = false;
 
     if (reconnected) {
         // moonlight-common-c has already called drSetup() with the new video
@@ -4277,10 +4293,12 @@ bool Session::tryReconnect()
         return true;
     }
 
-    if (cancelled) {
-        // User asked to quit during reconnect; honor it without an error dialog
-        m_ShouldExit = true;
-        m_UnexpectedTermination = false;
+    m_ReconnectState = ReconnectState::Inactive;
+    m_UnexpectedTermination = true; // The host is unreachable; don't issue /cancel on teardown.
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Reconnect ended: %s",
+                cancelled ? "user cancelled" : "deadline expired");
+    if (!cancelled && !m_ShouldExit) {
+        displayTerminationError(m_LastTerminationErrorCode);
     }
 
     return false;
@@ -4394,7 +4412,7 @@ void prepareServerInformation(const HostConnectionInfoSnapshot& snapshot,
 } // namespace
 
 // Called in a non-main thread
-bool Session::startConnectionAsync()
+bool Session::startConnectionAsync(const ReconnectBudget* budget)
 {
     // The UI should have ensured the old game was already quit
     // if we decide to stream a different game.
@@ -4474,6 +4492,7 @@ bool Session::startConnectionAsync()
 
     try {
         NvHTTP http(m_Computer);
+        http.setReconnectBudget(budget);
         RemoteStreamConfig remoteStreamConfig(
             m_Preferences->remoteResolution,
             m_Preferences->remoteResolutionWidth,
@@ -4512,18 +4531,21 @@ bool Session::startConnectionAsync()
                         qPrintable(e.toQString()));
         }
     } catch (const GfeHttpResponseException& e) {
-        if (!m_SuppressConnectionErrorDialog) {
+        if (!budget) {
             emit displayLaunchError(tr("Host returned error: %1").arg(e.toQString()));
         }
         return false;
     } catch (const QtNetworkReplyException& e) {
-        if (!m_SuppressConnectionErrorDialog) {
+        if (!budget) {
             emit displayLaunchError(e.toQString());
         }
         return false;
     }
 
     PreparedServerInformation preparedHostInfo;
+    if (budget && budget->stopped()) {
+        return false;
+    }
     prepareServerInformation(hostConnectionInfo, rtspSessionUrl, &preparedHostInfo);
 
     if (m_Preferences->packetSize != 0) {
@@ -4590,6 +4612,9 @@ bool Session::startConnectionAsync()
     // A reconnect reuses callbacks that moonlight-common-c already filled in
     prepareVideoCallbacksForConnection(&m_VideoCallbacks);
 
+    if (budget && budget->stopped()) {
+        return false;
+    }
     int err = LiStartConnection(&preparedHostInfo.info, &m_StreamConfig, &k_ConnCallbacks,
                                 &m_VideoCallbacks, &m_AudioCallbacks,
                                 NULL, 0, NULL, 0);
@@ -4612,7 +4637,7 @@ bool Session::startConnectionAsync()
 
     emit connectionStarted();
     m_AbrCurrentBitrateKbps->store(negotiatedBitrateKbps());
-    startSunshineAbr();
+    startSunshineAbr(budget);
     startFileMappingUxProbe();
     startFileMappingSmokeProbe();
     if (m_Preferences->enableMicrophone) {
@@ -4686,6 +4711,7 @@ void Session::start()
         LiSetDs5OutputExtensionCallback(Session::clDs5OutputExtension);
         LiSetDs5PadAudioOffer(LI_DS5_PAD_AUDIO_PCM);
 #endif
+        DualSenseHapticsRenderer::setBluetoothGain(m_Preferences->dualSenseBtHapticsGain / 100.0f);
         if (m_DualSenseHapticsRenderer == nullptr) {
             m_DualSenseHapticsRenderer =
                 new DualSenseHapticsRenderer(DualSenseHapticsRenderer::Mode::Physical);
@@ -5527,13 +5553,6 @@ void Session::exec()
                 if (tryReconnect()) {
                     // Streaming resumed; keep running the event loop
                     continue;
-                }
-
-                // Reconnect gave up or was cancelled. Show the original
-                // termination error (unless the user asked to quit) and
-                // fall through to cleanup.
-                if (!m_ShouldExit) {
-                    displayTerminationError(m_LastTerminationErrorCode);
                 }
             }
             SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,

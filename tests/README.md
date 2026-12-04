@@ -35,6 +35,7 @@ main() 短、被测逻辑走生产源文件直编(见各 .pro 的 SOURCES)。
 | usb_forwarding_backend_sysfs | Linux sysfs 枚举 → 设备表解析（夹具目录，跳过 hub/接口/根 hub） | Linux |
 | ds5_ir_renderer | DualSense IR 渲染、PCM 边界和控制报文 | Windows |
 | ds5_haptics_worker | 生产发送线程的状态顺序、阻塞写入、设备切换、停止屏障和短效果排空 | Windows |
+| ds5_bt_haptics | 蓝牙 DualSense 触觉报文 0x34：CRC、报文布局、48 kHz → ~2.1 kHz 降采样 | Windows |
 | keyboard_state | 扩展键区分、国际键标志、失焦松键失败重试 | Windows |
 | mouse_mode | 鼠标模式旧配置迁移、持久化及快捷键状态转换 | Windows |
 | cli_mouse_mode | 鼠标模式命令行参数、旧参数兼容和冲突 | Windows |
@@ -50,6 +51,8 @@ main() 短、被测逻辑走生产源文件直编(见各 .pro 的 SOURCES)。
 | status_notifier_host | 私有 D-Bus 会话中检查真实 Host 状态查询（无 watcher、无 host、host 已注册、错误类型、属性查询失败与超时） | Linux |
 | linux_display_event_monitor | Linux 显示事件唤醒 | Linux |
 | reconnect_video_callbacks | 会话内重连时拉取式渲染器的回调(真实 fixupMissingCallbacks);python 门禁:拉取的帧也标记已收到视频 | Windows + Linux(python) |
+| update_manifest | 更新清单信封的验签、条目校验、密钥选择，含发布脚本生成清单的互通样例；同目录另有发布脚本的 python unittest(version-tests 里跑) | Windows + macOS |
+| update_feed | 多源并行取流、宽限期选最高版本、429/403 跳过、缓存降级与失败分类；只连本机随机端口的 HTTP 源 | Windows + macOS |
 
 ## 仅本地/手动
 
