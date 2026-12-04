@@ -132,6 +132,24 @@ Column {
             id: languageRow
             title: qsTr("Language")
             searchKeywords: "Language"
+            // Search in the language the user wants, even if they can't read the current UI.
+            readonly property var searchAliases: {
+                // Keep translations of the setting title searchable in every UI language,
+                // including locales whose catalog still falls back to English.
+                var names = ["Език", "زمان", "Jazyk", "Sprache", "Γλώσσα", "Lingvo",
+                             "Idioma", "Keel", "Langue", "שפה", "भाषा", "Nyelv", "Lingua",
+                             "言語", "언어", "Kalba", "Språk", "Taal", "Język", "Língua",
+                             "Язык", "மொழி", "ภาษา", "Dil", "Мова", "Ngôn ngữ",
+                             "语言", "語言", "中文", "英语", "英語", "英文",
+                             "简体", "簡體", "繁体", "繁體", "Chinese", "locale"]
+                if (model) {
+                    for (var i = 0; i < model.count; ++i) {
+                        if (model.get(i).val !== StreamingPreferences.LANG_AUTO)
+                            names.push(model.get(i).text)
+                    }
+                }
+                return names
+            }
             maximumControlWidth: 260
             controlWidth: 260
             selectedValue: StreamingPreferences.language
