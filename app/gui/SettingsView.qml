@@ -209,6 +209,10 @@ FocusScope {
         function onEnableGamepadUiNavigationChanged() {
             SdlGamepadKeyNavigation.setUiNavMode(StreamingPreferences.enableGamepadUiNavigation)
         }
+
+        function onDualSenseHapticsModeChanged() {
+            Qt.callLater(settingsPage.rebuildSearchIndex)
+        }
     }
 
     // 焦点在内容区时，B / Esc 先退回分类栏；已经在分类栏了才放行给 main.qml

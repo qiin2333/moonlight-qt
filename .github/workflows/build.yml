@@ -290,6 +290,7 @@ jobs:
         for %%T in (
           ds5_ir_renderer
           ds5_haptics_worker
+          ds5_bt_haptics
           pen_history_selection
           stylus_replay
         ) do (
