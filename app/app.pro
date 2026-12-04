@@ -289,6 +289,8 @@ SOURCES += \
     gui/appmodel.cpp \
     streaming/streamutils.cpp \
     backend/autoupdatechecker.cpp \
+    backend/updatemanifest.cpp \
+    backend/updatefeed.cpp \
     backend/portableupdateinstaller.cpp \
     path.cpp \
     settings/mappingmanager.cpp \
@@ -370,6 +372,8 @@ HEADERS += \
     streaming/bandwidth.h \
     streaming/streamutils.h \
     backend/autoupdatechecker.h \
+    backend/updatemanifest.h \
+    backend/updatefeed.h \
     backend/portableupdateinstaller.h \
     path.h \
     settings/mappingmanager.h \

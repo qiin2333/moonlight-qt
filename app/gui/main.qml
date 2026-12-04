@@ -791,7 +791,8 @@ ApplicationWindow {
                 visible: false
 
                 onClicked: {
-                    if (AutoUpdateChecker.supportsInAppUpdate()) {
+                    // 发布页兜底（没有摘要的 URL）交给浏览器，安装器只接安装包
+                    if (AutoUpdateChecker.canInstallUpdate(browserUrl)) {
                         portableUpdateDialog.text = qsTr("Preparing update...")
                         portableUpdateDialog.open()
                         AutoUpdateChecker.installUpdate(browserUrl)

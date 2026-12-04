@@ -15,7 +15,7 @@ class PortableUpdateInstaller : public QObject
 {
     Q_OBJECT
 public:
-    explicit PortableUpdateInstaller(QObject *parent = nullptr);
+    explicit PortableUpdateInstaller(QObject* parent = nullptr);
 
     bool supportsInAppUpdate() const;
     void installUpdate(const QString& url, const QString& expectedDigest = QString());
@@ -42,10 +42,12 @@ private:
     QString getPortableUpdaterExecutable() const;
     bool ensureWritableInstallDir(QString& errorMessage) const;
     QString createPortableUpdateWorkspace() const;
+    // 启动时清掉不属于存活进程、且创建超过 24 小时的更新工作目录
+    void cleanUpStaleWorkspaces() const;
+    static bool isProcessAlive(qint64 pid);
     QString materializePortableUpdateScript(const QString& workspace) const;
     // macOS：挂载 DMG、把里面的 Moonlight.app 拷进工作目录、清掉隔离属性
-    bool stageMacUpdateBundle(const QString& archivePath,
-                              QString& stagedBundlePath,
+    bool stageMacUpdateBundle(const QString& archivePath, QString& stagedBundlePath,
                               QString& errorMessage);
     bool runTool(const QString& program, const QStringList& arguments, int timeoutMs) const;
     bool ensureSufficientDiskSpace(qint64 requiredBytes, QString& errorMessage) const;
