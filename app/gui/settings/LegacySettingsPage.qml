@@ -613,8 +613,9 @@ Column {
 
         SettingsRow {
             id: btHapticsGainRow
-            visible: Qt.platform.os === "windows" &&
-                     StreamingPreferences.dualSenseHapticsMode === StreamingPreferences.DSHM_PHYSICAL
+            applicable: Qt.platform.os === "windows" &&
+                        SystemProperties.hasPhysicalDualSenseHaptics &&
+                        StreamingPreferences.dualSenseHapticsMode === StreamingPreferences.DSHM_PHYSICAL
             title: qsTr("Bluetooth haptics strength")
             searchKeywords: "Bluetooth haptics strength DualSense gain"
             searchFocusTarget: btHapticsGainSlider
