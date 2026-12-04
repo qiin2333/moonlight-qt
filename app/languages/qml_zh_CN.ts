@@ -48,6 +48,34 @@
         <translation>无法检查更新。</translation>
     </message>
     <message>
+        <source>Unable to connect to the update service. You can download the latest version from the release page.</source>
+        <translation>无法连接更新服务，可以直接去发布页下载最新版。</translation>
+    </message>
+    <message>
+        <source>The update check timed out. You can download the latest version from the release page.</source>
+        <translation>检查更新超时，可以直接去发布页下载最新版。</translation>
+    </message>
+    <message>
+        <source>The update service refused the request for now. Please try again later.</source>
+        <translation>更新服务暂时拒绝了请求，请稍后再试。</translation>
+    </message>
+    <message>
+        <source>The update service is temporarily unavailable. Please try again later.</source>
+        <translation>更新服务暂时不可用，请稍后再试。</translation>
+    </message>
+    <message>
+        <source>The update information failed verification. Please download the latest version from the release page.</source>
+        <translation>更新信息校验失败，请到发布页手动下载。</translation>
+    </message>
+    <message>
+        <source>Up to date as of %1.</source>
+        <translation>截至 %1 已是最新版本。</translation>
+    </message>
+    <message>
+        <source>Release page</source>
+        <translation>发布页</translation>
+    </message>
+    <message>
         <source>Website</source>
         <translation>官网</translation>
     </message>

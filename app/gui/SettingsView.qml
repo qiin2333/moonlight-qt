@@ -136,8 +136,10 @@ FocusScope {
             searchResults = []
             return
         }
+        var direct = []
         var results = []
-        for (var i = 0; i < searchIndex.length && results.length < 30; ++i) {
+        var normalized = query.toLocaleLowerCase()
+        for (var i = 0; i < searchIndex.length; ++i) {
             var entry = searchIndex[i]
             var title = entry.row && entry.row.title !== undefined
                     ? entry.row.title : entry.title
@@ -145,11 +147,16 @@ FocusScope {
                     ? entry.row.description : entry.description
             var haystack = title + " " + description + " " +
                     entry.searchKeywords + " " + entry.categoryTitle
-            if (fuzzyMatch(query, haystack)) {
+            var aliases = entry.row && entry.row.searchAliases || []
+            if (title.toLocaleLowerCase() === normalized ||
+                    entry.searchKeywords.toLocaleLowerCase() === normalized ||
+                    aliases.some(function(name) { return name.toLocaleLowerCase().indexOf(normalized) >= 0 })) {
+                direct.push(entry)
+            } else if (results.length < 30 && fuzzyMatch(query, haystack)) {
                 results.push(entry)
             }
         }
-        searchResults = results
+        searchResults = direct.concat(results).slice(0, 30)
     }
 
     function openSearch() {
@@ -201,6 +208,10 @@ FocusScope {
 
         function onEnableGamepadUiNavigationChanged() {
             SdlGamepadKeyNavigation.setUiNavMode(StreamingPreferences.enableGamepadUiNavigation)
+        }
+
+        function onDualSenseHapticsModeChanged() {
+            Qt.callLater(settingsPage.rebuildSearchIndex)
         }
     }
 

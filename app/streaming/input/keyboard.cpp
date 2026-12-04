@@ -39,8 +39,7 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
         // Force raise all keys to ensure they aren't stuck,
         // since we won't get their key up events.
         raiseAllKeys();
-        if (!Session::get()->m_ConnectionInterrupted &&
-            !Session::get()->m_SuppressConnectionErrorDialog) {
+        if (!Session::get()->m_ConnectionInterrupted && !Session::get()->isReconnecting()) {
             const bool captured = isCaptureActive();
             QString message =
                 captured
@@ -104,8 +103,7 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
         } else {
             SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
                         "Cursor can only be shown in remote desktop mouse mode");
-            if (!Session::get()->m_ConnectionInterrupted &&
-                !Session::get()->m_SuppressConnectionErrorDialog) {
+            if (!Session::get()->m_ConnectionInterrupted && !Session::get()->isReconnecting()) {
                 Session::get()->showStreamingToast(
                     QCoreApplication::translate(
                         "MouseModeStatus", "Switch to absolute mouse mode to use a local cursor."),
@@ -204,8 +202,7 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
 void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int cursorResult)
 {
     Session* session = Session::get();
-    if (session == nullptr || session->m_ConnectionInterrupted ||
-        session->m_SuppressConnectionErrorDialog) {
+    if (session == nullptr || session->m_ConnectionInterrupted || session->isReconnecting()) {
         return;
     }
 
@@ -262,8 +259,8 @@ bool SdlInputHandler::appendRelativeOverlayHint(QString& message)
 void SdlInputHandler::showRelativeOverlayHintIfNeeded()
 {
     Session* session = Session::get();
-    if (session == nullptr || session->m_ConnectionInterrupted ||
-        session->m_SuppressConnectionErrorDialog || !isCaptureActive()) {
+    if (session == nullptr || session->m_ConnectionInterrupted || session->isReconnecting() ||
+        !isCaptureActive()) {
         return;
     }
     QString message = MouseModeStatus::mouseMode(false);
@@ -275,8 +272,8 @@ void SdlInputHandler::showRelativeOverlayHintIfNeeded()
 void SdlInputHandler::requestHostCursorToggle()
 {
     Session* session = Session::get();
-    if (session == nullptr || session->m_ConnectionInterrupted ||
-        session->m_SuppressConnectionErrorDialog || !session->supportsSunshineCursorShortcut()) {
+    if (session == nullptr || session->m_ConnectionInterrupted || session->isReconnecting() ||
+        !session->supportsSunshineCursorShortcut()) {
         return;
     }
     const bool modifiersHeld = (SDL_GetModState() & (KMOD_CTRL | KMOD_ALT | KMOD_SHIFT)) != 0;
@@ -296,24 +293,12 @@ void SdlInputHandler::requestHostCursorToggle()
                                 result == KeyboardState::ShortcutResult::Queued ? 2000 : 4000);
 }
 
-void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
+SdlInputHandler::KeyCombo
+SdlInputHandler::matchSpecialKeyCombo(const SDL_KeyboardEvent& event) const
 {
-    short keyCode;
-    char modifiers;
-    char flags;
-    bool shouldNotConvertToScanCodeOnServer = false;
-
-    if (event->repeat) {
-        // Ignore repeat key down events
-        SDL_assert(event->state == SDL_PRESSED);
-        return;
-    }
-
     // Check for our special key combos
-    if ((event->state == SDL_PRESSED) &&
-            (event->keysym.mod & KMOD_CTRL) &&
-            (event->keysym.mod & KMOD_ALT) &&
-            (event->keysym.mod & KMOD_SHIFT)) {
+    if (!event.repeat && (event.state == SDL_PRESSED) && (event.keysym.mod & KMOD_CTRL) &&
+        (event.keysym.mod & KMOD_ALT) && (event.keysym.mod & KMOD_SHIFT)) {
         // First we test the SDLK combos for matches,
         // that way we ensure that latin keyboard users
         // can match to the key they see on their keyboards.
@@ -326,18 +311,36 @@ void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
         // the scancode of another.
 
         for (int i = 0; i < KeyComboMax; i++) {
-            if (m_SpecialKeyCombos[i].enabled && event->keysym.sym == m_SpecialKeyCombos[i].keyCode) {
-                performSpecialKeyCombo(m_SpecialKeyCombos[i].keyCombo);
-                return;
+            if (m_SpecialKeyCombos[i].enabled &&
+                event.keysym.sym == m_SpecialKeyCombos[i].keyCode) {
+                return m_SpecialKeyCombos[i].keyCombo;
             }
         }
 
         for (int i = 0; i < KeyComboMax; i++) {
-            if (m_SpecialKeyCombos[i].enabled && event->keysym.scancode == m_SpecialKeyCombos[i].scanCode) {
-                performSpecialKeyCombo(m_SpecialKeyCombos[i].keyCombo);
-                return;
+            if (m_SpecialKeyCombos[i].enabled &&
+                event.keysym.scancode == m_SpecialKeyCombos[i].scanCode) {
+                return m_SpecialKeyCombos[i].keyCombo;
             }
         }
+    }
+
+    return KeyComboMax;
+}
+
+void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
+{
+    short keyCode;
+    char modifiers;
+    char flags;
+    bool shouldNotConvertToScanCodeOnServer = false;
+    if (event->repeat) {
+        return;
+    }
+    const auto combo = matchSpecialKeyCombo(*event);
+    if (combo != KeyComboMax) {
+        performSpecialKeyCombo(combo);
+        return;
     }
 
     // Set modifier flags
@@ -668,8 +671,7 @@ void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
         (event->keysym.mod & KMOD_CTRL) && (event->keysym.mod & KMOD_ALT) &&
         (event->keysym.mod & KMOD_SHIFT) && Session::get() != nullptr &&
         Session::get()->supportsSunshineCursorShortcut() &&
-        !Session::get()->m_ConnectionInterrupted &&
-        !Session::get()->m_SuppressConnectionErrorDialog) {
+        !Session::get()->m_ConnectionInterrupted && !Session::get()->isReconnecting()) {
         const QString message =
             rc == 0 ? QCoreApplication::translate("MouseModeStatus",
                                                   "Requested Sunshine video cursor toggle.")

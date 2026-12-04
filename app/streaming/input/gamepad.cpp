@@ -884,6 +884,11 @@ void SdlInputHandler::handleControllerDeviceEvent(SDL_ControllerDeviceEvent* eve
         if (SDL_GameControllerHasLED(state->controller)) {
             capabilities |= LI_CCAP_RGB_LED;
         }
+        // The host picks the emulated controller type from this bit, so it must
+        // not depend on whether DualSense PCM haptics are active.
+        if (SDL_GameControllerGetType(state->controller) == SDL_CONTROLLER_TYPE_PS5) {
+            capabilities |= LI_CCAP_DUALSENSE_IDENTITY;
+        }
 #ifdef HAVE_PHYSICAL_DS5_HAPTICS
         if (m_EnableDualSenseHaptics &&
             SDL_GameControllerGetType(state->controller) == SDL_CONTROLLER_TYPE_PS5) {
