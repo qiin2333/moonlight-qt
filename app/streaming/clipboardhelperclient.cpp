@@ -268,29 +268,34 @@ QString ClipboardHelperClient::findHelperExecutable() const
     const QString appDir = QCoreApplication::applicationDirPath();
     // On macOS the helper ships as its own LSUIElement bundle nested under
     // Contents/Resources, so Launch Services never gives it a Dock icon. The
-    // bare-executable paths remain for older installs and dev builds.
-    const QString bundledHelper = QDir(appDir).filePath(
-        QStringLiteral("../Resources/moonlight-clipboard-helper.app/Contents/MacOS/") + helperName);
-    const QString devBundledHelper = QDir(appDir).filePath(
-        QStringLiteral("../clipboard-helper/moonlight-clipboard-helper.app/Contents/MacOS/") + helperName);
-    QStringList candidates = {
-        bundledHelper,
-        devBundledHelper,
-        QDir(appDir).filePath(helperName),
-        QDir(appDir).filePath(QStringLiteral("../clipboard-helper/release/") + helperName),
-        QDir(appDir).filePath(QStringLiteral("../clipboard-helper/debug/") + helperName),
-        QDir(appDir).filePath(QStringLiteral("../clipboard-helper/") + helperName),
-        QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/release/") + helperName),
-        QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/debug/") + helperName),
-        QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/") + helperName),
-        QDir(QDir::currentPath()).filePath(helperName)
-    };
-#ifdef Q_OS_WIN
+    // bare-executable paths below remain for older installs and dev builds.
+    QStringList candidates;
+#ifndef Q_OS_WIN
     // Windows keeps the helper next to the main executable; the macOS bundle
-    // layouts above can never exist there.
-    candidates.removeAll(bundledHelper);
-    candidates.removeAll(devBundledHelper);
+    // layouts below can never exist there.
+    const QString helperBundleExecutable =
+        QStringLiteral("moonlight-clipboard-helper.app/Contents/MacOS/") + helperName;
+    candidates << QDir(appDir).filePath(QStringLiteral("../Resources/") + helperBundleExecutable);
+    // Dev builds run from <build>/app/Moonlight.app/Contents/MacOS, so the
+    // qmake clipboard-helper output directory is four parents up. qmake may
+    // also nest the bundle under release/ or debug/ with debug_and_release.
+    const QString devBundleBase = QStringLiteral("../../../../clipboard-helper/");
+    candidates << QDir(appDir).filePath(devBundleBase + helperBundleExecutable)
+               << QDir(appDir).filePath(devBundleBase + QStringLiteral("release/") +
+                                        helperBundleExecutable)
+               << QDir(appDir).filePath(devBundleBase + QStringLiteral("debug/") +
+                                        helperBundleExecutable);
 #endif
+    candidates << QDir(appDir).filePath(helperName)
+               << QDir(appDir).filePath(QStringLiteral("../clipboard-helper/release/") + helperName)
+               << QDir(appDir).filePath(QStringLiteral("../clipboard-helper/debug/") + helperName)
+               << QDir(appDir).filePath(QStringLiteral("../clipboard-helper/") + helperName)
+               << QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/release/") +
+                                        helperName)
+               << QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/debug/") +
+                                        helperName)
+               << QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/"))
+               << QDir(QDir::currentPath()).filePath(helperName);
 
     for (const QString& candidate : candidates) {
         const QString cleanPath = QDir::cleanPath(candidate);

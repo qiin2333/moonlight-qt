@@ -179,6 +179,20 @@ cp "$USB_HELPER_BUILD/moonlight-usbd" $BUILD_FOLDER/app/Moonlight.app/Contents/M
 # and clipboard sync silently disables itself.
 macdeployqt $BUILD_FOLDER/app/Moonlight.app $EXTRA_ARGS -executable=$BUILD_FOLDER/app/Moonlight.app/Contents/Resources/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper -executable=$BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/moonlight-usbd -qmldir=$SOURCE_ROOT/app/gui -appstore-compliant || fail "macdeployqt failed!"
 
+# macdeployqt rewrites the nested helper's direct Qt references relative to the
+# outer bundle (@loader_path/../../../../Frameworks), but the helper keeps its
+# build-time rpath (@executable_path/../Frameworks), which resolves to an empty
+# directory inside the nested bundle. The deployed frameworks reference each
+# other through @rpath (e.g. QtGui -> QtCore), so without the outer Frameworks
+# directory on the helper's rpath, dyld cannot resolve them on a Mac without
+# Qt. Plugin paths are not a problem: Qt resolves them relative to the deployed
+# frameworks, which locate the outer Contents/PlugIns.
+HELPER_APP=$BUILD_FOLDER/app/Moonlight.app/Contents/Resources/moonlight-clipboard-helper.app
+HELPER_BIN=$HELPER_APP/Contents/MacOS/moonlight-clipboard-helper
+if ! otool -l "$HELPER_BIN" | grep -q "@executable_path/../../../../Frameworks"; then
+  install_name_tool -add_rpath @executable_path/../../../../Frameworks "$HELPER_BIN" || fail "Clipboard helper rpath fix failed!"
+fi
+
 echo Building File Provider extension into app bundle
 bash "$SOURCE_ROOT/scripts/build-macos-fileprovider-extension.sh" "$SOURCE_ROOT" "$BUILD_FOLDER" "$BUILD_FOLDER/app/Moonlight.app" "$MOONLIGHT_ARCH" || fail "File Provider extension build failed"
 

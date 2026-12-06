@@ -315,14 +315,19 @@ private:
 int main(int argc, char* argv[])
 {
 #ifdef Q_OS_MACOS
-    // Must run before QGuiApplication exists: constructing the app object
-    // creates NSApplication and checks the process in with the Dock, which
-    // would otherwise create a second app-bundle icon. sharedApplication is
-    // a singleton, so Qt reuses the NSApplication whose policy is set here;
-    // repeating the call after construction would be a no-op.
+    // Set the background policy before QGuiApplication creates NSApplication:
+    // the Dock check-in must never see this process as a foreground app,
+    // which would give it a second app-bundle icon.
     ClipboardHelperSetBackgroundActivationPolicy();
 #endif
     QGuiApplication app(argc, argv);
+#ifdef Q_OS_MACOS
+    // Qt's Cocoa integration resets the activation policy to Regular during
+    // construction unless the main bundle declares LSUIElement or
+    // LSBackgroundOnly. Reapply Accessory so the bare-executable fallback
+    // (which has no bundle metadata) also stays out of the Dock.
+    ClipboardHelperSetBackgroundActivationPolicy();
+#endif
     QCoreApplication::setApplicationName(QStringLiteral("Moonlight Clipboard Helper"));
     QCoreApplication::setOrganizationName(QStringLiteral("Moonlight Game Streaming Project"));
 

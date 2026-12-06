@@ -28,12 +28,16 @@ macx {
     # the process out of the Dock from check-in on.
     CONFIG += app_bundle
 
-    # Create Info.plist in the object dir with the correct version string
-    system(cp $$PWD/Info.plist $$OUT_PWD/Info.plist)
+    # Create Info.plist in the object dir with the correct version string.
+    # Write to a distinct generated file: an in-source build (PWD == OUT_PWD)
+    # would otherwise copy the template onto itself, and sed would then strip
+    # the VERSION placeholders from the tracked source file. Quote every path
+    # so checkouts or build dirs containing spaces survive the shell commands.
+    system(cp $$shell_quote($$PWD/Info.plist) $$shell_quote($$OUT_PWD/Info.generated.plist))
     HELPER_VERSION = $$cat($$PWD/../app/version.txt)
-    system(sed -i -e 's/VERSION/$$HELPER_VERSION/g' $$OUT_PWD/Info.plist)
+    system(sed -i -e 's/VERSION/$$HELPER_VERSION/g' $$shell_quote($$OUT_PWD/Info.generated.plist))
 
-    QMAKE_INFO_PLIST = $$OUT_PWD/Info.plist
+    QMAKE_INFO_PLIST = $$OUT_PWD/Info.generated.plist
 }
 
 HEADERS += \
