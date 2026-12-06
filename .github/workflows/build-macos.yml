@@ -297,6 +297,10 @@ jobs:
         # executable under Contents/MacOS gets a second Dock icon while streaming.
         test "$(plutil -extract LSUIElement raw "$APP/Contents/Resources/moonlight-clipboard-helper.app/Contents/Info.plist")" = "true"
         test -x "$APP/Contents/Resources/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper"
+        # The packaged helper must load Qt entirely from the bundle (outer
+        # Frameworks via its rpath, plugins via the outer PlugIns). EOF stdin
+        # makes it wind down with exit 0; a broken reference aborts in dyld.
+        QT_QPA_PLATFORM=offscreen "$APP/Contents/Resources/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper" </dev/null >/dev/null 2>&1 || { echo "Packaged clipboard helper failed to launch" >&2; exit 1; }
 
     - name: Upload DMG artifact
       uses: actions/upload-artifact@v4
