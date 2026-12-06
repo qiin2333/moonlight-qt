@@ -465,6 +465,22 @@ void ClipboardSync::setHostContext(const ClipboardSyncHostContext& hostContext)
     m_HostContext = hostContext;
 }
 
+void ClipboardSync::setFileClipboardSyncEnabled(bool enabled)
+{
+    if (m_FileSyncEnabled == enabled) {
+        return;
+    }
+    m_FileSyncEnabled = enabled;
+    ClipboardLog::info(enabled ? "ClipboardSync: host file clipboard sync enabled"
+                               : "ClipboardSync: host file clipboard sync disabled; "
+                                 "host file copies will not be downloaded");
+    // A download already in flight belongs to a clipboard state the user just
+    // opted out of. Cancel it; later text/image sync is untouched.
+    if (!enabled) {
+        beginClipboardChange();
+    }
+}
+
 void ClipboardSync::start()
 {
     if (m_Active) {
@@ -656,6 +672,11 @@ void ClipboardSync::onIncomingFrame(QByteArray frame)
     }
 
     if (kind == KIND_FILE_OFFER) {
+        if (!m_FileSyncEnabled) {
+            ClipboardLog::info("ClipboardSync: file clipboard sync disabled; "
+                               "dropping host file offer without downloading");
+            return;
+        }
         applyInboundFileOffer(payload);
         return;
     }
@@ -746,6 +767,11 @@ void ClipboardSync::onIncomingFrame(QByteArray frame)
         // A file offer is never part of a text/image burst, whatever its token
         // (the host's agent numbers every offer it sends).
         if (token == 0 || mime == QLatin1String(FILE_OFFER_MIME)) {
+            if (mime == QLatin1String(FILE_OFFER_MIME) && !m_FileSyncEnabled) {
+                ClipboardLog::info("ClipboardSync: file clipboard sync disabled; "
+                                   "dropping file-offer REF without fetching the blob");
+                return;
+            }
             fetchRefAndApply(id, mime, size);
             return;
         }
@@ -767,6 +793,13 @@ void ClipboardSync::onIncomingFrame(QByteArray frame)
 
 void ClipboardSync::applyInboundFileOffer(const QByteArray& payload)
 {
+    if (!m_FileSyncEnabled) {
+        // Defensive: the inbound dispatch already drops disabled offers before
+        // any blob fetch. Keep the guarantee local to this function too.
+        ClipboardLog::info("ClipboardSync: file clipboard sync disabled; "
+                           "ignoring host file offer");
+        return;
+    }
     FileOffer offer;
     QString error;
     if (!FileOffer::parse(payload, offer, &error)) {

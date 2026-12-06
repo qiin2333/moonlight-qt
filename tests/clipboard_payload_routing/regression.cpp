@@ -477,6 +477,22 @@ public:
                 check(ClipboardIpc::decodeLine(ClipboardIpc::encodePong(99), message, error) &&
                           message.type == ClipboardIpc::MessageType::Pong && message.sequence == 99,
                       "heartbeat protocol roundtrip", err);
+            // The macOS file-sync flag roundtrips through the configure message.
+            ClipboardIpc::HostConfig fileConfig;
+            fileConfig.fileSyncEnabled = false;
+            ok &= check(ClipboardIpc::decodeLine(ClipboardIpc::encodeConfigure(7, fileConfig),
+                                                 message, error) &&
+                            message.type == ClipboardIpc::MessageType::Configure &&
+                            !message.config.fileSyncEnabled,
+                        "disabled file sync flag survives the IPC roundtrip", err);
+            // An older peer sends no such key: the default must stay enabled.
+            const QByteArray legacyConfigure =
+                "{\"version\":1,\"type\":\"configure\",\"sequence\":8,\"host\":"
+                "{\"address\":\"127.0.0.1\",\"httpsPort\":47984,\"serverCertPem\":\"\","
+                "\"clientCertPem\":\"\",\"clientKeyPem\":\"\"}}";
+            ok &= check(ClipboardIpc::decodeLine(legacyConfigure, message, error) &&
+                            message.config.fileSyncEnabled,
+                        "a configure message without the flag keeps file sync enabled", err);
         }
         BlobServer server;
         if (!check(QSslSocket::supportsSsl() && !server.certificate.isNull() &&

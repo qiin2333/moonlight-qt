@@ -669,6 +669,98 @@ bool runMacInboundFailures(FileServer& server, const ClipboardSyncHostContext& h
     clipboard->clear();
     return ok;
 }
+
+// The macOS "Host Settings" toggle disables host -> client file downloads
+// without touching text/image sync. Verify the disabled gate makes no HTTP
+// request and leaves the clipboard alone, that text still applies while
+// disabled, and that re-enabling resumes downloads.
+bool runMacDisabledFileSync(FileServer& server, const ClipboardSyncHostContext& host,
+                            QTextStream& err)
+{
+    bool ok = true;
+    auto* clipboard = QGuiApplication::clipboard();
+    server.files = { QByteArray("hello") };
+    server.respond = nullptr;
+    clipboard->setText(QStringLiteral("keep prior clipboard"));
+
+    ClipboardSync sync(host);
+    int changes = 0;
+    QObject::connect(clipboard, &QClipboard::dataChanged, &sync, [&] { ++changes; });
+    sync.setFileClipboardSyncEnabled(false);
+    sync.start();
+
+    const auto sendOffer = [&sync](const QByteArray& payload) {
+        QByteArray frame;
+        frame.append(char(1));
+        frame.append(char(ClipboardSync::KIND_FILE_OFFER));
+        const quint32 token = 0, size = qToLittleEndian(quint32(payload.size()));
+        frame.append(reinterpret_cast<const char*>(&token), 4);
+        frame.append(reinterpret_cast<const char*>(&size), 4);
+        frame.append(payload);
+        QMetaObject::invokeMethod(&sync, "onIncomingFrame", Qt::DirectConnection,
+                                  Q_ARG(QByteArray, frame));
+    };
+    const auto sendText = [&sync](const QByteArray& text) {
+        QByteArray frame;
+        frame.append(char(1));
+        frame.append(char(ClipboardSync::KIND_TEXT));
+        const quint32 token = 0, size = qToLittleEndian(quint32(text.size()));
+        frame.append(reinterpret_cast<const char*>(&token), 4);
+        frame.append(reinterpret_cast<const char*>(&size), 4);
+        frame.append(text);
+        QMetaObject::invokeMethod(&sync, "onIncomingFrame", Qt::DirectConnection,
+                                  Q_ARG(QByteArray, frame));
+    };
+    const auto wait = [](const std::function<bool()>& condition, int timeoutMs = 5000) {
+        QElapsedTimer timer;
+        timer.start();
+        while (!condition() && timer.elapsed() < timeoutMs) {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+            QThread::msleep(1);
+        }
+        return condition();
+    };
+    const QDir cache(materializedFileCacheRoot());
+    const auto cacheItems = [&] {
+        return cache.entryList({ QStringLiteral("item-*") }, QDir::Dirs | QDir::NoDotAndDotDot);
+    };
+
+    const int connections = server.connectionCount;
+    const int requests = server.paths.size();
+    sendOffer(offerJson({ file("disabled.txt", 5) }));
+    // No request may ever start; give a stalled connection time to appear.
+    wait([&] { return false; }, 500);
+    ok &= check(server.connectionCount == connections && server.paths.size() == requests,
+                "disabled file sync makes no HTTP request for a host offer", err);
+    ok &= check(cacheItems().isEmpty(), "disabled file sync stages no download files", err);
+    ok &= check(clipboard->text() == QStringLiteral("keep prior clipboard") &&
+                    clipboard->mimeData()->urls().isEmpty() && changes == 0,
+                "disabled file sync leaves the clipboard unchanged", err);
+
+    // Text sync is unaffected by the file gate.
+    sendText(QByteArray("text still syncs"));
+    ok &= check(clipboard->text() == QStringLiteral("text still syncs"),
+                "text clipboard sync works while file sync is disabled", err);
+
+    // Re-enabling resumes the download path.
+    sync.setFileClipboardSyncEnabled(true);
+    sendOffer(offerJson({ file("enabled.txt", 5) }));
+    ok &= check(wait([&] { return clipboard->mimeData()->urls().size() == 1; }),
+                "re-enabled file sync downloads the host offer", err);
+    const QList<QUrl> urls = clipboard->mimeData()->urls();
+    if (!urls.isEmpty()) {
+        QFile downloaded(urls.first().toLocalFile());
+        ok &= check(downloaded.open(QIODevice::ReadOnly) && downloaded.readAll() == "hello",
+                    "re-enabled download contains the offered bytes", err);
+        downloaded.close();
+        QDir cached(QFileInfo(urls.first().toLocalFile()).absolutePath());
+        cached.cdUp();
+        cached.removeRecursively();
+    }
+    sync.stop();
+    clipboard->clear();
+    return ok;
+}
 #endif
 
 } // namespace
@@ -1029,6 +1121,7 @@ bool runFileOfferRegression(QTextStream& err)
         }
     }
     ok &= runMacInboundFailures(server, host, err);
+    ok &= runMacDisabledFileSync(server, host, err);
 #endif
     return ok;
 }

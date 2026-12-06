@@ -100,6 +100,7 @@ QByteArray encodeConfigure(quint32 sequence, const HostConfig& config)
                 QString::fromLatin1(config.clientCertPem.toBase64()));
     host.insert(QStringLiteral("clientKeyPem"),
                 QString::fromLatin1(config.clientKeyPem.toBase64()));
+    host.insert(QStringLiteral("fileSyncEnabled"), config.fileSyncEnabled);
 
     QJsonObject obj = baseMessage(MessageType::Configure, sequence);
     obj.insert(QStringLiteral("host"), host);
@@ -215,6 +216,9 @@ bool decodeLine(const QByteArray& line, Message& outMessage, QString& outError)
             readBase64Payload(host, QStringLiteral("serverCertPem"), outMessage.config.serverCertPem);
             readBase64Payload(host, QStringLiteral("clientCertPem"), outMessage.config.clientCertPem);
             readBase64Payload(host, QStringLiteral("clientKeyPem"), outMessage.config.clientKeyPem);
+            // Absent or non-boolean value means an older peer: keep file sync on.
+            outMessage.config.fileSyncEnabled =
+                host.value(QStringLiteral("fileSyncEnabled")).toBool(true);
             return true;
         }
     case MessageType::HostFrame:

@@ -3,6 +3,9 @@
 #include "backend/identitymanager.h"
 #include "backend/nvcomputer.h"
 #include "clipboardipc.h"
+#ifdef Q_OS_MACOS
+#include "settings/streamingpreferences.h"
+#endif
 
 #include <QCoreApplication>
 #include <QDir>
@@ -301,6 +304,14 @@ bool ClipboardHelperClient::sendCurrentConfig()
         config.clientCertPem = identity->getCertificate();
         config.clientKeyPem = identity->getPrivateKey();
     }
+
+#ifdef Q_OS_MACOS
+    // macOS-only toggle: host file copies are offered as downloads here, so
+    // the user can opt out. Other platforms keep file sync enabled.
+    if (StreamingPreferences* prefs = StreamingPreferences::get()) {
+        config.fileSyncEnabled = prefs->fileClipboardSyncEnabled;
+    }
+#endif
 
     if (config.address.isEmpty() || config.httpsPort == 0 ||
             config.serverCertPem.isEmpty() ||
