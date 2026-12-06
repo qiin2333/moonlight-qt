@@ -741,6 +741,14 @@ void ClipboardSync::onIncomingFrame(QByteArray frame)
             return;
         }
     }
+    // Drop a disabled file offer before the shared transition below: that
+    // transition would cancel an in-flight text/image download, and the file
+    // setting must not affect them. Everything up to here is read-only.
+    if (kind == KIND_REF && mime == QLatin1String(FILE_OFFER_MIME) && !m_FileSyncEnabled) {
+        ClipboardLog::info("ClipboardSync: file clipboard sync disabled; "
+                           "dropping file-offer REF without fetching the blob");
+        return;
+    }
     if (token == 0 || token != m_CurrentToken) {
         beginClipboardChange(token);
     }
@@ -767,11 +775,6 @@ void ClipboardSync::onIncomingFrame(QByteArray frame)
         // A file offer is never part of a text/image burst, whatever its token
         // (the host's agent numbers every offer it sends).
         if (token == 0 || mime == QLatin1String(FILE_OFFER_MIME)) {
-            if (mime == QLatin1String(FILE_OFFER_MIME) && !m_FileSyncEnabled) {
-                ClipboardLog::info("ClipboardSync: file clipboard sync disabled; "
-                                   "dropping file-offer REF without fetching the blob");
-                return;
-            }
             fetchRefAndApply(id, mime, size);
             return;
         }

@@ -537,6 +537,32 @@ public:
                         "stop cancels pending network callbacks", err);
         }
         {
+            // PR #350 review: with file sync disabled, a dropped file-offer
+            // REF must not cancel an in-flight text download. The gate sits
+            // before the shared token transition, so the pending blob reply
+            // keeps its revision and still reaches the clipboard.
+            cb->setText("network baseline");
+            ClipboardSync sync(host);
+            sync.setFileClipboardSyncEnabled(false);
+            sync.start();
+            incoming(sync, 3, 0, ref("pending-text", 8));
+            ok &= check(waitFor([&] { return server.requests.size() == 5; }),
+                        "pending text GET started", err);
+            const QByteArray fileOfferRef =
+                QJsonDocument(QJsonObject{ { "id", "file-offer" },
+                                           { "mime", ClipboardSync::FILE_OFFER_MIME },
+                                           { "size", 64 } })
+                    .toJson(QJsonDocument::Compact);
+            incoming(sync, 3, 77, fileOfferRef);
+            QCoreApplication::processEvents();
+            ok &= check(server.requests.size() == 5, "disabled file-offer REF starts no download",
+                        err);
+            server.answer(4, "survived");
+            ok &= check(waitFor([&] { return cb->text() == "survived"; }),
+                        "text blob applied despite interleaved disabled file offer", err);
+            sync.stop();
+        }
+        {
             // A host file offer too long for one control message comes as a REF
             // (1200 one-byte files: about 80 kB of offer JSON).
             const auto bulkOffer = [](QChar fill) {
