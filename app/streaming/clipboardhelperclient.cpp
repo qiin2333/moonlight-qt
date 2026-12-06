@@ -294,7 +294,7 @@ QString ClipboardHelperClient::findHelperExecutable() const
                                         helperName)
                << QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/debug/") +
                                         helperName)
-               << QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/"))
+               << QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/") + helperName)
                << QDir(QDir::currentPath()).filePath(helperName);
 
     for (const QString& candidate : candidates) {
