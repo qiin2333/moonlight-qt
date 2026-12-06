@@ -293,6 +293,10 @@ jobs:
         version=$(python3 scripts/derive-version.py --field display)
         "$APP/Contents/MacOS/Moonlight" --version | grep -Fx "Moonlight $version"
         "$APP/Contents/MacOS/moonlight-usbd" --version
+        # The clipboard helper must ship as its own LSUIElement bundle; a bare
+        # executable under Contents/MacOS gets a second Dock icon while streaming.
+        test "$(plutil -extract LSUIElement raw "$APP/Contents/Resources/moonlight-clipboard-helper.app/Contents/Info.plist")" = "true"
+        test -x "$APP/Contents/Resources/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper"
 
     - name: Upload DMG artifact
       uses: actions/upload-artifact@v4

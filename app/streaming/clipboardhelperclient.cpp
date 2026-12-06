@@ -266,7 +266,16 @@ QString ClipboardHelperClient::findHelperExecutable() const
     }
 
     const QString appDir = QCoreApplication::applicationDirPath();
-    const QStringList candidates = {
+    // On macOS the helper ships as its own LSUIElement bundle nested under
+    // Contents/Resources, so Launch Services never gives it a Dock icon. The
+    // bare-executable paths remain for older installs and dev builds.
+    const QString bundledHelper = QDir(appDir).filePath(
+        QStringLiteral("../Resources/moonlight-clipboard-helper.app/Contents/MacOS/") + helperName);
+    const QString devBundledHelper = QDir(appDir).filePath(
+        QStringLiteral("../clipboard-helper/moonlight-clipboard-helper.app/Contents/MacOS/") + helperName);
+    QStringList candidates = {
+        bundledHelper,
+        devBundledHelper,
         QDir(appDir).filePath(helperName),
         QDir(appDir).filePath(QStringLiteral("../clipboard-helper/release/") + helperName),
         QDir(appDir).filePath(QStringLiteral("../clipboard-helper/debug/") + helperName),
@@ -276,6 +285,12 @@ QString ClipboardHelperClient::findHelperExecutable() const
         QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/") + helperName),
         QDir(QDir::currentPath()).filePath(helperName)
     };
+#ifdef Q_OS_WIN
+    // Windows keeps the helper next to the main executable; the macOS bundle
+    // layouts above can never exist there.
+    candidates.removeAll(bundledHelper);
+    candidates.removeAll(devBundledHelper);
+#endif
 
     for (const QString& candidate : candidates) {
         const QString cleanPath = QDir::cleanPath(candidate);

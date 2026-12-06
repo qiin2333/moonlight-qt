@@ -1,6 +1,8 @@
 QT += core gui network
 CONFIG += c++17
-CONFIG -= app_bundle
+!macx {
+    CONFIG -= app_bundle
+}
 
 TARGET = moonlight-clipboard-helper
 TEMPLATE = app
@@ -17,6 +19,21 @@ SOURCES += \
 macx {
     SOURCES += macos.mm ../app/streaming/filetransfer/filematerializer.cpp
     HEADERS += ../app/streaming/filetransfer/filematerializer.h
+
+    # Build the helper as its own LSUIElement app bundle. A bare executable
+    # inside the main app bundle is attributed to that bundle by Launch
+    # Services, so macOS gives the helper a second Dock icon (with a launch
+    # bounce) as soon as it creates its NSApplication — setActivationPolicy
+    # cannot take the tile back. A bundle of its own with LSUIElement keeps
+    # the process out of the Dock from check-in on.
+    CONFIG += app_bundle
+
+    # Create Info.plist in the object dir with the correct version string
+    system(cp $$PWD/Info.plist $$OUT_PWD/Info.plist)
+    HELPER_VERSION = $$cat($$PWD/../app/version.txt)
+    system(sed -i -e 's/VERSION/$$HELPER_VERSION/g' $$OUT_PWD/Info.plist)
+
+    QMAKE_INFO_PLIST = $$OUT_PWD/Info.plist
 }
 
 HEADERS += \

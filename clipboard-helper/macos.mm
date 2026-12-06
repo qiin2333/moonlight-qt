@@ -50,6 +50,16 @@ bool ClipboardHelperWriteFilePasteboard(const QList<QUrl>& urls, const QByteArra
 
 extern "C" void ClipboardHelperSetBackgroundActivationPolicy()
 {
+    // Defense in depth behind LSUIElement in the helper bundle's Info.plist:
+    // setting the background policy before NSApplication is created — and
+    // therefore before the LaunchServices/Dock check-in — keeps the process
+    // out of the Dock even if the bundle metadata is ever bypassed. Setting
+    // the policy only after QGuiApplication exists is too late: the Dock has
+    // already created a tile by then. Creating sharedApplication here is safe:
+    // Qt reuses the same NSApplication instance when QGuiApplication is built.
+    if (NSApp == nil) {
+        [NSApplication sharedApplication];
+    }
     [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
 }
 

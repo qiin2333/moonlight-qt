@@ -154,15 +154,19 @@ if [ "$GITHUB_ACTIONS" == "true" ]; then
   fi
 fi
 
-echo Copying clipboard helper into app bundle
-HELPER_BINARY=$BUILD_FOLDER/clipboard-helper/moonlight-clipboard-helper
-if [ ! -f "$HELPER_BINARY" ]; then
-  HELPER_BINARY=$BUILD_FOLDER/clipboard-helper/$BUILD_CONFIG/moonlight-clipboard-helper
+echo Copying clipboard helper bundle into app bundle
+# The helper must stay inside its own LSUIElement .app bundle: a bare
+# executable under Contents/MacOS is attributed to the main bundle by Launch
+# Services and gets a second Dock icon during streaming.
+HELPER_BUNDLE=$BUILD_FOLDER/clipboard-helper/moonlight-clipboard-helper.app
+if [ ! -d "$HELPER_BUNDLE" ]; then
+  HELPER_BUNDLE=$BUILD_FOLDER/clipboard-helper/$BUILD_CONFIG/moonlight-clipboard-helper.app
 fi
-if [ ! -f "$HELPER_BINARY" ]; then
-  HELPER_BINARY=$BUILD_FOLDER/clipboard-helper/$(echo "$BUILD_CONFIG" | tr '[:upper:]' '[:lower:]')/moonlight-clipboard-helper
+if [ ! -d "$HELPER_BUNDLE" ]; then
+  HELPER_BUNDLE=$BUILD_FOLDER/clipboard-helper/$(echo "$BUILD_CONFIG" | tr '[:upper:]' '[:lower:]')/moonlight-clipboard-helper.app
 fi
-cp "$HELPER_BINARY" $BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/ || fail "Clipboard helper copy failed!"
+[ -d "$HELPER_BUNDLE" ] || fail "Clipboard helper bundle not found!"
+cp -R "$HELPER_BUNDLE" $BUILD_FOLDER/app/Moonlight.app/Contents/Resources/ || fail "Clipboard helper copy failed!"
 
 echo Copying USB forwarding helper into app bundle
 cp "$USB_HELPER_BUILD/moonlight-usbd" $BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/ || fail "USB helper copy failed!"
@@ -173,7 +177,7 @@ cp "$USB_HELPER_BUILD/moonlight-usbd" $BUILD_FOLDER/app/Moonlight.app/Contents/M
 # either don't exist on the user's machine or pull a second copy of Qt into the
 # process alongside the bundled one. Either way the helper aborts at startup
 # and clipboard sync silently disables itself.
-macdeployqt $BUILD_FOLDER/app/Moonlight.app $EXTRA_ARGS -executable=$BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/moonlight-clipboard-helper -executable=$BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/moonlight-usbd -qmldir=$SOURCE_ROOT/app/gui -appstore-compliant || fail "macdeployqt failed!"
+macdeployqt $BUILD_FOLDER/app/Moonlight.app $EXTRA_ARGS -executable=$BUILD_FOLDER/app/Moonlight.app/Contents/Resources/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper -executable=$BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/moonlight-usbd -qmldir=$SOURCE_ROOT/app/gui -appstore-compliant || fail "macdeployqt failed!"
 
 echo Building File Provider extension into app bundle
 bash "$SOURCE_ROOT/scripts/build-macos-fileprovider-extension.sh" "$SOURCE_ROOT" "$BUILD_FOLDER" "$BUILD_FOLDER/app/Moonlight.app" "$MOONLIGHT_ARCH" || fail "File Provider extension build failed"
