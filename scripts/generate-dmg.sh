@@ -157,7 +157,9 @@ fi
 echo Copying clipboard helper bundle into app bundle
 # The helper must stay inside its own LSUIElement .app bundle: a bare
 # executable under Contents/MacOS is attributed to the main bundle by Launch
-# Services and gets a second Dock icon during streaming.
+# Services and gets a second Dock icon during streaming. Nested helper code
+# belongs under Contents/Helpers (TN2206): code under Contents/Resources is
+# additionally sealed as a resource by the outer signature.
 HELPER_BUNDLE=$BUILD_FOLDER/clipboard-helper/moonlight-clipboard-helper.app
 if [ ! -d "$HELPER_BUNDLE" ]; then
   HELPER_BUNDLE=$BUILD_FOLDER/clipboard-helper/$BUILD_CONFIG/moonlight-clipboard-helper.app
@@ -166,7 +168,8 @@ if [ ! -d "$HELPER_BUNDLE" ]; then
   HELPER_BUNDLE=$BUILD_FOLDER/clipboard-helper/$(echo "$BUILD_CONFIG" | tr '[:upper:]' '[:lower:]')/moonlight-clipboard-helper.app
 fi
 [ -d "$HELPER_BUNDLE" ] || fail "Clipboard helper bundle not found!"
-cp -R "$HELPER_BUNDLE" $BUILD_FOLDER/app/Moonlight.app/Contents/Resources/ || fail "Clipboard helper copy failed!"
+mkdir -p $BUILD_FOLDER/app/Moonlight.app/Contents/Helpers
+cp -R "$HELPER_BUNDLE" $BUILD_FOLDER/app/Moonlight.app/Contents/Helpers/ || fail "Clipboard helper copy failed!"
 
 echo Copying USB forwarding helper into app bundle
 cp "$USB_HELPER_BUILD/moonlight-usbd" $BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/ || fail "USB helper copy failed!"
@@ -177,7 +180,7 @@ cp "$USB_HELPER_BUILD/moonlight-usbd" $BUILD_FOLDER/app/Moonlight.app/Contents/M
 # either don't exist on the user's machine or pull a second copy of Qt into the
 # process alongside the bundled one. Either way the helper aborts at startup
 # and clipboard sync silently disables itself.
-macdeployqt $BUILD_FOLDER/app/Moonlight.app $EXTRA_ARGS -executable=$BUILD_FOLDER/app/Moonlight.app/Contents/Resources/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper -executable=$BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/moonlight-usbd -qmldir=$SOURCE_ROOT/app/gui -appstore-compliant || fail "macdeployqt failed!"
+macdeployqt $BUILD_FOLDER/app/Moonlight.app $EXTRA_ARGS -executable=$BUILD_FOLDER/app/Moonlight.app/Contents/Helpers/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper -executable=$BUILD_FOLDER/app/Moonlight.app/Contents/MacOS/moonlight-usbd -qmldir=$SOURCE_ROOT/app/gui -appstore-compliant || fail "macdeployqt failed!"
 
 # macdeployqt rewrites the nested helper's direct Qt references relative to the
 # outer bundle (@loader_path/../../../../Frameworks), but the helper keeps its
@@ -185,13 +188,22 @@ macdeployqt $BUILD_FOLDER/app/Moonlight.app $EXTRA_ARGS -executable=$BUILD_FOLDE
 # directory inside the nested bundle. The deployed frameworks reference each
 # other through @rpath (e.g. QtGui -> QtCore), so without the outer Frameworks
 # directory on the helper's rpath, dyld cannot resolve them on a Mac without
-# Qt. Plugin paths are not a problem: Qt resolves them relative to the deployed
-# frameworks, which locate the outer Contents/PlugIns.
-HELPER_APP=$BUILD_FOLDER/app/Moonlight.app/Contents/Resources/moonlight-clipboard-helper.app
+# Qt.
+HELPER_APP=$BUILD_FOLDER/app/Moonlight.app/Contents/Helpers/moonlight-clipboard-helper.app
 HELPER_BIN=$HELPER_APP/Contents/MacOS/moonlight-clipboard-helper
 if ! otool -l "$HELPER_BIN" | grep -q "@executable_path/../../../../Frameworks"; then
   install_name_tool -add_rpath @executable_path/../../../../Frameworks "$HELPER_BIN" || fail "Clipboard helper rpath fix failed!"
 fi
+
+# Qt 6.12 resolves the helper's plugin path relative to the deployed frameworks
+# (outer Contents/PlugIns), but Qt 6.11 does not reach it from the nested
+# bundle and aborts with "Could not find the Qt platform plugin cocoa". The
+# helper's qt.conf pins Prefix to the outer Contents (three levels up from the
+# helper bundle's own Contents directory) so both versions load the cocoa
+# plugin from the outer PlugIns. It must be in place before the packaging step
+# signs the bundle.
+mkdir -p "$HELPER_APP/Contents/Resources"
+cp "$SOURCE_ROOT/clipboard-helper/qt.conf" "$HELPER_APP/Contents/Resources/qt.conf" || fail "Clipboard helper qt.conf copy failed!"
 
 echo Building File Provider extension into app bundle
 bash "$SOURCE_ROOT/scripts/build-macos-fileprovider-extension.sh" "$SOURCE_ROOT" "$BUILD_FOLDER" "$BUILD_FOLDER/app/Moonlight.app" "$MOONLIGHT_ARCH" || fail "File Provider extension build failed"

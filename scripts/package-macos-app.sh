@@ -27,7 +27,7 @@ APPEX_BINARY=$APPEX/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$AP
 
 if [ "$PACKAGE_ARCH" = universal ]; then
   for arch in arm64 x86_64; do
-    for binary in "$MAIN_BINARY" "$APPEX_BINARY" "$APP_BUNDLE/Contents/Resources/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper" "$APP_BUNDLE/Contents/MacOS/moonlight-usbd"; do
+    for binary in "$MAIN_BINARY" "$APPEX_BINARY" "$APP_BUNDLE/Contents/Helpers/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper" "$APP_BUNDLE/Contents/MacOS/moonlight-usbd"; do
       lipo "$binary" -verify_arch "$arch"
     done
     nm -arch "$arch" -gU "$MAIN_BINARY" | grep -q PyrowaveVideoDecoder || fail "Missing $arch PyroWave decoder"
@@ -59,7 +59,7 @@ while IFS= read -r -d '' item; do
 done < <(find "$APP_BUNDLE/Contents" -depth \
   \( -type f \( -name '*.dylib' -o -name '*.so' \) -o -type d \( -name '*.framework' -o -name '*.xpc' -o -name '*.app' \) \) -print0)
 # The clipboard helper is signed by the nested-bundle loop above (it lives in
-# Contents/Resources/moonlight-clipboard-helper.app); only the bare USB
+# Contents/Helpers/moonlight-clipboard-helper.app); only the bare USB
 # helper still sits directly in Contents/MacOS.
 sign_nested "$APP_BUNDLE/Contents/MacOS/moonlight-usbd"
 

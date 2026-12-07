@@ -295,16 +295,15 @@ jobs:
         "$APP/Contents/MacOS/moonlight-usbd" --version
         # The clipboard helper must ship as its own LSUIElement bundle; a bare
         # executable under Contents/MacOS gets a second Dock icon while streaming.
-        test "$(plutil -extract LSUIElement raw "$APP/Contents/Resources/moonlight-clipboard-helper.app/Contents/Info.plist")" = "true"
-        test -x "$APP/Contents/Resources/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper"
-        # The packaged helper must load Qt entirely from the bundle (outer
-        # Frameworks via its rpath, plugins via the outer PlugIns). The bundle
-        # only carries the native cocoa platform plugin (the package job has
-        # no Qt to fall back on), and cocoa initializes on these runners — the
-        # main binary's --version step above already constructs it. EOF stdin
-        # makes the helper wind down with exit 0; a broken reference aborts in
-        # dyld.
-        QT_QPA_PLATFORM=cocoa "$APP/Contents/Resources/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper" </dev/null >/dev/null 2>&1 || { echo "Packaged clipboard helper failed to launch" >&2; exit 1; }
+        test "$(plutil -extract LSUIElement raw "$APP/Contents/Helpers/moonlight-clipboard-helper.app/Contents/Info.plist")" = "true"
+        test -x "$APP/Contents/Helpers/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper"
+        # The packaged helper must load Qt entirely from the bundle: outer
+        # Frameworks via its rpath, and plugins via the outer PlugIns pinned by
+        # the helper's qt.conf. Launch it without environment overrides; EOF
+        # stdin makes it wind down with exit 0, while a broken reference aborts
+        # in dyld. Stderr stays visible so CI can tell a missing plugin apart
+        # from a link failure.
+        "$APP/Contents/Helpers/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper" </dev/null >/dev/null || { echo "Packaged clipboard helper failed to launch" >&2; exit 1; }
 
     - name: Upload DMG artifact
       uses: actions/upload-artifact@v4
