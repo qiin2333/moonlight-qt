@@ -60,6 +60,7 @@ public:
     virtual int getDecoderCapabilities() override;
     virtual bool isPixelFormatSupported(int videoFormat, enum AVPixelFormat pixelFormat) override;
     virtual AVPixelFormat getPreferredPixelFormat(int videoFormat) override;
+    bool supportsHdr10Plus() const override { return true; }
     virtual ToneMappingSource getActiveToneMappingSource() override;
 #ifdef HAVE_PYROWAVE
     PyrowaveSurfaces* createPyrowaveSurfaces(size_t capacity);

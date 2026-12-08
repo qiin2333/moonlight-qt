@@ -77,6 +77,11 @@ bool FFmpegVideoDecoder::isHdrSupported()
     return m_FrontendRenderer->getRendererAttributes() & RENDERER_ATTRIBUTE_HDR_SUPPORT;
 }
 
+bool FFmpegVideoDecoder::supportsHdr10Plus()
+{
+    return m_FrontendRenderer && m_FrontendRenderer->supportsHdr10Plus();
+}
+
 bool FFmpegVideoDecoder::isVideoStretched()
 {
     return m_FrontendRenderer->getRendererAttributes() & RENDERER_ATTRIBUTE_STRETCHED;
