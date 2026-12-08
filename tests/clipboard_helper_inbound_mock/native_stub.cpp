@@ -18,6 +18,14 @@ std::atomic<int> changeCount{ 0 };
 
 extern "C" void ClipboardHelperSetBackgroundActivationPolicy()
 {
+    // main() calls this twice on macOS: before QGuiApplication exists (the
+    // production early-policy hook) and after construction. The pre-
+    // construction call has no Qt state to inspect; all mock setup runs on
+    // the post-construction call, when the offscreen platform and clipboard
+    // are initialized.
+    if (QGuiApplication::instance() == nullptr) {
+        return;
+    }
     if (QGuiApplication::platformName() != QStringLiteral("offscreen") ||
         qEnvironmentVariableIsEmpty("MOONLIGHT_TEST_CACHE") ||
         qEnvironmentVariableIsEmpty("MOONLIGHT_TEST_OBSERVATION")) {
