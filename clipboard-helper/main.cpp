@@ -250,6 +250,8 @@ private:
             // clipboard writes happen there, so pasteboard contention can
             // never wedge the GUI thread (which only runs the event loop).
             auto* engine = new ClipboardSync(context);
+            // Plain member assignment before the engine moves to its thread.
+            engine->setFileClipboardSyncEnabled(config.fileSyncEnabled);
             adoptEngine(engine, m_WorkerThread);
             connect(m_WorkerThread, &QThread::finished, engine, &QObject::deleteLater);
             // Outbound frames are produced on the engine thread and enqueued
@@ -259,8 +261,11 @@ private:
             postToEngine([engine] { engine->start(); });
         }
         else {
-            postToEngine(
-                [engine = m_ClipboardEngine, context] { engine->setHostContext(context); });
+            const bool fileSyncEnabled = config.fileSyncEnabled;
+            postToEngine([engine = m_ClipboardEngine, context, fileSyncEnabled] {
+                engine->setHostContext(context);
+                engine->setFileClipboardSyncEnabled(fileSyncEnabled);
+            });
         }
 
         writeProtocolLine(ClipboardIpc::encodeReady(sequence));

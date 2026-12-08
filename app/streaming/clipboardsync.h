@@ -206,6 +206,14 @@ public:
 
     void setHostContext(const ClipboardSyncHostContext& hostContext);
 
+    // Gate for host -> client file clipboard sync (KIND_FILE_OFFER and the
+    // file-offer REF blobs). Disabled by the macOS "Host Settings" toggle so
+    // a host file copy does not immediately download onto this client; text,
+    // image and other clipboard content keep syncing regardless. Defaults to
+    // enabled. Call on the thread the engine lives on.
+    void setFileClipboardSyncEnabled(bool enabled);
+    bool fileClipboardSyncEnabled() const { return m_FileSyncEnabled; }
+
     // Start watching the local clipboard and accepting inbound payloads.
     // Must be called on the thread the engine lives on (moveToThread + a
     // functor invokeMethod targeting the engine, per the helper's usage).
@@ -336,6 +344,7 @@ private:
     QNetworkAccessManager* m_Nam = nullptr;
 
     bool m_Active = false;
+    bool m_FileSyncEnabled = true;
     bool m_HaveClipboardSnapshot = false;
     uint64_t m_LastTextHash = 0;
     uint64_t m_LastImageHash = 0;

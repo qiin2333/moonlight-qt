@@ -88,6 +88,7 @@
 #define SER_AUTOUPDATECHECK "autoupdatecheck"
 #define SER_USBFORWARDING "usbforwarding"
 #define SER_USBFORWARDINGBOUND "usbforwardingbound"
+#define SER_FILECLIPBOARDSYNC "fileClipboardSync"
 #define SER_RENDERER "renderer"
 #define SER_BACKGROUNDSOURCE "backgroundsource"
 #define SER_BACKGROUNDIMAGEAPI "backgroundimageapi"
@@ -353,6 +354,9 @@ void StreamingPreferences::reload()
     autoUpdateCheck = settings.value(SER_AUTOUPDATECHECK, true).toBool();
     usbForwardingEnabled = settings.value(SER_USBFORWARDING, false).toBool();
     m_UsbForwardingBoundDevices = settings.value(SER_USBFORWARDINGBOUND, QStringList()).toStringList();
+    // macOS-only in the UI; the flag only gates the macOS host->client file
+    // download path, so other platforms simply keep the default.
+    fileClipboardSyncEnabled = settings.value(SER_FILECLIPBOARDSYNC, true).toBool();
 
     streamResolutionScale = settings.value(SER_STREAMRESOLUTIONSCALE, false).toBool();
     streamResolutionScaleRatio = settings.value(SER_STREAMRESOLUTIONSCALERATIO, 100).toInt();
@@ -929,6 +933,7 @@ void StreamingPreferences::save()
     settings.setValue(SER_AUTOUPDATECHECK, autoUpdateCheck);
     settings.setValue(SER_USBFORWARDING, usbForwardingEnabled);
     settings.setValue(SER_USBFORWARDINGBOUND, m_UsbForwardingBoundDevices);
+    settings.setValue(SER_FILECLIPBOARDSYNC, fileClipboardSyncEnabled);
 }
 
 StreamingPreferences::VideoCodecConfig StreamingPreferences::legacyVideoCodecConfig() const
