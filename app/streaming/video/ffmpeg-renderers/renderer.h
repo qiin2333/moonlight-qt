@@ -205,6 +205,8 @@ public:
         return m_InitFailureReason;
     }
 
+    virtual bool supportsHdr10Plus() const { return false; }
+
     virtual ToneMappingSource getActiveToneMappingSource() {
         // Renderers that don't tone map HDR themselves don't have an answer here
         return ToneMappingSource::Unsupported;

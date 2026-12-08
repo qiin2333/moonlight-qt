@@ -75,6 +75,7 @@ public:
     virtual bool isAlwaysFullScreen() = 0;
     virtual bool isVideoStretched() { return false; }
     virtual bool isHdrSupported() = 0;
+    virtual bool supportsHdr10Plus() { return false; }
     virtual int getDecoderCapabilities() = 0;
     virtual int getDecoderColorspace() = 0;
     virtual int getDecoderColorRange() = 0;

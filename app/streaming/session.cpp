@@ -25,6 +25,7 @@
 #include "gui/windowsdisplaygeometry.h"
 
 #include <Limelight.h>
+#include <DynamicHdr.h>
 #include "SDL_compat.h"
 #include "utils.h"
 #include <QCoreApplication>
@@ -1268,16 +1269,30 @@ Session::getDecoderAvailability(SDL_Window* window, StreamingPreferences::VideoD
 bool Session::populateDecoderProperties(SDL_Window* window)
 {
     IVideoDecoder* decoder;
+    const int videoFormat = m_SupportedVideoFormats.first();
 
     // NB: We pass the real renderer selection rather than RS_PROBE_ONLY
     // here because this is operating on the real streaming window, and
     // instantiating Metal or AVSBDL renderers can interfere with MoltenVK's
     // attempt to change the window's colorspace, causing washed out colors.
     if (!chooseDecoder(m_Preferences->videoDecoderSelection, m_Preferences->rendererSelection,
-                       window, m_SupportedVideoFormats.first(), m_StreamConfig.width,
+                       window, videoFormat, m_StreamConfig.width,
                        m_StreamConfig.height, m_StreamConfig.fps, false, false, false, false, true,
                        decoder, m_StreamConfig.hdrMode)) {
         return false;
+    }
+
+    if (m_StreamConfig.hdrMode != 0) {
+        const bool hdr10Plus = m_StreamConfig.hdrMode == StreamingPreferences::HDR_PQ &&
+                               (videoFormat & VIDEO_FORMAT_MASK_10BIT) &&
+                               (videoFormat & (VIDEO_FORMAT_MASK_H265 | VIDEO_FORMAT_MASK_AV1)) &&
+                               decoder->supportsHdr10Plus();
+        m_StreamConfig.dynamicHdrCaps = hdr10Plus ? DYNAMIC_HDR_CAPS_HDR10_PLUS : 0;
+        // The SDP writer omits an all-zero report with the automatic preference.
+        // Send the base-HDR preference when the selected renderer has no support.
+        constexpr int automatic = 0;
+        constexpr int baseHdrOnly = 3;
+        m_StreamConfig.dynamicHdrPreference = hdr10Plus ? automatic : baseHdrOnly;
     }
 
     m_VideoCallbacks.capabilities = decoder->getDecoderCapabilities();
@@ -1997,8 +2012,8 @@ bool Session::initialize(QQuickWindow* qtWindow)
                           true, pyrowaveDecoder, m_StreamConfig.hdrMode)) {
             delete pyrowaveDecoder;
             m_SupportedVideoFormats.prepend(VIDEO_FORMAT_PYROWAVE);
-            // Leave dynamic HDR opt-in fields at their defaults. This decoder
-            // consumes the base HDR signal, not frame-bound dynamic metadata.
+            // This decoder only consumes the base HDR signal. The decoder
+            // probe below reports that preference for HDR sessions.
             SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                         "PyroWave support detected; advertising experimental format");
         } else {
