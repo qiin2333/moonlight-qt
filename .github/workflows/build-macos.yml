@@ -293,6 +293,17 @@ jobs:
         version=$(python3 scripts/derive-version.py --field display)
         "$APP/Contents/MacOS/Moonlight" --version | grep -Fx "Moonlight $version"
         "$APP/Contents/MacOS/moonlight-usbd" --version
+        # The clipboard helper must ship as its own LSUIElement bundle; a bare
+        # executable under Contents/MacOS gets a second Dock icon while streaming.
+        test "$(plutil -extract LSUIElement raw "$APP/Contents/Helpers/moonlight-clipboard-helper.app/Contents/Info.plist")" = "true"
+        test -x "$APP/Contents/Helpers/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper"
+        # The packaged helper must load Qt entirely from the bundle: outer
+        # Frameworks via its rpath, and plugins via the outer PlugIns pinned by
+        # the helper's qt.conf. Launch it without environment overrides; EOF
+        # stdin makes it wind down with exit 0, while a broken reference aborts
+        # in dyld. Stderr stays visible so CI can tell a missing plugin apart
+        # from a link failure.
+        "$APP/Contents/Helpers/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper" </dev/null >/dev/null || { echo "Packaged clipboard helper failed to launch" >&2; exit 1; }
 
     - name: Upload DMG artifact
       uses: actions/upload-artifact@v4

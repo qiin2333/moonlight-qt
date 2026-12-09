@@ -1690,6 +1690,14 @@
         <translation>当你结束流式传输时，这将关闭正在运行的应用程序或游戏。这会导致你失去所有未保存的游戏进度！</translation>
     </message>
     <message>
+        <source>Download files copied on the host</source>
+        <translation>下载主机上复制的文件</translation>
+    </message>
+    <message>
+        <source>When a file is copied on the host PC, download it to this Mac right away so it can be pasted. Turn this off to skip those downloads; text and image clipboard sync keep working. Takes effect from the next streaming session.</source>
+        <translation>当主机上复制文件时，立即将其下载到本机，以便粘贴。关闭后将跳过这些下载；文本、图片等其它剪贴板同步不受影响。从下一次串流会话开始生效。</translation>
+    </message>
+    <message>
         <source>Software Settings</source>
         <translation>软件设置</translation>
     </message>

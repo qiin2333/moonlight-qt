@@ -477,6 +477,22 @@ public:
                 check(ClipboardIpc::decodeLine(ClipboardIpc::encodePong(99), message, error) &&
                           message.type == ClipboardIpc::MessageType::Pong && message.sequence == 99,
                       "heartbeat protocol roundtrip", err);
+            // The macOS file-sync flag roundtrips through the configure message.
+            ClipboardIpc::HostConfig fileConfig;
+            fileConfig.fileSyncEnabled = false;
+            ok &= check(ClipboardIpc::decodeLine(ClipboardIpc::encodeConfigure(7, fileConfig),
+                                                 message, error) &&
+                            message.type == ClipboardIpc::MessageType::Configure &&
+                            !message.config.fileSyncEnabled,
+                        "disabled file sync flag survives the IPC roundtrip", err);
+            // An older peer sends no such key: the default must stay enabled.
+            const QByteArray legacyConfigure =
+                "{\"version\":1,\"type\":\"configure\",\"sequence\":8,\"host\":"
+                "{\"address\":\"127.0.0.1\",\"httpsPort\":47984,\"serverCertPem\":\"\","
+                "\"clientCertPem\":\"\",\"clientKeyPem\":\"\"}}";
+            ok &= check(ClipboardIpc::decodeLine(legacyConfigure, message, error) &&
+                            message.config.fileSyncEnabled,
+                        "a configure message without the flag keeps file sync enabled", err);
         }
         BlobServer server;
         if (!check(QSslSocket::supportsSsl() && !server.certificate.isNull() &&
@@ -519,6 +535,32 @@ public:
             QCoreApplication::processEvents();
             ok &= check(sync.m_BlobReplies.isEmpty() && cb->text() == "newer text",
                         "stop cancels pending network callbacks", err);
+        }
+        {
+            // PR #350 review: with file sync disabled, a dropped file-offer
+            // REF must not cancel an in-flight text download. The gate sits
+            // before the shared token transition, so the pending blob reply
+            // keeps its revision and still reaches the clipboard.
+            cb->setText("network baseline");
+            ClipboardSync sync(host);
+            sync.setFileClipboardSyncEnabled(false);
+            sync.start();
+            incoming(sync, 3, 0, ref("pending-text", 8));
+            ok &= check(waitFor([&] { return server.requests.size() == 5; }),
+                        "pending text GET started", err);
+            const QByteArray fileOfferRef =
+                QJsonDocument(QJsonObject{ { "id", "file-offer" },
+                                           { "mime", ClipboardSync::FILE_OFFER_MIME },
+                                           { "size", 64 } })
+                    .toJson(QJsonDocument::Compact);
+            incoming(sync, 3, 77, fileOfferRef);
+            QCoreApplication::processEvents();
+            ok &= check(server.requests.size() == 5, "disabled file-offer REF starts no download",
+                        err);
+            server.answer(4, "survived");
+            ok &= check(waitFor([&] { return cb->text() == "survived"; }),
+                        "text blob applied despite interleaved disabled file offer", err);
+            sync.stop();
         }
         {
             // A host file offer too long for one control message comes as a REF

@@ -1170,6 +1170,14 @@
         <translation>在結束串流時，這將關閉正在執行的應用程式或遊戲。這會導致你失去所有未儲存的遊戲進度！</translation>
     </message>
     <message>
+        <source>Download files copied on the host</source>
+        <translation>下載主機上複製的檔案</translation>
+    </message>
+    <message>
+        <source>When a file is copied on the host PC, download it to this Mac right away so it can be pasted. Turn this off to skip those downloads; text and image clipboard sync keep working. Takes effect from the next streaming session.</source>
+        <translation>當主機上複製檔案時，立即將其下載到本機，以便貼上。關閉後將跳過這些下載；文字、圖片等其它剪貼簿同步不受影響。從下一次串流工作階段開始生效。</translation>
+    </message>
+    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="205"/>
         <source>UI Settings</source>
         <translation>介面設定</translation>

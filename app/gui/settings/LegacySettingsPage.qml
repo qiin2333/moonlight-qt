@@ -146,6 +146,18 @@ Column {
             checked: StreamingPreferences.quitAppAfter
             onToggled: function(value) { StreamingPreferences.quitAppAfter = value }
         }
+
+        // macOS only: host file copies are downloaded here immediately, which
+        // is wasted traffic when the paste never happens. Windows builds the
+        // virtual clipboard lazily instead, so the toggle does not apply.
+        ToggleRow {
+            applicable: Qt.platform.os === "osx"
+            title: qsTr("Download files copied on the host")
+            searchKeywords: "Download files copied on the host clipboard file sync 剪贴板 文件同步"
+            description: qsTr("When a file is copied on the host PC, download it to this Mac right away so it can be pasted. Turn this off to skip those downloads; text and image clipboard sync keep working. Takes effect from the next streaming session.")
+            checked: StreamingPreferences.fileClipboardSyncEnabled
+            onToggled: function(value) { StreamingPreferences.fileClipboardSyncEnabled = value }
+        }
     }
 
     // ================= 软件 =================
