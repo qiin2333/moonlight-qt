@@ -1,5 +1,6 @@
 #include "../session.h"
 #include "renderers/renderer.h"
+#include "playbackvolume.h"
 
 #ifdef HAVE_SLAUDIO
 #include "renderers/slaud.h"
@@ -196,15 +197,15 @@ void Session::arDecodeAndPlaySample(char* sampleData, int sampleLength)
             return;
         }
 
-        if (s_ActiveSession->m_AudioRenderer->getAudioBufferFormat() == IAudioRenderer::AudioFormat::Float32NE) {
+        const auto format = s_ActiveSession->m_AudioRenderer->getAudioBufferFormat();
+        if (format == IAudioRenderer::AudioFormat::Float32NE) {
             samplesDecoded = opus_multistream_decode_float(s_ActiveSession->m_OpusDecoder,
                                                            (unsigned char*)sampleData,
                                                            sampleLength,
                                                            (float*)buffer,
                                                            desiredBufferSize / frameSize,
                                                            0);
-        }
-        else {
+        } else {
             samplesDecoded = opus_multistream_decode(s_ActiveSession->m_OpusDecoder,
                                                      (unsigned char*)sampleData,
                                                      sampleLength,
@@ -217,6 +218,13 @@ void Session::arDecodeAndPlaySample(char* sampleData, int sampleLength)
         if (samplesDecoded > 0) {
             SDL_assert(desiredBufferSize >= frameSize * samplesDecoded);
             desiredBufferSize = frameSize * samplesDecoded;
+            const int volume = s_ActiveSession->m_PlaybackVolume.load(std::memory_order_relaxed);
+            const int samples = samplesDecoded * s_ActiveSession->m_ActiveAudioConfig.channelCount;
+            if (format == IAudioRenderer::AudioFormat::Float32NE) {
+                PlaybackVolume::apply(static_cast<float*>(buffer), samples, volume);
+            } else {
+                PlaybackVolume::apply(static_cast<short*>(buffer), samples, volume);
+            }
         }
         else {
             desiredBufferSize = 0;

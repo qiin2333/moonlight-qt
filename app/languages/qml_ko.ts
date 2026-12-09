@@ -2463,6 +2463,10 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Playback volume</source>
+        <translation>재생 음량</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="222"/>
         <source>Overlay Menu</source>
         <translation>오버레이 메뉴</translation>

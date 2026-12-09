@@ -1454,6 +1454,10 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Playback volume</source>
+        <translation>प्लेबैक वॉल्यूम</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

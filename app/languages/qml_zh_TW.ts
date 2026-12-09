@@ -1687,6 +1687,10 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Playback volume</source>
+        <translation>播放音量</translation>
+    </message>
+    <message>
         <source>Connecting — select to cancel</source>
         <translation>正在連線 · 選擇此項取消</translation>
     </message>

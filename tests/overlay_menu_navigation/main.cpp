@@ -188,6 +188,44 @@ int main(int argc, char **argv)
     for (int i = 0; i < 40 && panel.isVisible(); i++) QTest::qWait(50);
     if (panel.isVisible()) qFatal("outside click after slider use failed to dismiss");
 
+    // USB is present: volume follows fullscreen at row 7. Volume is local and
+    // immediate, unlike bitrate; neither setting should trigger the other.
+    int volume = -1;
+    QObject::connect(&panel, &OverlayMenuPanel::playbackVolumeChanged, [&](int v) { volume = v; });
+    panel.setPlaybackVolume(65);
+    auto openVolume = [&] {
+        panel.showAtCursor(0, 0, 1600, 1200, QPoint(400, 400), false);
+        QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
+                          QPoint(140, 8 + 32 + 4 + 7 * 38 + 19));
+    };
+    openVolume();
+    panel.gamepadAdjustSlider(-1);
+    if (volume != 60)
+        qFatal("volume did not step immediately");
+    panel.updateRemoteUsbState(true, OverlayMenuPanel::RemoteUsbState::Available, devices, {}, {});
+    const int sliderY = 8 + 32 + 4 + 19;
+    QTest::mousePress(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(110, sliderY));
+    if (volume != 0)
+        qFatal("volume track did not mute");
+    QTest::mouseMove(&panel, QPoint(259, sliderY));
+    QTest::mouseRelease(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(259, sliderY));
+    if (volume != 100)
+        qFatal("volume drag did not reach full scale");
+    QWheelEvent quieter(QPointF(140, sliderY), QPointF(), QPoint(), QPoint(0, -120), Qt::NoButton,
+                        Qt::NoModifier, Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(&panel, &quieter);
+    if (volume != 95 || !panel.isMenuVisible())
+        qFatal("volume wheel did not step in place");
+    panel.closeMenu();
+    QTest::qWait(220);
+    openVolume();
+    panel.gamepadAdjustSlider(-1);
+    panel.gamepadSelect();
+    if (volume != 90 || bitrateCommits != 6)
+        qFatal("reopening volume reset or changed bitrate");
+    panel.closeMenu();
+    QTest::qWait(220);
+
     // Mouse submenu groups M/C/N/Z. The Sunshine-only action is disabled for
     // other hosts and dispatches normally after Sunshine is detected.
     int mouseActions = 0;

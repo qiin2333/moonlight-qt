@@ -2232,6 +2232,10 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Playback volume</source>
+        <translation>播放音量</translation>
+    </message>
+    <message>
         <source>Overlay Menu</source>
         <translation>悬浮菜单</translation>
     </message>

@@ -14,6 +14,8 @@
 namespace {
 constexpr qint64 PointerGracePeriodMs = 300;
 constexpr int PointerCheckIntervalMs = 150;
+constexpr int VolumeLevel = 5;
+constexpr int UsbLevel = 6;
 // Raster counterpart of gui/theme/Theme.qml (same palette and hard edges).
 const QColor MenuSurface("#171A20");
 const QColor MenuHover("#1F232B");
@@ -242,7 +244,7 @@ void OverlayMenuPanel::buildMenuLevels()
         top.items.push_back(
             { tr("USB Devices"),
               m_RemoteUsbNeedsActivation ? tr("Activate device") : m_RemoteUsbDetail,
-              MenuItemType::SubMenu, MenuAction::MenuActionMax, 5, true, false,
+              MenuItemType::SubMenu, MenuAction::MenuActionMax, UsbLevel, true, false,
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
               false });
 #else
@@ -259,6 +261,9 @@ void OverlayMenuPanel::buildMenuLevels()
                           4, true, false, false });
     top.items.push_back({tr("Toggle Fullscreen"), QString(), MenuItemType::Action,
                          MenuAction::ToggleFullScreen, 0, true, false, false});
+    top.items.push_back({ tr("Playback volume"), QString::number(m_PlaybackVolume) + '%',
+                          MenuItemType::SubMenu, MenuAction::MenuActionMax, VolumeLevel, true,
+                          false, false });
     top.items.push_back({tr("Microphone"),    QString(),  MenuItemType::Toggle,
                          MenuAction::ToggleMicrophone, 0, true, false, !m_HasGamepads}); // separator if no gamepad item follows
     // Only show Gamepad Mouse toggle when a gamepad is actually connected
@@ -342,7 +347,13 @@ void OverlayMenuPanel::buildMenuLevels()
                             true, false, false });
     m_MenuLevels.push_back(std::move(mouse));
 
-    // === Level 5: Remote USB devices ===
+    MenuLevel volume;
+    volume.title = tr("Playback volume");
+    volume.items.push_back(
+        { {}, {}, MenuItemType::Slider, MenuAction::MenuActionMax, 0, true, false, false });
+    m_MenuLevels.push_back(std::move(volume));
+
+    // Optional levels must follow the fixed levels.
     if (m_RemoteUsbAvailable) {
         MenuLevel usb;
         usb.title = tr("USB Devices");
@@ -517,8 +528,26 @@ void OverlayMenuPanel::refreshBitrateDetails()
     }
 }
 
-double OverlayMenuPanel::bitrateFraction() const
+void OverlayMenuPanel::setPlaybackVolume(int percent)
 {
+    percent = qBound(0, percent, 100);
+    if (m_PlaybackVolume == percent)
+        return;
+    m_PlaybackVolume = percent;
+    for (auto& item : m_MenuLevels.front().items) {
+        if (item.type == MenuItemType::SubMenu && item.targetLevel == VolumeLevel) {
+            item.detail = QString::number(percent) + '%';
+            break;
+        }
+    }
+    emit playbackVolumeChanged(percent);
+    forceRepaint();
+}
+
+double OverlayMenuPanel::sliderFraction() const
+{
+    if (m_CurrentLevel == VolumeLevel)
+        return m_PlaybackVolume / 100.0;
     return qBound(0.0, bitrateToSliderPosition(m_BitrateKbps) / kBitrateSliderMax, 1.0);
 }
 
@@ -534,14 +563,22 @@ void OverlayMenuPanel::setBitrateKbps(int bitrateKbps)
     forceRepaint();
 }
 
-void OverlayMenuPanel::setBitrateFromFraction(double fraction)
+void OverlayMenuPanel::setSliderFromFraction(double fraction)
 {
     fraction = qBound(0.0, fraction, 1.0);
+    if (m_CurrentLevel == VolumeLevel) {
+        setPlaybackVolume(qRound(fraction * 100));
+        return;
+    }
     setBitrateKbps(sliderPositionToBitrate(fraction * kBitrateSliderMax));
 }
 
-void OverlayMenuPanel::adjustBitrateStep(int direction, int multiplier)
+void OverlayMenuPanel::adjustSliderStep(int direction, int multiplier)
 {
+    if (m_CurrentLevel == VolumeLevel) {
+        setPlaybackVolume(m_PlaybackVolume + direction * multiplier * 5);
+        return;
+    }
     const double position = bitrateToSliderPosition(m_BitrateKbps);
     const int alignedPosition = direction > 0 ? qFloor(position) : qCeil(position);
     const int nextPosition = alignedPosition + direction * qMax(1, multiplier);
@@ -640,7 +677,7 @@ void OverlayMenuPanel::gamepadAdjustSlider(int direction)
     }
     m_SliderAdjustClock.start();
     // 1x → 2x → 4x → 8x (capped) while the d-pad is held or rapidly tapped.
-    adjustBitrateStep(direction, 1 << qMin(m_SliderAdjustStreak / 2, 3));
+    adjustSliderStep(direction, 1 << qMin(m_SliderAdjustStreak / 2, 3));
 }
 
 void OverlayMenuPanel::updateMenuPositionState(MenuAction activePlacementAction)
@@ -702,8 +739,8 @@ void OverlayMenuPanel::updateRemoteUsbState(
     m_RemoteUsbDetail = detail;
     const int previousLevel = m_CurrentLevel;
     buildMenuLevels();
-    if (m_Visible && previousLevel == 5 && m_MenuLevels.size() > 5) {
-        m_CurrentLevel = 5;
+    if (m_Visible && previousLevel == UsbLevel && m_MenuLevels.size() > UsbLevel) {
+        m_CurrentLevel = UsbLevel;
     }
     if (m_Visible) {
         repositionWindow();
@@ -961,6 +998,8 @@ void OverlayMenuPanel::navigateToLevel(int level)
     m_ContentOffset = 0;
 
     m_CurrentLevel = level;
+    m_SliderAdjustClock.invalidate();
+    m_WheelAccum = 0;
     m_HoveredIndex = -1;
     repositionWindow();
 
@@ -1172,7 +1211,9 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
             case 3: return QStringLiteral("menu-position");
             case 4:
                 return QStringLiteral("cat-input");
-            case 5:
+            case VolumeLevel:
+                return QStringLiteral("cat-audio");
+            case UsbLevel:
                 return QStringLiteral("cat-peripherals");
             }
         }
@@ -1209,8 +1250,9 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
         }
         const bool activationPrompt =
             m_RemoteUsbNeedsActivation &&
-            ((m_CurrentLevel == 0 && item.type == MenuItemType::SubMenu && item.targetLevel == 5) ||
-             (m_CurrentLevel == 5 && item.action == MenuAction::SelectRemoteUsbDevice &&
+            ((m_CurrentLevel == 0 && item.type == MenuItemType::SubMenu &&
+              item.targetLevel == UsbLevel) ||
+             (m_CurrentLevel == UsbLevel && item.action == MenuAction::SelectRemoteUsbDevice &&
               item.enabled));
         if (activationPrompt) {
             p.fillRect(QRect(4, itemY + 4, 4, m_ItemHeight - 8), MenuAccent);
@@ -1267,13 +1309,14 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
             p.setFont(m_LabelFont);
             p.setPen(sliderFocused ? MenuAccent : MenuText);
             p.drawText(r.value, Qt::AlignLeft | Qt::AlignVCenter,
-                       formatBitrateKbps(m_BitrateKbps));
+                       m_CurrentLevel == VolumeLevel ? QString::number(m_PlaybackVolume) + '%'
+                                                     : formatBitrateKbps(m_BitrateKbps));
 
             // Log-scale track: hover base, accent fill up to the square thumb.
             p.fillRect(r.track, MenuHover);
             p.setPen(QPen(MenuLine, 1));
             p.drawRect(r.track);
-            const double frac = bitrateFraction();
+            const double frac = sliderFraction();
             const int fillW = qRound(r.track.width() * frac);
             if (fillW > 0) {
                 p.fillRect(QRect(r.track.x(), r.track.y(), fillW, r.track.height()),
@@ -1406,7 +1449,7 @@ void OverlayMenuPanel::mouseMoveEvent(QMouseEvent* event)
             const SliderRowRects r = sliderRowRects(width() - 2 * m_ShadowMargin, itemY);
             const double frac = (pos.x() - m_ShadowMargin - r.track.x())
                                     / double(r.track.width());
-            setBitrateFromFraction(frac);
+            setSliderFromFraction(frac);
             break;
         }
         return;
@@ -1477,10 +1520,10 @@ void OverlayMenuPanel::mousePressEvent(QMouseEvent* event)
         m_SliderPressedZone = zone;
         m_SliderHotZone = zone;
         if (zone == SliderZone::Minus) {
-            adjustBitrateStep(-1, 1);
+            adjustSliderStep(-1, 1);
         }
         else if (zone == SliderZone::Plus) {
-            adjustBitrateStep(1, 1);
+            adjustSliderStep(1, 1);
         }
         else if (zone == SliderZone::Track) {
             const int itemY = m_TitleHeight + m_Padding + idx * m_ItemHeight;
@@ -1489,7 +1532,7 @@ void OverlayMenuPanel::mousePressEvent(QMouseEvent* event)
             setMouseGrabEnabled(true);
             const double frac = (pos.x() - m_ShadowMargin - r.track.x())
                                     / double(r.track.width());
-            setBitrateFromFraction(frac);
+            setSliderFromFraction(frac);
         }
         forceRepaint();
         break;
@@ -1556,7 +1599,7 @@ void OverlayMenuPanel::wheelEvent(QWheelEvent* event)
     while (m_WheelAccum >= 1.0) { notches++; m_WheelAccum -= 1.0; }
     while (m_WheelAccum <= -1.0) { notches--; m_WheelAccum += 1.0; }
     if (notches != 0) {
-        adjustBitrateStep(notches > 0 ? 1 : -1, qAbs(notches));
+        adjustSliderStep(notches > 0 ? 1 : -1, qAbs(notches));
     }
     event->accept();
 }
@@ -1651,7 +1694,8 @@ void OverlayMenuPanel::gamepadSelect()
         break;
     case MenuItemType::Slider:
         // A confirms — flush a pending scrub immediately.
-        commitBitrateNow();
+        if (m_CurrentLevel != VolumeLevel)
+            commitBitrateNow();
         break;
     case MenuItemType::Toggle:
     {

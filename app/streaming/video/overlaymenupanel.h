@@ -29,12 +29,13 @@
  *
  * Menu structure:
  *   Level 0 (Top):      Quick Actions >, Menu Position >, Bitrate >, Fullscreen,
- *                        Microphone [toggle], Disconnect
+ *                        Playback volume >, Microphone [toggle], Disconnect
  *   Level 1 (Actions):  Quit, Performance Stats, Minimize, ...
  *   Level 2 (Bitrate):  piecewise-linear scrubber row + 1/2/5/10/20/30/50/100 Mbps presets
  *   Level 3 (Position): Top, Right, Left, Floating button, Disabled
  *   Level 4 (Mouse):    Mouse mode, cursor source, host cursor, capture
- *   Level 5 (USB):      Remote USB devices when supported
+ *   Level 5 (Volume):   Local playback volume, 0–100%
+ *   Level 6 (USB):      Remote USB devices when supported
  *   Developer builds may append a function-test panel entry.
  *
  * Sub-level navigation uses a title bar with back button (◂ Title).
@@ -170,6 +171,7 @@ public:
     // Update dynamic state before showing the menu
     void updateMicrophoneState(bool enabled);
     void updateBitrateState(int bitrateKbps);
+    void setPlaybackVolume(int percent);
     void updateMenuPositionState(MenuAction activePlacementAction);
     void updateGamepadMouseState(bool enabled);
     void updateMouseState(bool absolute, bool localCursor, bool sunshineHost, bool captured);
@@ -203,6 +205,9 @@ public:
     // Step the focused slider row (DPAD left/right); direction is -1 or +1.
     // Rapid consecutive presses accelerate the step size.
     void gamepadAdjustSlider(int direction);
+
+signals:
+    void playbackVolumeChanged(int percent);
 
 protected:
     void paintOverlay(QPainter& painter) override;
@@ -276,10 +281,10 @@ private:
     // --- Bitrate slider row ---
     SliderRowRects sliderRowRects(int contentWidth, int itemY) const;
     SliderZone sliderZoneAt(const QPoint& localPos, int rowIdx) const;
-    double bitrateFraction() const;                 // m_BitrateKbps on the segmented scale, 0..1
-    void setBitrateFromFraction(double fraction);   // inverse of bitrateFraction()
+    double sliderFraction() const;
+    void setSliderFromFraction(double fraction);
     void setBitrateKbps(int bitrateKbps);           // clamp + refresh + schedule commit
-    void adjustBitrateStep(int direction, int multiplier);
+    void adjustSliderStep(int direction, int multiplier);
     void selectBitratePreset(const MenuItem& item); // snap to preset + commit now
     void commitBitrateNow();                        // flush pending change to callback
     void refreshBitrateDetails();                   // level-0 detail + preset checkmarks
@@ -314,6 +319,7 @@ private:
     // Bitrate slider state. m_BitrateKbps is the on-screen value;
     // m_CommittedBitrateKbps is the last value sent to the callback.
     int m_BitrateKbps = 10000;
+    int m_PlaybackVolume = 100;
     int m_CommittedBitrateKbps = 10000;
     QTimer m_BitrateCommitTimer;      // debounces callback while scrubbing
     bool m_SliderDragging = false;    // pointer is scrubbing the track
