@@ -52,6 +52,7 @@ public:
 
     static int getPyrowaveBitrate(int width, int height, int fps, bool hdr);
     int recommendedBitrateKbps() const;
+    Q_INVOKABLE int recommendedBitrateForDisplayMode(int width, int height, int fps) const;
     VideoCodecConfig selectedVideoCodec() const { return videoCodecConfig; }
     void setVideoCodecConfig(VideoCodecConfig codec);
     VideoCodecConfig legacyVideoCodecConfig() const;
@@ -238,6 +239,8 @@ public:
     Q_PROPERTY(int width MEMBER width NOTIFY displayModeChanged)
     Q_PROPERTY(int height MEMBER height NOTIFY displayModeChanged)
     Q_PROPERTY(int fps MEMBER fps NOTIFY displayModeChanged)
+    Q_PROPERTY(bool followScreenResolution MEMBER followScreenResolution NOTIFY displayModeChanged)
+    Q_PROPERTY(bool followScreenFps MEMBER followScreenFps NOTIFY displayModeChanged)
     Q_PROPERTY(int bitrateKbps MEMBER bitrateKbps NOTIFY bitrateChanged)
     Q_PROPERTY(int fecPercentage MEMBER fecPercentage NOTIFY fecChanged)
     Q_PROPERTY(int fixedFecPercentage MEMBER fixedFecPercentage NOTIFY fixedFecChanged)
@@ -350,6 +353,8 @@ public:
     int width;
     int height;
     int fps;
+    bool followScreenResolution;
+    bool followScreenFps;
     int bitrateKbps;
     int fecPercentage;
     int fixedFecPercentage;

@@ -1687,6 +1687,21 @@ bool Session::initialize(QQuickWindow* qtWindow)
     bool nativeTouchpadEnabled = m_Preferences->enableNativeTouchpad;
     SDL_SetHint(SDL_HINT_TRACKPAD_IS_TOUCH_ONLY, nativeTouchpadEnabled ? "1" : "0");
 
+    m_BaseStreamResolution = QSize(m_Preferences->width, m_Preferences->height);
+    int streamFps = m_Preferences->fps;
+    if (m_Preferences->followScreenResolution || m_Preferences->followScreenFps) {
+        QScreen* screen = qtWindow ? qtWindow->screen() : QGuiApplication::primaryScreen();
+        const auto mode = StreamUtils::displayModeForScreen(screen);
+        if (m_Preferences->followScreenResolution && !mode.resolution.isEmpty()) {
+            m_BaseStreamResolution = mode.resolution;
+        }
+        if (m_Preferences->followScreenFps && mode.fps > 0) {
+            streamFps = mode.fps;
+        }
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Resolved stream display mode: %dx%d at %d FPS",
+                    m_BaseStreamResolution.width(), m_BaseStreamResolution.height(), streamFps);
+    }
+
 #ifdef Q_OS_DARWIN
     if (qEnvironmentVariableIntValue("I_WANT_BUGGY_FULLSCREEN") == 0) {
         // The safe-area resolution needs SDL's native fullscreen Space even
@@ -1697,8 +1712,8 @@ bool Session::initialize(QQuickWindow* qtWindow)
             SDL_DisplayMode native;
             SDL_Rect safe;
             if (StreamUtils::getNativeDesktopMode(i, &native, &safe) &&
-                (safe.h != native.h || safe.w != native.w) && m_Preferences->width == safe.w &&
-                m_Preferences->height == safe.h) {
+                (safe.h != native.h || safe.w != native.w) &&
+                m_BaseStreamResolution == QSize(safe.w, safe.h)) {
                 SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                             "Using a fullscreen Space for the native safe area");
                 shouldUseFullScreenSpaces = true;
@@ -1732,8 +1747,8 @@ bool Session::initialize(QQuickWindow* qtWindow)
     SDL_StopTextInput();
 
     LiInitializeStreamConfiguration(&m_StreamConfig);
-    m_StreamConfig.width = m_Preferences->width;
-    m_StreamConfig.height = m_Preferences->height;
+    m_StreamConfig.width = m_BaseStreamResolution.width();
+    m_StreamConfig.height = m_BaseStreamResolution.height();
 
     // 应用分辨率缩放
     if (m_Preferences->streamResolutionScale && m_Preferences->streamResolutionScaleRatio != 100) {
@@ -1763,8 +1778,14 @@ bool Session::initialize(QQuickWindow* qtWindow)
     LiInitializeVideoCallbacks(&m_VideoCallbacks);
     m_VideoCallbacks.setup = drSetup;
 
-    m_StreamConfig.fps = m_Preferences->fps;
+    m_StreamConfig.fps = streamFps;
     m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
+    if (m_Preferences->autoAdjustBitrate &&
+        (m_Preferences->followScreenResolution || m_Preferences->followScreenFps)) {
+        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(
+            m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
+            m_Preferences->enableYUV444);
+    }
     if (m_Preferences->pyrowaveRequested()) {
         // Keep a safe ordinary-codec target in the common-c configuration.
         // The separate PyroWave target is only consumed after RTSP negotiation.
@@ -2791,8 +2812,8 @@ bool Session::setSdlWindowFullscreen(bool fullscreen)
     if (fullscreen && m_Preferences->windowMode == StreamingPreferences::WM_FULLSCREEN_DESKTOP &&
         m_FullScreenFlag == SDL_WINDOW_FULLSCREEN_DESKTOP &&
         SDL_GetHintBoolean(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, SDL_TRUE)) {
-        m_MacNotchSpace =
-            MacNotchSpace::enter(m_Window, m_Preferences->width, m_Preferences->height);
+        m_MacNotchSpace = MacNotchSpace::enter(m_Window, m_BaseStreamResolution.width(),
+                                               m_BaseStreamResolution.height());
         if (m_MacNotchSpace) {
             m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast);
             return true;
@@ -4509,18 +4530,11 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         NvHTTP http(m_Computer);
         http.setReconnectBudget(budget);
         RemoteStreamConfig remoteStreamConfig(
-            m_Preferences->remoteResolution,
-            m_Preferences->remoteResolutionWidth,
-            m_Preferences->remoteResolutionHeight,
-            m_Preferences->remoteFps,
-            m_Preferences->remoteFpsRate,
-            m_Preferences->width,
-            m_Preferences->height,
-            maxBrightness,
-            minBrightness,
-            maxAverageBrightness,
-            sdrWhiteBrightness
-        );
+            m_Preferences->remoteResolution, m_Preferences->remoteResolutionWidth,
+            m_Preferences->remoteResolutionHeight, m_Preferences->remoteFps,
+            m_Preferences->remoteFpsRate, m_BaseStreamResolution.width(),
+            m_BaseStreamResolution.height(), maxBrightness, minBrightness, maxAverageBrightness,
+            sdrWhiteBrightness);
         m_LastClientSdrWhiteNits = sdrWhiteBrightness;
         http.startApp(resumingSession ? "resume" : "launch", m_Computer->isNvidiaServerSoftware,
                       m_App.id, &m_StreamConfig, enableGameOptimizations,

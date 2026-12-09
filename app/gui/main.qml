@@ -155,6 +155,7 @@ ApplicationWindow {
         windowsWindowChrome.activate()
         var startMaximized = windowPlacement.restore(
                     StreamingPreferences.uiDisplayMode === StreamingPreferences.UI_MAXIMIZED)
+        SystemProperties.observeDisplayWindow(window)
 
         // Show the window according to the user's preferences
         if (SystemProperties.hasDesktopEnvironment) {

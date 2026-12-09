@@ -414,6 +414,7 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     QStringList resoOptions = parser.optionNames().filter(resolutionRexExp);
     bool displaySet = !resoOptions.isEmpty();
     if (displaySet) {
+        preferences->followScreenResolution = false;
         QString name = resoOptions.last();
         if (name == "720") {
             preferences->width  = 1280;
@@ -436,6 +437,7 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
 
     // Resolve --fps option
     if (parser.isSet("fps")) {
+        preferences->followScreenFps = false;
         preferences->fps = parser.getIntOption("fps");
         if (!inRange(preferences->fps, 10, 480)) {
             fprintf(stderr, "Warning: FPS is out of the supported range (10 - 480 FPS). Performance may suffer!\n");

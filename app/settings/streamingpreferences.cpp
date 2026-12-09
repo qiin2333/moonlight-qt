@@ -294,6 +294,8 @@ void StreamingPreferences::reload()
     width = settings.value(SER_WIDTH, 1920).toInt();
     height = settings.value(SER_HEIGHT, 1080).toInt();
     fps = settings.value(SER_FPS, 60).toInt();
+    followScreenResolution = settings.value("followScreenResolution", false).toBool();
+    followScreenFps = settings.value("followScreenFps", false).toBool();
     enableYUV444 = settings.value(SER_YUV444, false).toBool();
     bitrateKbps = settings.value(SER_BITRATE, getDefaultBitrate(width, height, fps, enableYUV444)).toInt();
     fecPercentage = settings.value("fecPercentage", -2).toInt();
@@ -849,6 +851,8 @@ void StreamingPreferences::save()
     settings.setValue(SER_WIDTH, width);
     settings.setValue(SER_HEIGHT, height);
     settings.setValue(SER_FPS, fps);
+    settings.setValue("followScreenResolution", followScreenResolution);
+    settings.setValue("followScreenFps", followScreenFps);
     const bool pyrowave = videoCodecConfig == VCC_FORCE_PYROWAVE;
     settings.setValue(SER_BITRATE, pyrowave ? m_LegacyBitrateKbps : bitrateKbps);
     settings.setValue(SER_PYROWAVEBITRATE, pyrowave ? bitrateKbps : m_PyrowaveBitrateKbps);
@@ -986,16 +990,19 @@ int StreamingPreferences::getPyrowaveBitrate(int width, int height, int fps, boo
 
 int StreamingPreferences::recommendedBitrateKbps() const
 {
-    if (videoCodecConfig != VCC_FORCE_PYROWAVE) {
-        return getDefaultBitrate(width, height, fps, enableYUV444);
+    return recommendedBitrateForDisplayMode(width, height, fps);
+}
+
+int StreamingPreferences::recommendedBitrateForDisplayMode(int width, int height, int fps) const
+{
+    const bool pyrowave = videoCodecConfig == VCC_FORCE_PYROWAVE;
+    if ((pyrowave || followScreenResolution || followScreenFps) && streamResolutionScale &&
+        streamResolutionScaleRatio != 100) {
+        width = (width * streamResolutionScaleRatio / 100 / 8) * 8;
+        height = (height * streamResolutionScaleRatio / 100 / 8) * 8;
     }
-    const int scaledWidth = streamResolutionScale && streamResolutionScaleRatio != 100
-                                ? (width * streamResolutionScaleRatio / 100 / 8) * 8
-                                : width;
-    const int scaledHeight = streamResolutionScale && streamResolutionScaleRatio != 100
-                                 ? (height * streamResolutionScaleRatio / 100 / 8) * 8
-                                 : height;
-    return getPyrowaveBitrate(scaledWidth, scaledHeight, fps, enableHdr);
+    return pyrowave ? getPyrowaveBitrate(width, height, fps, enableHdr)
+                    : getDefaultBitrate(width, height, fps, enableYUV444);
 }
 
 void StreamingPreferences::refreshRecommendedBitrate()
