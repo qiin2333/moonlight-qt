@@ -1689,13 +1689,16 @@ bool Session::initialize(QQuickWindow* qtWindow)
 
     m_BaseStreamResolution = QSize(m_Preferences->width, m_Preferences->height);
     int streamFps = m_Preferences->fps;
-    if (m_Preferences->followScreenResolution || m_Preferences->followScreenFps) {
+    const bool followResolution =
+        m_Preferences->followScreenResolution && !m_Preferences->cliResolutionOverride;
+    const bool followFps = m_Preferences->followScreenFps && !m_Preferences->cliFpsOverride;
+    if (followResolution || followFps) {
         QScreen* screen = qtWindow ? qtWindow->screen() : QGuiApplication::primaryScreen();
         const auto mode = StreamUtils::displayModeForScreen(screen);
-        if (m_Preferences->followScreenResolution && !mode.resolution.isEmpty()) {
+        if (followResolution && !mode.resolution.isEmpty()) {
             m_BaseStreamResolution = mode.resolution;
         }
-        if (m_Preferences->followScreenFps && mode.fps > 0) {
+        if (followFps && mode.fps > 0) {
             streamFps = mode.fps;
         }
         SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Resolved stream display mode: %dx%d at %d FPS",
@@ -1780,8 +1783,7 @@ bool Session::initialize(QQuickWindow* qtWindow)
 
     m_StreamConfig.fps = streamFps;
     m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
-    if (m_Preferences->autoAdjustBitrate &&
-        (m_Preferences->followScreenResolution || m_Preferences->followScreenFps)) {
+    if (m_Preferences->autoAdjustBitrate && (followResolution || followFps)) {
         m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(
             m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
             m_Preferences->enableYUV444);

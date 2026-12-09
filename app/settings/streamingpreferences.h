@@ -355,6 +355,8 @@ public:
     int fps;
     bool followScreenResolution;
     bool followScreenFps;
+    bool cliResolutionOverride = false;
+    bool cliFpsOverride = false;
     int bitrateKbps;
     int fecPercentage;
     int fixedFecPercentage;

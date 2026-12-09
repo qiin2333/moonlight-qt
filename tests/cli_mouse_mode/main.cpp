@@ -56,6 +56,12 @@ static int runChild(const QStringList& arguments)
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsPath);
 
+    if (qEnvironmentVariableIsSet("MOONLIGHT_CLI_TEST_FOLLOW_SCREEN")) {
+        QSettings settings;
+        settings.setValue("followScreenResolution", true);
+        settings.setValue("followScreenFps", true);
+    }
+
     StreamingPreferences* preferences = StreamingPreferences::get();
     preferences->mouseMode = static_cast<StreamingPreferences::MouseMode>(arguments.at(2).toInt());
     preferences->width = 1920;
@@ -95,6 +101,10 @@ static int runChild(const QStringList& arguments)
         { "width", preferences->width },
         { "height", preferences->height },
         { "fps", preferences->fps },
+        { "cliResolutionOverride", preferences->cliResolutionOverride },
+        { "cliFpsOverride", preferences->cliFpsOverride },
+        { "savedFollowResolution", savedSettings.value("followScreenResolution").toBool() },
+        { "savedFollowFps", savedSettings.value("followScreenFps").toBool() },
         { "bitrate", preferences->bitrateKbps },
         { "packetSize", preferences->packetSize },
         { "vsync", preferences->enableVsync },
@@ -287,6 +297,30 @@ int main(int argc, char* argv[])
                 otherOptions.output.constData(), otherOptions.error.constData());
         ++failures;
     }
+
+    qputenv("MOONLIGHT_CLI_TEST_FOLLOW_SCREEN", "1");
+    const auto expectDisplayOverride = [&](const QStringList& options, bool resolution, bool fps) {
+        QStringList command = { "stream", "host", "app" };
+        command.append(options);
+        const ParserResult result = runParser(StreamingPreferences::MM_RELATIVE, command);
+        const QJsonObject output = QJsonDocument::fromJson(result.output).object();
+        ++checks;
+        if (result.exitStatus != QProcess::NormalExit || result.exitCode != 0 ||
+            output.value("cliResolutionOverride").toBool(!resolution) != resolution ||
+            output.value("cliFpsOverride").toBool(!fps) != fps ||
+            !output.value("savedFollowResolution").toBool() ||
+            !output.value("savedFollowFps").toBool()) {
+            fprintf(stderr, "FAIL screen follow overrides (%s): stdout %s, stderr %s\n",
+                    qPrintable(options.join(' ')), result.output.constData(),
+                    result.error.constData());
+            ++failures;
+        }
+    };
+    expectDisplayOverride({}, false, false);
+    expectDisplayOverride({ "--720" }, true, false);
+    expectDisplayOverride({ "--fps", "120" }, false, true);
+    expectDisplayOverride({ "--resolution", "2560x1440", "--fps", "90" }, true, true);
+    qunsetenv("MOONLIGHT_CLI_TEST_FOLLOW_SCREEN");
 
     ParserResult help = runParser(StreamingPreferences::MM_RELATIVE, { "stream", "--help" });
     ++checks;
