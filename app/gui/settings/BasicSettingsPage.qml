@@ -52,7 +52,8 @@ Column {
             useNative ? native.height : StreamingPreferences.height,
             useNativeFps ? nativeFps : StreamingPreferences.fps)
     }
-    readonly property int displayBitrate: StreamingPreferences.autoAdjustBitrate
+    readonly property int displayBitrate: StreamingPreferences.autoAdjustBitrate &&
+        (StreamingPreferences.followScreenResolution || StreamingPreferences.followScreenFps)
         ? displayRecommendedBitrate : StreamingPreferences.bitrateKbps
 
     // Piecewise-linear bitrate scale. Values are Kbps.
@@ -577,7 +578,7 @@ Column {
                 anchors.rightMargin: Theme.spaceMd
                 text: qsTr("Use recommended bitrate (%1 Mbps)").arg(Number(defaultBitrate / 1000).toLocaleString(Qt.locale(), "f", defaultBitrate % 1000 === 0 ? 0 : 1))
                 readonly property int defaultBitrate: basicPage.displayRecommendedBitrate
-                enabled: !StreamingPreferences.autoAdjustBitrate
+                enabled: !StreamingPreferences.autoAdjustBitrate || basicPage.displayBitrate !== defaultBitrate
                 onClicked: {
                     StreamingPreferences.autoAdjustBitrate = true
                     StreamingPreferences.bitrateKbps = StreamingPreferences.recommendedBitrateKbps
