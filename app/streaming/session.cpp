@@ -3138,7 +3138,7 @@ void Session::syncQtOverlayWindowsWithSdlWindowState()
         return;
     }
 
-    if (m_Preferences->overlayMenuPosition != StreamingPreferences::OMP_BUTTON ||
+    if (!m_VideoDecoder || m_Preferences->overlayMenuPosition != StreamingPreferences::OMP_BUTTON ||
         (m_MenuPanel && (m_MenuPanel->isMenuVisible() || m_MenuPanel->isClosing()))) {
         m_MenuButton->hideButton();
         return;
@@ -5355,14 +5355,8 @@ void Session::exec()
         showQtOverlayMenu(globalPosition, closeWhenPointerOutside);
     });
 
-    if (m_Preferences->overlayMenuPosition == StreamingPreferences::OMP_BUTTON) {
-        // Show button at initial position
-        const QRect parentRect = qtOverlayButtonBounds();
-        if (parentRect.isValid()) {
-            m_MenuButton->showButton(parentRect.x(), parentRect.y(),
-                                     parentRect.width(), parentRect.height());
-        }
-    }
+    // The first renderer determines whether the video is stretched. Place the
+    // button once input and rendering agree on the visible video region.
 
     // Switch to async logging mode when we enter the SDL loop
     StreamUtils::enterAsyncLoggingMode();
@@ -5848,6 +5842,7 @@ void Session::exec()
             m_InputHandler->updatePointerRegionLock();
 
             SDL_UnlockMutex(m_DecoderLock);
+            syncQtOverlayWindowsWithSdlWindowState();
 #ifdef HAVE_PYROWAVE
             // The negotiated format can change after reconnecting. Report it
             // only after the decoder is ready and only when it changes.

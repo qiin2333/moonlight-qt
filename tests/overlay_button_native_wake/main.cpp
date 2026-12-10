@@ -56,6 +56,15 @@ int main(int argc, char* argv[])
     require(button.handleExternalMousePress(hit) && button.handleExternalMouseRelease(hit) &&
                 clicks == 1,
             "scaled SDL click must activate the button exactly once");
+    // The renderer switches from aspect-fit to stretched without changing
+    // the window size. The old pillarbox area is now part of the video.
+    button.showButton(logicalWindow.x(), logicalWindow.y(), logicalWindow.width(),
+                      logicalWindow.height());
+    const QPoint stretchedHit = button.geometry().center();
+    require(logicalWindow.contains(button.geometry()) && !video.contains(stretchedHit) &&
+                button.handleExternalMousePress(stretchedHit) &&
+                button.handleExternalMouseRelease(stretchedHit) && clicks == 2,
+            "switching to stretched output must make the whole window available");
     button.hideButton();
     int wakeCount = 0;
     button.setEventWakeCallback([&wakeCount]() { wakeCount++; });
