@@ -41,4 +41,5 @@ if otool -L "$dest" | tail -n +3 | grep -Ev '^[[:space:]]+(/usr/lib/|/System/Lib
 fi
 codesign --force --sign - "$dest"
 lipo "$dest" -verify_arch "$1"
-install -m 644 "$src/strict-easytier/GPL-3.0.txt" "$bundle/Contents/Resources/EasyTier-LICENSE.txt"
+install -m 644 "$src/LICENSE" "$bundle/Contents/Resources/EasyTier-LICENSE.txt"
+install -m 644 "$src/strict-easytier/GPL-3.0.txt" "$bundle/Contents/Resources/EasyTier-GPL-3.0.txt"
