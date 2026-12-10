@@ -2854,6 +2854,19 @@ QRect Session::qtOverlayParentGeometry() const
     return qtOverlayGeometryForSdlWindow(m_Window);
 }
 
+QRect Session::qtOverlayButtonBounds() const
+{
+    const QRect window = qtOverlayParentGeometry();
+    if (!window.isValid() || !m_InputHandler || !isStreamingWindowFullscreen()) {
+        return window;
+    }
+
+    // In fullscreen the absolute pointer can be confined to the video, while
+    // the Qt window also includes the letterbox or pillarbox bars.
+    const SDL_Rect video = m_InputHandler->getVideoRegion(window.width(), window.height());
+    return QRect(window.x() + video.x, window.y() + video.y, video.w, video.h);
+}
+
 QPoint Session::qtOverlayPositionForSdlPoint(int x, int y) const
 {
     const QRect parentRect = qtOverlayParentGeometry();
@@ -2861,7 +2874,12 @@ QPoint Session::qtOverlayPositionForSdlPoint(int x, int y) const
         return QCursor::pos();
     }
 
-    return QPoint(parentRect.x() + x, parentRect.y() + y);
+    if (!m_WaylandStreamWindow) {
+        int w, h;
+        SDL_GetWindowSize(m_Window, &w, &h);
+        return OverlayButtonPlacement::mapWindowPoint(QPoint(x, y), QSize(w, h), parentRect);
+    }
+    return parentRect.topLeft() + QPoint(x, y);
 }
 
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
@@ -3120,13 +3138,13 @@ void Session::syncQtOverlayWindowsWithSdlWindowState()
         return;
     }
 
-    if (m_Preferences->overlayMenuPosition != StreamingPreferences::OMP_BUTTON ||
+    if (!m_VideoDecoder || m_Preferences->overlayMenuPosition != StreamingPreferences::OMP_BUTTON ||
         (m_MenuPanel && (m_MenuPanel->isMenuVisible() || m_MenuPanel->isClosing()))) {
         m_MenuButton->hideButton();
         return;
     }
 
-    const QRect parentRect = qtOverlayParentGeometry();
+    const QRect parentRect = qtOverlayButtonBounds();
     if (parentRect.isValid()) {
         m_MenuButton->showButton(parentRect.x(), parentRect.y(),
                                  parentRect.width(), parentRect.height());
@@ -5337,14 +5355,8 @@ void Session::exec()
         showQtOverlayMenu(globalPosition, closeWhenPointerOutside);
     });
 
-    if (m_Preferences->overlayMenuPosition == StreamingPreferences::OMP_BUTTON) {
-        // Show button at initial position
-        const QRect parentRect = qtOverlayParentGeometry();
-        if (parentRect.isValid()) {
-            m_MenuButton->showButton(parentRect.x(), parentRect.y(),
-                                     parentRect.width(), parentRect.height());
-        }
-    }
+    // The first renderer determines whether the video is stretched. Place the
+    // button once input and rendering agree on the visible video region.
 
     // Switch to async logging mode when we enter the SDL loop
     StreamUtils::enterAsyncLoggingMode();
@@ -5830,6 +5842,7 @@ void Session::exec()
             m_InputHandler->updatePointerRegionLock();
 
             SDL_UnlockMutex(m_DecoderLock);
+            syncQtOverlayWindowsWithSdlWindowState();
 #ifdef HAVE_PYROWAVE
             // The negotiated format can change after reconnecting. Report it
             // only after the decoder is ready and only when it changes.

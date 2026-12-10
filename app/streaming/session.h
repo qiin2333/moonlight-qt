@@ -248,6 +248,7 @@ private:
     bool isStreamingWindowMinimized() const;
     void syncQtOverlayWindowsWithSdlWindowState();
     QRect qtOverlayParentGeometry() const;
+    QRect qtOverlayButtonBounds() const;
     QPoint qtOverlayPositionForSdlPoint(int x, int y) const;
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
     void syncWaylandSdlWindowState();

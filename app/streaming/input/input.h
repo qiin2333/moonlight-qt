@@ -306,6 +306,7 @@ public:
 
     // Update the gamepad mouse setting at runtime
     void setGamepadMouse(bool enabled) { m_GamepadMouse = enabled; }
+    SDL_Rect getVideoRegion(int windowWidth, int windowHeight) const;
 
 private:
     bool isAbsoluteMouseMode() const
@@ -314,7 +315,6 @@ private:
     }
     void getWindowCoordinateSize(int* width, int* height) const;
     SDL_Rect getVideoRegion() const;
-    SDL_Rect getVideoRegion(int windowWidth, int windowHeight) const;
     static bool isMouseInVideoRegion(int mouseX, int mouseY, const SDL_Rect& region);
 
     qreal getRemoteCursorScale() const;
