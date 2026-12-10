@@ -1,8 +1,11 @@
 #include "easytier.h"
 #include "identitymanager.h"
 #include "nvhttp.h"
+#ifdef Q_OS_WIN
 #include <windows.h>
 #include <wincrypt.h>
+#endif
+#include <openssl/crypto.h>
 #include <openssl/evp.h>
 #include <QCryptographicHash>
 #include <QMessageAuthenticationCode>
@@ -15,6 +18,11 @@
 #include <QMutex>
 
 namespace EasyTier {
+#ifdef Q_OS_MACOS
+QByteArray keychainRead(const QString& account);
+void keychainWrite(const QString& account, const QByteArray& value);
+void keychainRemove(const QString& account);
+#endif
 namespace {
 QMutex recordMutex;
 using Key = std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)>;
@@ -26,13 +34,19 @@ QString settingsKey(const QString& uuid)
            QCryptographicHash::hash(uuid.toUtf8(), QCryptographicHash::Sha256).toHex();
 }
 
+QByteArray bindingFor(const Host& host)
+{
+    return QCryptographicHash::hash(host.uuid.toUtf8() + host.certificate.toDer() +
+                                        IdentityManager::get()->getCertificate(),
+                                    QCryptographicHash::Sha256);
+}
+
+#ifdef Q_OS_WIN
 QByteArray protect(const Host& host, QByteArray bytes, bool encrypt)
 {
     if (bytes.isEmpty() || host.certificate.isNull())
         return {};
-    auto binding = QCryptographicHash::hash(host.uuid.toUtf8() + host.certificate.toDer() +
-                                                IdentityManager::get()->getCertificate(),
-                                            QCryptographicHash::Sha256);
+    auto binding = bindingFor(host);
     DATA_BLOB entropy{ DWORD(binding.size()), reinterpret_cast<BYTE*>(binding.data()) };
     DATA_BLOB input{ DWORD(bytes.size()), reinterpret_cast<BYTE*>(bytes.data()) }, output{};
     BOOL ok = encrypt ? CryptProtectData(&input, nullptr, &entropy, nullptr, nullptr,
@@ -47,11 +61,19 @@ QByteArray protect(const Host& host, QByteArray bytes, bool encrypt)
     return result;
 }
 
+#endif
+
 void save(const Host& host, const QJsonObject& record)
 {
+#ifdef Q_OS_MACOS
+    if (!host.certificate.isNull())
+        keychainWrite(settingsKey(host.uuid),
+                      bindingFor(host) + QJsonDocument(record).toJson(QJsonDocument::Compact));
+#else
     auto data = protect(host, QJsonDocument(record).toJson(QJsonDocument::Compact), true);
     if (!data.isEmpty())
         QSettings().setValue(settingsKey(host.uuid), data);
+#endif
 }
 
 QByteArray hexField(const QJsonObject& object, const char* field)
@@ -99,15 +121,29 @@ QJsonObject json(QNetworkReply* reply)
 
 QJsonObject readRecord(const Host& host)
 {
+#ifdef Q_OS_MACOS
+    if (host.certificate.isNull())
+        return {};
+    const auto data = keychainRead(settingsKey(host.uuid));
+    const auto binding = bindingFor(host);
+    if (!data.startsWith(binding))
+        return {};
+    return QJsonDocument::fromJson(data.mid(binding.size())).object();
+#else
     return QJsonDocument::fromJson(
                protect(host, QSettings().value(settingsKey(host.uuid)).toByteArray(), false))
         .object();
+#endif
 }
 
 void forget(const QString& uuid)
 {
     QMutexLocker lock(&recordMutex);
+#ifdef Q_OS_MACOS
+    keychainRemove(settingsKey(uuid));
+#else
     QSettings().remove(settingsKey(uuid));
+#endif
 }
 
 bool onLan(const NvAddress& address)
@@ -143,7 +179,7 @@ void beginEnrollment(const Host& host, bool freshPairing)
     auto record = readRecord(host);
     if (!record.contains("secret"))
         record.insert("secret", QString::fromLatin1(QByteArray((char*)secret, int(len)).toHex()));
-    SecureZeroMemory(secret, sizeof(secret));
+    OPENSSL_cleanse(secret, sizeof(secret));
     record.insert("freshPairing", freshPairing);
     record.insert("until", double(QDateTime::currentSecsSinceEpoch() + 180));
     save(host, record);

@@ -192,9 +192,15 @@ win32 {
     CONFIG += ffmpeg libplacebo
     !disable-pyrowave:config_pyrowave: CONFIG += pyrowave
 }
-win32:!winrt:contains(QT_ARCH, x86_64) {
+win32:!winrt:contains(QT_ARCH, x86_64): CONFIG += easytier
+macx: CONFIG += easytier
+easytier {
     DEFINES += HAVE_EASYTIER
-    LIBS += -lcrypt32
+    win32: LIBS += -lcrypt32
+    macx {
+        LIBS += -framework Security
+        SOURCES += backend/easytierkeychain.mm
+    }
     SOURCES += backend/easytier.cpp backend/easytierruntime.cpp
     HEADERS += backend/easytier.h
 }
