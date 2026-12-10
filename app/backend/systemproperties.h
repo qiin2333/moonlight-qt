@@ -9,12 +9,11 @@
 #include "SDL_compat.h"
 
 class QScreen;
+class SystemPropertyQueryThread;
 
 class SystemProperties : public QObject
 {
     Q_OBJECT
-
-    friend class SystemPropertyQueryThread;
 
 public:
     SystemProperties();
@@ -59,7 +58,7 @@ public:
     Q_INVOKABLE bool isApplicationQuitRequested() const;
 
     Q_INVOKABLE void startAsyncLoad();
-    Q_INVOKABLE void waitForAsyncLoad();
+    Q_INVOKABLE void prepareDecoderForStream(bool followScreenResolution);
 
 signals:
     void unmappedGamepadsChanged();
@@ -69,11 +68,12 @@ signals:
     void supportsHdrChanged();
     void currentDisplayModeChanged();
 
-private slots:
-    void updateDecoderProperties(bool hasHardwareAcceleration, bool rendererAlwaysFullScreen, QSize maximumResolution, bool supportsHdr);
-
 private:
-    QThread* systemPropertyQueryThread = nullptr;
+    void startDecoderProbe();
+    void finishDecoderProbe();
+    void releaseDecoderProbeWindow();
+
+    SystemPropertyQueryThread* systemPropertyQueryThread = nullptr;
     SDL_Window* testWindow = nullptr;
 
     // Properties set by the constructor

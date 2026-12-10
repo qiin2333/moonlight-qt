@@ -1670,6 +1670,11 @@ void Session::teardownUsbTunnel()
     refreshRemoteUsbDevices();
 }
 
+bool Session::followsScreenResolution() const
+{
+    return m_Preferences->followsScreenResolutionForLaunch();
+}
+
 bool Session::initialize(QQuickWindow* qtWindow, const QSize& decoderLimit)
 {
     m_QtWindow = qtWindow;
@@ -1689,7 +1694,7 @@ bool Session::initialize(QQuickWindow* qtWindow, const QSize& decoderLimit)
 
     m_BaseStreamResolution = m_Preferences->streamResolutionForLaunch();
     int streamFps = m_Preferences->streamFpsForLaunch();
-    const bool followResolution = m_Preferences->followsScreenResolutionForLaunch();
+    const bool followResolution = followsScreenResolution();
     const bool followFps = m_Preferences->followsScreenFpsForLaunch();
     const int scalePercent = m_Preferences->streamResolutionScalePercent();
     if (followResolution || followFps) {
@@ -2099,14 +2104,14 @@ bool Session::initialize(QQuickWindow* qtWindow, const QSize& decoderLimit)
 
         const bool yuv444 = m_Preferences->enableYUV444 &&
                             (m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444);
-        m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
+        m_StreamConfig.bitrate = m_Preferences->bitrateKbpsForLaunch();
         if (m_Preferences->pyrowaveRequested()) {
             // Keep separate targets for PyroWave and its conventional-codec fallback.
             m_StreamConfig.bitrate = m_Preferences->bitrateForCodec(
                 false, m_StreamConfig.width, m_StreamConfig.height, streamFps, yuv444);
             m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
                 true, m_StreamConfig.width, m_StreamConfig.height, streamFps, false);
-        } else if (m_Preferences->autoAdjustBitrate &&
+        } else if (m_Preferences->autoAdjustBitrateForLaunch() &&
                    (followResolution || followFps || resolutionDowngraded)) {
             m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(
                 m_StreamConfig.width, m_StreamConfig.height, streamFps, yuv444);
@@ -4619,7 +4624,7 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     // had if the host supported YUV444 (though obviously with 4:2:0 subsampling).
     // If the user has adjusted the bitrate from default, we'll assume they really wanted
     // that value and not second guess them.
-    if (m_Preferences->autoAdjustBitrate && m_Preferences->enableYUV444 &&
+    if (m_Preferences->autoAdjustBitrateForLaunch() && m_Preferences->enableYUV444 &&
         !(m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444) &&
         m_StreamConfig.bitrate ==
             StreamingPreferences::getDefaultBitrate(m_StreamConfig.width, m_StreamConfig.height,

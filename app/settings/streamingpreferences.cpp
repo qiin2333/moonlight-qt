@@ -995,8 +995,23 @@ int StreamingPreferences::recommendedBitrateKbps() const
 
 int StreamingPreferences::recommendedBitrateForDisplayMode(int width, int height, int fps) const
 {
+    return calculateRecommendedBitrate(width, height, fps,
+                                       followScreenResolution || followScreenFps);
+}
+
+int StreamingPreferences::recommendedBitrateForLaunch() const
+{
+    const QSize resolution = streamResolutionForLaunch();
+    return calculateRecommendedBitrate(
+        resolution.width(), resolution.height(), streamFpsForLaunch(),
+        followsScreenResolutionForLaunch() || followsScreenFpsForLaunch());
+}
+
+int StreamingPreferences::calculateRecommendedBitrate(int width, int height, int fps,
+                                                      bool followsScreen) const
+{
     const bool pyrowave = videoCodecConfig == VCC_FORCE_PYROWAVE;
-    if (pyrowave || followsScreenResolutionForLaunch() || followsScreenFpsForLaunch()) {
+    if (pyrowave || followsScreen) {
         const QSize scaled =
             scaleStreamResolution(QSize(width, height), streamResolutionScalePercent());
         width = scaled.width();
@@ -1068,6 +1083,21 @@ void StreamingPreferences::setVideoCodecConfig(VideoCodecConfig codec)
     emit recommendedBitrateChanged();
 }
 
+int StreamingPreferences::bitrateKbpsForLaunch() const
+{
+    return m_BitrateLaunchOverride ? m_BitrateLaunchOverride->kbps : bitrateKbps;
+}
+
+bool StreamingPreferences::autoAdjustBitrateForLaunch() const
+{
+    return m_BitrateLaunchOverride ? m_BitrateLaunchOverride->automatic : autoAdjustBitrate;
+}
+
+void StreamingPreferences::setBitrateLaunchOverride(int kbps, bool automatic)
+{
+    m_BitrateLaunchOverride = BitrateOverride{ kbps, automatic };
+}
+
 int StreamingPreferences::bitrateForCodec(bool pyrowave, int width, int height, int fps,
                                           bool yuv444) const
 {
@@ -1075,9 +1105,9 @@ int StreamingPreferences::bitrateForCodec(bool pyrowave, int width, int height, 
     // the negotiated codec. Environment opt-in and fallback use the other profile.
     const bool active = pyrowave == (videoCodecConfig == VCC_FORCE_PYROWAVE);
     const int saved =
-        active ? bitrateKbps : (pyrowave ? m_PyrowaveBitrateKbps : m_LegacyBitrateKbps);
+        active ? bitrateKbpsForLaunch() : (pyrowave ? m_PyrowaveBitrateKbps : m_LegacyBitrateKbps);
     const bool automatic =
-        active ? autoAdjustBitrate
+        active ? autoAdjustBitrateForLaunch()
                : (pyrowave ? m_PyrowaveAutoAdjustBitrate : m_LegacyAutoAdjustBitrate);
     if (!automatic && saved > 0) {
         return saved;
@@ -1089,6 +1119,7 @@ int StreamingPreferences::bitrateForCodec(bool pyrowave, int width, int height, 
 void StreamingPreferences::setBitrateForCodec(bool pyrowave, int kbps)
 {
     if (pyrowave == (videoCodecConfig == VCC_FORCE_PYROWAVE)) {
+        m_BitrateLaunchOverride.reset();
         bitrateKbps = kbps;
         autoAdjustBitrate = false;
         emit bitrateChanged();

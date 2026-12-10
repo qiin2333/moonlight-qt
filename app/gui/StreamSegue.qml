@@ -168,9 +168,9 @@ Item {
         session.sessionFinished.connect(sessionFinished)
         session.readyForDeletion.connect(sessionReadyForDeletion)
 
-        // Ensure the SystemProperties async thread is finished,
-        // since it may currently be using the SDL video subsystem
-        SystemProperties.waitForAsyncLoad()
+        // Finish any SDL decoder probe before starting the session. CLI streams
+        // that follow the screen also need the probe when startup checks are skipped.
+        SystemProperties.prepareDecoderForStream(session.followsScreenResolution())
 
         enterAnimation.start()
         backgroundZoomAnimation.start()

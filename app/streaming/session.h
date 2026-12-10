@@ -137,6 +137,7 @@ public:
     virtual ~Session();
 
     Q_INVOKABLE bool initialize(QQuickWindow* qtWindow, const QSize& decoderLimit);
+    Q_INVOKABLE bool followsScreenResolution() const;
     Q_INVOKABLE void start();
     Q_INVOKABLE void interrupt();
     Q_PROPERTY(QStringList launchWarnings MEMBER m_LaunchWarnings NOTIFY launchWarningsChanged);

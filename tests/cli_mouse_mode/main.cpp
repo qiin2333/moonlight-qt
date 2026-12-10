@@ -56,10 +56,13 @@ static int runChild(const QStringList& arguments)
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsPath);
 
-    if (qEnvironmentVariableIsSet("MOONLIGHT_CLI_TEST_FOLLOW_SCREEN")) {
+    const QByteArray displayProfile = qgetenv("MOONLIGHT_CLI_TEST_DISPLAY_PROFILE");
+    if (!displayProfile.isEmpty()) {
         QSettings settings;
-        settings.setValue("followScreenResolution", true);
-        settings.setValue("followScreenFps", true);
+        settings.setValue("videocfg", StreamingPreferences::VCC_AUTO);
+        settings.setValue("followScreenResolution", displayProfile != "fixed");
+        settings.setValue("followScreenFps", displayProfile != "fixed");
+        settings.setValue("autoadjustbitrate", displayProfile != "manual");
         settings.setValue("streamresolutionscale", true);
         settings.setValue("streamresolutionscaleratio", 50);
     }
@@ -111,7 +114,10 @@ static int runChild(const QStringList& arguments)
         { "savedFps", savedSettings.value("fps").toInt() },
         { "savedFollowResolution", savedSettings.value("followScreenResolution").toBool() },
         { "savedFollowFps", savedSettings.value("followScreenFps").toBool() },
-        { "bitrate", preferences->bitrateKbps },
+        { "bitrate", preferences->bitrateKbpsForLaunch() },
+        { "autoBitrate", preferences->autoAdjustBitrateForLaunch() },
+        { "savedBitrate", savedSettings.value("bitrate").toInt() },
+        { "savedAutoBitrate", savedSettings.value("autoadjustbitrate").toBool() },
         { "packetSize", preferences->packetSize },
         { "vsync", preferences->enableVsync },
         { "absoluteTouchMode", preferences->absoluteTouchMode },
@@ -304,9 +310,14 @@ int main(int argc, char* argv[])
         ++failures;
     }
 
-    qputenv("MOONLIGHT_CLI_TEST_FOLLOW_SCREEN", "1");
+    qputenv("MOONLIGHT_CLI_TEST_DISPLAY_PROFILE", "follow");
     const auto expectDisplayOverride = [&](const QStringList& options, bool followResolution,
                                            bool followFps, QSize resolution, int fps, int bitrate) {
+        const QByteArray savedProfile = qgetenv("MOONLIGHT_CLI_TEST_DISPLAY_PROFILE");
+        const bool savedFollow = savedProfile != "fixed";
+        const bool savedAutoBitrate = savedProfile != "manual";
+        const bool autoBitrate =
+            options.isEmpty() ? savedAutoBitrate : !options.contains("--bitrate");
         QStringList command = { "stream", "host", "app" };
         command.append(options);
         const ParserResult result = runParser(StreamingPreferences::MM_RELATIVE, command);
@@ -318,10 +329,13 @@ int main(int argc, char* argv[])
             output.value("width").toInt() != resolution.width() ||
             output.value("height").toInt() != resolution.height() ||
             output.value("fps").toInt() != fps || output.value("bitrate").toInt() != bitrate ||
+            output.value("autoBitrate").toBool(!autoBitrate) != autoBitrate ||
+            output.value("savedBitrate").toInt() != 10000 ||
+            output.value("savedAutoBitrate").toBool(!savedAutoBitrate) != savedAutoBitrate ||
             output.value("savedWidth").toInt() != 1920 ||
             output.value("savedHeight").toInt() != 1080 || output.value("savedFps").toInt() != 60 ||
-            !output.value("savedFollowResolution").toBool() ||
-            !output.value("savedFollowFps").toBool()) {
+            output.value("savedFollowResolution").toBool(!savedFollow) != savedFollow ||
+            output.value("savedFollowFps").toBool(!savedFollow) != savedFollow) {
             fprintf(stderr, "FAIL screen follow overrides (%s): stdout %s, stderr %s\n",
                     qPrintable(options.join(' ')), result.output.constData(),
                     result.error.constData());
@@ -336,7 +350,13 @@ int main(int argc, char* argv[])
     expectDisplayOverride({ "--4K", "--fps", "60", "--video-codec", "PyroWave" }, false, false,
                           QSize(3840, 2160), 60,
                           StreamingPreferences::getPyrowaveBitrate(1920, 1080, 60, false));
-    qunsetenv("MOONLIGHT_CLI_TEST_FOLLOW_SCREEN");
+    qputenv("MOONLIGHT_CLI_TEST_DISPLAY_PROFILE", "fixed");
+    expectDisplayOverride({ "--4K" }, false, false, QSize(3840, 2160), 60, 80000);
+    qputenv("MOONLIGHT_CLI_TEST_DISPLAY_PROFILE", "manual");
+    expectDisplayOverride({ "--4K", "--fps", "60" }, false, false, QSize(3840, 2160), 60, 80000);
+    expectDisplayOverride({ "--4K", "--bitrate", "23000" }, false, true, QSize(3840, 2160), 60,
+                          23000);
+    qunsetenv("MOONLIGHT_CLI_TEST_DISPLAY_PROFILE");
 
     ParserResult help = runParser(StreamingPreferences::MM_RELATIVE, { "stream", "--help" });
     ++checks;

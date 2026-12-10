@@ -53,6 +53,7 @@ public:
 
     static int getPyrowaveBitrate(int width, int height, int fps, bool hdr);
     int recommendedBitrateKbps() const;
+    int recommendedBitrateForLaunch() const;
     Q_INVOKABLE int recommendedBitrateForDisplayMode(int width, int height, int fps) const;
     Q_INVOKABLE static bool canFollowScreenResolution(const QSize& resolution,
                                                       const QSize& decoderLimit, int scalePercent);
@@ -77,6 +78,9 @@ public:
     bool pyrowaveRequested() const;
     int bitrateForCodec(bool pyrowave, int width, int height, int fps, bool yuv444) const;
     void setBitrateForCodec(bool pyrowave, int kbps);
+    int bitrateKbpsForLaunch() const;
+    bool autoAdjustBitrateForLaunch() const;
+    void setBitrateLaunchOverride(int kbps, bool automatic);
 
     enum VideoDecoderSelection
     {
@@ -542,6 +546,14 @@ private:
 
     QString getSuffixFromLanguage(Language lang);
     void refreshRecommendedBitrate();
+    int calculateRecommendedBitrate(int width, int height, int fps, bool followsScreen) const;
+
+    struct BitrateOverride
+    {
+        int kbps;
+        bool automatic;
+    };
+    std::optional<BitrateOverride> m_BitrateLaunchOverride;
 
     // The existing bitrate and auto-adjust fields represent the active profile.
     // Keep the two codec families' inactive values separate.

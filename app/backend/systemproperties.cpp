@@ -6,6 +6,7 @@
 #include <QLibraryInfo>
 #include <QScreen>
 #include <QSystemTrayIcon>
+#include <QThread>
 #include <QWindow>
 
 #if defined(Q_OS_LINUX) && !defined(EMBEDDED_BUILD) && !defined(QT_NO_SYSTEMTRAYICON)
@@ -30,33 +31,25 @@
 class SystemPropertyQueryThread : public QThread
 {
 public:
-    SystemPropertyQueryThread(SystemProperties* properties)
-        : QThread(properties), m_Properties(properties)
+    SystemPropertyQueryThread(SDL_Window* window, QObject* parent)
+        : QThread(parent), m_Window(window)
     {
         setObjectName("System Properties Async Query Thread");
     }
 
+    bool hasHardwareAcceleration = false;
+    bool rendererAlwaysFullScreen = false;
+    bool supportsHdr = false;
+    QSize maximumResolution{ 0, 0 };
+
 private:
     void run() override
     {
-        bool hasHardwareAcceleration;
-        bool rendererAlwaysFullScreen;
-        bool supportsHdr;
-        QSize maximumResolution;
-
-        Session::getDecoderInfo(m_Properties->testWindow, hasHardwareAcceleration, rendererAlwaysFullScreen, supportsHdr, maximumResolution);
-
-        // Propagate the decoder properties to the SystemProperties singleton and emit any change signals on the main thread
-        QMetaObject::invokeMethod(m_Properties, "updateDecoderProperties",
-                                  Qt::QueuedConnection,
-                                  Q_ARG(bool, hasHardwareAcceleration),
-                                  Q_ARG(bool, rendererAlwaysFullScreen),
-                                  Q_ARG(QSize, maximumResolution),
-                                  Q_ARG(bool, supportsHdr));
+        Session::getDecoderInfo(m_Window, hasHardwareAcceleration, rendererAlwaysFullScreen,
+                                supportsHdr, maximumResolution);
     }
 
-private:
-    SystemProperties* m_Properties;
+    SDL_Window* const m_Window;
 };
 
 SystemProperties::SystemProperties()
@@ -151,36 +144,49 @@ SystemProperties::SystemProperties()
 
 SystemProperties::~SystemProperties()
 {
-    waitForAsyncLoad();
+    if (systemPropertyQueryThread) {
+        systemPropertyQueryThread->wait();
+    }
+    releaseDecoderProbeWindow();
 }
 
-void SystemProperties::updateDecoderProperties(bool hasHardwareAcceleration, bool rendererAlwaysFullScreen, QSize maximumResolution, bool supportsHdr)
+void SystemProperties::finishDecoderProbe()
 {
-    SDL_assert(testWindow);
+    if (!testWindow) {
+        return;
+    }
 
-    if (hasHardwareAcceleration != this->hasHardwareAcceleration) {
-        this->hasHardwareAcceleration = hasHardwareAcceleration;
+    releaseDecoderProbeWindow();
+    const auto& probe = *systemPropertyQueryThread;
+
+    if (hasHardwareAcceleration != probe.hasHardwareAcceleration) {
+        hasHardwareAcceleration = probe.hasHardwareAcceleration;
         emit hasHardwareAccelerationChanged();
     }
 
-    if (rendererAlwaysFullScreen != this->rendererAlwaysFullScreen) {
-        this->rendererAlwaysFullScreen = rendererAlwaysFullScreen;
+    if (rendererAlwaysFullScreen != probe.rendererAlwaysFullScreen) {
+        rendererAlwaysFullScreen = probe.rendererAlwaysFullScreen;
         emit rendererAlwaysFullScreenChanged();
     }
 
-    if (maximumResolution != this->maximumResolution) {
-        this->maximumResolution = maximumResolution;
+    if (maximumResolution != probe.maximumResolution) {
+        maximumResolution = probe.maximumResolution;
         emit maximumResolutionChanged();
     }
 
-    if (supportsHdr != this->supportsHdr) {
-        this->supportsHdr = supportsHdr;
+    if (supportsHdr != probe.supportsHdr) {
+        supportsHdr = probe.supportsHdr;
         emit supportsHdrChanged();
     }
+}
 
-    SDL_DestroyWindow(testWindow);
-    testWindow = nullptr;
-    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+void SystemProperties::releaseDecoderProbeWindow()
+{
+    if (testWindow) {
+        SDL_DestroyWindow(testWindow);
+        testWindow = nullptr;
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    }
 }
 
 void SystemProperties::observeDisplayWindow(QWindow* window)
@@ -277,17 +283,21 @@ QString SystemProperties::systemTrayBackend() const
 
 void SystemProperties::startAsyncLoad()
 {
-    if (systemPropertyQueryThread) {
-        // Already started/completed
-        return;
-    }
-
     // This isn't actually asynchronous (due to the need to synchronize with
     // SdlGamepadKeyNavigation), but we don't query it in the constructor
     // because it's expensive.
     unmappedGamepads = SdlInputHandler::getUnmappedGamepads();
     if (!unmappedGamepads.isEmpty()) {
         emit unmappedGamepadsChanged();
+    }
+
+    startDecoderProbe();
+}
+
+void SystemProperties::startDecoderProbe()
+{
+    if (systemPropertyQueryThread) {
+        return;
     }
 
     // We initialize the video subsystem and test window on the main thread
@@ -309,14 +319,21 @@ void SystemProperties::startAsyncLoad()
         return;
     }
 
-    systemPropertyQueryThread = new SystemPropertyQueryThread(this);
+    systemPropertyQueryThread = new SystemPropertyQueryThread(testWindow, this);
+    connect(systemPropertyQueryThread, &QThread::finished, this,
+            &SystemProperties::finishDecoderProbe, Qt::QueuedConnection);
     systemPropertyQueryThread->start();
 }
 
-void SystemProperties::waitForAsyncLoad()
+void SystemProperties::prepareDecoderForStream(bool followScreenResolution)
 {
+    if (followScreenResolution) {
+        startDecoderProbe();
+    }
     if (systemPropertyQueryThread) {
         systemPropertyQueryThread->wait();
+        // The queued finished signal may still be pending when the stream starts.
+        finishDecoderProbe();
     }
 }
 

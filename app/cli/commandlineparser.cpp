@@ -571,16 +571,13 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
 
     // Resolve bitrate after codec and color settings are known.
     if (parser.isSet("bitrate")) {
-        preferences->bitrateKbps = parser.getIntOption("bitrate");
-        if (!inRange(preferences->bitrateKbps, 500, 800000)) {
+        const int bitrate = parser.getIntOption("bitrate");
+        if (!inRange(bitrate, 500, 800000)) {
             parser.showError("Bitrate must be in range: 500 - 800000");
         }
-        preferences->autoAdjustBitrate = false;
+        preferences->setBitrateLaunchOverride(bitrate, false);
     } else if (displaySet || parser.isSet("fps")) {
-        const QSize resolution = preferences->streamResolutionForLaunch();
-        preferences->bitrateKbps = preferences->recommendedBitrateForDisplayMode(
-            resolution.width(), resolution.height(), preferences->streamFpsForLaunch());
-        preferences->autoAdjustBitrate = true;
+        preferences->setBitrateLaunchOverride(preferences->recommendedBitrateForLaunch(), true);
     }
 
     // Resolve --video-decoder option

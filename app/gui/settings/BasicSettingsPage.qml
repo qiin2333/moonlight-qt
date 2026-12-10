@@ -137,7 +137,7 @@ Column {
                         const savedWidth = StreamingPreferences.width
                         const savedHeight = StreamingPreferences.height
                         const max = SystemProperties.maximumResolution
-                        const maxPixels = max.width * max.height
+                        const maxPixels = max.width > 0 && max.height > 0 ? max.width * max.height : 0
                         const presets = [
                             [qsTr("720p"), 1280, 720],
                             [qsTr("1080p"), 1920, 1080],
