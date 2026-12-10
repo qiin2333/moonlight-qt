@@ -42,6 +42,21 @@ int main(int argc, char* argv[])
 
     QGuiApplication app(argc, argv);
     OverlayMenuButton button;
+    // A 2560x1080 window displaying 16:9 video, on a 200% secondary display.
+    const QRect logicalWindow(-1280, 0, 1280, 540);
+    const QRect video(-1120, 0, 960, 540);
+    button.showButton(video.x(), video.y(), video.width(), video.height());
+    require(video.contains(button.geometry()),
+            "button must be reachable inside the confined video area");
+    const QPoint pixelClick = (button.geometry().center() - logicalWindow.topLeft()) * 2;
+    const QPoint hit =
+        OverlayButtonPlacement::mapWindowPoint(pixelClick, QSize(2560, 1080), logicalWindow);
+    int clicks = 0;
+    button.setClickCallback([&](const QPoint&, bool) { ++clicks; });
+    require(button.handleExternalMousePress(hit) && button.handleExternalMouseRelease(hit) &&
+                clicks == 1,
+            "scaled SDL click must activate the button exactly once");
+    button.hideButton();
     int wakeCount = 0;
     button.setEventWakeCallback([&wakeCount]() { wakeCount++; });
     button.showButton(100, 100, 800, 600);

@@ -3,6 +3,17 @@
 #include "settings/devicelocalsettings.h"
 
 #include <QtGlobal>
+#include <QtMath>
+
+QPoint OverlayButtonPlacement::mapWindowPoint(const QPoint& point, const QSize& windowSize,
+                                              const QRect& logicalWindow)
+{
+    if (windowSize.isEmpty())
+        return logicalWindow.topLeft() + point;
+    return logicalWindow.topLeft() +
+           QPoint(qFloor(qreal(point.x()) * logicalWindow.width() / windowSize.width()),
+                  qFloor(qreal(point.y()) * logicalWindow.height() / windowSize.height()));
+}
 
 namespace {
 constexpr auto LocalStateFileName = "overlay-button-placement.ini";
