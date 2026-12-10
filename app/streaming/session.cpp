@@ -4533,8 +4533,7 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         m_DirectRoute = route;
         hostConnectionInfo.address = route->endpoint;
         hostConnectionInfo.httpsPort = route->endpoint.port() - 5;
-    }
-    else {
+    } else {
         m_DirectRoute.reset();
     }
 #endif
