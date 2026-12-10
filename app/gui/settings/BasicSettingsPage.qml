@@ -39,11 +39,17 @@ Column {
     readonly property bool pyrowaveCompatible: StreamingPreferences.pyrowaveAvailable &&
         !StreamingPreferences.enableYUV444 && StreamingPreferences.pyrowaveColorOverridesCompatible
 
+    readonly property bool nativeResolutionAvailable: StreamingPreferences.canFollowScreenResolution(
+        SystemProperties.currentScreenResolution, SystemProperties.maximumResolution,
+        StreamingPreferences.streamResolutionScale ? StreamingPreferences.streamResolutionScaleRatio : 100)
+
+    onNativeResolutionAvailableChanged: Qt.callLater(rebuildDisplayChoices)
+
     readonly property int displayRecommendedBitrate: {
         const fallback = StreamingPreferences.recommendedBitrateKbps
         const native = SystemProperties.currentScreenResolution
         const nativeFps = SystemProperties.currentScreenFps
-        const useNative = StreamingPreferences.followScreenResolution && native.width > 0
+        const useNative = StreamingPreferences.followScreenResolution && nativeResolutionAvailable
         const useNativeFps = StreamingPreferences.followScreenFps && nativeFps > 0
         if (!useNative && !useNativeFps)
             return fallback
@@ -144,11 +150,12 @@ Column {
                         }
 
                         resolutionListModel.clear()
-                        if (native.width > 0 || follow) {
-                            const width = native.width > 0 ? native.width : savedWidth
-                            const height = native.height > 0 ? native.height : savedHeight
-                            const text = native.width > 0 ? formatResolution(qsTr("Native"), width, height) : qsTr("Native")
-                            addResolution(text, width, height, true, false)
+                        if (basicPage.nativeResolutionAvailable) {
+                            addResolution(formatResolution(qsTr("Native"), native.width, native.height),
+                                          native.width, native.height, true, false)
+                        } else if (follow) {
+                            const text = qsTr("Native") + " → " + savedWidth + "x" + savedHeight
+                            addResolution(text, savedWidth, savedHeight, true, false)
                         }
 
                         let selected = follow ? 0 : -1

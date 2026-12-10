@@ -4,6 +4,7 @@
 #include <QRect>
 #include <QQmlEngine>
 #include <QString>
+#include <optional>
 
 class QSettings;
 
@@ -53,6 +54,23 @@ public:
     static int getPyrowaveBitrate(int width, int height, int fps, bool hdr);
     int recommendedBitrateKbps() const;
     Q_INVOKABLE int recommendedBitrateForDisplayMode(int width, int height, int fps) const;
+    Q_INVOKABLE static bool canFollowScreenResolution(const QSize& resolution,
+                                                      const QSize& decoderLimit, int scalePercent);
+    static QSize scaleStreamResolution(const QSize& resolution, int scalePercent);
+    int streamResolutionScalePercent() const
+    {
+        return streamResolutionScale ? streamResolutionScaleRatio : 100;
+    }
+    QSize streamResolutionForLaunch() const
+    {
+        return cliResolutionOverride.value_or(QSize(width, height));
+    }
+    int streamFpsForLaunch() const { return cliFpsOverride.value_or(fps); }
+    bool followsScreenResolutionForLaunch() const
+    {
+        return followScreenResolution && !cliResolutionOverride;
+    }
+    bool followsScreenFpsForLaunch() const { return followScreenFps && !cliFpsOverride; }
     VideoCodecConfig selectedVideoCodec() const { return videoCodecConfig; }
     void setVideoCodecConfig(VideoCodecConfig codec);
     VideoCodecConfig legacyVideoCodecConfig() const;
@@ -355,8 +373,8 @@ public:
     int fps;
     bool followScreenResolution;
     bool followScreenFps;
-    bool cliResolutionOverride = false;
-    bool cliFpsOverride = false;
+    std::optional<QSize> cliResolutionOverride;
+    std::optional<int> cliFpsOverride;
     int bitrateKbps;
     int fecPercentage;
     int fixedFecPercentage;

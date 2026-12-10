@@ -1670,7 +1670,7 @@ void Session::teardownUsbTunnel()
     refreshRemoteUsbDevices();
 }
 
-bool Session::initialize(QQuickWindow* qtWindow)
+bool Session::initialize(QQuickWindow* qtWindow, const QSize& decoderLimit)
 {
     m_QtWindow = qtWindow;
 #ifdef Q_OS_WIN32
@@ -1687,15 +1687,16 @@ bool Session::initialize(QQuickWindow* qtWindow)
     bool nativeTouchpadEnabled = m_Preferences->enableNativeTouchpad;
     SDL_SetHint(SDL_HINT_TRACKPAD_IS_TOUCH_ONLY, nativeTouchpadEnabled ? "1" : "0");
 
-    m_BaseStreamResolution = QSize(m_Preferences->width, m_Preferences->height);
-    int streamFps = m_Preferences->fps;
-    const bool followResolution =
-        m_Preferences->followScreenResolution && !m_Preferences->cliResolutionOverride;
-    const bool followFps = m_Preferences->followScreenFps && !m_Preferences->cliFpsOverride;
+    m_BaseStreamResolution = m_Preferences->streamResolutionForLaunch();
+    int streamFps = m_Preferences->streamFpsForLaunch();
+    const bool followResolution = m_Preferences->followsScreenResolutionForLaunch();
+    const bool followFps = m_Preferences->followsScreenFpsForLaunch();
+    const int scalePercent = m_Preferences->streamResolutionScalePercent();
     if (followResolution || followFps) {
         QScreen* screen = qtWindow ? qtWindow->screen() : QGuiApplication::primaryScreen();
         const auto mode = StreamUtils::displayModeForScreen(screen);
-        if (followResolution && !mode.resolution.isEmpty()) {
+        if (followResolution && StreamingPreferences::canFollowScreenResolution(
+                                    mode.resolution, decoderLimit, scalePercent)) {
             m_BaseStreamResolution = mode.resolution;
         }
         if (followFps && mode.fps > 0) {
@@ -1750,17 +1751,10 @@ bool Session::initialize(QQuickWindow* qtWindow)
     SDL_StopTextInput();
 
     LiInitializeStreamConfiguration(&m_StreamConfig);
-    m_StreamConfig.width = m_BaseStreamResolution.width();
-    m_StreamConfig.height = m_BaseStreamResolution.height();
-
-    // 应用分辨率缩放
-    if (m_Preferences->streamResolutionScale && m_Preferences->streamResolutionScaleRatio != 100) {
-        int scaledWidth = m_StreamConfig.width * m_Preferences->streamResolutionScaleRatio / 100;
-        int scaledHeight = m_StreamConfig.height * m_Preferences->streamResolutionScaleRatio / 100;
-        // 确保缩放后的分辨率是8的倍数
-        m_StreamConfig.width = (scaledWidth / 8) * 8;
-        m_StreamConfig.height = (scaledHeight / 8) * 8;
-    }
+    const QSize requestedVideoSize =
+        StreamingPreferences::scaleStreamResolution(m_BaseStreamResolution, scalePercent);
+    m_StreamConfig.width = requestedVideoSize.width();
+    m_StreamConfig.height = requestedVideoSize.height();
 
     int x, y, width, height;
     getWindowDimensions(x, y, width, height);
@@ -1782,21 +1776,6 @@ bool Session::initialize(QQuickWindow* qtWindow)
     m_VideoCallbacks.setup = drSetup;
 
     m_StreamConfig.fps = streamFps;
-    m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
-    if (m_Preferences->autoAdjustBitrate && (followResolution || followFps)) {
-        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(
-            m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
-            m_Preferences->enableYUV444);
-    }
-    if (m_Preferences->pyrowaveRequested()) {
-        // Keep a safe ordinary-codec target in the common-c configuration.
-        // The separate PyroWave target is only consumed after RTSP negotiation.
-        m_StreamConfig.bitrate =
-            m_Preferences->bitrateForCodec(false, m_StreamConfig.width, m_StreamConfig.height,
-                                           m_StreamConfig.fps, m_Preferences->enableYUV444);
-        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
-            true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
-    }
     m_StreamConfig.videoFecPercentage = m_Preferences->fecPercentage;
 
 #ifndef STEAM_LINK
@@ -1811,10 +1790,6 @@ bool Session::initialize(QQuickWindow* qtWindow)
         m_StreamConfig.encryptionFlags = ENCFLG_AUDIO;
     }
 #endif
-
-    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                "Video bitrate: %d kbps",
-                m_StreamConfig.bitrate);
 
     RAND_bytes(reinterpret_cast<unsigned char*>(m_StreamConfig.remoteInputAesKey),
                sizeof(m_StreamConfig.remoteInputAesKey));
@@ -2100,6 +2075,13 @@ bool Session::initialize(QQuickWindow* qtWindow)
     bool ret = validateLaunch(testWindow);
 
     if (ret) {
+        const QSize validatedVideoSize(m_StreamConfig.width, m_StreamConfig.height);
+        const bool resolutionDowngraded = validatedVideoSize != requestedVideoSize;
+        if (resolutionDowngraded) {
+            // A compatibility downgrade applies to the host display request as well as the video.
+            m_BaseStreamResolution = validatedVideoSize;
+        }
+
         // Retain the best legacy format for hosts that don't negotiate
         // PyroWave. The remaining formats have already been ordered and
         // filtered by the usual decoder and host checks above.
@@ -2114,6 +2096,22 @@ bool Session::initialize(QQuickWindow* qtWindow)
             }
         }
 #endif
+
+        const bool yuv444 = m_Preferences->enableYUV444 &&
+                            (m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444);
+        m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
+        if (m_Preferences->pyrowaveRequested()) {
+            // Keep separate targets for PyroWave and its conventional-codec fallback.
+            m_StreamConfig.bitrate = m_Preferences->bitrateForCodec(
+                false, m_StreamConfig.width, m_StreamConfig.height, streamFps, yuv444);
+            m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
+                true, m_StreamConfig.width, m_StreamConfig.height, streamFps, false);
+        } else if (m_Preferences->autoAdjustBitrate &&
+                   (followResolution || followFps || resolutionDowngraded)) {
+            m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(
+                m_StreamConfig.width, m_StreamConfig.height, streamFps, yuv444);
+        }
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Video bitrate: %d kbps", m_StreamConfig.bitrate);
 
         // Populate decoder-dependent properties.
         // Must be done after validateLaunch() since m_StreamConfig is finalized.
@@ -4531,12 +4529,14 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     try {
         NvHTTP http(m_Computer);
         http.setReconnectBudget(budget);
+        const QSize videoSize(m_StreamConfig.width, m_StreamConfig.height);
+        const QSize unscaledResolution =
+            m_BaseStreamResolution != videoSize ? m_BaseStreamResolution : QSize();
         RemoteStreamConfig remoteStreamConfig(
             m_Preferences->remoteResolution, m_Preferences->remoteResolutionWidth,
             m_Preferences->remoteResolutionHeight, m_Preferences->remoteFps,
-            m_Preferences->remoteFpsRate, m_BaseStreamResolution.width(),
-            m_BaseStreamResolution.height(), maxBrightness, minBrightness, maxAverageBrightness,
-            sdrWhiteBrightness);
+            m_Preferences->remoteFpsRate, unscaledResolution.width(), unscaledResolution.height(),
+            maxBrightness, minBrightness, maxAverageBrightness, sdrWhiteBrightness);
         m_LastClientSdrWhiteNits = sdrWhiteBrightness;
         http.startApp(resumingSession ? "resume" : "launch", m_Computer->isNvidiaServerSoftware,
                       m_App.id, &m_StreamConfig, enableGameOptimizations,
@@ -4619,12 +4619,11 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     // had if the host supported YUV444 (though obviously with 4:2:0 subsampling).
     // If the user has adjusted the bitrate from default, we'll assume they really wanted
     // that value and not second guess them.
-    if (m_Preferences->enableYUV444 &&
+    if (m_Preferences->autoAdjustBitrate && m_Preferences->enableYUV444 &&
         !(m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444) &&
-        m_StreamConfig.bitrate == StreamingPreferences::getDefaultBitrate(m_StreamConfig.width,
-                                                                          m_StreamConfig.height,
-                                                                          m_StreamConfig.fps,
-                                                                          true)) {
+        m_StreamConfig.bitrate ==
+            StreamingPreferences::getDefaultBitrate(m_StreamConfig.width, m_StreamConfig.height,
+                                                    m_StreamConfig.fps, true)) {
         m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(m_StreamConfig.width,
                                                                          m_StreamConfig.height,
                                                                          m_StreamConfig.fps,

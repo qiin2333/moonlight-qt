@@ -996,13 +996,33 @@ int StreamingPreferences::recommendedBitrateKbps() const
 int StreamingPreferences::recommendedBitrateForDisplayMode(int width, int height, int fps) const
 {
     const bool pyrowave = videoCodecConfig == VCC_FORCE_PYROWAVE;
-    if ((pyrowave || followScreenResolution || followScreenFps) && streamResolutionScale &&
-        streamResolutionScaleRatio != 100) {
-        width = (width * streamResolutionScaleRatio / 100 / 8) * 8;
-        height = (height * streamResolutionScaleRatio / 100 / 8) * 8;
+    if (pyrowave || followsScreenResolutionForLaunch() || followsScreenFpsForLaunch()) {
+        const QSize scaled =
+            scaleStreamResolution(QSize(width, height), streamResolutionScalePercent());
+        width = scaled.width();
+        height = scaled.height();
     }
     return pyrowave ? getPyrowaveBitrate(width, height, fps, enableHdr)
                     : getDefaultBitrate(width, height, fps, enableYUV444);
+}
+
+QSize StreamingPreferences::scaleStreamResolution(const QSize& resolution, int scalePercent)
+{
+    if (scalePercent == 100) {
+        return resolution;
+    }
+    // Keep scaled stream dimensions aligned to 8 pixels.
+    return QSize((resolution.width() * scalePercent / 100 / 8) * 8,
+                 (resolution.height() * scalePercent / 100 / 8) * 8);
+}
+
+bool StreamingPreferences::canFollowScreenResolution(const QSize& resolution,
+                                                     const QSize& decoderLimit, int scalePercent)
+{
+    const QSize videoSize = scaleStreamResolution(resolution, scalePercent);
+    return !videoSize.isEmpty() &&
+           (decoderLimit.isEmpty() || qint64(videoSize.width()) * videoSize.height() <=
+                                          qint64(decoderLimit.width()) * decoderLimit.height());
 }
 
 void StreamingPreferences::refreshRecommendedBitrate()
