@@ -166,13 +166,16 @@ public:
     void dismissOnOutsidePointerMove(const QPoint& parentPosition);
     bool isMenuVisible() const { return m_Visible; }
     bool isClosing() const { return m_Closing; }
-    bool needsEventProcessing() const { return m_Visible || m_Closing; }
+    // A mixer completion can submit a final queued write after the menu closes.
+    bool needsEventProcessing() const { return m_Visible || m_Closing || m_SystemVolumeBusy; }
 
     // Update dynamic state before showing the menu
     void updateMicrophoneState(bool enabled);
     void updateBitrateState(int bitrateKbps);
     void setPlaybackVolume(int percent);
     void setSystemVolume(int percent);
+    bool systemVolumeBusy() const { return m_SystemVolumeBusy; }
+    void setSystemVolumeBusy(bool busy) { m_SystemVolumeBusy = busy; }
     bool volumePageVisible() const;
     void updateMenuPositionState(MenuAction activePlacementAction);
     void updateGamepadMouseState(bool enabled);
@@ -329,6 +332,7 @@ private:
     int m_BitrateKbps = 10000;
     int m_PlaybackVolume = 100;
     int m_SystemVolume = -1;
+    bool m_SystemVolumeBusy = false;
     int m_DragRow = -1;
     int m_CommittedBitrateKbps = 10000;
     QTimer m_BitrateCommitTimer;      // debounces callback while scrubbing

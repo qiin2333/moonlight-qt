@@ -6,6 +6,8 @@
 #include <QWheelEvent>
 #include <QTest>
 
+void checkPendingSystemVolume();
+
 // Native preview of the production panel, with simulated USB status changes.
 class MenuPreview : public QRasterWindow {
 public:
@@ -349,5 +351,6 @@ int main(int argc, char **argv)
     QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, lastVisibleRow());
     if (lastMouseAction != OverlayMenuPanel::MenuAction::Quit)
         qFatal("gamepad focus did not scroll Disconnect into view");
+    checkPendingSystemVolume();
     return 0;
 }

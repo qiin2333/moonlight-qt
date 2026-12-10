@@ -301,6 +301,7 @@ SOURCES += \
     streaming/video/overlaymanager.cpp \
     streaming/video/overlaymenupanel.cpp \
     streaming/audio/systemvolume.cpp \
+    streaming/audio/systemvolumecontroller.cpp \
     streaming/video/overlaybuttonposition.cpp \
     streaming/video/overlaymenubutton.cpp \
     streaming/video/overlaytoast.cpp \
