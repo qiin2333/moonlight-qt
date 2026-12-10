@@ -91,6 +91,23 @@ CenteredGridView {
         ComputerManager.computerAddCompleted.disconnect(addComplete)
     }
 
+    Connections {
+        target: ComputerManager
+        function onDirectApproval(name, code) {
+            if (!code) approvalDialog.close()
+            else {
+                approvalDialog.text = qsTr("To allow remote direct connections, confirm code %1 on %2.").arg(code).arg(name)
+                approvalDialog.open()
+            }
+        }
+    }
+
+    NavigableMessageDialog {
+        id: approvalDialog
+        title: qsTr("Remote direct connection")
+        standardButtons: DialogButtonBox.Ok
+    }
+
     function pairingComplete(error)
     {
         // Close the PIN dialog
@@ -399,6 +416,8 @@ CenteredGridView {
             }
             sourceComponent: NavigableMenu {
                 id: pcContextMenu
+                property int directState: -1
+                onAboutToShow: directState = ComputerManager.directConnectionState(model.hostUuid)
                 initiator: pcContextMenuLoader.parent
                 MenuItem {
                     text: qsTr("PC Status: %1").arg(model.online ? qsTr("Online") : qsTr("Offline"))
@@ -411,6 +430,11 @@ CenteredGridView {
                         openAppView(index, model.name, true)
                     }
                     visible: model.online && model.paired
+                }
+                NavigableMenuItem {
+                    visible: pcContextMenu.directState >= 0
+                    text: pcContextMenu.directState === 1 ? qsTr("Disable remote direct connection") : qsTr("Enable remote direct connection")
+                    onTriggered: ComputerManager.setDirectConnectionEnabled(model.hostUuid, pcContextMenu.directState === 0)
                 }
                 NavigableMenuItem {
                     text: qsTr("Select Connection IP")

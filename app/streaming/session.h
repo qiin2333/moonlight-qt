@@ -7,6 +7,9 @@
 
 #include <atomic>
 #include <memory>
+#ifdef HAVE_EASYTIER
+#include "backend/easytier.h"
+#endif
 #include <mutex>
 #include <optional>
 
@@ -394,6 +397,9 @@ private:
     DECODER_RENDERER_CALLBACKS m_VideoCallbacks;
     AUDIO_RENDERER_CALLBACKS m_AudioCallbacks;
     NvComputer* m_Computer;
+#ifdef HAVE_EASYTIER
+    std::shared_ptr<EasyTier::Route> m_DirectRoute;
+#endif
     NvApp m_App;
     QString m_LaunchDisplayName;
     QString m_ClientDisplayName;
