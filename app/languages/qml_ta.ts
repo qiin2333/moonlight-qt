@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>கணினி ஒலியளவு படிக்கப்படுகிறது…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>கணினி ஒலியளவை மாற்ற முடியவில்லை</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>கிடைக்கவில்லை</translation>
     </message>

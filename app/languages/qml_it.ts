@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Lettura del volume di sistema…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Impossibile regolare il volume di sistema</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>Non disponibile</translation>
     </message>

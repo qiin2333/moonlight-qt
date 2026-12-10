@@ -220,6 +220,10 @@ int main(int argc, char **argv)
     });
     QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, systemTrack);
     if (systemRequests != 0 || volume != 45)
+        qFatal("pending system slider accepted input");
+    panel.setSystemVolume(-1); // async read failed; a later refresh can still enable the row
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, systemTrack);
+    if (systemRequests != 0 || volume != 45)
         qFatal("unavailable system slider accepted input");
     panel.setSystemVolume(40);
     QTest::mouseMove(&panel, QPoint(160, sliderY)); // focus the stream row before moving down

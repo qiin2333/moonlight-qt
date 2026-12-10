@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>עוצמת השמע של המערכת נקראת…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>לא ניתן לשנות את עוצמת השמע של המערכת</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>לא זמין</translation>
     </message>

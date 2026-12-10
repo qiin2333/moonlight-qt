@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Legante la sisteman laŭtecon…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Ne eblas ĝustigi la sisteman laŭtecon</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>Nedisponebla</translation>
     </message>

@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Зчитування системної гучності…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Неможливо змінити системну гучність</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>Недоступно</translation>
     </message>

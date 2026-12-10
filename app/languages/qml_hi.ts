@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>सिस्टम वॉल्यूम पढ़ा जा रहा है…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>सिस्टम वॉल्यूम बदला नहीं जा सकता</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>उपलब्ध नहीं</translation>
     </message>

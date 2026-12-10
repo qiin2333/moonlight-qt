@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>ئاستی دەنگی سیستەم دەخوێندرێتەوە…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>ڕێکخستنی ئاستی دەنگی سیستەم بەردەست نییە</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>بەردەست نییە</translation>
     </message>

@@ -15,6 +15,7 @@ namespace {
 constexpr qint64 PointerGracePeriodMs = 300;
 constexpr int PointerCheckIntervalMs = 150;
 constexpr int VolumeLevel = 5;
+constexpr int SystemVolumeLoading = -2; // -1 is a completed, unsuccessful read.
 constexpr int UsbLevel = 6;
 constexpr int NormalRowHeight = 38;
 constexpr int CompactRowHeight = 28;
@@ -1063,7 +1064,7 @@ void OverlayMenuPanel::navigateToLevel(int level)
     // Resetting a previously known system volume can synchronously repaint.
     // Publish the new page only after its visible rows and geometry are ready.
     if (volumePageVisible()) {
-        setSystemVolume(-1);
+        setSystemVolume(SystemVolumeLoading);
         emit volumePageOpened();
     }
 
@@ -1386,19 +1387,24 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
             p.setPen(sliderFocused ? MenuAccent : MenuText);
             if (m_CurrentLevel == VolumeLevel) {
                 const int value = i == 0 ? m_PlaybackVolume : m_SystemVolume;
-                const QString detail =
-                    value >= 0 ? QString::number(value) + '%' : tr("Unavailable");
                 p.setFont(m_DetailFont);
                 const QRect labelRect(textPad, itemY, cw - textPad * 2, m_ItemHeight / 2);
                 p.drawText(
                     labelRect, Qt::AlignLeft | Qt::AlignVCenter,
                     p.fontMetrics().elidedText(item.label, Qt::ElideRight, labelRect.width()));
-                p.drawText(r.value, Qt::AlignLeft | Qt::AlignVCenter,
-                           p.fontMetrics().elidedText(detail, Qt::ElideRight, r.value.width()));
                 if (!item.enabled) {
-                    p.fillRect(r.track, MenuHover);
+                    const QString status = value == SystemVolumeLoading
+                                               ? tr("Reading system volume…")
+                                               : tr("System volume control unavailable");
+                    const QRect statusRect(textPad, r.value.y(), labelRect.width(),
+                                           r.value.height());
+                    p.setPen(MenuDim);
+                    p.drawText(
+                        statusRect, Qt::AlignLeft | Qt::AlignVCenter,
+                        p.fontMetrics().elidedText(status, Qt::ElideRight, statusRect.width()));
                     continue;
                 }
+                p.drawText(r.value, Qt::AlignLeft | Qt::AlignVCenter, QString::number(value) + '%');
             } else {
                 p.drawText(r.value, Qt::AlignLeft | Qt::AlignVCenter,
                            formatBitrateKbps(m_BitrateKbps));

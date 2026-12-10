@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Načítání systémové hlasitosti…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Systémovou hlasitost nelze upravit</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>Nedostupné</translation>
     </message>

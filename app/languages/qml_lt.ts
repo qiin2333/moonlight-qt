@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Nuskaitomas sistemos garsumas…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Sistemos garsumo keisti negalima</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>Nepasiekiama</translation>
     </message>

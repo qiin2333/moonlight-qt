@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>กำลังอ่านระดับเสียงระบบ…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>ไม่สามารถปรับระดับเสียงระบบได้</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>ไม่พร้อมใช้งาน</translation>
     </message>

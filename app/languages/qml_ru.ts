@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Получение громкости системы…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Регулировка системной громкости недоступна</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>Недоступно</translation>
     </message>

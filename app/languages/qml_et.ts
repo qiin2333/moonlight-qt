@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Süsteemi helitugevuse lugemine…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Süsteemi helitugevust ei saa muuta</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>Pole saadaval</translation>
     </message>

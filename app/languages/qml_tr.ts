@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Sistem ses düzeyi okunuyor…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Sistem ses düzeyi ayarlanamıyor</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>Kullanılamıyor</translation>
     </message>

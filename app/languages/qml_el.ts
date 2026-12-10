@@ -1454,6 +1454,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Ανάγνωση έντασης συστήματος…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Δεν είναι δυνατή η ρύθμιση της έντασης συστήματος</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>Μη διαθέσιμο</translation>
     </message>

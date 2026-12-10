@@ -2463,6 +2463,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>시스템 음량을 읽는 중…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>시스템 음량을 조절할 수 없습니다</translation>
+    </message>
+    <message>
         <source>Stream volume</source>
         <translation>스트림 음량</translation>
     </message>

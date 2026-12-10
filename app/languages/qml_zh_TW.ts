@@ -1687,6 +1687,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>正在讀取系統音量…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>無法調整系統音量</translation>
+    </message>
+    <message>
         <source>Unavailable</source>
         <translation>無法使用</translation>
     </message>
