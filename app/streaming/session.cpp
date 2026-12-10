@@ -4370,7 +4370,12 @@ namespace {
 
 struct HostConnectionInfoSnapshot
 {
-    QString address;
+    NvAddress address;
+    uint16_t httpsPort = 0;
+    QSslCertificate serverCert;
+    QString uuid;
+    bool useTrueUid = false;
+    bool usesEasyTier = false;
     QString appVersion;
     QString gfeVersion;
     int currentGameId = 0;
@@ -4392,7 +4397,13 @@ HostConnectionInfoSnapshot captureHostConnectionInfoSnapshot(NvComputer* compute
     HostConnectionInfoSnapshot snapshot;
 
     QReadLocker lock(&computer->lock);
-    snapshot.address = computer->activeAddress.address();
+    snapshot.address = computer->activeAddress;
+    snapshot.httpsPort = computer->activeHttpsPort;
+    snapshot.serverCert = computer->serverCert;
+    snapshot.uuid = computer->uuid;
+    snapshot.useTrueUid = !computer->isNvidiaServerSoftware;
+    snapshot.usesEasyTier = !computer->easyTierAddress.isNull() &&
+                            computer->activeAddress == computer->easyTierAddress;
     snapshot.appVersion = computer->appVersion;
     snapshot.gfeVersion = computer->gfeVersion;
     snapshot.currentGameId = computer->currentGameId;
@@ -4454,7 +4465,7 @@ void prepareServerInformation(const HostConnectionInfoSnapshot& snapshot,
 {
     LiInitializeServerInformation(&prepared->info);
 
-    prepared->address = snapshot.address.toUtf8();
+    prepared->address = snapshot.address.address().toUtf8();
     prepared->appVersion = snapshot.appVersion.toUtf8();
     prepared->info.address = prepared->address.constData();
     prepared->info.serverInfoAppVersion = prepared->appVersion.constData();
@@ -4505,6 +4516,29 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     }
 
     HostConnectionInfoSnapshot hostConnectionInfo = captureHostConnectionInfoSnapshot(m_Computer);
+#ifdef HAVE_EASYTIER
+    if (hostConnectionInfo.usesEasyTier) {
+        const EasyTier::Host host{ hostConnectionInfo.uuid, hostConnectionInfo.serverCert };
+        // A monitor route is only a polling lease. Capture an independent
+        // lease for this connection attempt before the monitor can stop
+        // polling and release its route.
+        auto route = EasyTier::current(host);
+        if (!route)
+            route = EasyTier::acquire(host);
+        if (!route) {
+            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                        "EasyTier route disappeared before starting the stream");
+            return false;
+        }
+
+        m_DirectRoute = route;
+        hostConnectionInfo.address = route->endpoint;
+        hostConnectionInfo.httpsPort = route->endpoint.port() - 5;
+    }
+    else {
+        m_DirectRoute.reset();
+    }
+#endif
     const bool resumingSession = hostConnectionInfo.currentGameId != 0;
 
     QString rtspSessionUrl;
@@ -4553,7 +4587,12 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     }
 
     try {
-        NvHTTP http(m_Computer);
+        NvHTTP http(hostConnectionInfo.address,
+                    hostConnectionInfo.httpsPort,
+                    hostConnectionInfo.serverCert,
+                    hostConnectionInfo.useTrueUid,
+                    nullptr,
+                    hostConnectionInfo.uuid);
         http.setReconnectBudget(budget);
         RemoteStreamConfig remoteStreamConfig(
             m_Preferences->remoteResolution,
@@ -4569,7 +4608,7 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
             sdrWhiteBrightness
         );
         m_LastClientSdrWhiteNits = sdrWhiteBrightness;
-        http.startApp(resumingSession ? "resume" : "launch", m_Computer->isNvidiaServerSoftware,
+        http.startApp(resumingSession ? "resume" : "launch", !hostConnectionInfo.useTrueUid,
                       m_App.id, &m_StreamConfig, enableGameOptimizations,
                       m_Preferences->playAudioOnHost, m_InputHandler->getAttachedGamepadMask(),
                       !m_Preferences->multiController, rtspSessionUrl,

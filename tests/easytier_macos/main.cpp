@@ -47,7 +47,7 @@ private slots:
             QUdpSocket udp;
             return udp.bind(QHostAddress::LocalHost, port, QAbstractSocket::DontShareAddress);
         };
-        QVERIFY(!udpAvailable());
+        QTRY_VERIFY_WITH_TIMEOUT(!udpAvailable(), 5000);
         second.reset();
         QVERIFY(tcpOpen());
         lease.reset();

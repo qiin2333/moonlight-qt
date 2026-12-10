@@ -10,6 +10,9 @@ NavigableDialog {
     property var info: ({})
     property string actionNote
     property string actionError
+    property Item enrollAction
+    property Item retryAction
+    property Item disableAction
     readonly property string phase: info.state || ""
     readonly property string approvalCode: info.code || ""
 
@@ -26,8 +29,42 @@ NavigableDialog {
         if (info.state) open()
     }
 
+    function closeButton() {
+        return standardButton(DialogButtonBox.Close)
+    }
+
+    function visibleActions() {
+        var actions = []
+        if (enrollAction && enrollAction.visible)
+            actions.push(enrollAction)
+        if (retryAction && retryAction.visible)
+            actions.push(retryAction)
+        if (disableAction && disableAction.visible)
+            actions.push(disableAction)
+        return actions
+    }
+
+    function actionAbove(action) {
+        var actions = visibleActions()
+        var index = actions.indexOf(action)
+        return index > 0 ? actions[index - 1] : closeButton()
+    }
+
+    function actionBelow(action) {
+        var actions = visibleActions()
+        var index = actions.indexOf(action)
+        return index >= 0 && index + 1 < actions.length ? actions[index + 1] : closeButton()
+    }
+
+    function updateDirectionalNavigation() {
+        var close = closeButton()
+        var actions = visibleActions()
+        if (close)
+            close.KeyNavigation.down = actions.length > 0 ? actions[0] : null
+    }
+
     function setEnabledForHost(enabled) {
-        const wasAuthorized = info.canDisable && phase !== "pending"
+        const wasAuthorized = info.canDisable && phase !== "pending" && phase !== "credentialError"
         actionNote = ""
         actionError = manager.setDirectConnectionEnabled(hostUuid, enabled)
                 ? "" : qsTr("Could not save this change. Check the host connection and your credential store, then try again.")
@@ -40,6 +77,7 @@ NavigableDialog {
         switch (phase) {
         case "needsLan": return qsTr("Connect to the same network as this PC to enable remote direct connections.")
         case "disabled": return qsTr("Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.")
+        case "credentialError": return qsTr("Could not save this change. Check the host connection and your credential store, then try again.")
         case "pending": return approvalCode
                     ? qsTr("Confirm this code in Sunshine on %1.").arg(info.name)
                     : qsTr("Waiting for Sunshine. Keep both devices on the same network.")
@@ -60,7 +98,14 @@ NavigableDialog {
     title: qsTr("Remote direct connection")
     width: Math.min(480, parent ? parent.width - 32 : 480)
     standardButtons: DialogButtonBox.Close
-    onOpened: standardButton(DialogButtonBox.Close).forceActiveFocus(Qt.TabFocusReason)
+    onOpened: {
+        updateDirectionalNavigation()
+        closeButton().forceActiveFocus(Qt.TabFocusReason)
+    }
+    onInfoChanged: updateDirectionalNavigation()
+    onEnrollActionChanged: updateDirectionalNavigation()
+    onRetryActionChanged: updateDirectionalNavigation()
+    onDisableActionChanged: updateDirectionalNavigation()
 
     Timer {
         interval: 1500
@@ -104,14 +149,20 @@ NavigableDialog {
         }
         HardButton {
             objectName: "enrollButton"
+            Component.onCompleted: dialog.enrollAction = this
             visible: !!dialog.info.canEnroll
-            text: dialog.phase === "expired" ? qsTr("Retry authorization") : qsTr("Request access")
+            text: dialog.phase === "expired" || dialog.phase === "credentialError" ? qsTr("Retry authorization") : qsTr("Request access")
+            KeyNavigation.up: dialog.actionAbove(dialog.enrollAction)
+            KeyNavigation.down: dialog.actionBelow(dialog.enrollAction)
             onClicked: dialog.setEnabledForHost(true)
         }
         HardButton {
             objectName: "retryButton"
+            Component.onCompleted: dialog.retryAction = this
             visible: dialog.phase === "retrying" || dialog.phase === "portConflict"
             text: qsTr("Retry connection")
+            KeyNavigation.up: dialog.actionAbove(dialog.retryAction)
+            KeyNavigation.down: dialog.actionBelow(dialog.retryAction)
             onClicked: {
                 dialog.manager.retryDirectConnection(dialog.hostUuid)
                 dialog.refresh()
@@ -119,8 +170,11 @@ NavigableDialog {
         }
         HardButton {
             objectName: "disableButton"
+            Component.onCompleted: dialog.disableAction = this
             visible: !!dialog.info.canDisable
-            text: dialog.phase === "pending" ? qsTr("Cancel request") : qsTr("Disable remote direct connection")
+            text: dialog.phase === "pending" || dialog.phase === "credentialError" ? qsTr("Cancel request") : qsTr("Disable remote direct connection")
+            KeyNavigation.up: dialog.actionAbove(dialog.disableAction)
+            KeyNavigation.down: dialog.actionBelow(dialog.disableAction)
             onClicked: dialog.setEnabledForHost(false)
         }
     }

@@ -123,6 +123,7 @@ private:
 #ifdef HAVE_EASYTIER
             EasyTier::Host host;
             NvAddress pinned, local, lastDirect;
+            bool credentialStoreError = false;
             {
                 QWriteLocker lock(&m_Computer->lock);
                 if (m_Computer->directRetryRequested) {
@@ -134,9 +135,15 @@ private:
                 pinned = m_Computer->pinnedAddress;
                 local = m_Computer->localAddress;
                 lastDirect = m_Computer->easyTierAddress;
+                credentialStoreError = m_Computer->directCredentialStoreError;
             }
             const auto record = EasyTier::readRecord(host);
             const qint64 deadline = qint64(record.value("until").toDouble());
+            if (!record.value("config").toObject().isEmpty() && credentialStoreError) {
+                QWriteLocker lock(&m_Computer->lock);
+                m_Computer->directCredentialStoreError = false;
+                credentialStoreError = false;
+            }
             bool eligible = !host.certificate.isNull() && pinned.isNull() &&
                             !record.value("config").toObject().isEmpty();
             if (eligible && !lastDirect.isNull()) {
@@ -144,8 +151,11 @@ private:
                 if (route) {
                     if (EasyTier::onLan(local))
                         online = tryPollComputer(&nam, local, stateChanged);
-                    if (!online)
+                    if (!online) {
                         online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
+                        if (online)
+                            attempt.invalidate();
+                    }
                 }
             }
 #endif
@@ -176,12 +186,19 @@ private:
                     enrollment.start();
                     try {
                         NvHTTP http(m_Computer, &nam);
-                        auto code = EasyTier::enrollPending(host, http);
-                        if (!code.isEmpty()) {
+                        const auto result = EasyTier::enrollPending(host, http);
+                        {
                             QWriteLocker lock(&m_Computer->lock);
-                            if (code != m_Computer->directApprovalCode ||
+                            if (result.credentialStoreError)
+                                m_Computer->directCredentialStoreError = true;
+                            else if (result.completed || !result.approvalCode.isEmpty())
+                                m_Computer->directCredentialStoreError = false;
+                        }
+                        if (!result.approvalCode.isEmpty()) {
+                            QWriteLocker lock(&m_Computer->lock);
+                            if (result.approvalCode != m_Computer->directApprovalCode ||
                                 deadline != m_Computer->directApprovalDeadline) {
-                                m_Computer->directApprovalCode = code;
+                                m_Computer->directApprovalCode = result.approvalCode;
                                 m_Computer->directApprovalDeadline = deadline;
                                 lock.unlock();
                                 emit directApproval(host.uuid);
@@ -762,11 +779,14 @@ QVariantMap ComputerManager::directConnectionStatus(QString uuid)
         const bool online = computer->state == NvComputer::CS_ONLINE;
         const bool lan = online && EasyTier::onLan(computer->activeAddress);
         const bool canEnroll = lan && computer->pairState == NvComputer::PS_PAIRED;
+        const bool credentialStoreError = computer->directCredentialStoreError;
         const bool enrolled = !record.value("config").toObject().isEmpty();
         const qint64 deadline = qint64(record.value("until").toDouble());
         const bool pending = deadline >= QDateTime::currentSecsSinceEpoch();
         QString state, code;
-        if (enrolled) {
+        if (credentialStoreError) {
+            state = "credentialError";
+        } else if (enrolled) {
             if (!computer->pinnedAddress.isNull())
                 state = "pinned";
             else if (online && !computer->easyTierAddress.isNull() &&
@@ -792,7 +812,7 @@ QVariantMap ComputerManager::directConnectionStatus(QString uuid)
         return { { "name", computer->name },
                  { "state", state },
                  { "code", code },
-                 { "canEnroll", canEnroll && !enrolled && !pending },
+                 { "canEnroll", canEnroll && (credentialStoreError || (!enrolled && !pending)) },
                  { "canDisable", enrolled || pending } };
     }
 #else
@@ -823,12 +843,20 @@ bool ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
         QWriteLocker hostLock(&computer->lock);
         computer->directApprovalCode.clear();
         computer->directApprovalDeadline = 0;
-        if (!enabled)
-            return EasyTier::forget(uuid);
+        if (!enabled) {
+            const bool success = EasyTier::forget(uuid);
+            if (success)
+                computer->directCredentialStoreError = false;
+            return success;
+        }
         if (computer->state == NvComputer::CS_ONLINE &&
             computer->pairState == NvComputer::PS_PAIRED &&
-            EasyTier::onLan(computer->activeAddress))
-            return EasyTier::beginEnrollment({ uuid, computer->serverCert }, false);
+            EasyTier::onLan(computer->activeAddress)) {
+            const bool success = EasyTier::beginEnrollment({ uuid, computer->serverCert }, false);
+            if (success)
+                computer->directCredentialStoreError = false;
+            return success;
+        }
     }
 #else
     Q_UNUSED(uuid)

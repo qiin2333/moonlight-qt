@@ -112,6 +112,7 @@ public:
     NvAddress easyTierAddress; // Temporary endpoint owned by the direct-route runtime.
     QString directApprovalCode;
     qint64 directApprovalDeadline = 0;
+    bool directCredentialStoreError = false;
     bool directRetryRequested = false;
     bool directPortsInUse = false;
     bool directRetryWaiting = false;

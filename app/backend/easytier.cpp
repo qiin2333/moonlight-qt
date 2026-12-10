@@ -193,15 +193,16 @@ bool beginEnrollment(const Host& host, bool freshPairing)
     return save(host, record);
 }
 
-QString enrollPending(const Host& host, NvHTTP& http)
+EnrollmentResult enrollPending(const Host& host, NvHTTP& http)
 {
+    EnrollmentResult result;
     auto record = readRecord(host);
     if (record.value("until").toDouble() < QDateTime::currentSecsSinceEpoch() ||
         !onLan(http.address()))
-        return {};
+        return result;
     auto secret = hexField(record, "secret");
     if (secret.isEmpty())
-        return {};
+        return result;
     auto stoppedByHost = [&](QNetworkReply* reply) {
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status != 403 && status != 404 && status != 503)
@@ -216,15 +217,15 @@ QString enrollPending(const Host& host, NvHTTP& http)
     };
     std::unique_ptr<QNetworkReply> challengeReply(http.postEnrollment("challenge", {}));
     if (stoppedByHost(challengeReply.get()))
-        return {};
+        return result;
     if (!record.value("freshPairing").toBool() &&
         challengeReply->rawHeader("X-EasyTier-Enrollment-Approval") != "1")
-        return {};
+        return result;
     auto fields = json(challengeReply.get());
     auto challenge = hexField(fields, "challenge"),
          ephemeral = hexField(fields, "host_ephemeral_public_key");
     if (fields.value("version").toInt() != 1 || challenge.isEmpty() || ephemeral.isEmpty())
-        return {};
+        return result;
     Key device(EVP_PKEY_new_raw_private_key(
                    EVP_PKEY_X25519, nullptr,
                    reinterpret_cast<const unsigned char*>(secret.constData()), 32),
@@ -242,7 +243,7 @@ QString enrollPending(const Host& host, NvHTTP& http)
             0 ||
         EVP_PKEY_get_raw_public_key(device.get(), reinterpret_cast<unsigned char*>(pub.data()),
                                     &publicLen) <= 0)
-        return {};
+        return result;
     static const char label[] = "SUNSHINE-VPLUS-LAN-ENROLL-V1";
     auto proof = QMessageAuthenticationCode::hash(QByteArray(label, sizeof(label)) + challenge +
                                                       ephemeral + pub,
@@ -253,15 +254,17 @@ QString enrollPending(const Host& host, NvHTTP& http)
                                           { "client_public_key", QString::fromLatin1(pub.toHex()) },
                                           { "proof", QString::fromLatin1(proof.toHex()) } }));
     if (stoppedByHost(response.get()))
-        return {};
+        return result;
     if (response->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 409) {
         auto code = QString::fromLatin1(response->rawHeader("X-EasyTier-Approval-Code"));
         static const QRegularExpression valid("^[0-9a-f]{8}\\z");
-        return valid.match(code).hasMatch() ? code : QString();
+        if (valid.match(code).hasMatch())
+            result.approvalCode = code;
+        return result;
     }
     auto config = json(response.get());
     if (!validConfig(config))
-        return {};
+        return result;
     QJsonArray peers;
     for (const auto& header : response->rawHeaderPairs()) {
         if (header.first.compare("X-EasyTier-Discovery-Peer", Qt::CaseInsensitive) != 0)
@@ -275,11 +278,15 @@ QString enrollPending(const Host& host, NvHTTP& http)
     config.insert("backups", peers);
     QMutexLocker lock(&recordMutex);
     if (readRecord(host) != record)
-        return {};
+        return result;
     record.insert("config", config);
     record.insert("public", QString::fromLatin1(pub.toHex()));
     record.remove("until");
-    save(host, record);
-    return {};
+    if (!save(host, record)) {
+        result.credentialStoreError = true;
+        return result;
+    }
+    result.completed = true;
+    return result;
 }
 }

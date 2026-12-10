@@ -50,7 +50,16 @@ struct Runtime final : Route
     QLibrary library{ QCoreApplication::applicationDirPath() +
                       "/../Frameworks/libeasytier_ffi.dylib" };
     QByteArray instance;
+    struct KeyValuePair
+    {
+        const char* key;
+        const char* value;
+    };
+    using Collect = int (*)(KeyValuePair*, size_t);
+    using FreeString = void (*)(const char*);
     using Stop = int (*)(const char* const*, size_t);
+    Collect collect = nullptr;
+    FreeString freeString = nullptr;
     Stop stop = nullptr;
 
     ~Runtime() override
@@ -61,7 +70,34 @@ struct Runtime final : Route
         }
     }
 
-    bool running() const { return !instance.isEmpty(); }
+    bool running() const
+    {
+        // The FFI registers an instance before its asynchronous startup has
+        // completed. Treat missing or temporarily unavailable status as live,
+        // while honoring an explicit stopped state so failed routes are not
+        // reused.
+        if (!collect || !freeString || instance.isEmpty())
+            return true;
+
+        KeyValuePair infos[8]{};
+        const int count = collect(infos, sizeof(infos) / sizeof(infos[0]));
+        if (count < 0)
+            return true;
+
+        const QByteArray name = instance;
+        bool stopped = false;
+        for (int i = 0; i < count; ++i) {
+            const bool matches = infos[i].key && name == infos[i].key;
+            if (matches && infos[i].value) {
+                const auto info = QJsonDocument::fromJson(infos[i].value).object();
+                if (info.contains("running") && !info.value("running").toBool())
+                    stopped = true;
+            }
+            freeString(infos[i].key);
+            freeString(infos[i].value);
+        }
+        return !stopped;
+    }
 
     bool writePrivate(const QString& path, const QByteArray& data)
     {
@@ -193,6 +229,8 @@ require_v1 = true
         library.setLoadHints(QLibrary::PreventUnloadHint);
         using Start = int (*)(const char*);
         auto startInstance = reinterpret_cast<Start>(library.resolve("run_network_instance"));
+        collect = reinterpret_cast<Collect>(library.resolve("collect_network_infos"));
+        freeString = reinterpret_cast<FreeString>(library.resolve("free_string"));
         stop = reinterpret_cast<Stop>(library.resolve("delete_network_instance"));
         if (!startInstance || !stop || startInstance(toml.constData()) != 0)
             return false;
