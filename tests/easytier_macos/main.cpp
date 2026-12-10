@@ -72,6 +72,12 @@ private slots:
         QVERIFY(!portsInUse);
         QVERIFY(retry);
         QVERIFY(retry != failedLease);
+        auto tcpOpen = [&] {
+            QTcpSocket socket;
+            socket.connectToHost(QHostAddress::LocalHost, retry->endpoint.port());
+            return socket.waitForConnected(100);
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(tcpOpen(), 5000);
     }
 };
 QTEST_GUILESS_MAIN(RouteTest)
