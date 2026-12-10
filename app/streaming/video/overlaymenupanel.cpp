@@ -1055,15 +1055,17 @@ void OverlayMenuPanel::navigateToLevel(int level)
 
     cancelSliderDrag();
     m_CurrentLevel = level;
-    if (volumePageVisible()) {
-        setSystemVolume(-1);
-        emit volumePageOpened();
-    }
     m_FirstRow = 0;
     m_SliderAdjustClock.invalidate();
     m_WheelAccum = 0;
     m_HoveredIndex = -1;
     repositionWindow();
+    // Resetting a previously known system volume can synchronously repaint.
+    // Publish the new page only after its visible rows and geometry are ready.
+    if (volumePageVisible()) {
+        setSystemVolume(-1);
+        emit volumePageOpened();
+    }
 
     if (goingForward) {
         // Forward: content slides in from right
@@ -1303,7 +1305,8 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
     int iconW = hasIcons ? m_IconAreaWidth : 0;
     int labelX = textPad + iconW;
 
-    for (int i = m_FirstRow; i < m_FirstRow + m_VisibleRows; ++i) {
+    const int endRow = qMin(m_FirstRow + m_VisibleRows, static_cast<int>(items.size()));
+    for (int i = m_FirstRow; i < endRow; ++i) {
         int itemY = rowY(i);
         const auto& item = items[i];
 

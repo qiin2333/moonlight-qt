@@ -245,9 +245,18 @@ int main(int argc, char **argv)
     QCoreApplication::sendEvent(&panel, &quieter);
     if (volume != 95 || !panel.isMenuVisible())
         qFatal("volume wheel did not step in place");
+    // A live mixer leaves a known volume behind when the page closes. On the
+    // next open, invalidating that value can synchronously paint the new page.
+    panel.setSystemVolume(65);
+    const int volumePageHeight = panel.height();
     panel.closeMenu();
     QTest::qWait(220);
+    int heightAtVolumeRefresh = -1;
+    QObject::connect(&panel, &OverlayMenuPanel::volumePageOpened, &panel,
+                     [&] { heightAtVolumeRefresh = panel.height(); });
     openVolume();
+    if (heightAtVolumeRefresh != volumePageHeight)
+        qFatal("volume refresh ran with the previous page's layout");
     panel.gamepadAdjustSlider(-1);
     panel.gamepadSelect();
     if (volume != 90 || bitrateCommits != 6)
