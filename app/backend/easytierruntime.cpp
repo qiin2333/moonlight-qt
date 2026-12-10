@@ -23,7 +23,7 @@ constexpr int tcpOffsets[] = { -5, 0, 21 };
 constexpr int udpOffsets[] = { 9, 10, 11, 12 };
 
 #ifdef Q_OS_WIN
-const char coreHash[] = "037a1d089e6f2dde97aacbadcab75e735400e45ee4021c3bd734daf0ebd0add9";
+const char coreHash[] = "f8fa7463db260e3a6b170b41afc7ac7aba865f9f2b9a80d12746a1d8f1188863";
 const char wintunHash[] = "e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce";
 
 bool matches(const QString& path, const char* expected)
