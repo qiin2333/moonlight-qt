@@ -90,6 +90,9 @@ jobs:
     - name: Test close-to-tray state and dialog
       run: QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests/close_to_tray
 
+    - name: Test remote direct connection dialog
+      run: QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Basic qmltestrunner -input tests/easytier_dialog
+
     - name: Prepare macOS dependencies
       id: deps
       uses: ./.github/actions/prepare-macos-dependencies

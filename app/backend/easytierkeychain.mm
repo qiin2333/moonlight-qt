@@ -27,7 +27,7 @@ QByteArray keychainRead(const QString& account)
     }
 }
 
-void keychainWrite(const QString& account, const QByteArray& value)
+bool keychainWrite(const QString& account, const QByteArray& value)
 {
     @autoreleasepool {
         NSDictionary* query = item(account);
@@ -42,15 +42,17 @@ void keychainWrite(const QString& account, const QByteArray& value)
         }
         if (status != errSecSuccess)
             qWarning() << "Failed to save EasyTier enrollment to Keychain" << status;
+        return status == errSecSuccess;
     }
 }
 
-void keychainRemove(const QString& account)
+bool keychainRemove(const QString& account)
 {
     @autoreleasepool {
         OSStatus status = SecItemDelete((__bridge CFDictionaryRef)item(account));
         if (status != errSecSuccess && status != errSecItemNotFound)
             qWarning() << "Failed to remove EasyTier enrollment from Keychain" << status;
+        return status == errSecSuccess || status == errSecItemNotFound;
     }
 }
 }

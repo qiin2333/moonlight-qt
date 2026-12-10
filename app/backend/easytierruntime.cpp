@@ -256,8 +256,10 @@ std::shared_ptr<Route> current(const Host& host)
     return route && route->running() ? route : nullptr;
 }
 
-std::shared_ptr<Route> acquire(const Host& host)
+std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse)
 {
+    if (portsInUse)
+        *portsInUse = false;
     if (auto route = current(host))
         return route;
     auto record = readRecord(host);
@@ -285,8 +287,11 @@ std::shared_ptr<Route> acquire(const Host& host)
                             return true;
                 return false;
             };
-            if (overlaps(tcpOffsets) || overlaps(udpOffsets))
+            if (overlaps(tcpOffsets) || overlaps(udpOffsets)) {
+                if (portsInUse)
+                    *portsInUse = true;
                 return {};
+            }
         }
     }
 #else

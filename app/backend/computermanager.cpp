@@ -111,8 +111,8 @@ private:
 
 #ifdef HAVE_EASYTIER
         std::shared_ptr<EasyTier::Route> route;
-        QString shownApproval;
         QElapsedTimer attempt, retry, enrollment;
+        bool portsInUse = false;
 #endif
         // Always fetch the applist the first time
         int pollsSinceLastAppListFetch = POLLS_PER_APPLIST_FETCH;
@@ -124,14 +124,21 @@ private:
             EasyTier::Host host;
             NvAddress pinned, local, lastDirect;
             {
-                QReadLocker lock(&m_Computer->lock);
+                QWriteLocker lock(&m_Computer->lock);
+                if (m_Computer->directRetryRequested) {
+                    retry.invalidate();
+                    m_Computer->directRetryRequested = false;
+                    m_Computer->directRetryWaiting = false;
+                }
                 host = { m_Computer->uuid, m_Computer->serverCert };
                 pinned = m_Computer->pinnedAddress;
                 local = m_Computer->localAddress;
                 lastDirect = m_Computer->easyTierAddress;
             }
+            const auto record = EasyTier::readRecord(host);
+            const qint64 deadline = qint64(record.value("until").toDouble());
             bool eligible = !host.certificate.isNull() && pinned.isNull() &&
-                            !EasyTier::readRecord(host).value("config").toObject().isEmpty();
+                            !record.value("config").toObject().isEmpty();
             if (eligible && !lastDirect.isNull()) {
                 route = EasyTier::current(host);
                 if (route) {
@@ -162,23 +169,31 @@ private:
             if (online && m_Computer->easyTierAddress.isNull()) {
                 route.reset();
                 retry.invalidate();
-                if (m_Computer->pairState == NvComputer::PS_PAIRED &&
+                if (deadline >= QDateTime::currentSecsSinceEpoch() &&
+                    m_Computer->pairState == NvComputer::PS_PAIRED &&
                     EasyTier::onLan(m_Computer->activeAddress) &&
                     (!enrollment.isValid() || enrollment.elapsed() >= 5000)) {
                     enrollment.start();
                     try {
                         NvHTTP http(m_Computer, &nam);
                         auto code = EasyTier::enrollPending(host, http);
-                        if (code != shownApproval) {
-                            shownApproval = code;
-                            emit directApproval(m_Computer->name, code);
+                        if (!code.isEmpty()) {
+                            QWriteLocker lock(&m_Computer->lock);
+                            if (code != m_Computer->directApprovalCode ||
+                                deadline != m_Computer->directApprovalDeadline) {
+                                m_Computer->directApprovalCode = code;
+                                m_Computer->directApprovalDeadline = deadline;
+                                lock.unlock();
+                                emit directApproval(host.uuid);
+                            }
                         }
                     } catch (...) { /* Optional host API. */
                     }
                 }
             } else if (!online && eligible && (!retry.isValid() || retry.elapsed() >= 30000)) {
+                retry.invalidate();
                 if (!route) {
-                    route = EasyTier::acquire(host);
+                    route = EasyTier::acquire(host, &portsInUse);
                     attempt.start();
                 }
                 if (route && !isInterruptionRequested()) {
@@ -194,12 +209,18 @@ private:
                 }
             } else if (!eligible)
                 route.reset();
+            {
+                QWriteLocker lock(&m_Computer->lock);
+                m_Computer->directPortsInUse = portsInUse && !online;
+                m_Computer->directRetryWaiting = eligible && !online && retry.isValid();
+            }
 #endif
             // Check if we failed after all retry attempts
             // Note: we don't need to acquire the read lock here,
             // because we're on the writing thread.
             if (!online && m_Computer->state != NvComputer::CS_OFFLINE) {
                 qInfo() << m_Computer->name << "is now offline";
+                QWriteLocker hostLock(&m_Computer->lock);
                 m_Computer->state = NvComputer::CS_OFFLINE;
                 stateChanged = true;
             }
@@ -237,7 +258,7 @@ private:
 
 signals:
    void computerStateChanged(NvComputer* computer);
-   void directApproval(QString name, QString code);
+   void directApproval(QString uuid);
 
    private:
    NvComputer* m_Computer;
@@ -729,39 +750,91 @@ private:
     QString m_Pin;
 };
 
-int ComputerManager::directConnectionState(QString uuid)
+QVariantMap ComputerManager::directConnectionStatus(QString uuid)
 {
 #ifdef HAVE_EASYTIER
     QReadLocker lock(&m_Lock);
     if (auto computer = m_KnownHosts.value(uuid)) {
         QReadLocker hostLock(&computer->lock);
-        if (!computer->serverCert.isNull()) {
-            auto record = EasyTier::readRecord({ uuid, computer->serverCert });
-            if (!record.value("config").toObject().isEmpty() ||
-                record.value("until").toDouble() >= QDateTime::currentSecsSinceEpoch())
-                return 1;
-            if (computer->pairState == NvComputer::PS_PAIRED &&
-                EasyTier::onLan(computer->activeAddress))
-                return 0;
-        }
+        if (computer->serverCert.isNull())
+            return {};
+        const auto record = EasyTier::readRecord({ uuid, computer->serverCert });
+        const bool online = computer->state == NvComputer::CS_ONLINE;
+        const bool lan = online && EasyTier::onLan(computer->activeAddress);
+        const bool canEnroll = lan && computer->pairState == NvComputer::PS_PAIRED;
+        const bool enrolled = !record.value("config").toObject().isEmpty();
+        const qint64 deadline = qint64(record.value("until").toDouble());
+        const bool pending = deadline >= QDateTime::currentSecsSinceEpoch();
+        QString state, code;
+        if (enrolled) {
+            if (!computer->pinnedAddress.isNull())
+                state = "pinned";
+            else if (online && !computer->easyTierAddress.isNull() &&
+                     computer->easyTierAddress == computer->activeAddress)
+                state = "direct";
+            else if (online)
+                state = lan ? "lan" : "ready";
+            else if (computer->directRetryWaiting && computer->directPortsInUse)
+                state = "portConflict";
+            else
+                state = computer->directRetryWaiting ? "retrying" : "searching";
+        } else if (pending) {
+            state = "pending";
+            if (computer->directApprovalDeadline == deadline)
+                code = computer->directApprovalCode;
+        } else if (record.contains("enrollmentError")) {
+            state = record.value("enrollmentError").toInt() == 403 ? "rejected" : "unavailable";
+        } else if (deadline && !record.value("freshPairing").toBool())
+            state = "expired";
+        else
+            state = canEnroll ? "disabled" : "needsLan";
+
+        return { { "name", computer->name },
+                 { "state", state },
+                 { "code", code },
+                 { "canEnroll", canEnroll && !enrolled && !pending },
+                 { "canDisable", enrolled || pending } };
     }
+#else
+    Q_UNUSED(uuid)
 #endif
-    return -1;
+    return {};
 }
 
-void ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
+void ComputerManager::retryDirectConnection(QString uuid)
 {
 #ifdef HAVE_EASYTIER
     QReadLocker lock(&m_Lock);
     if (auto computer = m_KnownHosts.value(uuid)) {
-        QReadLocker hostLock(&computer->lock);
-        if (!enabled)
-            EasyTier::forget(uuid);
-        else if (computer->pairState == NvComputer::PS_PAIRED &&
-                 EasyTier::onLan(computer->activeAddress))
-            EasyTier::beginEnrollment({ uuid, computer->serverCert }, false);
+        QWriteLocker hostLock(&computer->lock);
+        computer->directRetryRequested = true;
+        computer->directRetryWaiting = false;
     }
+#else
+    Q_UNUSED(uuid)
 #endif
+}
+
+bool ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
+{
+#ifdef HAVE_EASYTIER
+    QReadLocker lock(&m_Lock);
+    if (auto computer = m_KnownHosts.value(uuid)) {
+        QWriteLocker hostLock(&computer->lock);
+        computer->directApprovalCode.clear();
+        computer->directApprovalDeadline = 0;
+        if (!enabled)
+            return EasyTier::forget(uuid);
+        if (computer->state == NvComputer::CS_ONLINE &&
+            computer->pairState == NvComputer::PS_PAIRED &&
+            EasyTier::onLan(computer->activeAddress))
+            return EasyTier::beginEnrollment({ uuid, computer->serverCert }, false);
+    }
+#else
+    Q_UNUSED(uuid)
+    Q_UNUSED(enabled)
+#endif
+    return false;
 }
 
 void ComputerManager::pairHost(NvComputer* computer, QString pin)
