@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-# Build the strict r4 C ABI from the same release as the Windows core.
-revision=8362b791785512b69553ebf9da48887ce770c1dd
+# Build the strict r5 C ABI from the same release as the Windows core.
+revision=e8f603460d35a737ac4f031fa9dc7ed35d13c0a5
 case "$1" in
     arm64) target=aarch64-apple-darwin ;;
     x86_64) target=x86_64-apple-darwin ;;
