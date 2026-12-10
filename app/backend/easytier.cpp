@@ -16,6 +16,7 @@
 #include <QRegularExpression>
 #include <QSettings>
 #include <QMutex>
+#include <QUuid>
 
 namespace EasyTier {
 #ifdef Q_OS_MACOS
@@ -74,9 +75,21 @@ bool save(const Host& host, const QJsonObject& record)
     if (data.isEmpty())
         return false;
     QSettings settings;
-    settings.setValue(settingsKey(host.uuid), data);
+    const auto key = settingsKey(host.uuid);
+    const bool existed = settings.contains(key);
+    const auto previous = settings.value(key);
+    settings.setValue(key, data);
     settings.sync();
-    return settings.status() == QSettings::NoError;
+    if (settings.status() == QSettings::NoError)
+        return true;
+    // QSettings shares pending INI changes across instances even after sync fails.
+    // Restore the old value before letting another reader observe the cache.
+    if (existed)
+        settings.setValue(key, previous);
+    else
+        settings.remove(key);
+    settings.sync();
+    return false;
 #endif
 }
 
@@ -123,7 +136,7 @@ QJsonObject json(QNetworkReply* reply)
 }
 }
 
-QJsonObject readRecord(const Host& host)
+static QJsonObject readRecordUnlocked(const Host& host)
 {
 #ifdef Q_OS_MACOS
     if (host.certificate.isNull())
@@ -140,6 +153,12 @@ QJsonObject readRecord(const Host& host)
 #endif
 }
 
+QJsonObject readRecord(const Host& host)
+{
+    QMutexLocker lock(&recordMutex);
+    return readRecordUnlocked(host);
+}
+
 bool forget(const QString& uuid)
 {
     QMutexLocker lock(&recordMutex);
@@ -147,9 +166,17 @@ bool forget(const QString& uuid)
     return keychainRemove(settingsKey(uuid));
 #else
     QSettings settings;
-    settings.remove(settingsKey(uuid));
+    const auto key = settingsKey(uuid);
+    const bool existed = settings.contains(key);
+    const auto previous = settings.value(key);
+    settings.remove(key);
     settings.sync();
-    return settings.status() == QSettings::NoError;
+    if (settings.status() == QSettings::NoError)
+        return true;
+    if (existed)
+        settings.setValue(key, previous);
+    settings.sync();
+    return false;
 #endif
 }
 
@@ -183,21 +210,23 @@ bool beginEnrollment(const Host& host, bool freshPairing)
     size_t len = sizeof(secret);
     if (EVP_PKEY_get_raw_private_key(key.get(), secret, &len) <= 0)
         return false;
-    auto record = readRecord(host);
+    auto record = readRecordUnlocked(host);
     if (!record.contains("secret"))
         record.insert("secret", QString::fromLatin1(QByteArray((char*)secret, int(len)).toHex()));
     OPENSSL_cleanse(secret, sizeof(secret));
     record.remove("enrollmentError");
+    record.insert("enrollmentId", QUuid::createUuid().toString(QUuid::WithoutBraces));
     record.insert("freshPairing", freshPairing);
     record.insert("until", double(QDateTime::currentSecsSinceEpoch() + 180));
     return save(host, record);
 }
 
-EnrollmentResult enrollPending(const Host& host, NvHTTP& http)
+EnrollmentResult enrollPending(const Host& host, NvHTTP& http, const QJsonObject& expectedRecord)
 {
     EnrollmentResult result;
     auto record = readRecord(host);
-    if (record.value("until").toDouble() < QDateTime::currentSecsSinceEpoch() ||
+    if (record != expectedRecord ||
+        record.value("until").toDouble() < QDateTime::currentSecsSinceEpoch() ||
         !onLan(http.address()))
         return result;
     auto secret = hexField(record, "secret");
@@ -208,10 +237,11 @@ EnrollmentResult enrollPending(const Host& host, NvHTTP& http)
         if (status != 403 && status != 404 && status != 503)
             return false;
         QMutexLocker lock(&recordMutex);
-        if (readRecord(host) == record) {
+        if (readRecordUnlocked(host) == record) {
             record.remove("until");
             record.insert("enrollmentError", status);
-            save(host, record);
+            result.recordSaved = save(host, record);
+            result.credentialStoreError = !result.recordSaved;
         }
         return true;
     };
@@ -277,7 +307,7 @@ EnrollmentResult enrollPending(const Host& host, NvHTTP& http)
     }
     config.insert("backups", peers);
     QMutexLocker lock(&recordMutex);
-    if (readRecord(host) != record)
+    if (readRecordUnlocked(host) != record)
         return result;
     record.insert("config", config);
     record.insert("public", QString::fromLatin1(pub.toHex()));
@@ -286,7 +316,7 @@ EnrollmentResult enrollPending(const Host& host, NvHTTP& http)
         result.credentialStoreError = true;
         return result;
     }
-    result.completed = true;
+    result.recordSaved = true;
     return result;
 }
 }

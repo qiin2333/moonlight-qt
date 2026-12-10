@@ -64,11 +64,9 @@ private:
             newState.activeHttpsPort = address.port() - 5;
         } else
             m_Computer->markAddressTestSucceeded(address);
-        {
-            QWriteLocker lock(&m_Computer->lock);
-            m_Computer->easyTierAddress = direct ? address : NvAddress();
-        }
-        changed = m_Computer->update(newState);
+        newState.easyTierAddress = direct ? address : NvAddress();
+        // Publish the route marker and active endpoint under the same host lock.
+        changed = m_Computer->update(newState, true);
         return true;
     }
 
@@ -123,7 +121,8 @@ private:
 #ifdef HAVE_EASYTIER
             EasyTier::Host host;
             NvAddress pinned, local, lastDirect;
-            bool credentialStoreError = false;
+            quint64 enrollmentGeneration;
+            QJsonObject record;
             {
                 QWriteLocker lock(&m_Computer->lock);
                 if (m_Computer->directRetryRequested) {
@@ -135,15 +134,10 @@ private:
                 pinned = m_Computer->pinnedAddress;
                 local = m_Computer->localAddress;
                 lastDirect = m_Computer->easyTierAddress;
-                credentialStoreError = m_Computer->directCredentialStoreError;
+                enrollmentGeneration = m_Computer->directEnrollmentGeneration;
+                record = EasyTier::readRecord(host);
             }
-            const auto record = EasyTier::readRecord(host);
             const qint64 deadline = qint64(record.value("until").toDouble());
-            if (!record.value("config").toObject().isEmpty() && credentialStoreError) {
-                QWriteLocker lock(&m_Computer->lock);
-                m_Computer->directCredentialStoreError = false;
-                credentialStoreError = false;
-            }
             bool eligible = !host.certificate.isNull() && pinned.isNull() &&
                             !record.value("config").toObject().isEmpty();
             if (eligible && !lastDirect.isNull()) {
@@ -186,24 +180,26 @@ private:
                     enrollment.start();
                     try {
                         NvHTTP http(m_Computer, &nam);
-                        const auto result = EasyTier::enrollPending(host, http);
+                        const auto result = EasyTier::enrollPending(host, http, record);
+                        bool approvalChanged = false;
                         {
                             QWriteLocker lock(&m_Computer->lock);
-                            if (result.credentialStoreError)
-                                m_Computer->directCredentialStoreError = true;
-                            else if (result.completed || !result.approvalCode.isEmpty())
-                                m_Computer->directCredentialStoreError = false;
-                        }
-                        if (!result.approvalCode.isEmpty()) {
-                            QWriteLocker lock(&m_Computer->lock);
-                            if (result.approvalCode != m_Computer->directApprovalCode ||
-                                deadline != m_Computer->directApprovalDeadline) {
-                                m_Computer->directApprovalCode = result.approvalCode;
-                                m_Computer->directApprovalDeadline = deadline;
-                                lock.unlock();
-                                emit directApproval(host.uuid);
+                            if (m_Computer->directEnrollmentGeneration == enrollmentGeneration) {
+                                if (result.credentialStoreError)
+                                    m_Computer->directCredentialStoreError = true;
+                                else if (result.recordSaved)
+                                    m_Computer->directCredentialStoreError = false;
+                                if (!result.approvalCode.isEmpty() &&
+                                    (result.approvalCode != m_Computer->directApprovalCode ||
+                                     deadline != m_Computer->directApprovalDeadline)) {
+                                    m_Computer->directApprovalCode = result.approvalCode;
+                                    m_Computer->directApprovalDeadline = deadline;
+                                    approvalChanged = true;
+                                }
                             }
                         }
+                        if (approvalChanged)
+                            emit directApproval(host.uuid);
                     } catch (...) { /* Optional host API. */
                     }
                 }
@@ -748,8 +744,14 @@ private:
                // Persist the newly pinned server certificate for this host
                m_ComputerManager->saveHost(m_Computer);
 #ifdef HAVE_EASYTIER
-               if (EasyTier::onLan(m_Computer->activeAddress))
-                   EasyTier::beginEnrollment({ m_Computer->uuid, m_Computer->serverCert });
+               {
+                   QWriteLocker lock(&m_Computer->lock);
+                   if (EasyTier::onLan(m_Computer->activeAddress) &&
+                       EasyTier::beginEnrollment({ m_Computer->uuid, m_Computer->serverCert })) {
+                       ++m_Computer->directEnrollmentGeneration;
+                       m_Computer->directCredentialStoreError = false;
+                   }
+               }
 #endif
 
                emit pairingCompleted(m_Computer, nullptr);
@@ -845,16 +847,20 @@ bool ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
         computer->directApprovalDeadline = 0;
         if (!enabled) {
             const bool success = EasyTier::forget(uuid);
-            if (success)
+            if (success) {
+                ++computer->directEnrollmentGeneration;
                 computer->directCredentialStoreError = false;
+            }
             return success;
         }
         if (computer->state == NvComputer::CS_ONLINE &&
             computer->pairState == NvComputer::PS_PAIRED &&
             EasyTier::onLan(computer->activeAddress)) {
             const bool success = EasyTier::beginEnrollment({ uuid, computer->serverCert }, false);
-            if (success)
+            if (success) {
+                ++computer->directEnrollmentGeneration;
                 computer->directCredentialStoreError = false;
+            }
             return success;
         }
     }

@@ -614,7 +614,7 @@ bool NvComputer::hasAddressTestSucceeded(const NvAddress& address) const
     return false;
 }
 
-bool NvComputer::update(const NvComputer& that)
+bool NvComputer::update(const NvComputer& that, bool updateEasyTierAddress)
 {
     bool changed = false;
 
@@ -660,6 +660,9 @@ bool NvComputer::update(const NvComputer& that)
     ASSIGN_IF_CHANGED(serverCodecModeSupport);
     ASSIGN_IF_CHANGED(supportsPhysicalDisplayMode);
     ASSIGN_IF_CHANGED(currentGameId);
+    if (updateEasyTierAddress) {
+        ASSIGN_IF_CHANGED(easyTierAddress);
+    }
     if (this->activeAddress != that.activeAddress) {
         this->activeAddress = that.activeAddress;
         this->m_HasActiveAddressReachability = false;
