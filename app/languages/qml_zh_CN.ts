@@ -2232,6 +2232,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Stream volume</source>
+        <translation>串流声音音量</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>系统音量</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>播放音量</translation>
     </message>

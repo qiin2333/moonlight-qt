@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>Kullanılamıyor</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Yayın ses düzeyi</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Sistem ses düzeyi</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>Oynatma ses düzeyi</translation>
     </message>

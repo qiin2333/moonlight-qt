@@ -2463,6 +2463,14 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Stream volume</source>
+        <translation>스트림 음량</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>시스템 음량</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>재생 음량</translation>
     </message>

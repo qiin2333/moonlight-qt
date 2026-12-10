@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>Không khả dụng</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Âm lượng luồng phát</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Âm lượng hệ thống</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>Âm lượng phát</translation>
     </message>

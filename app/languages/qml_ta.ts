@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>கிடைக்கவில்லை</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>ஸ்ட்ரீம் ஒலியளவு</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>கணினி ஒலியளவு</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>இயக்க ஒலியளவு</translation>
     </message>

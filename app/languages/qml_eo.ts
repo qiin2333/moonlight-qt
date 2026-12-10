@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>Nedisponebla</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Laŭteco de la elsendo</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Sistema laŭteco</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>Laŭteco de reproduktado</translation>
     </message>

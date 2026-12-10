@@ -212,6 +212,27 @@ int main(int argc, char **argv)
         qFatal("reversing volume direction must change it by just five points");
     panel.updateRemoteUsbState(true, OverlayMenuPanel::RemoteUsbState::Available, devices, {}, {});
     const int sliderY = 8 + 32 + 4 + 19;
+    const QPoint systemTrack(110, sliderY + 56);
+    int systemRequests = 0, systemValue = -1;
+    QObject::connect(&panel, &OverlayMenuPanel::systemVolumeRequested, [&](int v) {
+        ++systemRequests;
+        systemValue = v;
+    });
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, systemTrack);
+    if (systemRequests != 0 || volume != 45)
+        qFatal("unavailable system slider accepted input");
+    panel.setSystemVolume(40);
+    QTest::mouseMove(&panel, QPoint(160, sliderY)); // focus the stream row before moving down
+    panel.gamepadMoveDown();
+    panel.gamepadAdjustSlider(1);
+    if (systemRequests != 1 || systemValue != 45 || volume != 45)
+        qFatal("D-pad adjusted the wrong volume");
+    QTest::mousePress(&panel, Qt::LeftButton, Qt::NoModifier, systemTrack);
+    QTest::mouseMove(&panel, QPoint(259, sliderY));
+    QTest::mouseRelease(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(259, sliderY));
+    if (systemValue != 100 || volume != 45)
+        qFatal("drag changed sliders on crossing rows");
+    panel.setSystemVolume(-1);
     QTest::mousePress(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(110, sliderY));
     if (volume != 0)
         qFatal("volume track did not mute");

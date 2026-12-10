@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>ไม่พร้อมใช้งาน</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>ระดับเสียงสตรีม</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>ระดับเสียงระบบ</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>ระดับเสียงการเล่น</translation>
     </message>

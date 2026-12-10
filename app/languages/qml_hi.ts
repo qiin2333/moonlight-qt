@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>उपलब्ध नहीं</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>स्ट्रीम वॉल्यूम</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>सिस्टम वॉल्यूम</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>प्लेबैक वॉल्यूम</translation>
     </message>

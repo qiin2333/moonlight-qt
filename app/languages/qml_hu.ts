@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>Nem érhető el</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Közvetítés hangereje</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Rendszer hangereje</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>Lejátszási hangerő</translation>
     </message>

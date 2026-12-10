@@ -172,6 +172,8 @@ public:
     void updateMicrophoneState(bool enabled);
     void updateBitrateState(int bitrateKbps);
     void setPlaybackVolume(int percent);
+    void setSystemVolume(int percent);
+    bool volumePageVisible() const;
     void updateMenuPositionState(MenuAction activePlacementAction);
     void updateGamepadMouseState(bool enabled);
     void updateMouseState(bool absolute, bool localCursor, bool sunshineHost, bool captured);
@@ -208,6 +210,8 @@ public:
 
 signals:
     void playbackVolumeChanged(int percent);
+    void systemVolumeRequested(int percent);
+    void volumePageOpened();
 
 protected:
     void paintOverlay(QPainter& painter) override;
@@ -284,10 +288,11 @@ private:
     // --- Bitrate slider row ---
     SliderRowRects sliderRowRects(int contentWidth, int itemY) const;
     SliderZone sliderZoneAt(const QPoint& localPos, int rowIdx) const;
-    double sliderFraction() const;
-    void setSliderFromFraction(double fraction);
+    double sliderFraction(int row) const;
+    void setSliderFromFraction(int row, double fraction);
+    void setVolumeRow(int row, int percent);
     void setBitrateKbps(int bitrateKbps);           // clamp + refresh + schedule commit
-    void adjustSliderStep(int direction, int multiplier);
+    void adjustSliderStep(int row, int direction, int multiplier);
     void selectBitratePreset(const MenuItem& item); // snap to preset + commit now
     void commitBitrateNow();                        // flush pending change to callback
     void refreshBitrateDetails();                   // level-0 detail + preset checkmarks
@@ -323,6 +328,8 @@ private:
     // m_CommittedBitrateKbps is the last value sent to the callback.
     int m_BitrateKbps = 10000;
     int m_PlaybackVolume = 100;
+    int m_SystemVolume = -1;
+    int m_DragRow = -1;
     int m_CommittedBitrateKbps = 10000;
     QTimer m_BitrateCommitTimer;      // debounces callback while scrubbing
     bool m_SliderDragging = false;    // pointer is scrubbing the track

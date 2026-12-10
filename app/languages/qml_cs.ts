@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>Nedostupné</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Hlasitost streamu</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Systémová hlasitost</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>Hlasitost přehrávání</translation>
     </message>

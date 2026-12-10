@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>Недоступно</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Громкость трансляции</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Системная громкость</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>Громкость воспроизведения</translation>
     </message>

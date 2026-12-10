@@ -1,3 +1,4 @@
+#include "audio/systemvolume.h"
 #include "session.h"
 #include "videocallbacks.h"
 #include "clipboardhelperclient.h"
@@ -5250,6 +5251,7 @@ void Session::exec()
                                                     ? OverlayWindowMode::WaylandSubsurface
                                                     : OverlayWindowMode::Detached;
     m_MenuPanel = new OverlayMenuPanel(m_WaylandStreamWindow, overlayWindowMode);
+    SystemVolume::attach(m_MenuPanel);
     m_MenuPanel->setPlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
     connect(m_MenuPanel, &OverlayMenuPanel::playbackVolumeChanged, this,
             [this](int volume) { m_PlaybackVolume.store(volume, std::memory_order_relaxed); });

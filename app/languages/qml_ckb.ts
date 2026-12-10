@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>بەردەست نییە</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>ئاستی دەنگی ستریم</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>ئاستی دەنگی سیستەم</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>دەنگی لێدانەوە</translation>
     </message>

@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>Pole saadaval</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Voo helitugevus</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Süsteemi helitugevus</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>Taasesituse helitugevus</translation>
     </message>

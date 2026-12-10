@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>Inte tillgänglig</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Strömvolym</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Systemvolym</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>Uppspelningsvolym</translation>
     </message>

@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>לא זמין</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>עוצמת השמע של ההזרמה</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>עוצמת השמע של המערכת</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>עוצמת קול בהשמעה</translation>
     </message>

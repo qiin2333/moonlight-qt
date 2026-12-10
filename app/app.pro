@@ -1,4 +1,4 @@
-QT += core quick network quickcontrols2 svg widgets gui-private
+QT += core concurrent quick network quickcontrols2 svg widgets gui-private
 !config_SL: QT += multimedia
 # Linux StatusNotifier requires a registered host, not just its watcher.
 # Keep builds without Qt D-Bus (e.g. embedded targets) supported.
@@ -300,6 +300,7 @@ SOURCES += \
     gui/windowswindowchrome.cpp \
     streaming/video/overlaymanager.cpp \
     streaming/video/overlaymenupanel.cpp \
+    streaming/audio/systemvolume.cpp \
     streaming/video/overlaybuttonposition.cpp \
     streaming/video/overlaymenubutton.cpp \
     streaming/video/overlaytoast.cpp \

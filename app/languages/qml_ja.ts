@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>利用不可</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>ストリーム音量</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>システム音量</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>再生音量</translation>
     </message>

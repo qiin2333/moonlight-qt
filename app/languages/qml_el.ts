@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>Μη διαθέσιμο</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Ένταση ροής</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Ένταση συστήματος</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>Ένταση αναπαραγωγής</translation>
     </message>

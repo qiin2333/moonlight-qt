@@ -264,9 +264,14 @@ void OverlayMenuPanel::buildMenuLevels()
                           4, true, false, false });
     top.items.push_back({tr("Toggle Fullscreen"), QString(), MenuItemType::Action,
                          MenuAction::ToggleFullScreen, 0, true, false, false});
-    top.items.push_back({ tr("Playback volume"), QString::number(m_PlaybackVolume) + '%',
-                          MenuItemType::SubMenu, MenuAction::MenuActionMax, VolumeLevel, true,
-                          false, false });
+    top.items.push_back({ tr("Playback volume"),
+                          {},
+                          MenuItemType::SubMenu,
+                          MenuAction::MenuActionMax,
+                          VolumeLevel,
+                          true,
+                          false,
+                          false });
     top.items.push_back({tr("Microphone"),    QString(),  MenuItemType::Toggle,
                          MenuAction::ToggleMicrophone, 0, true, false, !m_HasGamepads}); // separator if no gamepad item follows
     // Only show Gamepad Mouse toggle when a gamepad is actually connected
@@ -352,8 +357,22 @@ void OverlayMenuPanel::buildMenuLevels()
 
     MenuLevel volume;
     volume.title = tr("Playback volume");
-    volume.items.push_back(
-        { {}, {}, MenuItemType::Slider, MenuAction::MenuActionMax, 0, true, false, false });
+    volume.items.push_back({ tr("Stream volume"),
+                             {},
+                             MenuItemType::Slider,
+                             MenuAction::MenuActionMax,
+                             0,
+                             true,
+                             false,
+                             false });
+    volume.items.push_back({ tr("System volume"),
+                             {},
+                             MenuItemType::Slider,
+                             MenuAction::MenuActionMax,
+                             0,
+                             m_SystemVolume >= 0,
+                             false,
+                             false });
     m_MenuLevels.push_back(std::move(volume));
 
     // Optional levels must follow the fixed levels.
@@ -541,20 +560,41 @@ void OverlayMenuPanel::setPlaybackVolume(int percent)
     if (m_PlaybackVolume == percent)
         return;
     m_PlaybackVolume = percent;
-    for (auto& item : m_MenuLevels.front().items) {
-        if (item.type == MenuItemType::SubMenu && item.targetLevel == VolumeLevel) {
-            item.detail = QString::number(percent) + '%';
-            break;
-        }
-    }
     emit playbackVolumeChanged(percent);
     forceRepaint();
 }
 
-double OverlayMenuPanel::sliderFraction() const
+bool OverlayMenuPanel::volumePageVisible() const
+{
+    return m_Visible && m_CurrentLevel == VolumeLevel;
+}
+
+void OverlayMenuPanel::setSystemVolume(int percent)
+{
+    if (m_SystemVolume == percent)
+        return;
+    m_SystemVolume = percent;
+    m_MenuLevels[VolumeLevel].items[1].enabled = percent >= 0;
+    if (percent < 0 && volumePageVisible() && m_DragRow == 1)
+        cancelSliderDrag();
+    forceRepaint();
+}
+
+void OverlayMenuPanel::setVolumeRow(int row, int percent)
+{
+    percent = qBound(0, percent, 100);
+    if (row == 0) {
+        setPlaybackVolume(percent);
+    } else if (m_SystemVolume >= 0 && percent != m_SystemVolume) {
+        setSystemVolume(percent);
+        emit systemVolumeRequested(percent);
+    }
+}
+
+double OverlayMenuPanel::sliderFraction(int row) const
 {
     if (m_CurrentLevel == VolumeLevel)
-        return m_PlaybackVolume / 100.0;
+        return (row == 0 ? m_PlaybackVolume : qMax(0, m_SystemVolume)) / 100.0;
     return qBound(0.0, bitrateToSliderPosition(m_BitrateKbps) / kBitrateSliderMax, 1.0);
 }
 
@@ -570,20 +610,21 @@ void OverlayMenuPanel::setBitrateKbps(int bitrateKbps)
     forceRepaint();
 }
 
-void OverlayMenuPanel::setSliderFromFraction(double fraction)
+void OverlayMenuPanel::setSliderFromFraction(int row, double fraction)
 {
     fraction = qBound(0.0, fraction, 1.0);
     if (m_CurrentLevel == VolumeLevel) {
-        setPlaybackVolume(qRound(fraction * 100));
+        setVolumeRow(row, qRound(fraction * 100));
         return;
     }
     setBitrateKbps(sliderPositionToBitrate(fraction * kBitrateSliderMax));
 }
 
-void OverlayMenuPanel::adjustSliderStep(int direction, int multiplier)
+void OverlayMenuPanel::adjustSliderStep(int row, int direction, int multiplier)
 {
     if (m_CurrentLevel == VolumeLevel) {
-        setPlaybackVolume(m_PlaybackVolume + direction * multiplier * 5);
+        setVolumeRow(row,
+                     (row == 0 ? m_PlaybackVolume : m_SystemVolume) + direction * multiplier * 5);
         return;
     }
     const double position = bitrateToSliderPosition(m_BitrateKbps);
@@ -620,16 +661,18 @@ OverlayMenuPanel::SliderRowRects OverlayMenuPanel::sliderRowRects(int contentWid
     const int buttonSize = 22;
     const int buttonGap = 4;
 
+    const int header = m_CurrentLevel == VolumeLevel ? m_ItemHeight / 2 : 0;
+    itemY += header;
+    const int lineHeight = m_ItemHeight - header;
     SliderRowRects r;
-    r.value = QRect(textPad, itemY, 78, m_ItemHeight);
-    r.plus = QRect(contentWidth - textPad - buttonSize,
-                   itemY + (m_ItemHeight - buttonSize) / 2, buttonSize, buttonSize);
+    r.value = QRect(textPad, itemY, 78, lineHeight);
+    r.plus = QRect(contentWidth - textPad - buttonSize, itemY + (lineHeight - buttonSize) / 2,
+                   buttonSize, buttonSize);
     r.minus = QRect(r.plus.x() - buttonSize - buttonGap, r.plus.y(),
                     buttonSize, buttonSize);
     const int trackLeft = r.value.right() + 1 + 8;
     const int trackRight = r.minus.x() - 6;
-    r.track = QRect(trackLeft, itemY + m_ItemHeight / 2 - 3,
-                    qMax(0, trackRight - trackLeft), 6);
+    r.track = QRect(trackLeft, itemY + lineHeight / 2 - 3, qMax(0, trackRight - trackLeft), 6);
     return r;
 }
 
@@ -669,7 +712,10 @@ void OverlayMenuPanel::gamepadAdjustSlider(int direction)
             break;
         }
     }
-    if (rowIdx < 0) return;
+    if (m_CurrentLevel == VolumeLevel && m_HoveredIndex == 1)
+        rowIdx = 1;
+    if (rowIdx < 0 || !items[rowIdx].enabled)
+        return;
 
     beginInteraction();
     if (m_HoveredIndex != rowIdx) {
@@ -679,7 +725,7 @@ void OverlayMenuPanel::gamepadAdjustSlider(int direction)
         forceRepaint();
     }
     if (m_CurrentLevel == VolumeLevel) {
-        adjustSliderStep(direction, 1);
+        adjustSliderStep(rowIdx, direction, 1);
         return;
     }
     if (m_SliderAdjustClock.isValid() && m_SliderAdjustClock.elapsed() <= 350) {
@@ -689,7 +735,7 @@ void OverlayMenuPanel::gamepadAdjustSlider(int direction)
     }
     m_SliderAdjustClock.start();
     // 1x → 2x → 4x → 8x (capped) while the d-pad is held or rapidly tapped.
-    adjustSliderStep(direction, 1 << qMin(m_SliderAdjustStreak / 2, 3));
+    adjustSliderStep(rowIdx, direction, 1 << qMin(m_SliderAdjustStreak / 2, 3));
 }
 
 void OverlayMenuPanel::updateMenuPositionState(MenuAction activePlacementAction)
@@ -931,7 +977,8 @@ void OverlayMenuPanel::repositionWindow()
     const int chromeHeight =
         m_TitleHeight + 2 * m_Padding + (m_HasGamepads ? kGamepadHintBarHeight : 0);
     const int available = qMax(0, qpH - chromeHeight);
-    m_ItemHeight = qBound(CompactRowHeight, available / qMax(1, itemCount), NormalRowHeight);
+    const int preferredRowHeight = m_CurrentLevel == VolumeLevel ? 56 : NormalRowHeight;
+    m_ItemHeight = qBound(CompactRowHeight, available / qMax(1, itemCount), preferredRowHeight);
     m_VisibleRows = qMin(itemCount, qMax(1, available / m_ItemHeight));
     m_FirstRow = qBound(0, m_FirstRow, itemCount - m_VisibleRows);
     const int menuHeight = chromeHeight + m_VisibleRows * m_ItemHeight;
@@ -1008,6 +1055,10 @@ void OverlayMenuPanel::navigateToLevel(int level)
 
     cancelSliderDrag();
     m_CurrentLevel = level;
+    if (volumePageVisible()) {
+        setSystemVolume(-1);
+        emit volumePageOpened();
+    }
     m_FirstRow = 0;
     m_SliderAdjustClock.invalidate();
     m_WheelAccum = 0;
@@ -1330,15 +1381,31 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
             // Current value in the shared brand accent.
             p.setFont(m_LabelFont);
             p.setPen(sliderFocused ? MenuAccent : MenuText);
-            p.drawText(r.value, Qt::AlignLeft | Qt::AlignVCenter,
-                       m_CurrentLevel == VolumeLevel ? QString::number(m_PlaybackVolume) + '%'
-                                                     : formatBitrateKbps(m_BitrateKbps));
+            if (m_CurrentLevel == VolumeLevel) {
+                const int value = i == 0 ? m_PlaybackVolume : m_SystemVolume;
+                const QString detail =
+                    value >= 0 ? QString::number(value) + '%' : tr("Unavailable");
+                p.setFont(m_DetailFont);
+                const QRect labelRect(textPad, itemY, cw - textPad * 2, m_ItemHeight / 2);
+                p.drawText(
+                    labelRect, Qt::AlignLeft | Qt::AlignVCenter,
+                    p.fontMetrics().elidedText(item.label, Qt::ElideRight, labelRect.width()));
+                p.drawText(r.value, Qt::AlignLeft | Qt::AlignVCenter,
+                           p.fontMetrics().elidedText(detail, Qt::ElideRight, r.value.width()));
+                if (!item.enabled) {
+                    p.fillRect(r.track, MenuHover);
+                    continue;
+                }
+            } else {
+                p.drawText(r.value, Qt::AlignLeft | Qt::AlignVCenter,
+                           formatBitrateKbps(m_BitrateKbps));
+            }
 
             // Log-scale track: hover base, accent fill up to the square thumb.
             p.fillRect(r.track, MenuHover);
             p.setPen(QPen(MenuLine, 1));
             p.drawRect(r.track);
-            const double frac = sliderFraction();
+            const double frac = sliderFraction(i);
             const int fillW = qRound(r.track.width() * frac);
             if (fillW > 0) {
                 p.fillRect(QRect(r.track.x(), r.track.y(), fillW, r.track.height()),
@@ -1348,8 +1415,8 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
             const int thumbX = qBound(r.track.x() - thumbW / 2,
                                       r.track.x() + fillW - thumbW / 2,
                                       r.track.x() + r.track.width() - thumbW / 2);
-            const QRect thumb(thumbX, itemY + (m_ItemHeight - thumbH) / 2, thumbW, thumbH);
-            p.fillRect(thumb, m_SliderDragging ? MenuAccent : MenuText);
+            const QRect thumb(thumbX, r.track.center().y() - thumbH / 2, thumbW, thumbH);
+            p.fillRect(thumb, m_SliderDragging && m_DragRow == i ? MenuAccent : MenuText);
             p.setPen(QPen(MenuLine, 1));
             p.drawRect(thumb);
 
@@ -1359,7 +1426,7 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
             const QString glyphs[] = { QStringLiteral("-"), QStringLiteral("+") };
             for (int z = 0; z < 2; z++) {
                 const bool hot = sliderFocused && m_SliderHotZone == zoneIds[z];
-                const bool pressed = m_SliderPressedZone == zoneIds[z];
+                const bool pressed = sliderFocused && m_SliderPressedZone == zoneIds[z];
                 if (hot || pressed) {
                     p.fillRect(zones[z], pressed ? MenuAccent : MenuHover);
                 }
@@ -1472,15 +1539,12 @@ void OverlayMenuPanel::mouseMoveEvent(QMouseEvent* event)
 
     if (m_SliderDragging) {
         // Keep scrubbing even when the pointer leaves the panel (mouse grab).
-        const auto& items = m_MenuLevels[m_CurrentLevel].items;
-        for (int i = 0; i < (int)items.size(); i++) {
-            if (items[i].type != MenuItemType::Slider) continue;
-            const int itemY = rowY(i);
+        {
+            const int itemY = rowY(m_DragRow);
             const SliderRowRects r = sliderRowRects(width() - 2 * m_ShadowMargin, itemY);
             const double frac = (pos.x() - m_ShadowMargin - r.track.x())
                                     / double(r.track.width());
-            setSliderFromFraction(frac);
-            break;
+            setSliderFromFraction(m_DragRow, frac);
         }
         return;
     }
@@ -1550,19 +1614,20 @@ void OverlayMenuPanel::mousePressEvent(QMouseEvent* event)
         m_SliderPressedZone = zone;
         m_SliderHotZone = zone;
         if (zone == SliderZone::Minus) {
-            adjustSliderStep(-1, 1);
+            adjustSliderStep(idx, -1, 1);
         }
         else if (zone == SliderZone::Plus) {
-            adjustSliderStep(1, 1);
+            adjustSliderStep(idx, 1, 1);
         }
         else if (zone == SliderZone::Track) {
             const int itemY = rowY(idx);
             const SliderRowRects r = sliderRowRects(width() - 2 * m_ShadowMargin, itemY);
+            m_DragRow = idx;
             m_SliderDragging = true;
             setMouseGrabEnabled(true);
             const double frac = (pos.x() - m_ShadowMargin - r.track.x())
                                     / double(r.track.width());
-            setSliderFromFraction(frac);
+            setSliderFromFraction(idx, frac);
         }
         forceRepaint();
         break;
@@ -1595,6 +1660,7 @@ void OverlayMenuPanel::mouseReleaseEvent(QMouseEvent* event)
 void OverlayMenuPanel::cancelSliderDrag()
 {
     if (m_SliderDragging) {
+        m_DragRow = -1;
         m_SliderDragging = false;
         setMouseGrabEnabled(false);
     }
@@ -1637,7 +1703,8 @@ void OverlayMenuPanel::wheelEvent(QWheelEvent* event)
     while (m_WheelAccum <= -1.0) { notches--; m_WheelAccum += 1.0; }
     if (notches != 0) {
         if (slider) {
-            adjustSliderStep(notches > 0 ? 1 : -1, qAbs(notches));
+            if (items[idx].enabled)
+                adjustSliderStep(idx, notches > 0 ? 1 : -1, qAbs(notches));
         } else if (!m_SliderDragging) {
             m_FirstRow = qBound(0, m_FirstRow - notches, maxFirstRow);
             m_HoveredIndex = itemAtPos(pos);

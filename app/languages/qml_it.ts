@@ -1454,6 +1454,18 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Unavailable</source>
+        <translation>Non disponibile</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Volume dello streaming</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Volume di sistema</translation>
+    </message>
+    <message>
         <source>Playback volume</source>
         <translation>Volume di riproduzione</translation>
     </message>
