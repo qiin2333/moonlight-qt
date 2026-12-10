@@ -32,7 +32,9 @@ private slots:
         auto second = EasyTier::current(host);
         QCOMPARE(second.get(), lease.get());
         QCOMPARE(EasyTier::acquire(host).get(), lease.get());
-        QVERIFY(!EasyTier::acquire({ "another host", QSslCertificate() }));
+        bool portsInUse = false;
+        QVERIFY(!EasyTier::acquire({ "another host", QSslCertificate() }, &portsInUse));
+        QVERIFY(portsInUse);
 
         auto tcpOpen = [&] {
             QTcpSocket socket;

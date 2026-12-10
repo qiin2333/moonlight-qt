@@ -221,8 +221,9 @@ public:
 
     virtual ~ComputerManager();
 
-    Q_INVOKABLE int directConnectionState(QString uuid);
-    Q_INVOKABLE void setDirectConnectionEnabled(QString uuid, bool enabled);
+    Q_INVOKABLE QVariantMap directConnectionStatus(QString uuid);
+    Q_INVOKABLE void retryDirectConnection(QString uuid);
+    Q_INVOKABLE bool setDirectConnectionEnabled(QString uuid, bool enabled);
     Q_INVOKABLE void startPolling();
 
     Q_INVOKABLE void stopPollingAsync();
@@ -250,7 +251,7 @@ signals:
     void computerStateChanged(NvComputer* computer);
 
     void pairingCompleted(NvComputer* computer, QString error);
-    void directApproval(QString name, QString code);
+    void directApproval(QString uuid);
 
     void computerAddCompleted(QVariant success, QVariant detectedPortBlocking);
 

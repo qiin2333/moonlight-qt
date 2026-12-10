@@ -1888,6 +1888,10 @@
 <context>
     <name>PcView</name>
     <message>
+        <source>Remote direct connection</source>
+        <translation>異地直連</translation>
+    </message>
+    <message>
         <source>Host physical display</source>
         <translation>主機實體螢幕</translation>
     </message>
@@ -3381,6 +3385,97 @@
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
         <translation>按 Ctrl+Alt+Shift+O 開啟懸浮選單。</translation>
+    </message>
+</context>
+<context>
+    <name>DirectConnectionDialog</name>
+    <message>
+        <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
+        <translation>本機已關閉異地直連。進行中的串流會保持連線直到結束。如要在主機端撤銷授權，請在 Sunshine 中移除此裝置的授權。</translation>
+    </message>
+    <message>
+        <source>Could not save this change. Check the host connection and your credential store, then try again.</source>
+        <translation>無法儲存變更。請檢查主機連線及本機的憑證儲存區，然後再試一次。</translation>
+    </message>
+    <message>
+        <source>Connect to the same network as this PC to enable remote direct connections.</source>
+        <translation>請連上與這台電腦相同的區域網路，再啟用異地直連。</translation>
+    </message>
+    <message>
+        <source>Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.</source>
+        <translation>異地直連已關閉。請先在這台電腦的 Sunshine 中啟用遠端存取，再於此處申請授權。</translation>
+    </message>
+    <message>
+        <source>Confirm this code in Sunshine on %1.</source>
+        <translation>請在 %1 的 Sunshine 中確認以下驗證碼。</translation>
+    </message>
+    <message>
+        <source>Waiting for Sunshine. Keep both devices on the same network.</source>
+        <translation>正在等候 Sunshine 回應。請讓兩台裝置保持連接至同一個區域網路。</translation>
+    </message>
+    <message>
+        <source>Sunshine declined the request. Check that this device is paired and on the same network, then request access again.</source>
+        <translation>Sunshine 拒絕了授權申請。請確認本機已與主機配對，且兩端處於同一個區域網路，再重新申請。</translation>
+    </message>
+    <message>
+        <source>The host does not offer remote access. Enable remote access in a compatible Sunshine version, then try again.</source>
+        <translation>主機未提供遠端存取服務。請使用支援此功能的 Sunshine 並啟用遠端存取，再試一次。</translation>
+    </message>
+    <message>
+        <source>Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.</source>
+        <translation>授權申請已逾時。請確認 Sunshine 已啟用遠端存取，再於同一個區域網路內重試。</translation>
+    </message>
+    <message>
+        <source>Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.</source>
+        <translation>已授權，目前使用區域網路連線。其他位址無法連線時，Moonlight 會嘗試異地直連。</translation>
+    </message>
+    <message>
+        <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
+        <translation>已授權，目前透過其他位址連線，異地直連待命中。</translation>
+    </message>
+    <message>
+        <source>Authorized. Select Automatic in the connection IP menu to allow remote direct connections.</source>
+        <translation>已授權。請在連線 IP 選單中選擇「自動」，以允許異地直連。</translation>
+    </message>
+    <message>
+        <source>Connected through the remote direct connection.</source>
+        <translation>目前正透過異地直連存取這台電腦。</translation>
+    </message>
+    <message>
+        <source>Checking the host addresses and trying a remote direct connection.</source>
+        <translation>正在檢查主機位址並嘗試異地直連。</translation>
+    </message>
+    <message>
+        <source>Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.</source>
+        <translation>另一台電腦正在使用相同的直連連接埠。請結束那台電腦的串流，在其主機選單中關閉異地直連，再重試連線至這台電腦。</translation>
+    </message>
+    <message>
+        <source>The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.</source>
+        <translation>無法連線至主機，Moonlight 將自動重試。請確認 Sunshine 是否正在執行，也可以立即重試。</translation>
+    </message>
+    <message>
+        <source>Remote direct connection</source>
+        <translation>異地直連</translation>
+    </message>
+    <message>
+        <source>Retry authorization</source>
+        <translation>重新申請授權</translation>
+    </message>
+    <message>
+        <source>Request access</source>
+        <translation>申請授權</translation>
+    </message>
+    <message>
+        <source>Retry connection</source>
+        <translation>重試連線</translation>
+    </message>
+    <message>
+        <source>Cancel request</source>
+        <translation>取消申請</translation>
+    </message>
+    <message>
+        <source>Disable remote direct connection</source>
+        <translation>關閉異地直連</translation>
     </message>
 </context>
 </TS>

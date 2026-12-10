@@ -20,8 +20,8 @@
 namespace EasyTier {
 #ifdef Q_OS_MACOS
 QByteArray keychainRead(const QString& account);
-void keychainWrite(const QString& account, const QByteArray& value);
-void keychainRemove(const QString& account);
+bool keychainWrite(const QString& account, const QByteArray& value);
+bool keychainRemove(const QString& account);
 #endif
 namespace {
 QMutex recordMutex;
@@ -63,16 +63,20 @@ QByteArray protect(const Host& host, QByteArray bytes, bool encrypt)
 
 #endif
 
-void save(const Host& host, const QJsonObject& record)
+bool save(const Host& host, const QJsonObject& record)
 {
 #ifdef Q_OS_MACOS
-    if (!host.certificate.isNull())
-        keychainWrite(settingsKey(host.uuid),
-                      bindingFor(host) + QJsonDocument(record).toJson(QJsonDocument::Compact));
+    return !host.certificate.isNull() &&
+           keychainWrite(settingsKey(host.uuid),
+                         bindingFor(host) + QJsonDocument(record).toJson(QJsonDocument::Compact));
 #else
     auto data = protect(host, QJsonDocument(record).toJson(QJsonDocument::Compact), true);
-    if (!data.isEmpty())
-        QSettings().setValue(settingsKey(host.uuid), data);
+    if (data.isEmpty())
+        return false;
+    QSettings settings;
+    settings.setValue(settingsKey(host.uuid), data);
+    settings.sync();
+    return settings.status() == QSettings::NoError;
 #endif
 }
 
@@ -136,13 +140,16 @@ QJsonObject readRecord(const Host& host)
 #endif
 }
 
-void forget(const QString& uuid)
+bool forget(const QString& uuid)
 {
     QMutexLocker lock(&recordMutex);
 #ifdef Q_OS_MACOS
-    keychainRemove(settingsKey(uuid));
+    return keychainRemove(settingsKey(uuid));
 #else
-    QSettings().remove(settingsKey(uuid));
+    QSettings settings;
+    settings.remove(settingsKey(uuid));
+    settings.sync();
+    return settings.status() == QSettings::NoError;
 #endif
 }
 
@@ -164,25 +171,26 @@ bool onLan(const NvAddress& address)
     return false;
 }
 
-void beginEnrollment(const Host& host, bool freshPairing)
+bool beginEnrollment(const Host& host, bool freshPairing)
 {
     QMutexLocker lock(&recordMutex);
     Context ctx(EVP_PKEY_CTX_new_id(EVP_PKEY_X25519, nullptr), EVP_PKEY_CTX_free);
     EVP_PKEY* raw = nullptr;
     if (!ctx || EVP_PKEY_keygen_init(ctx.get()) <= 0 || EVP_PKEY_keygen(ctx.get(), &raw) <= 0)
-        return;
+        return false;
     Key key(raw, EVP_PKEY_free);
     unsigned char secret[32];
     size_t len = sizeof(secret);
     if (EVP_PKEY_get_raw_private_key(key.get(), secret, &len) <= 0)
-        return;
+        return false;
     auto record = readRecord(host);
     if (!record.contains("secret"))
         record.insert("secret", QString::fromLatin1(QByteArray((char*)secret, int(len)).toHex()));
     OPENSSL_cleanse(secret, sizeof(secret));
+    record.remove("enrollmentError");
     record.insert("freshPairing", freshPairing);
     record.insert("until", double(QDateTime::currentSecsSinceEpoch() + 180));
-    save(host, record);
+    return save(host, record);
 }
 
 QString enrollPending(const Host& host, NvHTTP& http)
@@ -194,7 +202,21 @@ QString enrollPending(const Host& host, NvHTTP& http)
     auto secret = hexField(record, "secret");
     if (secret.isEmpty())
         return {};
+    auto stoppedByHost = [&](QNetworkReply* reply) {
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (status != 403 && status != 404 && status != 503)
+            return false;
+        QMutexLocker lock(&recordMutex);
+        if (readRecord(host) == record) {
+            record.remove("until");
+            record.insert("enrollmentError", status);
+            save(host, record);
+        }
+        return true;
+    };
     std::unique_ptr<QNetworkReply> challengeReply(http.postEnrollment("challenge", {}));
+    if (stoppedByHost(challengeReply.get()))
+        return {};
     if (!record.value("freshPairing").toBool() &&
         challengeReply->rawHeader("X-EasyTier-Enrollment-Approval") != "1")
         return {};
@@ -230,6 +252,8 @@ QString enrollPending(const Host& host, NvHTTP& http)
                                           { "challenge", QString::fromLatin1(challenge.toHex()) },
                                           { "client_public_key", QString::fromLatin1(pub.toHex()) },
                                           { "proof", QString::fromLatin1(proof.toHex()) } }));
+    if (stoppedByHost(response.get()))
+        return {};
     if (response->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 409) {
         auto code = QString::fromLatin1(response->rawHeader("X-EasyTier-Approval-Code"));
         static const QRegularExpression valid("^[0-9a-f]{8}\\z");

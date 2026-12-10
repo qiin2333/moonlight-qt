@@ -110,6 +110,11 @@ public:
     // 短暂掉线回退到别的地址后，恢复可达时会自动固定回来。
     NvAddress pinnedAddress;
     NvAddress easyTierAddress; // Temporary endpoint owned by the direct-route runtime.
+    QString directApprovalCode;
+    qint64 directApprovalDeadline = 0;
+    bool directRetryRequested = false;
+    bool directPortsInUse = false;
+    bool directRetryWaiting = false;
     uint16_t activeHttpsPort;
     int currentGameId;
     QString gfeVersion;

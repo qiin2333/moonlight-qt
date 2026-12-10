@@ -93,19 +93,20 @@ CenteredGridView {
 
     Connections {
         target: ComputerManager
-        function onDirectApproval(name, code) {
-            if (!code) approvalDialog.close()
-            else {
-                approvalDialog.text = qsTr("To allow remote direct connections, confirm code %1 on %2.").arg(code).arg(name)
-                approvalDialog.open()
-            }
+        function onDirectApproval(uuid) {
+            if (pcGrid.StackView.status !== StackView.Active)
+                return
+            if (directDialog.visible && directDialog.hostUuid !== uuid)
+                return
+            // A request may have been cancelled since the worker emitted the signal.
+            if (ComputerManager.directConnectionStatus(uuid).code)
+                directDialog.showHost(uuid)
         }
     }
 
-    NavigableMessageDialog {
-        id: approvalDialog
-        title: qsTr("Remote direct connection")
-        standardButtons: DialogButtonBox.Ok
+    DirectConnectionDialog {
+        id: directDialog
+        manager: ComputerManager
     }
 
     function pairingComplete(error)
@@ -416,8 +417,8 @@ CenteredGridView {
             }
             sourceComponent: NavigableMenu {
                 id: pcContextMenu
-                property int directState: -1
-                onAboutToShow: directState = ComputerManager.directConnectionState(model.hostUuid)
+                property bool showDirectConnection: false
+                onAboutToShow: showDirectConnection = !!ComputerManager.directConnectionStatus(model.hostUuid).state
                 initiator: pcContextMenuLoader.parent
                 MenuItem {
                     text: qsTr("PC Status: %1").arg(model.online ? qsTr("Online") : qsTr("Offline"))
@@ -432,9 +433,9 @@ CenteredGridView {
                     visible: model.online && model.paired
                 }
                 NavigableMenuItem {
-                    visible: pcContextMenu.directState >= 0
-                    text: pcContextMenu.directState === 1 ? qsTr("Disable remote direct connection") : qsTr("Enable remote direct connection")
-                    onTriggered: ComputerManager.setDirectConnectionEnabled(model.hostUuid, pcContextMenu.directState === 0)
+                    visible: pcContextMenu.showDirectConnection
+                    text: qsTr("Remote direct connection")
+                    onTriggered: directDialog.showHost(model.hostUuid)
                 }
                 NavigableMenuItem {
                     text: qsTr("Select Connection IP")
