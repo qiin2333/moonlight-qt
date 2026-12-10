@@ -13,9 +13,16 @@ struct Host
     QSslCertificate certificate;
 };
 
+struct EnrollmentResult
+{
+    QString approvalCode;
+    bool completed = false;
+    bool credentialStoreError = false;
+};
+
 bool onLan(const NvAddress& address);
 bool beginEnrollment(const Host& host, bool freshPairing = true);
-QString enrollPending(const Host& host, NvHTTP& http);
+EnrollmentResult enrollPending(const Host& host, NvHTTP& http);
 QJsonObject readRecord(const Host& host);
 bool forget(const QString& uuid);
 
