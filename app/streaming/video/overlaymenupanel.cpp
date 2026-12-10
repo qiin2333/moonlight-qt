@@ -1201,7 +1201,9 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
         drawIcon(QStringLiteral("tb-back"), QRect(textPad, (titleH - 20) / 2, 20, 20));
     }
     QRect titleRect(textPad + backWidth, 0, cw - textPad - backWidth - m_TitleHeight, titleH);
-    p.drawText(titleRect, Qt::AlignLeft | Qt::AlignVCenter, level.title.toUpper());
+    p.drawText(
+        titleRect, Qt::AlignLeft | Qt::AlignVCenter,
+        p.fontMetrics().elidedText(level.title.toUpper(), Qt::ElideRight, titleRect.width()));
     drawIcon(QStringLiteral("menu-close"),
              QRect(closeRect.center().x() - 9, closeRect.center().y() - 9, 18, 18));
 
