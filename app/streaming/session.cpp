@@ -81,6 +81,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QThreadPool>
+#include <QSet>
 #include <QRunnable>
 #include <QReadLocker>
 #include <QSvgRenderer>
@@ -5490,6 +5491,7 @@ void Session::exec()
         }
     };
 
+    QSet<SDL_Keycode> menuKeysDown;
     SDL_Event event;
     for (;;) {
         hideGuiWindowWhenSettled(false);
@@ -5866,15 +5868,64 @@ void Session::exec()
         case SDL_KEYUP:
         case SDL_KEYDOWN: {
             presence.runCallbacks();
-            // Escape follows the same back/close rule as the controller. Swallow
-            // both halves of the key press so it cannot reach the remote app.
-            if (m_MenuPanel && (m_MenuPanel->isMenuVisible() || m_MenuPanel->isClosing()) &&
-                event.key.keysym.sym == SDLK_ESCAPE) {
-                if (event.type == SDL_KEYUP && m_MenuPanel->isMenuVisible()) {
-                    m_MenuPanel->gamepadBack();
-                }
+            const SDL_Keycode key = event.key.keysym.sym;
+            if (event.type == SDL_KEYDOWN && !event.key.repeat) {
+                // A focus change can discard the release of an earlier press.
+                menuKeysDown.remove(key);
+            }
+            if (event.type == SDL_KEYUP && menuKeysDown.remove(key)) {
                 break;
             }
+            if (event.type == SDL_KEYDOWN && event.key.repeat && menuKeysDown.contains(key) &&
+                !m_MenuPanel->isMenuVisible()) {
+                break;
+            }
+            const bool menuVisible =
+                m_MenuPanel && (m_MenuPanel->isMenuVisible() || m_MenuPanel->isClosing());
+
+            // Keyboard navigation belongs to the overlay while it is open.
+            // Consume both halves of each key so a release cannot reach the
+            // remote application after the menu closes.
+            if (menuVisible && event.type == SDL_KEYDOWN &&
+                (!event.key.repeat || menuKeysDown.contains(key))) {
+                const bool navigationKey = key == SDLK_UP || key == SDLK_DOWN || key == SDLK_LEFT ||
+                                           key == SDLK_RIGHT || key == SDLK_RETURN ||
+                                           key == SDLK_KP_ENTER || key == SDLK_ESCAPE ||
+                                           key == SDLK_BACKSPACE;
+                if (navigationKey) {
+                    menuKeysDown.insert(key);
+                    const bool repeatable =
+                        key == SDLK_UP || key == SDLK_DOWN || key == SDLK_LEFT || key == SDLK_RIGHT;
+                    if (m_MenuPanel->isMenuVisible() && (event.key.repeat == 0 || repeatable)) {
+                        switch (key) {
+                        case SDLK_UP:
+                            m_MenuPanel->gamepadMoveUp();
+                            break;
+                        case SDLK_DOWN:
+                            m_MenuPanel->gamepadMoveDown();
+                            break;
+                        case SDLK_LEFT:
+                            m_MenuPanel->gamepadAdjustSlider(-1);
+                            break;
+                        case SDLK_RIGHT:
+                            m_MenuPanel->gamepadAdjustSlider(1);
+                            break;
+                        case SDLK_RETURN:
+                        case SDLK_KP_ENTER:
+                            m_MenuPanel->gamepadSelect();
+                            break;
+                        case SDLK_ESCAPE:
+                        case SDLK_BACKSPACE:
+                            m_MenuPanel->gamepadBack();
+                            break;
+                        default:
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+
             // Ctrl+Alt+Shift+O toggles the Qt overlay menu.
             const bool overlayMenuKey =
                 event.key.keysym.sym == SDLK_o || event.key.keysym.scancode == SDL_SCANCODE_O;
