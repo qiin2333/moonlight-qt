@@ -523,7 +523,8 @@ void StreamingPreferences::reload()
     if (m_LegacyBitrateKbps <= 0) {
         m_LegacyBitrateKbps = getDefaultBitrate(width, height, fps, enableYUV444);
     }
-    bitrateKbps = videoCodecConfig == VCC_FORCE_PYROWAVE ? m_PyrowaveBitrateKbps : m_LegacyBitrateKbps;
+    bitrateKbps =
+        videoCodecConfig == VCC_FORCE_PYROWAVE ? m_PyrowaveBitrateKbps : m_LegacyBitrateKbps;
     if (bitrateKbps <= 0) {
         bitrateKbps = recommendedBitrateKbps();
     }
