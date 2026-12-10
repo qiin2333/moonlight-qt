@@ -4403,8 +4403,8 @@ HostConnectionInfoSnapshot captureHostConnectionInfoSnapshot(NvComputer* compute
     snapshot.serverCert = computer->serverCert;
     snapshot.uuid = computer->uuid;
     snapshot.useTrueUid = !computer->isNvidiaServerSoftware;
-    snapshot.usesEasyTier = !computer->easyTierAddress.isNull() &&
-                            computer->activeAddress == computer->easyTierAddress;
+    snapshot.usesEasyTier =
+        !computer->easyTierAddress.isNull() && computer->activeAddress == computer->easyTierAddress;
     snapshot.appVersion = computer->appVersion;
     snapshot.gfeVersion = computer->gfeVersion;
     snapshot.currentGameId = computer->currentGameId;
@@ -4509,8 +4509,7 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
                 break;
             }
         }
-    }
-    else {
+    } else {
         // Always send SOPS to Sunshine because we may repurpose the
         // option to control whether the display mode is adjusted
         enableGameOptimizations = m_Preferences->gameOptimizations;
@@ -4588,11 +4587,8 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     }
 
     try {
-        NvHTTP http(hostConnectionInfo.address,
-                    hostConnectionInfo.httpsPort,
-                    hostConnectionInfo.serverCert,
-                    hostConnectionInfo.useTrueUid,
-                    nullptr,
+        NvHTTP http(hostConnectionInfo.address, hostConnectionInfo.httpsPort,
+                    hostConnectionInfo.serverCert, hostConnectionInfo.useTrueUid, nullptr,
                     hostConnectionInfo.uuid);
         http.setReconnectBudget(budget);
         RemoteStreamConfig remoteStreamConfig(
