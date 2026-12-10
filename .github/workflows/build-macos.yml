@@ -164,6 +164,11 @@ jobs:
           popd
         done
 
+    - name: Prepare EasyTier build tools
+      run: |
+        command -v protoc >/dev/null || brew install protobuf
+        rustup toolchain install 1.95.0 --profile minimal
+
     - name: Build macOS app
       id: build
       env:
@@ -177,6 +182,18 @@ jobs:
         scripts/generate-dmg.sh Release --prepare-app
         lipo build/build-Release/app/Moonlight.app/Contents/MacOS/Moonlight -verify_arch "$MOONLIGHT_ARCH"
         ccache --show-stats
+
+    - name: Test bundled EasyTier route lifecycle
+      run: |
+        bundle="$GITHUB_WORKSPACE/build/build-Release/app/Moonlight.app"
+        mkdir -p "$RUNNER_TEMP/easytier-test/MacOS"
+        ln -s "$bundle/Contents/Frameworks" "$RUNNER_TEMP/easytier-test/Frameworks"
+        cd "$RUNNER_TEMP/easytier-test/MacOS"
+        qmake "$GITHUB_WORKSPACE/tests/easytier_macos/easytier_macos.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+        make -j"$(sysctl -n hw.ncpu)"
+        if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+          ./easytier_macos
+        fi
 
     - name: Smoke test USB forwarding helper
       run: |

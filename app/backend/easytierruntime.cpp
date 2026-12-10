@@ -1,6 +1,10 @@
 #include "easytier.h"
+#ifdef Q_OS_MACOS
+#include <QLibrary>
+#else
 #include <windows.h>
 #include <sddl.h>
+#endif
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -15,6 +19,10 @@
 
 namespace EasyTier {
 namespace {
+constexpr int tcpOffsets[] = { -5, 0, 21 };
+constexpr int udpOffsets[] = { 9, 10, 11, 12 };
+
+#ifdef Q_OS_WIN
 const char coreHash[] = "037a1d089e6f2dde97aacbadcab75e735400e45ee4021c3bd734daf0ebd0add9";
 const char wintunHash[] = "e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce";
 
@@ -26,6 +34,8 @@ bool matches(const QString& path, const char* expected)
            hash.result().toHex() == expected;
 }
 
+#endif
+
 // JSON basic strings also quote the printable input used in these TOML fields.
 QByteArray quoted(const QString& s)
 {
@@ -36,6 +46,30 @@ QByteArray quoted(const QString& s)
 struct Runtime final : Route
 {
     QTemporaryDir dir;
+#ifdef Q_OS_MACOS
+    QLibrary library{ QCoreApplication::applicationDirPath() +
+                      "/../Frameworks/libeasytier_ffi.dylib" };
+    QByteArray instance;
+    using Stop = int (*)(const char* const*, size_t);
+    Stop stop = nullptr;
+
+    ~Runtime() override
+    {
+        if (!instance.isEmpty()) {
+            const char* name = instance.constData();
+            stop(&name, 1);
+        }
+    }
+
+    bool running() const { return !instance.isEmpty(); }
+
+    bool writePrivate(const QString& path, const QByteArray& data)
+    {
+        QFile file(path);
+        return file.open(QIODevice::WriteOnly | QIODevice::NewOnly) &&
+               file.write(data) == data.size() && file.flush();
+    }
+#else
     HANDLE job = nullptr, process = nullptr;
     QList<HANDLE> files;
 
@@ -70,18 +104,26 @@ struct Runtime final : Route
                written == DWORD(data.size());
     }
 
+    bool running() const { return WaitForSingleObject(process, 0) == WAIT_TIMEOUT; }
+#endif
+
     bool start(const QJsonObject& record, const QString& address)
     {
+#ifdef Q_OS_MACOS
+        if (!dir.isValid())
+            return false;
+#else
         const QDir bundle(QCoreApplication::applicationDirPath() + "/EasyTier-Strict");
         const QString core = bundle.filePath("easytier-core.exe");
         if (!dir.isValid() || !matches(core, coreHash) ||
             !matches(bundle.filePath("wintun.dll"), wintunHash))
             return false;
+#endif
         auto config = record.value("config").toObject();
         auto hostKey = config.value("host_public_key").toString();
         auto hostIp = config.value("host_virtual_ipv4").toString();
         int base = config.value("http_port").toInt();
-        const QString trust = dir.filePath("hosts.json"), path = dir.filePath("client.toml");
+        const QString trust = dir.filePath("hosts.json");
         auto b64 = [](const QString& hex) {
             return QString::fromLatin1(QByteArray::fromHex(hex.toLatin1()).toBase64());
         };
@@ -98,7 +140,8 @@ struct Runtime final : Route
         auto field = [&](const char* key, const QString& value) {
             toml += key + QByteArray(" = ") + quoted(value) + '\n';
         };
-        field("instance_name", QUuid::createUuid().toString(QUuid::WithoutBraces));
+        const auto name = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        field("instance_name", name);
         field("hostname", "MoonlightQt");
         field("ipv4", config.value("client_virtual_ipv4").toString() + "/24");
         field("credential_file", trust);
@@ -114,13 +157,17 @@ struct Runtime final : Route
             toml += "[[peer]]\n";
             field("uri", peer.toString());
         }
-        for (int offset : { -5, 0, 21, 9, 10, 11, 12 }) {
+        auto forward = [&](const char* protocol, int offset) {
             auto port = ":" + QString::number(base + offset);
             toml += "[[port_forward]]\n";
-            field("proto", offset >= 9 && offset <= 12 ? "udp" : "tcp");
+            field("proto", protocol);
             field("bind_addr", address + port);
             field("dst_addr", hostIp + port);
-        }
+        };
+        for (int offset : tcpOffsets)
+            forward("tcp", offset);
+        for (int offset : udpOffsets)
+            forward("udp", offset);
         toml += R"([flags]
 no_tun = true
 p2p_only = true
@@ -141,6 +188,18 @@ advertise_v1 = true
 require_v1 = true
 )";
         toml += "expected_peer_keys = [" + quoted("0:" + hostKey) + "]\n";
+#ifdef Q_OS_MACOS
+        // Tokio worker threads live for the lifetime of the process.
+        library.setLoadHints(QLibrary::PreventUnloadHint);
+        using Start = int (*)(const char*);
+        auto startInstance = reinterpret_cast<Start>(library.resolve("run_network_instance"));
+        stop = reinterpret_cast<Stop>(library.resolve("delete_network_instance"));
+        if (!startInstance || !stop || startInstance(toml.constData()) != 0)
+            return false;
+        instance = name.toUtf8();
+        bool ok = true;
+#else
+        const QString path = dir.filePath("client.toml");
         if (!writePrivate(path, toml))
             return false;
         JOBOBJECT_EXTENDED_LIMIT_INFORMATION limit{};
@@ -175,6 +234,7 @@ require_v1 = true
         if (!ok)
             TerminateProcess(process, 1);
         CloseHandle(pi.hThread);
+#endif
         endpoint = NvAddress(address, quint16(base));
         return ok;
     }
@@ -193,7 +253,7 @@ std::shared_ptr<Route> current(const Host& host)
 {
     QMutexLocker lock(&mutex);
     auto route = routes.value(key(host)).lock();
-    return route && WaitForSingleObject(route->process, 0) == WAIT_TIMEOUT ? route : nullptr;
+    return route && route->running() ? route : nullptr;
 }
 
 std::shared_ptr<Route> acquire(const Host& host)
@@ -206,15 +266,36 @@ std::shared_ptr<Route> acquire(const Host& host)
     QMutexLocker lock(&mutex);
     auto digest = key(host);
     if (auto live = routes.value(digest).lock()) {
-        if (WaitForSingleObject(live->process, 0) == WAIT_TIMEOUT)
+        if (live->running())
             return live;
     }
     auto route = std::make_shared<Runtime>();
+#ifdef Q_OS_MACOS
+    // Darwin only assigns 127.0.0.1 to lo0 by default. Keep overlapping
+    // forwarding ports exclusive until the previous host releases its lease.
+    const QString address = QStringLiteral("127.0.0.1");
+    const int base = record.value("config").toObject().value("http_port").toInt();
+    for (const auto& weak : routes) {
+        if (auto other = weak.lock()) {
+            const int delta = base - other->endpoint.port();
+            auto overlaps = [delta](const auto& offsets) {
+                for (int a : offsets)
+                    for (int b : offsets)
+                        if (delta == a - b)
+                            return true;
+                return false;
+            };
+            if (overlaps(tcpOffsets) || overlaps(udpOffsets))
+                return {};
+        }
+    }
+#else
     // Distinct loopback endpoints let hosts with the same base port coexist.
     QString address = QStringLiteral("127.%1.%2.%3")
                           .arg(1 + quint8(digest[0]) % 254)
                           .arg(quint8(digest[1]))
                           .arg(1 + quint8(digest[2]) % 254);
+#endif
     if (!route->start(record, address))
         return {};
     routes.insert(digest, route);
