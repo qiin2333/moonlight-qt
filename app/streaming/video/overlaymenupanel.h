@@ -29,12 +29,13 @@
  *
  * Menu structure:
  *   Level 0 (Top):      Quick Actions >, Menu Position >, Bitrate >, Fullscreen,
- *                        Microphone [toggle], Disconnect
+ *                        Playback volume >, Microphone [toggle], Disconnect
  *   Level 1 (Actions):  Quit, Performance Stats, Minimize, ...
  *   Level 2 (Bitrate):  piecewise-linear scrubber row + 1/2/5/10/20/30/50/100 Mbps presets
  *   Level 3 (Position): Top, Right, Left, Floating button, Disabled
  *   Level 4 (Mouse):    Mouse mode, cursor source, host cursor, capture
- *   Level 5 (USB):      Remote USB devices when supported
+ *   Level 5 (Volume):   Local playback volume, 0–100%
+ *   Level 6 (USB):      Remote USB devices when supported
  *   Developer builds may append a function-test panel entry.
  *
  * Sub-level navigation uses a title bar with back button (◂ Title).
@@ -165,11 +166,17 @@ public:
     void dismissOnOutsidePointerMove(const QPoint& parentPosition);
     bool isMenuVisible() const { return m_Visible; }
     bool isClosing() const { return m_Closing; }
-    bool needsEventProcessing() const { return m_Visible || m_Closing; }
+    // A mixer completion can submit a final queued write after the menu closes.
+    bool needsEventProcessing() const { return m_Visible || m_Closing || m_SystemVolumeBusy; }
 
     // Update dynamic state before showing the menu
     void updateMicrophoneState(bool enabled);
     void updateBitrateState(int bitrateKbps);
+    void setPlaybackVolume(int percent);
+    void setSystemVolume(int percent);
+    bool systemVolumeBusy() const { return m_SystemVolumeBusy; }
+    void setSystemVolumeBusy(bool busy) { m_SystemVolumeBusy = busy; }
+    bool volumePageVisible() const;
     void updateMenuPositionState(MenuAction activePlacementAction);
     void updateGamepadMouseState(bool enabled);
     void updateMouseState(bool absolute, bool localCursor, bool sunshineHost, bool captured);
@@ -201,8 +208,13 @@ public:
     void gamepadSelect();
     void gamepadBack();
     // Step the focused slider row (DPAD left/right); direction is -1 or +1.
-    // Rapid consecutive presses accelerate the step size.
+    // Rapid consecutive presses accelerate bitrate only.
     void gamepadAdjustSlider(int direction);
+
+signals:
+    void playbackVolumeChanged(int percent);
+    void systemVolumeRequested(int percent);
+    void volumePageOpened();
 
 protected:
     void paintOverlay(QPainter& painter) override;
@@ -266,6 +278,9 @@ private:
     void buildMenuLevels();
     void navigateToLevel(int level);
     void repositionWindow();
+    int rowY(int index) const;
+    void revealFocusedRow();
+    void cancelSliderDrag();
     void showInternal();     // shared show logic after geometry is set
     void schedulePointerOutsideCheck();
     void beginInteraction();
@@ -276,10 +291,11 @@ private:
     // --- Bitrate slider row ---
     SliderRowRects sliderRowRects(int contentWidth, int itemY) const;
     SliderZone sliderZoneAt(const QPoint& localPos, int rowIdx) const;
-    double bitrateFraction() const;                 // m_BitrateKbps on the segmented scale, 0..1
-    void setBitrateFromFraction(double fraction);   // inverse of bitrateFraction()
+    double sliderFraction(int row) const;
+    void setSliderFromFraction(int row, double fraction);
+    void setVolumeRow(int row, int percent);
     void setBitrateKbps(int bitrateKbps);           // clamp + refresh + schedule commit
-    void adjustBitrateStep(int direction, int multiplier);
+    void adjustSliderStep(int row, int direction, int multiplier);
     void selectBitratePreset(const MenuItem& item); // snap to preset + commit now
     void commitBitrateNow();                        // flush pending change to callback
     void refreshBitrateDetails();                   // level-0 detail + preset checkmarks
@@ -314,6 +330,10 @@ private:
     // Bitrate slider state. m_BitrateKbps is the on-screen value;
     // m_CommittedBitrateKbps is the last value sent to the callback.
     int m_BitrateKbps = 10000;
+    int m_PlaybackVolume = 100;
+    int m_SystemVolume = -1;
+    bool m_SystemVolumeBusy = false;
+    int m_DragRow = -1;
     int m_CommittedBitrateKbps = 10000;
     QTimer m_BitrateCommitTimer;      // debounces callback while scrubbing
     bool m_SliderDragging = false;    // pointer is scrubbing the track
@@ -330,6 +350,8 @@ private:
 
     // Layout constants (logical units, Qt 6 auto-scales)
     int m_ItemHeight;
+    int m_FirstRow = 0;
+    int m_VisibleRows = 0;
     int m_Padding;
     int m_MenuWidth;
     int m_ShadowMargin;

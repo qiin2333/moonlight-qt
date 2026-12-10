@@ -19,11 +19,13 @@ runs:
       shell: pwsh
       run: ./setup-deps.ps1 -Architecture ${{ inputs.arch }}
 
-    - name: Provide unzip for the Qt installer
+    - name: Ensure unzip is available for the Qt installer
       shell: pwsh
       run: |
-        if (!(Get-Command unzip.exe -ErrorAction SilentlyContinue)) {
+        if (-not (Get-Command unzip.exe -ErrorAction SilentlyContinue)) {
           choco install unzip --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Command unzip.exe -ErrorAction Stop
         }
 
     - name: Install Qt

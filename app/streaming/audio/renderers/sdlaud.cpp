@@ -3,8 +3,7 @@
 #include <Limelight.h>
 
 SdlAudioRenderer::SdlAudioRenderer()
-    : m_AudioDevice(0),
-      m_AudioBuffer(nullptr)
+    : m_AudioInitialized(false), m_AudioDevice(0), m_AudioBuffer(nullptr)
 {
     SDL_assert(!SDL_WasInit(SDL_INIT_AUDIO));
 
@@ -12,12 +11,16 @@ SdlAudioRenderer::SdlAudioRenderer()
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "SDL_InitSubSystem(SDL_INIT_AUDIO) failed: %s",
                      SDL_GetError());
-        SDL_assert(SDL_WasInit(SDL_INIT_AUDIO));
+        return;
     }
+    m_AudioInitialized = true;
 }
 
 bool SdlAudioRenderer::prepareForPlayback(const OPUS_MULTISTREAM_CONFIGURATION* opusConfig)
 {
+    if (!m_AudioInitialized) {
+        return false;
+    }
     SDL_AudioSpec want, have;
 
     SDL_zero(want);
@@ -84,8 +87,10 @@ SdlAudioRenderer::~SdlAudioRenderer()
         SDL_free(m_AudioBuffer);
     }
 
-    SDL_QuitSubSystem(SDL_INIT_AUDIO);
-    SDL_assert(!SDL_WasInit(SDL_INIT_AUDIO));
+    if (m_AudioInitialized) {
+        SDL_QuitSubSystem(SDL_INIT_AUDIO);
+        SDL_assert(!SDL_WasInit(SDL_INIT_AUDIO));
+    }
 }
 
 void* SdlAudioRenderer::getAudioBuffer(int*)
@@ -95,6 +100,12 @@ void* SdlAudioRenderer::getAudioBuffer(int*)
 
 bool SdlAudioRenderer::submitAudio(int bytesWritten)
 {
+    // Check even when the decoded frame is empty or the input queue is backed
+    // up, so an unplugged output can be recreated promptly.
+    if (SDL_GetAudioDeviceStatus(m_AudioDevice) == SDL_AUDIO_STOPPED) {
+        return false;
+    }
+
     if (bytesWritten == 0) {
         // Nothing to do
         return true;
@@ -128,6 +139,7 @@ bool SdlAudioRenderer::submitAudio(int bytesWritten)
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "Failed to queue audio sample: %s",
                      SDL_GetError());
+        return false;
     }
 
     return true;

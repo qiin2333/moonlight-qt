@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Legante la sisteman laŭtecon…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Ne eblas ĝustigi la sisteman laŭtecon</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Nedisponebla</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Laŭteco de la elsendo</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Sistema laŭteco</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Laŭteco de reproduktado</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

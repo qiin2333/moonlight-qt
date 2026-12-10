@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Süsteemi helitugevuse lugemine…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Süsteemi helitugevust ei saa muuta</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Pole saadaval</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Voo helitugevus</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Süsteemi helitugevus</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Taasesituse helitugevus</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

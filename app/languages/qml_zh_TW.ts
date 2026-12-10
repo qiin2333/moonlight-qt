@@ -1687,6 +1687,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>正在讀取系統音量…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>無法調整系統音量</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>無法使用</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>串流聲音音量</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>系統音量</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>播放音量</translation>
+    </message>
+    <message>
         <source>Connecting — select to cancel</source>
         <translation>正在連線 · 選擇此項取消</translation>
     </message>

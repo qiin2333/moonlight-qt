@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Четене на системната сила на звука…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Системната сила на звука не може да се регулира</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Недостъпно</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Сила на звука на потока</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Системна сила на звука</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Сила на звука при възпроизвеждане</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

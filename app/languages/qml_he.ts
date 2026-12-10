@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>עוצמת השמע של המערכת נקראת…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>לא ניתן לשנות את עוצמת השמע של המערכת</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>לא זמין</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>עוצמת השמע של ההזרמה</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>עוצמת השמע של המערכת</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>עוצמת קול בהשמעה</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

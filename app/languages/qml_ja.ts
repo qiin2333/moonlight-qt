@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>システム音量を取得中…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>システム音量を調整できません</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>利用不可</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>ストリーム音量</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>システム音量</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>再生音量</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

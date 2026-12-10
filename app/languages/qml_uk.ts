@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Зчитування системної гучності…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Неможливо змінити системну гучність</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Недоступно</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Гучність трансляції</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Системна гучність</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Гучність відтворення</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

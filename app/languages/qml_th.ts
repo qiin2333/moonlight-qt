@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>กำลังอ่านระดับเสียงระบบ…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>ไม่สามารถปรับระดับเสียงระบบได้</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>ไม่พร้อมใช้งาน</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>ระดับเสียงสตรีม</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>ระดับเสียงระบบ</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>ระดับเสียงการเล่น</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

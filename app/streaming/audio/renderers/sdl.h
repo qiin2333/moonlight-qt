@@ -19,6 +19,7 @@ public:
     virtual AudioFormat getAudioBufferFormat();
 
 private:
+    bool m_AudioInitialized;
     SDL_AudioDeviceID m_AudioDevice;
     void* m_AudioBuffer;
     Uint32 m_FrameSize;

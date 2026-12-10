@@ -299,6 +299,7 @@ jobs:
         )
         for %%T in (
           keyboard_state
+          playback_volume
           mouse_mode
           cli_mouse_mode
           gamepad_sensor_rate
