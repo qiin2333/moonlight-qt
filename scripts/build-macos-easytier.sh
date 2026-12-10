@@ -19,6 +19,10 @@ git -C "$src" checkout --quiet --detach "$revision"
 
 export CARGO_TARGET_DIR="$work/target"
 export CARGO_NET_GIT_FETCH_WITH_CLI=true
+# Keep host proc-macro dylibs loadable by dyld while building the target.
+# The upstream release profile strips their symbol tables too.
+export CARGO_PROFILE_RELEASE_STRIP=none
+unset CFLAGS CXXFLAGS LDFLAGS
 export CARGO_PROFILE_RELEASE_LTO=thin
 export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
 export MACOSX_DEPLOYMENT_TARGET
@@ -30,6 +34,11 @@ dest="$bundle/Contents/Frameworks/libeasytier_ffi.dylib"
 mkdir -p "$bundle/Contents/Frameworks" "$bundle/Contents/Resources"
 install -m 755 "$CARGO_TARGET_DIR/$target/release/libeasytier_ffi.dylib" "$dest"
 install_name_tool -id @rpath/libeasytier_ffi.dylib "$dest"
+# The library must load on a Mac without the runner's Homebrew installation.
+if otool -L "$dest" | tail -n +3 | grep -Ev '^[[:space:]]+(/usr/lib/|/System/Library/)'; then
+    echo "Unexpected EasyTier runtime dependency" >&2
+    exit 1
+fi
 codesign --force --sign - "$dest"
 lipo "$dest" -verify_arch "$1"
 install -m 644 "$src/strict-easytier/GPL-3.0.txt" "$bundle/Contents/Resources/EasyTier-LICENSE.txt"
