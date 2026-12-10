@@ -1,0 +1,28 @@
+--- a/easytier-contrib/easytier-ffi/src/instance_api.rs
++++ b/easytier-contrib/easytier-ffi/src/instance_api.rs
+@@ -215,16 +215,20 @@
+         if index >= max_length {
+             break;
+         }
+-        let Some(key) = ffi_context()
++        let Some(instance) = ffi_context()
+             .manager
+             .instance(*instance_id)
+-            .map(|instance| instance.instance_name().to_owned())
+         else {
+             continue;
+         };
+-        // convert value to json string
+-        let value = match serde_json::to_string(&value) {
+-            Ok(value) => value,
++        let key = instance.instance_name().to_owned();
++        // Include lifecycle state because running=false also describes Created.
++        let value = match serde_json::to_value(&value) {
++            Ok(mut value) => {
++                value["moonlight_instance_state"] =
++                    serde_json::Value::String(format!("{:?}", instance.state()));
++                value.to_string()
++            }
+             Err(e) => {
+                 set_error_msg(&format!("failed to serialize instance info: {}", e));
+                 return -1;

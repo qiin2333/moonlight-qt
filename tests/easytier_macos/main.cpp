@@ -1,5 +1,6 @@
 #include "easytier.h"
 #include <QJsonArray>
+#include <QTcpServer>
 #include <QTcpSocket>
 #include <QUdpSocket>
 #include <QtTest>
@@ -53,6 +54,24 @@ private slots:
         lease.reset();
         QVERIFY(!EasyTier::current(host));
         QTRY_VERIFY_WITH_TIMEOUT(udpAvailable(), 5000);
+    }
+
+    void failedStartupCanRetry()
+    {
+        const EasyTier::Host host{ "startup failure", QSslCertificate() };
+        QTcpServer blocker;
+        QVERIFY(blocker.listen(QHostAddress::LocalHost, 59884));
+
+        auto failedLease = EasyTier::acquire(host);
+        QVERIFY(failedLease);
+        QTRY_VERIFY_WITH_TIMEOUT(!EasyTier::current(host), 5000);
+
+        blocker.close();
+        bool portsInUse = false;
+        auto retry = EasyTier::acquire(host, &portsInUse);
+        QVERIFY(!portsInUse);
+        QVERIFY(retry);
+        QVERIFY(retry != failedLease);
     }
 };
 QTEST_GUILESS_MAIN(RouteTest)

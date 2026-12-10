@@ -16,6 +16,7 @@ trap 'rm -rf "$src"' EXIT
 git -C "$src" init --quiet
 git -C "$src" fetch --quiet --no-tags --depth=1 https://github.com/AlkaidLab/EasyTier.git "$revision"
 git -C "$src" checkout --quiet --detach "$revision"
+patch -d "$src" -p1 < "$(dirname "$0")/easytier-macos-instance-state.patch"
 
 export CARGO_TARGET_DIR="$work/target"
 export CARGO_NET_GIT_FETCH_WITH_CLI=true
