@@ -53,7 +53,6 @@ public:
 
     static int getPyrowaveBitrate(int width, int height, int fps, bool hdr);
     int recommendedBitrateKbps() const;
-    int recommendedBitrateForLaunch() const;
     Q_INVOKABLE int recommendedBitrateForDisplayMode(int width, int height, int fps) const;
     Q_INVOKABLE static bool canFollowScreenResolution(const QSize& resolution,
                                                       const QSize& decoderLimit, int scalePercent);
@@ -76,11 +75,9 @@ public:
     void setVideoCodecConfig(VideoCodecConfig codec);
     VideoCodecConfig legacyVideoCodecConfig() const;
     bool pyrowaveRequested() const;
-    int bitrateForCodec(bool pyrowave, int width, int height, int fps, bool yuv444) const;
+    int bitrateForCodec(bool pyrowave) const;
     void setBitrateForCodec(bool pyrowave, int kbps);
-    int bitrateKbpsForLaunch() const;
-    bool autoAdjustBitrateForLaunch() const;
-    void setBitrateLaunchOverride(int kbps, bool automatic);
+    void setBitrateLaunchOverride(int kbps);
 
     enum VideoDecoderSelection
     {
@@ -266,7 +263,6 @@ public:
     Q_PROPERTY(int bitrateKbps MEMBER bitrateKbps NOTIFY bitrateChanged)
     Q_PROPERTY(int fecPercentage MEMBER fecPercentage NOTIFY fecChanged)
     Q_PROPERTY(int fixedFecPercentage MEMBER fixedFecPercentage NOTIFY fixedFecChanged)
-    Q_PROPERTY(bool autoAdjustBitrate MEMBER autoAdjustBitrate NOTIFY autoAdjustBitrateChanged)
     Q_PROPERTY(bool enableSunshineAbr MEMBER enableSunshineAbr NOTIFY enableSunshineAbrChanged)
     Q_PROPERTY(bool ignoreAspectRatio MEMBER ignoreAspectRatio NOTIFY ignoreAspectRatioChanged)
     Q_PROPERTY(bool enableVsync MEMBER enableVsync NOTIFY enableVsyncChanged)
@@ -382,7 +378,6 @@ public:
     int bitrateKbps;
     int fecPercentage;
     int fixedFecPercentage;
-    bool autoAdjustBitrate;
     bool enableSunshineAbr;
     bool ignoreAspectRatio;
     bool enableVsync;
@@ -472,7 +467,6 @@ signals:
     void bitrateChanged();
     void fecChanged();
     void fixedFecChanged();
-    void autoAdjustBitrateChanged();
     void enableSunshineAbrChanged();
     void ignoreAspectRatioChanged();
     void enableVsyncChanged();
@@ -545,22 +539,12 @@ private:
     explicit StreamingPreferences(QQmlEngine *qmlEngine);
 
     QString getSuffixFromLanguage(Language lang);
-    void refreshRecommendedBitrate();
-    int calculateRecommendedBitrate(int width, int height, int fps, bool followsScreen) const;
+    int calculateRecommendedBitrate(int width, int height, int fps, bool pyrowave) const;
+    std::optional<int> m_BitrateLaunchOverride;
 
-    struct BitrateOverride
-    {
-        int kbps;
-        bool automatic;
-    };
-    std::optional<BitrateOverride> m_BitrateLaunchOverride;
-
-    // The existing bitrate and auto-adjust fields represent the active profile.
-    // Keep the two codec families' inactive values separate.
+    // bitrateKbps holds the active profile. Keep the inactive family separate.
     int m_LegacyBitrateKbps = 0;
-    bool m_LegacyAutoAdjustBitrate = true;
     int m_PyrowaveBitrateKbps = 0;
-    bool m_PyrowaveAutoAdjustBitrate = true;
 
     QStringList m_UsbForwardingBoundDevices;
 

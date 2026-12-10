@@ -117,7 +117,6 @@ int main(int argc, char* argv[])
     prefs->streamResolutionScale = false;
     prefs->videoDecoderSelection = P::VDS_FORCE_SOFTWARE;
     prefs->rendererSelection = P::RS_METAL;
-    prefs->autoAdjustBitrate = false;
     prefs->bitrateKbps = 42000;
     const int index = prefs->metaObject()->indexOfProperty("videoCodecConfig");
     ok &= require(index >= 0, "codec preference available to QML");
@@ -134,63 +133,71 @@ int main(int argc, char* argv[])
     ok &= require(prefs->videoDecoderSelection == P::VDS_FORCE_SOFTWARE &&
                       prefs->rendererSelection == P::RS_METAL,
                   "selecting PyroWave does not rewrite legacy pipeline preferences");
-    ok &= require(prefs->autoAdjustBitrate && prefs->bitrateKbps == 220000,
-                  "new PyroWave recommendation");
-    ok &= require(prefs->bitrateForCodec(false, 3840, 2160, 120, false) == 42000,
-                  "PyroWave fallback retains manual conventional bitrate");
-    ok &= require(prefs->bitrateForCodec(true, 3840, 2160, 120, false) == 600000,
-                  "automatic PyroWave profile uses actual stream dimensions");
-    ok &= require(prefs->setProperty("fps", 120) && prefs->bitrateKbps == 440000,
-                  "recommended bitrate follows FPS");
+    ok &= require(prefs->bitrateKbps == 220000, "missing PyroWave bitrate gets a default");
+    ok &= require(prefs->setProperty("fps", 120) && prefs->recommendedBitrateKbps() == 440000 &&
+                      prefs->bitrateForCodec(true) == 220000,
+                  "changing FPS refreshes the recommendation and keeps the PyroWave target");
+    ok &= require(prefs->setProperty("width", 3840) && prefs->setProperty("height", 2160) &&
+                      prefs->recommendedBitrateKbps() == 600000 &&
+                      prefs->bitrateForCodec(true) == 220000,
+                  "changing resolution keeps the PyroWave target");
+    ok &= require(prefs->setProperty("followScreenResolution", true) &&
+                      prefs->setProperty("followScreenFps", true) &&
+                      prefs->setProperty("streamResolutionScale", true) &&
+                      prefs->setProperty("streamResolutionScaleRatio", 50) &&
+                      prefs->recommendedBitrateKbps() == 440000 &&
+                      prefs->bitrateForCodec(true) == 220000 &&
+                      prefs->bitrateForCodec(false) == 42000,
+                  "following the screen and scaling keep both bitrate profiles");
     prefs->setBitrateForCodec(true, 315000);
     ok &= require(prefs->setProperty("fps", 60) && prefs->bitrateKbps == 315000,
                   "manual bitrate survives FPS changes");
     prefs->setVideoCodecConfig(P::VCC_FORCE_HEVC);
-    ok &= require(!prefs->autoAdjustBitrate && prefs->bitrateKbps == 42000,
-                  "legacy manual profile restored");
+    ok &= require(prefs->bitrateKbps == 42000, "legacy manual profile restored");
+    prefs->setVideoCodecConfig(P::VCC_FORCE_AV1);
+    ok &= require(prefs->bitrateKbps == 42000, "legacy codecs share the saved bitrate");
     prefs->setVideoCodecConfig(P::VCC_FORCE_PYROWAVE);
-    ok &= require(!prefs->autoAdjustBitrate && prefs->bitrateKbps == 315000,
-                  "PyroWave manual profile restored");
+    ok &= require(prefs->bitrateKbps == 315000, "PyroWave manual profile restored");
     prefs->setBitrateForCodec(false, 51000);
     ok &= require(prefs->bitrateKbps == 315000,
                   "fallback adjustment does not change PyroWave profile");
     prefs->save();
+    QSettings().setValue("pyrowaveautoadjustbitrate", true);
     prefs->reload();
     ok &= require(prefs->videoCodecConfig == P::VCC_FORCE_PYROWAVE && prefs->bitrateKbps == 315000,
-                  "PyroWave selection and manual bitrate survive reload");
+                  "PyroWave selection and bitrate survive reload with the old automatic flag");
     prefs->setVideoCodecConfig(P::VCC_AUTO);
     ok &= require(prefs->bitrateKbps == 51000, "fallback legacy profile survives reload");
     qputenv("MOONLIGHT_ENABLE_PYROWAVE", "1");
     ok &= require(prefs->pyrowaveRequested(), "Automatic mode honors environment opt-in");
-    ok &= require(prefs->bitrateForCodec(true, 3840, 2160, 120, false) == 315000,
+    ok &= require(prefs->bitrateForCodec(true) == 315000,
                   "environment opt-in uses saved PyroWave manual bitrate");
-    ok &= require(prefs->bitrateForCodec(false, 1920, 1080, 60, false) == 51000,
+    ok &= require(prefs->bitrateForCodec(false) == 51000,
                   "environment fallback uses saved conventional manual bitrate");
-    prefs->setVideoCodecConfig(P::VCC_FORCE_PYROWAVE);
-    prefs->autoAdjustBitrate = true;
-    prefs->setVideoCodecConfig(P::VCC_AUTO);
-    ok &= require(prefs->bitrateForCodec(true, 3840, 2160, 120, false) == 600000,
-                  "environment opt-in uses PyroWave automatic profile");
     qunsetenv("MOONLIGHT_ENABLE_PYROWAVE");
     prefs->save();
     {
         QSettings settings;
         settings.setValue("videocfg", P::VCC_AUTO);
         settings.setValue("enablepyrowave", true);
+        settings.setValue("width", 1920);
+        settings.setValue("height", 1080);
         settings.setValue("bitrate", 350000);
-        settings.setValue("autoadjustbitrate", false);
+        settings.setValue("autoadjustbitrate", true);
         settings.remove("pyrowavebitrate");
         settings.remove("pyrowaveautoadjustbitrate");
     }
     prefs->reload();
-    ok &= require(prefs->videoCodecConfig == P::VCC_FORCE_PYROWAVE &&
-                      prefs->bitrateKbps == 350000 && !prefs->autoAdjustBitrate,
-                  "old enabled preference and manual bitrate migrate");
+    ok &= require(prefs->videoCodecConfig == P::VCC_FORCE_PYROWAVE && prefs->bitrateKbps == 350000,
+                  "old enabled preference and bitrate migrate");
     prefs->setVideoCodecConfig(P::VCC_AUTO);
-    ok &= require(prefs->autoAdjustBitrate && prefs->bitrateKbps == 20000,
+    ok &= require(prefs->bitrateKbps == 20000,
                   "migration does not leak PyroWave bitrate into legacy profile");
     prefs->save();
     ok &= require(!QSettings().contains("enablepyrowave"), "legacy preference removed on save");
+    ok &= require(!QSettings().value("autoadjustbitrate", true).toBool() &&
+                      !QSettings().value("pyrowaveautoadjustbitrate", true).toBool(),
+                  "older clients also keep the fixed bitrate after saving");
 
     ok &= require(prefs->pyrowaveColorOverridesCompatible(), "default colors are compatible");
     qputenv("COLOR_SPACE_OVERRIDE", QByteArray::number(COLORSPACE_REC_709));

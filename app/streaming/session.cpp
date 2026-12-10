@@ -2102,22 +2102,6 @@ bool Session::initialize(QQuickWindow* qtWindow, const QSize& decoderLimit)
         }
 #endif
 
-        const bool yuv444 = m_Preferences->enableYUV444 &&
-                            (m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444);
-        m_StreamConfig.bitrate = m_Preferences->bitrateKbpsForLaunch();
-        if (m_Preferences->pyrowaveRequested()) {
-            // Keep separate targets for PyroWave and its conventional-codec fallback.
-            m_StreamConfig.bitrate = m_Preferences->bitrateForCodec(
-                false, m_StreamConfig.width, m_StreamConfig.height, streamFps, yuv444);
-            m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
-                true, m_StreamConfig.width, m_StreamConfig.height, streamFps, false);
-        } else if (m_Preferences->autoAdjustBitrateForLaunch() &&
-                   (followResolution || followFps || resolutionDowngraded)) {
-            m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(
-                m_StreamConfig.width, m_StreamConfig.height, streamFps, yuv444);
-        }
-        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Video bitrate: %d kbps", m_StreamConfig.bitrate);
-
         // Populate decoder-dependent properties.
         // Must be done after validateLaunch() since m_StreamConfig is finalized.
         ret = populateDecoderProperties(testWindow);
@@ -4135,6 +4119,13 @@ public:
         : QThread(nullptr), m_Session(session), m_Budget(budget)
     {
         setObjectName("Async Conn Start");
+
+        // Capture the saved targets before the worker starts. The overlay can
+        // change settings on the session thread while a connection is in progress.
+        const auto* preferences = session->m_Preferences;
+        session->m_StreamConfig.bitrate = preferences->bitrateForCodec(false);
+        session->m_StreamConfig.pyrowaveBitrateKbps =
+            preferences->pyrowaveRequested() ? preferences->bitrateForCodec(true) : 0;
     }
 
     void run() override
@@ -4531,6 +4522,8 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         break;
     }
 
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Video bitrate: %d kbps", m_StreamConfig.bitrate);
+
     try {
         NvHTTP http(m_Computer);
         http.setReconnectBudget(budget);
@@ -4616,32 +4609,6 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
             m_StreamConfig.streamingRemotely = STREAM_CFG_AUTO;
             break;
         }
-    }
-
-    // If the user has chosen YUV444 without adjusting the bitrate but the host doesn't
-    // support YUV444 streaming, use the default non-444 bitrate for the stream instead.
-    // This should provide equivalent image quality for YUV420 as the stream would have
-    // had if the host supported YUV444 (though obviously with 4:2:0 subsampling).
-    // If the user has adjusted the bitrate from default, we'll assume they really wanted
-    // that value and not second guess them.
-    if (m_Preferences->autoAdjustBitrateForLaunch() && m_Preferences->enableYUV444 &&
-        !(m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444) &&
-        m_StreamConfig.bitrate ==
-            StreamingPreferences::getDefaultBitrate(m_StreamConfig.width, m_StreamConfig.height,
-                                                    m_StreamConfig.fps, true)) {
-        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(m_StreamConfig.width,
-                                                                         m_StreamConfig.height,
-                                                                         m_StreamConfig.fps,
-                                                                         false);
-    }
-
-    if (m_Preferences->pyrowaveRequested()) {
-        m_StreamConfig.bitrate = m_Preferences->bitrateForCodec(
-            false, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
-            m_Preferences->enableYUV444 &&
-                (m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444));
-        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
-            true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
     }
 
     // A reconnect reuses callbacks that moonlight-common-c already filled in
@@ -5293,7 +5260,6 @@ void Session::exec()
         stopRemoteUsb();
     });
     m_MenuPanel->setBitrateChangeCallback([this](int bitrateKbps) {
-        // Manual adjustment takes over from the settings page auto-recompute.
         m_Preferences->setBitrateForCodec(m_ActiveVideoFormat == VIDEO_FORMAT_PYROWAVE,
                                           bitrateKbps);
         m_Preferences->save();

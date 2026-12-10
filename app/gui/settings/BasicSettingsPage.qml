@@ -58,9 +58,6 @@ Column {
             useNative ? native.height : StreamingPreferences.height,
             useNativeFps ? nativeFps : StreamingPreferences.fps)
     }
-    readonly property int displayBitrate: StreamingPreferences.autoAdjustBitrate &&
-        (StreamingPreferences.followScreenResolution || StreamingPreferences.followScreenFps)
-        ? displayRecommendedBitrate : StreamingPreferences.bitrateKbps
 
     // Piecewise-linear bitrate scale. Values are Kbps.
     readonly property int bitrateMinKbps: 500
@@ -512,14 +509,12 @@ Column {
             searchKeywords: "Video bitrate limit Video bitrate"
             description: (basicPage.pyrowaveSelected
                           ? qsTr("Recommended PyroWave bitrate scales with resolution and frame rate. Actual encoder bitrate may be limited by the host.") + "\n" +
-                            qsTr("Estimated video bandwidth: %1 Mbps with PyroWave FEC, before packet headers and audio.").arg(Math.ceil(basicPage.displayBitrate * 17 / 16000)) +
-                            (basicPage.displayBitrate < basicPage.displayRecommendedBitrate ? "\n" + qsTr("Below the recommended bitrate, fine detail may be lost.") : "")
+                            qsTr("Estimated video bandwidth: %1 Mbps with PyroWave FEC, before packet headers and audio.").arg(Math.ceil(StreamingPreferences.bitrateKbps * 17 / 16000)) +
+                            (StreamingPreferences.bitrateKbps < basicPage.displayRecommendedBitrate ? "\n" + qsTr("Below the recommended bitrate, fine detail may be lost.") : "")
                           : StreamingPreferences.enableSunshineAbr
                           ? qsTr("The highest video bitrate ABR may select. FEC adds extra bandwidth.")
                           : qsTr("Lower the bitrate on slower connections. Raise the bitrate to increase image quality.")) + "\n" +
-                         (StreamingPreferences.autoAdjustBitrate
-                          ? qsTr("Recommended bitrate follows resolution and frame rate. Entering a value keeps it fixed.")
-                          : qsTr("Your selected value is kept when resolution or frame rate changes."))
+                         qsTr("Your selected value is kept when resolution or frame rate changes.")
 
             Row {
                 spacing: Theme.spaceSm
@@ -530,7 +525,7 @@ Column {
                     to: basicPage.bitrateMaxKbps
                     stepSize: 500
                     editable: true
-                    value: basicPage.displayBitrate
+                    value: StreamingPreferences.bitrateKbps
                     Accessible.name: bitrateRow.title
                     Accessible.description: bitrateRow.description
                     validator: DoubleValidator {
@@ -547,10 +542,7 @@ Column {
                     valueFromText: function(text, locale) {
                         return Math.round(Number.fromLocaleString(locale, text) * 1000)
                     }
-                    onValueModified: {
-                        StreamingPreferences.autoAdjustBitrate = false
-                        StreamingPreferences.bitrateKbps = value
-                    }
+                    onValueModified: StreamingPreferences.bitrateKbps = value
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
@@ -568,28 +560,22 @@ Column {
                 id: bitrateSlider
                 width: parent.width - Theme.spaceMd * 2
                 anchors.horizontalCenter: parent.horizontalCenter
-                value: bitrateToSliderValue(basicPage.displayBitrate)
+                value: bitrateToSliderValue(StreamingPreferences.bitrateKbps)
                 stepSize: 1
                 from: 0
                 to: bitrateSliderMax
                 snapMode: Slider.SnapOnRelease
                 Accessible.name: bitrateRow.title
                 Accessible.description: bitrateRow.description
-                onMoved: {
-                    StreamingPreferences.autoAdjustBitrate = false
-                    StreamingPreferences.bitrateKbps = sliderValueToBitrate(value)
-                }
+                onMoved: StreamingPreferences.bitrateKbps = sliderValueToBitrate(value)
             }
             HardButton {
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.spaceMd
-                text: qsTr("Use recommended bitrate (%1 Mbps)").arg(Number(defaultBitrate / 1000).toLocaleString(Qt.locale(), "f", defaultBitrate % 1000 === 0 ? 0 : 1))
+                text: qsTr("Use recommended bitrate (%1 Mbps)").arg(bitrateInput.textFromValue(defaultBitrate, bitrateInput.locale))
                 readonly property int defaultBitrate: basicPage.displayRecommendedBitrate
-                enabled: !StreamingPreferences.autoAdjustBitrate || basicPage.displayBitrate !== defaultBitrate
-                onClicked: {
-                    StreamingPreferences.autoAdjustBitrate = true
-                    StreamingPreferences.bitrateKbps = StreamingPreferences.recommendedBitrateKbps
-                }
+                enabled: StreamingPreferences.bitrateKbps !== defaultBitrate
+                onClicked: StreamingPreferences.bitrateKbps = defaultBitrate
             }
         }
 

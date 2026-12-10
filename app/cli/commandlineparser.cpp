@@ -412,8 +412,7 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     // Resolve display's width and height
     static QRegularExpression resolutionRexExp("^(720|1080|1440|4K|resolution)$");
     QStringList resoOptions = parser.optionNames().filter(resolutionRexExp);
-    bool displaySet = !resoOptions.isEmpty();
-    if (displaySet) {
+    if (!resoOptions.isEmpty()) {
         QString name = resoOptions.last();
         if (name == "720") {
             preferences->cliResolutionOverride = QSize(1280, 720);
@@ -569,15 +568,12 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
             mapValue(m_VideoCodecMap, parser.getChoiceOptionValue("video-codec")));
     }
 
-    // Resolve bitrate after codec and color settings are known.
     if (parser.isSet("bitrate")) {
         const int bitrate = parser.getIntOption("bitrate");
         if (!inRange(bitrate, 500, 800000)) {
             parser.showError("Bitrate must be in range: 500 - 800000");
         }
-        preferences->setBitrateLaunchOverride(bitrate, false);
-    } else if (displaySet || parser.isSet("fps")) {
-        preferences->setBitrateLaunchOverride(preferences->recommendedBitrateForLaunch(), true);
+        preferences->setBitrateLaunchOverride(bitrate);
     }
 
     // Resolve --video-decoder option
