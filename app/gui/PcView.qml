@@ -199,10 +199,8 @@ CenteredGridView {
             return
         }
 
-        if (realAddressCount === 1) {
-            if (openAppAfterSelection === true) {
-                openAppView(computerIndex, computerName, false)
-            }
+        if (realAddressCount === 1 && openAppAfterSelection === true) {
+            openAppView(computerIndex, computerName, false)
             return
         }
 
@@ -417,8 +415,8 @@ CenteredGridView {
             }
             sourceComponent: NavigableMenu {
                 id: pcContextMenu
-                property bool showDirectConnection: false
-                onAboutToShow: showDirectConnection = !!ComputerManager.directConnectionStatus(model.hostUuid).state
+                property string directState: ""
+                onAboutToShow: directState = ComputerManager.directConnectionStatus(model.hostUuid).state || ""
                 initiator: pcContextMenuLoader.parent
                 MenuItem {
                     text: qsTr("PC Status: %1").arg(model.online ? qsTr("Online") : qsTr("Offline"))
@@ -433,14 +431,15 @@ CenteredGridView {
                     visible: model.online && model.paired
                 }
                 NavigableMenuItem {
-                    visible: pcContextMenu.showDirectConnection
+                    visible: pcContextMenu.directState !== ""
                     text: qsTr("Remote direct connection")
                     onTriggered: directDialog.showHost(model.hostUuid)
                 }
                 NavigableMenuItem {
                     text: qsTr("Select Connection IP")
                     onTriggered: showAddressSelectionForComputer(index, model.name, false)
-                    visible: model.online && model.paired && computerModel.hasMultipleConnectionAddresses(index)
+                    visible: pcContextMenu.directState === "pinned" ||
+                             (model.online && model.paired && computerModel.hasMultipleConnectionAddresses(index))
                 }
                 NavigableMenuItem {
                     readonly property bool canOverride: model.online && model.paired && model.supportsPhysicalDisplayMode
