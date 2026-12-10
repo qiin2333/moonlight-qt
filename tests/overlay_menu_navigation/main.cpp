@@ -202,6 +202,14 @@ int main(int argc, char **argv)
     panel.gamepadAdjustSlider(-1);
     if (volume != 60)
         qFatal("volume did not step immediately");
+    for (int expected : { 55, 50, 45, 40 }) {
+        panel.gamepadAdjustSlider(-1);
+        if (volume != expected)
+            qFatal("volume accelerated while tapping the D-pad");
+    }
+    panel.gamepadAdjustSlider(1);
+    if (volume != 45)
+        qFatal("reversing volume direction must change it by just five points");
     panel.updateRemoteUsbState(true, OverlayMenuPanel::RemoteUsbState::Available, devices, {}, {});
     const int sliderY = 8 + 32 + 4 + 19;
     QTest::mousePress(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(110, sliderY));
@@ -223,6 +231,17 @@ int main(int argc, char **argv)
     panel.gamepadSelect();
     if (volume != 90 || bitrateCommits != 6)
         qFatal("reopening volume reset or changed bitrate");
+    // Keep the mouse down while the controller switches to the other slider.
+    QTest::mousePress(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(115, sliderY));
+    panel.gamepadBack();
+    for (int i = 0; i < 3; ++i)
+        panel.gamepadMoveDown();
+    panel.gamepadSelect(); // Bitrate
+    QTest::mouseMove(&panel, QPoint(185, sliderY));
+    QTest::mouseRelease(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(185, sliderY));
+    QTest::qWait(600);
+    if (bitrateCommits != 6)
+        qFatal("switching pages carried the volume drag into the bitrate slider");
     panel.closeMenu();
     QTest::qWait(220);
 
@@ -266,5 +285,35 @@ int main(int argc, char **argv)
             qFatal("mouse submenu did not dispatch the expected action");
         QTest::qWait(180);
     }
+    // Disconnect must remain clickable near the bottom, even if the list must scroll.
+    auto lastVisibleRow = [&] {
+        return QPoint(140,
+                      panel.height() - 8 - 4 - 30 - 14); // shadow, padding, gamepad hints, half row
+    };
+    panel.setGamepadHints(true, GamepadUiStyleXbox, false, {});
+    for (int h : { 400, 220 }) {
+        panel.showAtTopEdge(0, 0, 640, h, std::nullopt, false);
+        QTest::qWait(160);
+        if (panel.geometry().adjusted(8, 8, -8, -8).bottom() >= h)
+            qFatal("menu content extends below the streaming window");
+        if (h == 220) {
+            QWheelEvent down(lastVisibleRow(), QPointF(), {}, QPoint(0, -1200), Qt::NoButton,
+                             Qt::NoModifier, Qt::NoScrollPhase, false);
+            QCoreApplication::sendEvent(&panel, &down);
+        }
+        lastMouseAction = OverlayMenuPanel::MenuAction::MenuActionMax;
+        QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, lastVisibleRow());
+        if (lastMouseAction != OverlayMenuPanel::MenuAction::Quit)
+            qFatal("last visible row did not dispatch Disconnect");
+        QTest::qWait(160);
+    }
+    // Wrapping up from the first row scrolls the last item into view for both devices.
+    panel.showAtTopEdge(0, 0, 640, 220, std::nullopt, false);
+    panel.gamepadMoveDown();
+    panel.gamepadMoveUp();
+    lastMouseAction = OverlayMenuPanel::MenuAction::MenuActionMax;
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, lastVisibleRow());
+    if (lastMouseAction != OverlayMenuPanel::MenuAction::Quit)
+        qFatal("gamepad focus did not scroll Disconnect into view");
     return 0;
 }

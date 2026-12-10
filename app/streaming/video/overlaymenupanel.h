@@ -203,7 +203,7 @@ public:
     void gamepadSelect();
     void gamepadBack();
     // Step the focused slider row (DPAD left/right); direction is -1 or +1.
-    // Rapid consecutive presses accelerate the step size.
+    // Rapid consecutive presses accelerate bitrate only.
     void gamepadAdjustSlider(int direction);
 
 signals:
@@ -271,6 +271,9 @@ private:
     void buildMenuLevels();
     void navigateToLevel(int level);
     void repositionWindow();
+    int rowY(int index) const;
+    void revealFocusedRow();
+    void cancelSliderDrag();
     void showInternal();     // shared show logic after geometry is set
     void schedulePointerOutsideCheck();
     void beginInteraction();
@@ -336,6 +339,8 @@ private:
 
     // Layout constants (logical units, Qt 6 auto-scales)
     int m_ItemHeight;
+    int m_FirstRow = 0;
+    int m_VisibleRows = 0;
     int m_Padding;
     int m_MenuWidth;
     int m_ShadowMargin;
