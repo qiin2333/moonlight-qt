@@ -16,6 +16,7 @@
 #include <QTcpServer>
 #include <QTemporaryDir>
 #include <QUuid>
+#include <QVector>
 
 namespace EasyTier {
 namespace {
@@ -72,31 +73,38 @@ struct Runtime final : Route
 
     bool running() const
     {
-        // The FFI registers an instance before its asynchronous startup has
-        // completed. Treat missing or temporarily unavailable status as live,
-        // while honoring an explicit stopped state so failed routes are not
-        // reused.
+        // Created and Stopped both have running=false in the upstream status.
+        // Our FFI build also exposes the underlying instance state.
         if (!collect || !freeString || instance.isEmpty())
             return true;
 
-        KeyValuePair infos[8]{};
-        const int count = collect(infos, sizeof(infos) / sizeof(infos[0]));
-        if (count < 0)
-            return true;
+        int capacity = 8;
+        while (capacity <= 1024) {
+            QVector<KeyValuePair> infos(capacity);
+            const int count = collect(infos.data(), size_t(capacity));
+            if (count < 0)
+                return true;
 
-        const QByteArray name = instance;
-        bool stopped = false;
-        for (int i = 0; i < count; ++i) {
-            const bool matches = infos[i].key && name == infos[i].key;
-            if (matches && infos[i].value) {
-                const auto info = QJsonDocument::fromJson(infos[i].value).object();
-                if (info.contains("running") && !info.value("running").toBool())
-                    stopped = true;
+            bool found = false;
+            bool stopped = false;
+            for (int i = 0; i < count; ++i) {
+                if (infos[i].key && instance == infos[i].key) {
+                    found = true;
+                    if (infos[i].value) {
+                        const auto info = QJsonDocument::fromJson(infos[i].value).object();
+                        stopped = info.value("moonlight_instance_state").toString() == "Stopped";
+                    }
+                }
+                freeString(infos[i].key);
+                freeString(infos[i].value);
             }
-            freeString(infos[i].key);
-            freeString(infos[i].value);
+            if (found)
+                return !stopped;
+            if (count < capacity)
+                return false;
+            capacity *= 2;
         }
-        return !stopped;
+        return true;
     }
 
     bool writePrivate(const QString& path, const QByteArray& data)
@@ -232,7 +240,8 @@ require_v1 = true
         collect = reinterpret_cast<Collect>(library.resolve("collect_network_infos"));
         freeString = reinterpret_cast<FreeString>(library.resolve("free_string"));
         stop = reinterpret_cast<Stop>(library.resolve("delete_network_instance"));
-        if (!startInstance || !stop || startInstance(toml.constData()) != 0)
+        if (!startInstance || !collect || !freeString || !stop ||
+            startInstance(toml.constData()) != 0)
             return false;
         instance = name.toUtf8();
         bool ok = true;
@@ -317,6 +326,8 @@ std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse)
     const int base = record.value("config").toObject().value("http_port").toInt();
     for (const auto& weak : routes) {
         if (auto other = weak.lock()) {
+            if (!other->running())
+                continue;
             const int delta = base - other->endpoint.port();
             auto overlaps = [delta](const auto& offsets) {
                 for (int a : offsets)

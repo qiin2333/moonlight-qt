@@ -48,8 +48,7 @@ public:
     void
     setRemoteAddress(QHostAddress);
 
-    bool
-    update(const NvComputer& that);
+    bool update(const NvComputer& that, bool updateEasyTierAddress = false);
 
     bool
     wake() const;
@@ -113,6 +112,7 @@ public:
     QString directApprovalCode;
     qint64 directApprovalDeadline = 0;
     bool directCredentialStoreError = false;
+    quint64 directEnrollmentGeneration = 0;
     bool directRetryRequested = false;
     bool directPortsInUse = false;
     bool directRetryWaiting = false;

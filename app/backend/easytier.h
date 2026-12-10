@@ -16,13 +16,13 @@ struct Host
 struct EnrollmentResult
 {
     QString approvalCode;
-    bool completed = false;
+    bool recordSaved = false;
     bool credentialStoreError = false;
 };
 
 bool onLan(const NvAddress& address);
 bool beginEnrollment(const Host& host, bool freshPairing = true);
-EnrollmentResult enrollPending(const Host& host, NvHTTP& http);
+EnrollmentResult enrollPending(const Host& host, NvHTTP& http, const QJsonObject& expectedRecord);
 QJsonObject readRecord(const Host& host);
 bool forget(const QString& uuid);
 
