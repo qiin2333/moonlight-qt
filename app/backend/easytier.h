@@ -14,10 +14,10 @@ struct Host
 };
 
 bool onLan(const NvAddress& address);
-void beginEnrollment(const Host& host, bool freshPairing = true);
+bool beginEnrollment(const Host& host, bool freshPairing = true);
 QString enrollPending(const Host& host, NvHTTP& http);
 QJsonObject readRecord(const Host& host);
-void forget(const QString& uuid);
+bool forget(const QString& uuid);
 
 // The monitor and an active streaming session each hold a lease.
 struct Route
@@ -25,6 +25,6 @@ struct Route
     NvAddress endpoint;
     virtual ~Route() = default;
 };
-std::shared_ptr<Route> acquire(const Host& host);
+std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse = nullptr);
 std::shared_ptr<Route> current(const Host& host);
 }

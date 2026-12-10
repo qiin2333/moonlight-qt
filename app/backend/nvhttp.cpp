@@ -949,10 +949,12 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
                                       "Server certificate mismatch");
     }
 
-    if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 409 &&
-        command == QStringLiteral("api/v1/easytier-enrollment/complete") &&
+    if (command.startsWith(QStringLiteral("api/v1/easytier-enrollment/")) &&
         PairedCertificate::matches(m_ServerCert, reply->sslConfiguration().peerCertificate())) {
-        return reply;
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (status == 403 || status == 404 || status == 503 ||
+            (status == 409 && command.endsWith(QStringLiteral("/complete"))))
+            return reply;
     }
     if (reply->error() != QNetworkReply::NoError)
     {
