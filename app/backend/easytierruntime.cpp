@@ -1,0 +1,223 @@
+#include "easytier.h"
+#include <windows.h>
+#include <sddl.h>
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QMutex>
+#include <QTcpServer>
+#include <QTemporaryDir>
+#include <QUuid>
+
+namespace EasyTier {
+namespace {
+const char coreHash[] = "037a1d089e6f2dde97aacbadcab75e735400e45ee4021c3bd734daf0ebd0add9";
+const char wintunHash[] = "e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce";
+
+bool matches(const QString& path, const char* expected)
+{
+    QFile file(path);
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    return file.open(QIODevice::ReadOnly) && hash.addData(&file) &&
+           hash.result().toHex() == expected;
+}
+
+// JSON basic strings also quote the printable input used in these TOML fields.
+QByteArray quoted(const QString& s)
+{
+    auto array = QJsonDocument(QJsonArray{ s }).toJson(QJsonDocument::Compact);
+    return array.mid(1, array.size() - 2);
+}
+
+struct Runtime final : Route
+{
+    QTemporaryDir dir;
+    HANDLE job = nullptr, process = nullptr;
+    QList<HANDLE> files;
+
+    ~Runtime() override
+    {
+        if (job)
+            CloseHandle(job);
+        if (process) {
+            WaitForSingleObject(process, 3000);
+            CloseHandle(process);
+        }
+        for (HANDLE file : files)
+            CloseHandle(file);
+    }
+
+    bool writePrivate(const QString& path, const QByteArray& data)
+    {
+        PSECURITY_DESCRIPTOR sd = nullptr;
+        if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:P(A;;FA;;;OW)(A;;FA;;;SY)",
+                                                                  SDDL_REVISION_1, &sd, nullptr))
+            return false;
+        SECURITY_ATTRIBUTES sa{ sizeof(sa), sd, FALSE };
+        HANDLE file = CreateFileW((LPCWSTR)path.utf16(), GENERIC_WRITE | DELETE,
+                                  FILE_SHARE_READ | FILE_SHARE_DELETE, &sa, CREATE_NEW,
+                                  FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
+        LocalFree(sd);
+        if (file == INVALID_HANDLE_VALUE)
+            return false;
+        files.append(file);
+        DWORD written;
+        return WriteFile(file, data.constData(), DWORD(data.size()), &written, nullptr) &&
+               written == DWORD(data.size());
+    }
+
+    bool start(const QJsonObject& record, const QString& address)
+    {
+        const QDir bundle(QCoreApplication::applicationDirPath() + "/EasyTier-Strict");
+        const QString core = bundle.filePath("easytier-core.exe");
+        if (!dir.isValid() || !matches(core, coreHash) ||
+            !matches(bundle.filePath("wintun.dll"), wintunHash))
+            return false;
+        auto config = record.value("config").toObject();
+        auto hostKey = config.value("host_public_key").toString();
+        auto hostIp = config.value("host_virtual_ipv4").toString();
+        int base = config.value("http_port").toInt();
+        const QString trust = dir.filePath("hosts.json"), path = dir.filePath("client.toml");
+        auto b64 = [](const QString& hex) {
+            return QString::fromLatin1(QByteArray::fromHex(hex.toLatin1()).toBase64());
+        };
+        QJsonObject entry{ { "pubkey", b64(hostKey) },
+                           { "groups", QJsonArray() },
+                           { "allow_relay", false },
+                           { "allowed_proxy_cidrs", QJsonArray() },
+                           { "reusable", true },
+                           { "expiry_unix", 4102444800.0 },
+                           { "created_at_unix", double(QDateTime::currentSecsSinceEpoch()) } };
+        if (!writePrivate(trust, QJsonDocument(QJsonObject{ { hostKey, entry } }).toJson()))
+            return false;
+        QByteArray toml;
+        auto field = [&](const char* key, const QString& value) {
+            toml += key + QByteArray(" = ") + quoted(value) + '\n';
+        };
+        field("instance_name", QUuid::createUuid().toString(QUuid::WithoutBraces));
+        field("hostname", "MoonlightQt");
+        field("ipv4", config.value("client_virtual_ipv4").toString() + "/24");
+        field("credential_file", trust);
+        toml += "dhcp = false\nlisteners = [\"udp://0.0.0.0:0\", "
+                "\"tcp://0.0.0.0:0\"]\n[network_identity]\n";
+        field("network_name", config.value("network_name").toString());
+        toml += "[secure_mode]\nenabled = true\n";
+        field("local_private_key", b64(record.value("secret").toString()));
+        field("local_public_key", b64(record.value("public").toString()));
+        QJsonArray peers = config.value("backups").toArray();
+        peers.prepend(config.value("discovery_peer"));
+        for (const auto& peer : peers) {
+            toml += "[[peer]]\n";
+            field("uri", peer.toString());
+        }
+        for (int offset : { -5, 0, 21, 9, 10, 11, 12 }) {
+            auto port = ":" + QString::number(base + offset);
+            toml += "[[port_forward]]\n";
+            field("proto", offset >= 9 && offset <= 12 ? "udp" : "tcp");
+            field("bind_addr", address + port);
+            field("dst_addr", hostIp + port);
+        }
+        toml += R"([flags]
+no_tun = true
+p2p_only = true
+enable_encryption = true
+disable_relay_data = true
+bind_device = false
+disable_upnp = true
+latency_first = false
+enable_ipv6 = true
+enable_exit_node = false
+proxy_forward_by_system = false
+enable_kcp_proxy = false
+disable_kcp_input = true
+enable_quic_proxy = false
+disable_quic_input = true
+[experimental_strict_data]
+advertise_v1 = true
+require_v1 = true
+)";
+        toml += "expected_peer_keys = [" + quoted("0:" + hostKey) + "]\n";
+        if (!writePrivate(path, toml))
+            return false;
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limit{};
+        limit.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        job = CreateJobObjectW(nullptr, nullptr);
+        if (!job ||
+            !SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limit, sizeof(limit)))
+            return false;
+        QTcpServer reservation;
+        if (!reservation.listen(QHostAddress::LocalHost))
+            return false;
+        auto cmd = QStringLiteral("\"%1\" --config-file \"%2\" --rpc-portal 127.0.0.1:%3 "
+                                  "--rpc-portal-whitelist 192.0.2.0/24 --disable-env-parsing "
+                                  "--console-log-level off --file-log-level off")
+                       .arg(QDir::toNativeSeparators(core), QDir::toNativeSeparators(path))
+                       .arg(reservation.serverPort())
+                       .toStdWString();
+        reservation.close();
+        auto systemRoot = qEnvironmentVariable("SystemRoot");
+        auto env = (QStringLiteral("SystemRoot=") + systemRoot + QChar(0) + "PATH=" + systemRoot +
+                    "/System32" + QChar(0))
+                       .toStdWString();
+        STARTUPINFOW si{};
+        si.cb = sizeof(si);
+        PROCESS_INFORMATION pi{};
+        if (!CreateProcessW((LPCWSTR)core.utf16(), cmd.data(), nullptr, nullptr, FALSE,
+                            CREATE_NO_WINDOW | CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT,
+                            env.data(), (LPCWSTR)bundle.absolutePath().utf16(), &si, &pi))
+            return false;
+        process = pi.hProcess;
+        bool ok = AssignProcessToJobObject(job, process) && ResumeThread(pi.hThread) != DWORD(-1);
+        if (!ok)
+            TerminateProcess(process, 1);
+        CloseHandle(pi.hThread);
+        endpoint = NvAddress(address, quint16(base));
+        return ok;
+    }
+};
+QMutex mutex;
+QHash<QByteArray, std::weak_ptr<Runtime>> routes;
+
+QByteArray key(const Host& host)
+{
+    return QCryptographicHash::hash(host.uuid.toUtf8() + host.certificate.toDer(),
+                                    QCryptographicHash::Sha256);
+}
+}
+
+std::shared_ptr<Route> current(const Host& host)
+{
+    QMutexLocker lock(&mutex);
+    auto route = routes.value(key(host)).lock();
+    return route && WaitForSingleObject(route->process, 0) == WAIT_TIMEOUT ? route : nullptr;
+}
+
+std::shared_ptr<Route> acquire(const Host& host)
+{
+    if (auto route = current(host))
+        return route;
+    auto record = readRecord(host);
+    if (record.value("config").toObject().isEmpty())
+        return {};
+    QMutexLocker lock(&mutex);
+    auto digest = key(host);
+    if (auto live = routes.value(digest).lock()) {
+        if (WaitForSingleObject(live->process, 0) == WAIT_TIMEOUT)
+            return live;
+    }
+    auto route = std::make_shared<Runtime>();
+    // Distinct loopback endpoints let hosts with the same base port coexist.
+    QString address = QStringLiteral("127.%1.%2.%3")
+                          .arg(1 + quint8(digest[0]) % 254)
+                          .arg(quint8(digest[1]))
+                          .arg(1 + quint8(digest[2]) % 254);
+    if (!route->start(record, address))
+        return {};
+    routes.insert(digest, route);
+    return route;
+}
+}

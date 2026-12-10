@@ -1,5 +1,10 @@
 #include "computermanager.h"
 #include "boxartmanager.h"
+#ifdef HAVE_EASYTIER
+#include "easytier.h"
+#include <QElapsedTimer>
+#include <QDateTime>
+#endif
 #include "nvcomputer.h"
 #include "nvhttp.h"
 #include "nvpairingmanager.h"
@@ -30,13 +35,16 @@ public:
     }
 
 private:
-    bool tryPollComputer(QNetworkAccessManager* nam, NvAddress address, bool& changed)
+    bool tryPollComputer(QNetworkAccessManager* nam, NvAddress address, bool& changed,
+                         bool direct = false)
     {
-        NvHTTP http(address, 0, m_Computer->serverCert, !m_Computer->isNvidiaServerSoftware, nam, m_Computer->uuid);
+        NvHTTP http(address, direct ? address.port() - 5 : 0, m_Computer->serverCert,
+                    !m_Computer->isNvidiaServerSoftware, nam, m_Computer->uuid);
 
         QString serverInfo;
         try {
-            serverInfo = http.getServerInfo(NvHTTP::NvLogLevel::NVLL_NONE, true);
+            serverInfo = direct ? http.getPairedServerInfo(NvHTTP::NVLL_NONE, 2000)
+                                : http.getServerInfo(NvHTTP::NVLL_NONE, true);
         } catch (...) {
             return false;
         }
@@ -49,7 +57,17 @@ private:
             return false;
         }
 
-        m_Computer->markAddressTestSucceeded(address);
+        if (direct) {
+            if (newState.pairState != NvComputer::PS_PAIRED)
+                return false;
+            newState.localAddress = newState.remoteAddress = newState.ipv6Address = {};
+            newState.activeHttpsPort = address.port() - 5;
+        } else
+            m_Computer->markAddressTestSucceeded(address);
+        {
+            QWriteLocker lock(&m_Computer->lock);
+            m_Computer->easyTierAddress = direct ? address : NvAddress();
+        }
         changed = m_Computer->update(newState);
         return true;
     }
@@ -91,12 +109,39 @@ private:
         // ensures that the NAM's worker thread will inherit our lower priority.
         QNetworkAccessManager nam;
 
+#ifdef HAVE_EASYTIER
+        std::shared_ptr<EasyTier::Route> route;
+        QString shownApproval;
+        QElapsedTimer attempt, retry, enrollment;
+#endif
         // Always fetch the applist the first time
         int pollsSinceLastAppListFetch = POLLS_PER_APPLIST_FETCH;
         while (!isInterruptionRequested()) {
             bool stateChanged = false;
             bool online = false;
             bool wasOnline = m_Computer->state == NvComputer::CS_ONLINE;
+#ifdef HAVE_EASYTIER
+            EasyTier::Host host;
+            NvAddress pinned, local, lastDirect;
+            {
+                QReadLocker lock(&m_Computer->lock);
+                host = { m_Computer->uuid, m_Computer->serverCert };
+                pinned = m_Computer->pinnedAddress;
+                local = m_Computer->localAddress;
+                lastDirect = m_Computer->easyTierAddress;
+            }
+            bool eligible = !host.certificate.isNull() && pinned.isNull() &&
+                            !EasyTier::readRecord(host).value("config").toObject().isEmpty();
+            if (eligible && !lastDirect.isNull()) {
+                route = EasyTier::current(host);
+                if (route) {
+                    if (EasyTier::onLan(local))
+                        online = tryPollComputer(&nam, local, stateChanged);
+                    if (!online)
+                        online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
+                }
+            }
+#endif
             for (int i = 0; i < (wasOnline ? TRIES_BEFORE_OFFLINING : 1) && !online; i++) {
                 for (auto& address : m_Computer->uniqueAddresses()) {
                     if (isInterruptionRequested()) {
@@ -113,6 +158,43 @@ private:
                 }
             }
 
+#ifdef HAVE_EASYTIER
+            if (online && m_Computer->easyTierAddress.isNull()) {
+                route.reset();
+                retry.invalidate();
+                if (m_Computer->pairState == NvComputer::PS_PAIRED &&
+                    EasyTier::onLan(m_Computer->activeAddress) &&
+                    (!enrollment.isValid() || enrollment.elapsed() >= 5000)) {
+                    enrollment.start();
+                    try {
+                        NvHTTP http(m_Computer, &nam);
+                        auto code = EasyTier::enrollPending(host, http);
+                        if (code != shownApproval) {
+                            shownApproval = code;
+                            emit directApproval(m_Computer->name, code);
+                        }
+                    } catch (...) { /* Optional host API. */
+                    }
+                }
+            } else if (!online && eligible && (!retry.isValid() || retry.elapsed() >= 30000)) {
+                if (!route) {
+                    route = EasyTier::acquire(host);
+                    attempt.start();
+                }
+                if (route && !isInterruptionRequested()) {
+                    online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
+                    if (online)
+                        attempt.invalidate();
+                    else if (!attempt.isValid())
+                        attempt.start();
+                }
+                if (!route || (attempt.isValid() && attempt.elapsed() > 15000)) {
+                    route.reset();
+                    retry.start();
+                }
+            } else if (!eligible)
+                route.reset();
+#endif
             // Check if we failed after all retry attempts
             // Note: we don't need to acquire the read lock here,
             // because we're on the writing thread.
@@ -155,9 +237,10 @@ private:
 
 signals:
    void computerStateChanged(NvComputer* computer);
+   void directApproval(QString name, QString code);
 
-private:
-    NvComputer* m_Computer;
+   private:
+   NvComputer* m_Computer;
 };
 
 ComputerManager::ComputerManager(StreamingPreferences* prefs)
@@ -414,6 +497,7 @@ void ComputerManager::startPollingComputer(NvComputer* computer)
         PcMonitorThread* thread = new PcMonitorThread(computer);
         connect(thread, &PcMonitorThread::computerStateChanged,
                 this, &ComputerManager::handleComputerStateChanged);
+        connect(thread, &PcMonitorThread::directApproval, this, &ComputerManager::directApproval);
         pollingEntry->setActiveThread(thread);
         thread->start();
     }
@@ -526,6 +610,9 @@ public:
         // Delete the polling entry first. This will stop all polling threads too.
         delete pollingEntry;
 
+#ifdef HAVE_EASYTIER
+        EasyTier::forget(m_Computer->uuid);
+#endif
         // Delete cached box art
         BoxArtManager::deleteBoxArt(m_Computer);
 
@@ -622,6 +709,10 @@ private:
            case NvPairingManager::PairState::PAIRED:
                // Persist the newly pinned server certificate for this host
                m_ComputerManager->saveHost(m_Computer);
+#ifdef HAVE_EASYTIER
+               if (EasyTier::onLan(m_Computer->activeAddress))
+                   EasyTier::beginEnrollment({ m_Computer->uuid, m_Computer->serverCert });
+#endif
 
                emit pairingCompleted(m_Computer, nullptr);
                break;
@@ -637,6 +728,41 @@ private:
     NvComputer* m_Computer;
     QString m_Pin;
 };
+
+int ComputerManager::directConnectionState(QString uuid)
+{
+#ifdef HAVE_EASYTIER
+    QReadLocker lock(&m_Lock);
+    if (auto computer = m_KnownHosts.value(uuid)) {
+        QReadLocker hostLock(&computer->lock);
+        if (!computer->serverCert.isNull()) {
+            auto record = EasyTier::readRecord({ uuid, computer->serverCert });
+            if (!record.value("config").toObject().isEmpty() ||
+                record.value("until").toDouble() >= QDateTime::currentSecsSinceEpoch())
+                return 1;
+            if (computer->pairState == NvComputer::PS_PAIRED &&
+                EasyTier::onLan(computer->activeAddress))
+                return 0;
+        }
+    }
+#endif
+    return -1;
+}
+
+void ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
+{
+#ifdef HAVE_EASYTIER
+    QReadLocker lock(&m_Lock);
+    if (auto computer = m_KnownHosts.value(uuid)) {
+        QReadLocker hostLock(&computer->lock);
+        if (!enabled)
+            EasyTier::forget(uuid);
+        else if (computer->pairState == NvComputer::PS_PAIRED &&
+                 EasyTier::onLan(computer->activeAddress))
+            EasyTier::beginEnrollment({ uuid, computer->serverCert }, false);
+    }
+#endif
+}
 
 void ComputerManager::pairHost(NvComputer* computer, QString pin)
 {

@@ -856,6 +856,12 @@ NvHTTP::openJsonConnectionToObject(QUrl baseUrl,
     return document.object();
 }
 
+QNetworkReply* NvHTTP::postEnrollment(QString action, QJsonObject body)
+{
+    return openJsonConnection(m_BaseUrlHttps, "api/v1/easytier-enrollment/" + action, body, true,
+                              REQUEST_TIMEOUT_MS, NVLL_NONE);
+}
+
 QNetworkReply*
 NvHTTP::openJsonConnection(QUrl baseUrl,
                            QString command,
@@ -898,6 +904,13 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
                 m_Nam->get(request);
 
     QEventLoop loop;
+    if (command.startsWith(QStringLiteral("api/v1/easytier-enrollment/"))) {
+        reply->setReadBufferSize(4097);
+        connect(reply, &QNetworkReply::readyRead, &loop, [reply] {
+            if (reply->bytesAvailable() > 4096)
+                reply->abort();
+        });
+    }
     connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, &loop, &QEventLoop::quit);
     if (timeoutMs) {
@@ -936,6 +949,11 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
                                       "Server certificate mismatch");
     }
 
+    if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 409 &&
+        command == QStringLiteral("api/v1/easytier-enrollment/complete") &&
+        PairedCertificate::matches(m_ServerCert, reply->sslConfiguration().peerCertificate())) {
+        return reply;
+    }
     if (reply->error() != QNetworkReply::NoError)
     {
         if (logLevel >= NvLogLevel::NVLL_ERROR) {
