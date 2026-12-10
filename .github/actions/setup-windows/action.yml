@@ -19,6 +19,13 @@ runs:
       shell: pwsh
       run: ./setup-deps.ps1 -Architecture ${{ inputs.arch }}
 
+    - name: Provide unzip for the Qt installer
+      shell: pwsh
+      run: |
+        if (!(Get-Command unzip.exe -ErrorAction SilentlyContinue)) {
+          choco install unzip --yes --no-progress
+        }
+
     - name: Install Qt
       uses: jdpurcell/install-qt-action@v5
       with:
