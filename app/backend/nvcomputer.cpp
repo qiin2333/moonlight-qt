@@ -1,5 +1,8 @@
 #include "nvcomputer.h"
 #include "nvapp.h"
+#ifdef HAVE_EASYTIER
+#include "easytier.h"
+#endif
 #include "settings/compatfetcher.h"
 
 #include <QUdpSocket>
@@ -366,6 +369,8 @@ NvComputer::ReachabilityType NvComputer::getActiveAddressReachability() const
     {
         QReadLocker readLocker(&lock);
 
+        if (!easyTierAddress.isNull() && activeAddress == easyTierAddress)
+            return RI_VPN;
         if (activeAddress.isNull()) {
             return ReachabilityType::RI_UNKNOWN;
         }
@@ -511,7 +516,12 @@ QVector<NvAddress> NvComputer::uniqueAddresses() const
 
     // Start with addresses correctly ordered
     uniqueAddressList.append(pinnedAddress);
-    uniqueAddressList.append(activeAddress);
+#ifdef HAVE_EASYTIER
+    if (EasyTier::onLan(localAddress))
+        uniqueAddressList.append(localAddress);
+#endif
+    if (activeAddress != easyTierAddress)
+        uniqueAddressList.append(activeAddress);
     uniqueAddressList.append(localAddress);
     uniqueAddressList.append(remoteAddress);
     uniqueAddressList.append(ipv6Address);

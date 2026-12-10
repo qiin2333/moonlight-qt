@@ -1364,6 +1364,11 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
       m_FileMappingSessionId(QUuid::createUuid().toString(QUuid::WithoutBraces)),
       m_MenuCloseTicks(0), m_MicStream(nullptr)
 {
+#ifdef HAVE_EASYTIER
+    QReadLocker hostLock(&computer->lock);
+    if (!computer->easyTierAddress.isNull() && computer->activeAddress == computer->easyTierAddress)
+        m_DirectRoute = EasyTier::current({ computer->uuid, computer->serverCert });
+#endif
     memset(&m_LastAbrVideoStats, 0, sizeof(m_LastAbrVideoStats));
     m_ClipboardHelper = nullptr;
 }
@@ -2492,6 +2497,9 @@ private:
             emit m_Session->sessionFinished(m_Session->m_PortTestResults);
         }
 
+#ifdef HAVE_EASYTIER
+        m_Session->m_DirectRoute.reset();
+#endif
         // Exit the entire program if requested
         if (m_Session->m_ShouldExit) {
             QCoreApplication::instance()->quit();
