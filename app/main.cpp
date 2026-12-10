@@ -1275,6 +1275,7 @@ int main(int argc, char *argv[])
     QCoreApplication::translate("QPlatformTheme", "OK");
     QCoreApplication::translate("QPlatformTheme", "Help");
     QCoreApplication::translate("QPlatformTheme", "Cancel");
+    QCoreApplication::translate("QPlatformTheme", "Close");
 
     // After the QGuiApplication is created, the platform stuff will be initialized
     // and we can set the SDL video driver to match Qt.

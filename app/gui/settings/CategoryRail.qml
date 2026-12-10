@@ -7,8 +7,13 @@ import "../theme"
 // 焦点模型：每一项都在 Tab 焦点链里（设置页的手柄上下键发的就是 Tab / Shift+Tab），
 // 所以「上下走分类」是白送的。移动焦点本身不切分类 —— 切分类要按 A（Space）或
 // 朝内容区的方向键，这样浏览分类不会把右边的内容翻来翻去。
-Item {
+//
+// 根节点是 MouseArea，只为了接滚轮事件（新 Qt 里 Item 没有 onWheel 了）。
+// 它不接收任何鼠标按键，点击、悬停和拖拽都还是 ListView 和代理自己的。
+MouseArea {
     id: rail
+
+    acceptedButtons: Qt.NoButton
 
     property var categories: []
     property string currentCategory: ""
@@ -85,6 +90,20 @@ Item {
     }
 
     implicitHeight: compact ? 46 : 0
+
+    // 横向 tab 条是只认横向滚动的 ListView，普通鼠标的竖向滚轮会被它原样放行上来。
+    // 这里把纯竖向的滚动换成横向位移，否则后面的分类用鼠标滚轮根本滚不到。
+    // 带横向分量的（触控板横扫、倾斜滚轮）ListView 自己已经处理，不重复接；
+    // 竖排时竖向滚轮本来就该归 ListView。
+    onWheel: function(wheel) {
+        if (!compact || wheel.angleDelta.x !== 0 || wheel.pixelDelta.x !== 0) {
+            wheel.accepted = false
+            return
+        }
+        var pixels = wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y * 0.6
+        list.cancelFlick()
+        list.contentX = Math.max(0, Math.min(list.contentWidth - list.width, list.contentX - pixels))
+    }
 
     ListView {
         id: list
