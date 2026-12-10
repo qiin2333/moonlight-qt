@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Odczytywanie głośności systemowej…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Nie można zmienić głośności systemowej</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Niedostępne</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Głośność strumienia</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Głośność systemowa</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Głośność odtwarzania</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

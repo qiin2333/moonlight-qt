@@ -376,6 +376,7 @@ void StreamingPreferences::reload()
     swapMouseButtons = settings.value(SER_SWAPMOUSEBUTTONS, false).toBool();
     swapWinAltKeys = settings.value(SER_SWAPWINALTKEYS, false).toBool();
     muteOnFocusLoss = settings.value(SER_MUTEONFOCUSLOSS, false).toBool();
+    playbackVolume = qBound(0, settings.value("playbackVolume", 100).toInt(), 100);
     backgroundGamepad = settings.value(SER_BACKGROUNDGAMEPAD, false).toBool();
     m_PersistedGamepadUiNavigation = settings.value(SER_GAMEPADUINAVIGATION, true).toBool();
     enableGamepadUiNavigation = m_HasGamepadUiNavigationLaunchOverride
@@ -840,6 +841,16 @@ void StreamingPreferences::setGamepadUiNavigationEnabled(bool enabled)
 
     enableGamepadUiNavigation = enabled;
     emit enableGamepadUiNavigationChanged();
+}
+
+void StreamingPreferences::savePlaybackVolume(int percent)
+{
+    percent = qBound(0, percent, 100);
+    if (percent != playbackVolume) {
+        playbackVolume = percent;
+        // A stream may have temporary CLI overrides; persist only this setting.
+        QSettings().setValue(QStringLiteral("playbackVolume"), percent);
+    }
 }
 
 void StreamingPreferences::save()

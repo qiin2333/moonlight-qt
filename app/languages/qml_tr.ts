@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Sistem ses düzeyi okunuyor…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Sistem ses düzeyi ayarlanamıyor</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Kullanılamıyor</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Yayın ses düzeyi</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Sistem ses düzeyi</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Oynatma ses düzeyi</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

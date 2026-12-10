@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>ئاستی دەنگی سیستەم دەخوێندرێتەوە…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>ڕێکخستنی ئاستی دەنگی سیستەم بەردەست نییە</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>بەردەست نییە</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>ئاستی دەنگی ستریم</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>ئاستی دەنگی سیستەم</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>دەنگی لێدانەوە</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

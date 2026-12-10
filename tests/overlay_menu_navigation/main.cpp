@@ -6,6 +6,8 @@
 #include <QWheelEvent>
 #include <QTest>
 
+void checkPendingSystemVolume();
+
 // Native preview of the production panel, with simulated USB status changes.
 class MenuPreview : public QRasterWindow {
 public:
@@ -188,6 +190,97 @@ int main(int argc, char **argv)
     for (int i = 0; i < 40 && panel.isVisible(); i++) QTest::qWait(50);
     if (panel.isVisible()) qFatal("outside click after slider use failed to dismiss");
 
+    // USB is present: volume follows fullscreen at row 7. Volume is local and
+    // immediate, unlike bitrate; neither setting should trigger the other.
+    int volume = -1;
+    QObject::connect(&panel, &OverlayMenuPanel::playbackVolumeChanged, [&](int v) { volume = v; });
+    panel.setPlaybackVolume(65);
+    auto openVolume = [&] {
+        panel.showAtCursor(0, 0, 1600, 1200, QPoint(400, 400), false);
+        QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
+                          QPoint(140, 8 + 32 + 4 + 7 * 38 + 19));
+    };
+    openVolume();
+    panel.gamepadAdjustSlider(-1);
+    if (volume != 60)
+        qFatal("volume did not step immediately");
+    for (int expected : { 55, 50, 45, 40 }) {
+        panel.gamepadAdjustSlider(-1);
+        if (volume != expected)
+            qFatal("volume accelerated while tapping the D-pad");
+    }
+    panel.gamepadAdjustSlider(1);
+    if (volume != 45)
+        qFatal("reversing volume direction must change it by just five points");
+    panel.updateRemoteUsbState(true, OverlayMenuPanel::RemoteUsbState::Available, devices, {}, {});
+    const int sliderY = 8 + 32 + 4 + 19;
+    const QPoint systemTrack(110, sliderY + 56);
+    int systemRequests = 0, systemValue = -1;
+    QObject::connect(&panel, &OverlayMenuPanel::systemVolumeRequested, [&](int v) {
+        ++systemRequests;
+        systemValue = v;
+    });
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, systemTrack);
+    if (systemRequests != 0 || volume != 45)
+        qFatal("pending system slider accepted input");
+    panel.setSystemVolume(-1); // async read failed; a later refresh can still enable the row
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, systemTrack);
+    if (systemRequests != 0 || volume != 45)
+        qFatal("unavailable system slider accepted input");
+    panel.setSystemVolume(40);
+    QTest::mouseMove(&panel, QPoint(160, sliderY)); // focus the stream row before moving down
+    panel.gamepadMoveDown();
+    panel.gamepadAdjustSlider(1);
+    if (systemRequests != 1 || systemValue != 45 || volume != 45)
+        qFatal("D-pad adjusted the wrong volume");
+    QTest::mousePress(&panel, Qt::LeftButton, Qt::NoModifier, systemTrack);
+    QTest::mouseMove(&panel, QPoint(259, sliderY));
+    QTest::mouseRelease(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(259, sliderY));
+    if (systemValue != 100 || volume != 45)
+        qFatal("drag changed sliders on crossing rows");
+    panel.setSystemVolume(-1);
+    QTest::mousePress(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(110, sliderY));
+    if (volume != 0)
+        qFatal("volume track did not mute");
+    QTest::mouseMove(&panel, QPoint(259, sliderY));
+    QTest::mouseRelease(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(259, sliderY));
+    if (volume != 100)
+        qFatal("volume drag did not reach full scale");
+    QWheelEvent quieter(QPointF(140, sliderY), QPointF(), QPoint(), QPoint(0, -120), Qt::NoButton,
+                        Qt::NoModifier, Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(&panel, &quieter);
+    if (volume != 95 || !panel.isMenuVisible())
+        qFatal("volume wheel did not step in place");
+    // A live mixer leaves a known volume behind when the page closes. On the
+    // next open, invalidating that value can synchronously paint the new page.
+    panel.setSystemVolume(65);
+    const int volumePageHeight = panel.height();
+    panel.closeMenu();
+    QTest::qWait(220);
+    int heightAtVolumeRefresh = -1;
+    QObject::connect(&panel, &OverlayMenuPanel::volumePageOpened, &panel,
+                     [&] { heightAtVolumeRefresh = panel.height(); });
+    openVolume();
+    if (heightAtVolumeRefresh != volumePageHeight)
+        qFatal("volume refresh ran with the previous page's layout");
+    panel.gamepadAdjustSlider(-1);
+    panel.gamepadSelect();
+    if (volume != 90 || bitrateCommits != 6)
+        qFatal("reopening volume reset or changed bitrate");
+    // Keep the mouse down while the controller switches to the other slider.
+    QTest::mousePress(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(115, sliderY));
+    panel.gamepadBack();
+    for (int i = 0; i < 3; ++i)
+        panel.gamepadMoveDown();
+    panel.gamepadSelect(); // Bitrate
+    QTest::mouseMove(&panel, QPoint(185, sliderY));
+    QTest::mouseRelease(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(185, sliderY));
+    QTest::qWait(600);
+    if (bitrateCommits != 6)
+        qFatal("switching pages carried the volume drag into the bitrate slider");
+    panel.closeMenu();
+    QTest::qWait(220);
+
     // Mouse submenu groups M/C/N/Z. The Sunshine-only action is disabled for
     // other hosts and dispatches normally after Sunshine is detected.
     int mouseActions = 0;
@@ -228,5 +321,36 @@ int main(int argc, char **argv)
             qFatal("mouse submenu did not dispatch the expected action");
         QTest::qWait(180);
     }
+    // Disconnect must remain clickable near the bottom, even if the list must scroll.
+    auto lastVisibleRow = [&] {
+        return QPoint(140,
+                      panel.height() - 8 - 4 - 30 - 14); // shadow, padding, gamepad hints, half row
+    };
+    panel.setGamepadHints(true, GamepadUiStyleXbox, false, {});
+    for (int h : { 400, 220 }) {
+        panel.showAtTopEdge(0, 0, 640, h, std::nullopt, false);
+        QTest::qWait(160);
+        if (panel.geometry().adjusted(8, 8, -8, -8).bottom() >= h)
+            qFatal("menu content extends below the streaming window");
+        if (h == 220) {
+            QWheelEvent down(lastVisibleRow(), QPointF(), {}, QPoint(0, -1200), Qt::NoButton,
+                             Qt::NoModifier, Qt::NoScrollPhase, false);
+            QCoreApplication::sendEvent(&panel, &down);
+        }
+        lastMouseAction = OverlayMenuPanel::MenuAction::MenuActionMax;
+        QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, lastVisibleRow());
+        if (lastMouseAction != OverlayMenuPanel::MenuAction::Quit)
+            qFatal("last visible row did not dispatch Disconnect");
+        QTest::qWait(160);
+    }
+    // Wrapping up from the first row scrolls the last item into view for both devices.
+    panel.showAtTopEdge(0, 0, 640, 220, std::nullopt, false);
+    panel.gamepadMoveDown();
+    panel.gamepadMoveUp();
+    lastMouseAction = OverlayMenuPanel::MenuAction::MenuActionMax;
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, lastVisibleRow());
+    if (lastMouseAction != OverlayMenuPanel::MenuAction::Quit)
+        qFatal("gamepad focus did not scroll Disconnect into view");
+    checkPendingSystemVolume();
     return 0;
 }

@@ -1,3 +1,4 @@
+#include "audio/systemvolume.h"
 #include "session.h"
 #include "videocallbacks.h"
 #include "clipboardhelperclient.h"
@@ -1338,7 +1339,8 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
                      !WMUtils::isRunningDesktopEnvironment()),
       m_Computer(computer), m_App(app), m_LaunchDisplayName(std::move(launchDisplayName)),
       m_LaunchUseVdd(launchUseVdd), m_Window(nullptr), m_VideoDecoder(nullptr),
-      m_DecoderLock(SDL_CreateMutex()), m_AudioMuted(false), m_QtWindow(nullptr),
+      m_DecoderLock(SDL_CreateMutex()), m_AudioMuted(false),
+      m_PlaybackVolume(m_Preferences->playbackVolume), m_QtWindow(nullptr),
       m_WaylandStreamWindow(nullptr), m_WaylandOverlayShortcutPressed(false),
       m_UnexpectedTermination(true), // Failure prior to streaming is unexpected
       m_InputHandler(nullptr), m_MouseEmulationRefCount(0), m_FlushingWindowEventsRef(0),
@@ -5249,6 +5251,10 @@ void Session::exec()
                                                     ? OverlayWindowMode::WaylandSubsurface
                                                     : OverlayWindowMode::Detached;
     m_MenuPanel = new OverlayMenuPanel(m_WaylandStreamWindow, overlayWindowMode);
+    SystemVolume::attach(m_MenuPanel);
+    m_MenuPanel->setPlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
+    connect(m_MenuPanel, &OverlayMenuPanel::playbackVolumeChanged, this,
+            [this](int volume) { m_PlaybackVolume.store(volume, std::memory_order_relaxed); });
     m_MenuButton = nullptr;
     m_Toast = new OverlayToast(m_WaylandStreamWindow, overlayWindowMode);
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
@@ -5283,6 +5289,7 @@ void Session::exec()
     });
     updateRemoteUsbMenuState();
     m_MenuPanel->setCloseCallback([this]() {
+        m_Preferences->savePlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
         // Record close timestamp for edge-trigger debounce
         m_MenuCloseTicks = SDL_GetTicks();
 
@@ -6156,6 +6163,7 @@ void Session::exec()
     }
 
 DispatchDeferredCleanup:
+    m_Preferences->savePlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
     // Switch back to synchronous logging mode
     StreamUtils::exitAsyncLoggingMode();
 
