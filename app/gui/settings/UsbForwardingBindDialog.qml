@@ -231,7 +231,7 @@ NavigableDialog {
                                 color: dialog.deviceStatusColor(row.modelData)
                                 font.family: Theme.fontSans
                                 font.pointSize: Theme.fontCaption
-                                font.weight: Font.SemiBold
+                                font.weight: Font.DemiBold
                             }
 
                             HardButton {
