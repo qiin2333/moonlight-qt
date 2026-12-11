@@ -53,6 +53,7 @@
 // Scaling the icon down on Win32 looks dreadful, so render at lower res
 #define ICON_SIZE 32
 #include <windows.h>
+#include <SDL_syswm.h>
 #include <dxgi1_6.h>
 #include <wrl/client.h>
 #else
@@ -2833,6 +2834,11 @@ bool Session::usesQtWaylandStreamWindow() const
 
 void Session::minimizeStreamingWindow()
 {
+    // The detached button is a separate topmost window. Hide it before the
+    // asynchronous minimize/focus notifications arrive.
+    if (m_MenuButton) {
+        m_MenuButton->hideButton();
+    }
 #ifdef Q_OS_DARWIN
     // A full-screen Space belongs to the carrier. Remove it before minimizing its SDL child.
     m_MacNotchSpace.reset();
@@ -3087,8 +3093,20 @@ bool Session::isStreamingWindowVisible() const
     }
 
     Uint32 windowFlags = SDL_GetWindowFlags(m_Window);
-    return (windowFlags & SDL_WINDOW_SHOWN) &&
-           !(windowFlags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED));
+    if (!(windowFlags & SDL_WINDOW_SHOWN) ||
+        (windowFlags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))) {
+        return false;
+    }
+#ifdef Q_OS_WIN32
+    // A menu-close callback can run before SDL has consumed the native
+    // minimize event. Do not show the overlay again during that interval.
+    SDL_SysWMinfo info{};
+    SDL_VERSION(&info.version);
+    if (SDL_GetWindowWMInfo(m_Window, &info) && info.subsystem == SDL_SYSWM_WINDOWS) {
+        return IsWindowVisible(info.info.win.window) && !IsIconic(info.info.win.window);
+    }
+#endif
+    return true;
 }
 
 bool Session::isStreamingWindowFocused() const
