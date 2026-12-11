@@ -78,6 +78,7 @@ NavigableDialog {
         case "needsLan": return qsTr("Connect to the same network as this PC to enable remote direct connections.")
         case "disabled": return qsTr("Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.")
         case "credentialError": return qsTr("Could not save this change. Check the host connection and your credential store, then try again.")
+        case "discoveryError": return qsTr("Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.")
         case "pending": return approvalCode
                     ? qsTr("Confirm this code in Sunshine on %1.").arg(info.name)
                     : qsTr("Waiting for Sunshine. Keep both devices on the same network.")
@@ -159,8 +160,8 @@ NavigableDialog {
         HardButton {
             objectName: "retryButton"
             Component.onCompleted: dialog.retryAction = this
-            visible: dialog.phase === "retrying" || dialog.phase === "portConflict"
-            text: qsTr("Retry connection")
+            visible: dialog.phase === "retrying" || dialog.phase === "portConflict" || dialog.phase === "discoveryError"
+            text: dialog.phase === "discoveryError" ? qsTr("Retry discovery") : qsTr("Retry connection")
             KeyNavigation.up: dialog.actionAbove(dialog.retryAction)
             KeyNavigation.down: dialog.actionBelow(dialog.retryAction)
             onClicked: {

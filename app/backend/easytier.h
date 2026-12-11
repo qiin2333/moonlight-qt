@@ -16,7 +16,9 @@ struct Host
 struct EnrollmentResult
 {
     QString approvalCode;
+    bool attempted = false;
     bool recordSaved = false;
+    bool syncSucceeded = false;
     bool credentialStoreError = false;
 };
 

@@ -241,6 +241,7 @@ EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObjec
     auto secret = hexField(record, "secret");
     if (secret.isEmpty())
         return result;
+    result.attempted = true;
     auto stoppedByHost = [&](QNetworkReply* reply) {
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status != 403 && status != 404 && status != 503)
@@ -327,8 +328,10 @@ EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObjec
         auto updated = cached;
         updated.insert("discovery_peer", config.value("discovery_peer"));
         updated.insert("backups", peers);
-        if (updated == cached)
+        if (updated == cached) {
+            result.syncSucceeded = true;
             return result;
+        }
         config = updated;
     }
     record.insert("config", config);
@@ -339,6 +342,7 @@ EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObjec
         return result;
     }
     result.recordSaved = true;
+    result.syncSucceeded = refresh;
     return result;
 }
 }
