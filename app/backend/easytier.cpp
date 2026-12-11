@@ -105,7 +105,8 @@ QByteArray hexField(const QJsonObject& object, const char* field)
 bool validPeer(const QString& peer)
 {
     QUrl uri(peer, QUrl::StrictMode);
-    return peer.size() <= 512 && uri.isValid() && uri.scheme() == "udp" && !uri.host().isEmpty() &&
+    return peer.size() <= 512 && uri.isValid() &&
+           (uri.scheme() == "udp" || uri.scheme() == "tcp") && !uri.host().isEmpty() &&
            uri.port() > 0 && uri.userInfo().isEmpty() && uri.path().isEmpty() && !uri.hasQuery() &&
            !uri.hasFragment();
 }
@@ -221,12 +222,20 @@ bool beginEnrollment(const Host& host, bool freshPairing)
     return save(host, record);
 }
 
-EnrollmentResult enrollPending(const Host& host, NvHTTP& http, const QJsonObject& expectedRecord)
+bool canRefreshDiscovery(const QJsonObject& record)
+{
+    return !record.contains("until") && !record.contains("enrollmentError") &&
+           !record.value("config").toObject().isEmpty();
+}
+
+EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObject& expectedRecord)
 {
     EnrollmentResult result;
     auto record = readRecord(host);
+    const auto cached = record.value("config").toObject();
+    const bool refresh = canRefreshDiscovery(record);
     if (record != expectedRecord ||
-        record.value("until").toDouble() < QDateTime::currentSecsSinceEpoch() ||
+        (!refresh && record.value("until").toDouble() < QDateTime::currentSecsSinceEpoch()) ||
         !onLan(http.address()))
         return result;
     auto secret = hexField(record, "secret");
@@ -236,6 +245,8 @@ EnrollmentResult enrollPending(const Host& host, NvHTTP& http, const QJsonObject
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status != 403 && status != 404 && status != 503)
             return false;
+        if (refresh)
+            return true;
         QMutexLocker lock(&recordMutex);
         if (readRecordUnlocked(host) == record) {
             record.remove("until");
@@ -248,7 +259,7 @@ EnrollmentResult enrollPending(const Host& host, NvHTTP& http, const QJsonObject
     std::unique_ptr<QNetworkReply> challengeReply(http.postEnrollment("challenge", {}));
     if (stoppedByHost(challengeReply.get()))
         return result;
-    if (!record.value("freshPairing").toBool() &&
+    if ((refresh || !record.value("freshPairing").toBool()) &&
         challengeReply->rawHeader("X-EasyTier-Enrollment-Approval") != "1")
         return result;
     auto fields = json(challengeReply.get());
@@ -288,12 +299,13 @@ EnrollmentResult enrollPending(const Host& host, NvHTTP& http, const QJsonObject
     if (response->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 409) {
         auto code = QString::fromLatin1(response->rawHeader("X-EasyTier-Approval-Code"));
         static const QRegularExpression valid("^[0-9a-f]{8}\\z");
-        if (valid.match(code).hasMatch())
+        if (!refresh && valid.match(code).hasMatch())
             result.approvalCode = code;
         return result;
     }
     auto config = json(response.get());
-    if (!validConfig(config))
+    if (!validConfig(config) ||
+        (refresh && config.value("host_public_key") != cached.value("host_public_key")))
         return result;
     QJsonArray peers;
     for (const auto& header : response->rawHeaderPairs()) {
@@ -301,7 +313,8 @@ EnrollmentResult enrollPending(const Host& host, NvHTTP& http, const QJsonObject
             continue;
         for (const auto& value : header.second.split(',')) {
             auto uri = QString::fromLatin1(value.trimmed());
-            if (validPeer(uri) && peers.size() < 8)
+            if (validPeer(uri) && uri != config.value("discovery_peer").toString() &&
+                !peers.contains(uri) && peers.size() < 8)
                 peers.append(uri);
         }
     }
@@ -309,6 +322,15 @@ EnrollmentResult enrollPending(const Host& host, NvHTTP& http, const QJsonObject
     QMutexLocker lock(&recordMutex);
     if (readRecordUnlocked(host) != record)
         return result;
+    if (refresh) {
+        // Discovery changes do not rotate host keys or alter the existing grant.
+        auto updated = cached;
+        updated.insert("discovery_peer", config.value("discovery_peer"));
+        updated.insert("backups", peers);
+        if (updated == cached)
+            return result;
+        config = updated;
+    }
     record.insert("config", config);
     record.insert("public", QString::fromLatin1(pub.toHex()));
     record.remove("until");

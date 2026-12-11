@@ -110,6 +110,7 @@ private:
 #ifdef HAVE_EASYTIER
         std::shared_ptr<EasyTier::Route> route;
         QElapsedTimer attempt, retry, enrollment;
+        NvAddress lastSyncAddress;
         bool portsInUse = false;
 #endif
         // Always fetch the applist the first time
@@ -170,17 +171,36 @@ private:
             }
 
 #ifdef HAVE_EASYTIER
+            const bool pending = deadline >= QDateTime::currentSecsSinceEpoch();
+            const bool authorized = EasyTier::canRefreshDiscovery(record);
+            NvAddress pairedLan;
+            quint16 httpsPort = 0;
+            {
+                QReadLocker lock(&m_Computer->lock);
+                if (online && (pending || authorized) && m_Computer->easyTierAddress.isNull() &&
+                    m_Computer->pairState == NvComputer::PS_PAIRED &&
+                    m_Computer->serverCert == host.certificate &&
+                    EasyTier::onLan(m_Computer->activeAddress)) {
+                    pairedLan = m_Computer->activeAddress;
+                    httpsPort = m_Computer->activeHttpsPort;
+                }
+            }
+            if (pairedLan.isNull())
+                lastSyncAddress = {};
             if (online && m_Computer->easyTierAddress.isNull()) {
                 route.reset();
                 retry.invalidate();
-                if (deadline >= QDateTime::currentSecsSinceEpoch() &&
-                    m_Computer->pairState == NvComputer::PS_PAIRED &&
-                    EasyTier::onLan(m_Computer->activeAddress) &&
-                    (!enrollment.isValid() || enrollment.elapsed() >= 5000)) {
+                const bool refresh = authorized && pairedLan != lastSyncAddress;
+                if (!pairedLan.isNull() &&
+                    (refresh ||
+                     (pending && (!enrollment.isValid() || enrollment.elapsed() >= 5000)))) {
                     enrollment.start();
                     try {
-                        NvHTTP http(m_Computer, &nam);
-                        const auto result = EasyTier::enrollPending(host, http, record);
+                        // One background refresh per LAN connection. Explicit pending approvals
+                        // still poll.
+                        lastSyncAddress = pairedLan;
+                        NvHTTP http(pairedLan, httpsPort, host.certificate, true, &nam, host.uuid);
+                        const auto result = EasyTier::syncEnrollment(host, http, record);
                         bool approvalChanged = false;
                         {
                             QWriteLocker lock(&m_Computer->lock);
