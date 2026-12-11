@@ -978,13 +978,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    # 清单步骤要用 scripts/build-update-manifest.py 和内置证书。checkout 放在工作区之外：
-    # 工作区随后会下载构建产物，并按 `**/*.exe` 这样的通配符上传 release 资产，仓库自带的
-    # scripts/jom.exe、vswhere.exe 不能混进去。
+    # checkout 必须位于 GITHUB_WORKSPACE 内。仓库与发布产物使用独立子目录，
+    # 避免把仓库自带的 scripts/jom.exe、vswhere.exe 等工具上传到 Release。
     - name: Check out repository for the manifest script
       uses: actions/checkout@v4
       with:
-        path: ${{ runner.temp }}/manifest-repo
+        path: manifest-repo
 
     - name: Verify existing release before replacing assets
       if: github.event_name == 'workflow_dispatch'
@@ -997,17 +996,18 @@ jobs:
       uses: actions/download-artifact@v4
       with:
         pattern: Moonlight*
+        path: release-assets
 
     - name: Upload release assets
       uses: softprops/action-gh-release@v1
       with:
         tag_name: ${{ github.event.release.tag_name || github.ref_name }}
         files: |
-          **/*.exe
-          **/*.zip
-          **/*.dmg
-          **/*.AppImage
-          **/*.AppImage.zsync
+          release-assets/**/*.exe
+          release-assets/**/*.zip
+          release-assets/**/*.dmg
+          release-assets/**/*.AppImage
+          release-assets/**/*.AppImage.zsync
       env:
         GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
 
@@ -1019,7 +1019,7 @@ jobs:
       shell: bash
       run: |
         shopt -s nullglob
-        dmg=(Moonlight*/*.dmg)
+        dmg=(release-assets/Moonlight*/*.dmg)
         [[ ${#dmg[@]} -eq 1 && ${dmg[0]} == *-universal.dmg ]]
         name=${dmg[0]##*/}
         digest=$(sha256sum "${dmg[0]}")
@@ -1074,8 +1074,8 @@ jobs:
         # 上传步骤返回不代表 GitHub 已经登记完每个资产，核对不上就稍等再看。
         for attempt in 1 2 3 4; do
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets > "${RUNNER_TEMP}/release-assets.json"
-          if python3 "${RUNNER_TEMP}/manifest-repo/scripts/build-update-manifest.py" check-uploaded \
-               --tag "$RELEASE_TAG" --assets-dir . \
+          if python3 "${GITHUB_WORKSPACE}/manifest-repo/scripts/build-update-manifest.py" check-uploaded \
+               --tag "$RELEASE_TAG" --assets-dir release-assets \
                --release-assets-json "${RUNNER_TEMP}/release-assets.json"; then
             exit 0
           fi
@@ -1089,9 +1089,9 @@ jobs:
     - name: Generate and sign the update manifest
       if: steps.update_manifest.outputs.publish == 'true'
       run: |
-        python3 "${RUNNER_TEMP}/manifest-repo/scripts/build-update-manifest.py" build \
+        python3 "${GITHUB_WORKSPACE}/manifest-repo/scripts/build-update-manifest.py" build \
           --tag "${{ steps.update_manifest.outputs.tag }}" \
-          --assets-dir . \
+          --assets-dir release-assets \
           --repo "${GITHUB_REPOSITORY}" \
           --signing-key "${RUNNER_TEMP}/qt-update-signing-key.pem" \
           --published-at "${{ steps.update_manifest.outputs.published_at }}" \
@@ -1115,6 +1115,6 @@ jobs:
           --retry 6 --retry-delay 10 --retry-all-errors \
           --output "${RUNNER_TEMP}/published-update-manifest.json" \
           "https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ steps.update_manifest.outputs.tag }}/moonlight-vplus-update.json"
-        python3 "${RUNNER_TEMP}/manifest-repo/scripts/build-update-manifest.py" verify \
+        python3 "${GITHUB_WORKSPACE}/manifest-repo/scripts/build-update-manifest.py" verify \
           --manifest "${RUNNER_TEMP}/published-update-manifest.json" \
           --tag "${{ steps.update_manifest.outputs.tag }}"
