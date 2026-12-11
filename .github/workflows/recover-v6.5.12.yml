@@ -1,0 +1,159 @@
+name: Recover v6.5.12 from release run 1240
+
+on:
+  push:
+    branches: [ ci/recover-v6.5.12-r1240 ]
+    paths: [ '.github/workflows/recover-v6.5.12.yml' ]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: Build Moonlight V+ for PC-refs/tags/v6.5.12
+  cancel-in-progress: false
+
+env:
+  SOURCE_RUN_ID: '48708153737'
+  SOURCE_SHA: a464178133b6aec2e533c9dd13f01f2459cfd2c9
+  RELEASE_TAG: v6.5.12
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Validate original release run and existing release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      shell: bash
+      run: |
+        gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" |
+          jq -e --arg sha "$SOURCE_SHA" --arg repo "$GITHUB_REPOSITORY" '.head_sha == $sha and .head_repository.full_name == $repo and .event == "release" and .workflow_id == 164545988 and .run_number == 1240 and .conclusion == "failure"'
+        gh run view "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --json jobs |
+          jq -e '.jobs | length == 14 and ([.[] | select(.name == "release" and .conclusion == "failure")] | length == 1) and ([.[] | select(.name != "release" and .conclusion == "success")] | length == 13)'
+        gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft |
+          jq -e --arg tag "$RELEASE_TAG" '.tagName == $tag and .isDraft == false'
+
+    - name: Check out the exact original release tag
+      uses: actions/checkout@v4
+      with:
+        ref: refs/tags/v6.5.12
+        path: manifest-repo
+        persist-credentials: false
+
+    - name: Confirm release tag has not changed
+      run: test "$(git -C manifest-repo rev-parse HEAD)" = "$SOURCE_SHA"
+
+    - name: Download original release artifacts
+      uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: ${{ env.SOURCE_RUN_ID }}
+        pattern: Moonlight*
+        path: release-assets
+
+    - name: Validate expected versioned packages before uploading
+      shell: bash
+      run: |
+        python3 - <<'PY'
+        import os
+        import runpy
+        from pathlib import Path
+        script = runpy.run_path("manifest-repo/scripts/build-update-manifest.py")
+        version = script["version_from_tag"](os.environ["RELEASE_TAG"])
+        for key, path in script["find_assets"](Path("release-assets"), version).items():
+            if path.stat().st_size <= 0:
+                raise SystemExit(f"Empty package: {path}")
+            print(f"{key}: {path}")
+        PY
+
+    - name: Upload release assets
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: ${{ env.RELEASE_TAG }}
+        files: |
+          release-assets/**/*.exe
+          release-assets/**/*.zip
+          release-assets/**/*.dmg
+          release-assets/**/*.AppImage
+          release-assets/**/*.AppImage.zsync
+      env:
+        GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+
+    - name: Decide whether to publish the update manifest
+      id: update_manifest
+      env:
+        GH_TOKEN: ${{ github.token }}
+      shell: bash
+      run: |
+        prerelease=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)
+        published_at=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json publishedAt --jq .publishedAt)
+        echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+        echo "published_at=$published_at" >> "$GITHUB_OUTPUT"
+        echo "publish=$([[ "$prerelease" == "true" ]] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+
+    - name: Load the update manifest signing key
+      if: steps.update_manifest.outputs.publish == 'true'
+      env:
+        UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+      run: |
+        if [ -z "${UPDATE_SIGNING_KEY_PEM}" ]; then
+          echo "::error::缺少 Actions secret UPDATE_SIGNING_KEY_PEM，更新清单没有签名。安装包已经上传完，新客户端这次会退回 GitHub API；补上 secret 后重新运行本工作流"
+          exit 1
+        fi
+        printf '%s' "${UPDATE_SIGNING_KEY_PEM}" > "${RUNNER_TEMP}/qt-update-signing-key.pem"
+        chmod 600 "${RUNNER_TEMP}/qt-update-signing-key.pem"
+
+    - name: Confirm the release packages are uploaded and intact
+      if: steps.update_manifest.outputs.publish == 'true'
+      env:
+        GH_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+        RELEASE_TAG: ${{ steps.update_manifest.outputs.tag }}
+      run: |
+        # 上传步骤返回不代表 GitHub 已经登记完每个资产，核对不上就稍等再看。
+        for attempt in 1 2 3 4; do
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets > "${RUNNER_TEMP}/release-assets.json"
+          if python3 "${GITHUB_WORKSPACE}/manifest-repo/scripts/build-update-manifest.py" check-uploaded \
+               --tag "$RELEASE_TAG" --assets-dir release-assets \
+               --release-assets-json "${RUNNER_TEMP}/release-assets.json"; then
+            exit 0
+          fi
+          if [ "${attempt}" -eq 4 ]; then
+            exit 1
+          fi
+          echo "Release packages are not ready yet; retrying in 15 seconds"
+          sleep 15
+        done
+
+    - name: Generate and sign the update manifest
+      if: steps.update_manifest.outputs.publish == 'true'
+      run: |
+        python3 "${GITHUB_WORKSPACE}/manifest-repo/scripts/build-update-manifest.py" build \
+          --tag "${{ steps.update_manifest.outputs.tag }}" \
+          --assets-dir release-assets \
+          --repo "${GITHUB_REPOSITORY}" \
+          --signing-key "${RUNNER_TEMP}/qt-update-signing-key.pem" \
+          --published-at "${{ steps.update_manifest.outputs.published_at }}" \
+          --output-dir "${RUNNER_TEMP}/update-manifest"
+
+    - name: Upload the update manifest last
+      if: steps.update_manifest.outputs.publish == 'true'
+      env:
+        GH_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
+        RELEASE_TAG: ${{ steps.update_manifest.outputs.tag }}
+      run: |
+        # --clobber 是给按 tag 重建的流程用的：那一次会替换资产，清单也要跟着换。
+        gh release upload "$RELEASE_TAG" "${RUNNER_TEMP}/update-manifest/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY" --clobber
+        gh release upload "$RELEASE_TAG" "${RUNNER_TEMP}/update-manifest/moonlight-vplus-update.json" --repo "$GITHUB_REPOSITORY" --clobber
+
+    - name: Verify the published update manifest
+      if: steps.update_manifest.outputs.publish == 'true'
+      run: |
+        # 按客户端取清单的公开地址取回来验签，不经过 API，也不带令牌。
+        curl --fail --silent --show-error --location \
+          --retry 6 --retry-delay 10 --retry-all-errors \
+          --output "${RUNNER_TEMP}/published-update-manifest.json" \
+          "https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ steps.update_manifest.outputs.tag }}/moonlight-vplus-update.json"
+        python3 "${GITHUB_WORKSPACE}/manifest-repo/scripts/build-update-manifest.py" verify \
+          --manifest "${RUNNER_TEMP}/published-update-manifest.json" \
+          --tag "${{ steps.update_manifest.outputs.tag }}"
