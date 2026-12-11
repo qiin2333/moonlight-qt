@@ -1674,7 +1674,12 @@ void Session::teardownUsbTunnel()
     refreshRemoteUsbDevices();
 }
 
-bool Session::initialize(QQuickWindow* qtWindow)
+bool Session::followsScreenResolution() const
+{
+    return m_Preferences->followsScreenResolutionForLaunch();
+}
+
+bool Session::initialize(QQuickWindow* qtWindow, const QSize& decoderLimit)
 {
     m_QtWindow = qtWindow;
 #ifdef Q_OS_WIN32
@@ -1691,6 +1696,25 @@ bool Session::initialize(QQuickWindow* qtWindow)
     bool nativeTouchpadEnabled = m_Preferences->enableNativeTouchpad;
     SDL_SetHint(SDL_HINT_TRACKPAD_IS_TOUCH_ONLY, nativeTouchpadEnabled ? "1" : "0");
 
+    m_BaseStreamResolution = m_Preferences->streamResolutionForLaunch();
+    int streamFps = m_Preferences->streamFpsForLaunch();
+    const bool followResolution = followsScreenResolution();
+    const bool followFps = m_Preferences->followsScreenFpsForLaunch();
+    const int scalePercent = m_Preferences->streamResolutionScalePercent();
+    if (followResolution || followFps) {
+        QScreen* screen = qtWindow ? qtWindow->screen() : QGuiApplication::primaryScreen();
+        const auto mode = StreamUtils::displayModeForScreen(screen);
+        if (followResolution && StreamingPreferences::canFollowScreenResolution(
+                                    mode.resolution, decoderLimit, scalePercent)) {
+            m_BaseStreamResolution = mode.resolution;
+        }
+        if (followFps && mode.fps > 0) {
+            streamFps = mode.fps;
+        }
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Resolved stream display mode: %dx%d at %d FPS",
+                    m_BaseStreamResolution.width(), m_BaseStreamResolution.height(), streamFps);
+    }
+
 #ifdef Q_OS_DARWIN
     if (qEnvironmentVariableIntValue("I_WANT_BUGGY_FULLSCREEN") == 0) {
         // The safe-area resolution needs SDL's native fullscreen Space even
@@ -1701,8 +1725,8 @@ bool Session::initialize(QQuickWindow* qtWindow)
             SDL_DisplayMode native;
             SDL_Rect safe;
             if (StreamUtils::getNativeDesktopMode(i, &native, &safe) &&
-                (safe.h != native.h || safe.w != native.w) && m_Preferences->width == safe.w &&
-                m_Preferences->height == safe.h) {
+                (safe.h != native.h || safe.w != native.w) &&
+                m_BaseStreamResolution == QSize(safe.w, safe.h)) {
                 SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                             "Using a fullscreen Space for the native safe area");
                 shouldUseFullScreenSpaces = true;
@@ -1736,17 +1760,10 @@ bool Session::initialize(QQuickWindow* qtWindow)
     SDL_StopTextInput();
 
     LiInitializeStreamConfiguration(&m_StreamConfig);
-    m_StreamConfig.width = m_Preferences->width;
-    m_StreamConfig.height = m_Preferences->height;
-
-    // 应用分辨率缩放
-    if (m_Preferences->streamResolutionScale && m_Preferences->streamResolutionScaleRatio != 100) {
-        int scaledWidth = m_StreamConfig.width * m_Preferences->streamResolutionScaleRatio / 100;
-        int scaledHeight = m_StreamConfig.height * m_Preferences->streamResolutionScaleRatio / 100;
-        // 确保缩放后的分辨率是8的倍数
-        m_StreamConfig.width = (scaledWidth / 8) * 8;
-        m_StreamConfig.height = (scaledHeight / 8) * 8;
-    }
+    const QSize requestedVideoSize =
+        StreamingPreferences::scaleStreamResolution(m_BaseStreamResolution, scalePercent);
+    m_StreamConfig.width = requestedVideoSize.width();
+    m_StreamConfig.height = requestedVideoSize.height();
 
     int x, y, width, height;
     getWindowDimensions(x, y, width, height);
@@ -1767,17 +1784,7 @@ bool Session::initialize(QQuickWindow* qtWindow)
     LiInitializeVideoCallbacks(&m_VideoCallbacks);
     m_VideoCallbacks.setup = drSetup;
 
-    m_StreamConfig.fps = m_Preferences->fps;
-    m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
-    if (m_Preferences->pyrowaveRequested()) {
-        // Keep a safe ordinary-codec target in the common-c configuration.
-        // The separate PyroWave target is only consumed after RTSP negotiation.
-        m_StreamConfig.bitrate =
-            m_Preferences->bitrateForCodec(false, m_StreamConfig.width, m_StreamConfig.height,
-                                           m_StreamConfig.fps, m_Preferences->enableYUV444);
-        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
-            true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
-    }
+    m_StreamConfig.fps = streamFps;
     m_StreamConfig.videoFecPercentage = m_Preferences->fecPercentage;
 
 #ifndef STEAM_LINK
@@ -1792,10 +1799,6 @@ bool Session::initialize(QQuickWindow* qtWindow)
         m_StreamConfig.encryptionFlags = ENCFLG_AUDIO;
     }
 #endif
-
-    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                "Video bitrate: %d kbps",
-                m_StreamConfig.bitrate);
 
     RAND_bytes(reinterpret_cast<unsigned char*>(m_StreamConfig.remoteInputAesKey),
                sizeof(m_StreamConfig.remoteInputAesKey));
@@ -2081,6 +2084,13 @@ bool Session::initialize(QQuickWindow* qtWindow)
     bool ret = validateLaunch(testWindow);
 
     if (ret) {
+        const QSize validatedVideoSize(m_StreamConfig.width, m_StreamConfig.height);
+        const bool resolutionDowngraded = validatedVideoSize != requestedVideoSize;
+        if (resolutionDowngraded) {
+            // A compatibility downgrade applies to the host display request as well as the video.
+            m_BaseStreamResolution = validatedVideoSize;
+        }
+
         // Retain the best legacy format for hosts that don't negotiate
         // PyroWave. The remaining formats have already been ordered and
         // filtered by the usual decoder and host checks above.
@@ -2795,8 +2805,8 @@ bool Session::setSdlWindowFullscreen(bool fullscreen)
     if (fullscreen && m_Preferences->windowMode == StreamingPreferences::WM_FULLSCREEN_DESKTOP &&
         m_FullScreenFlag == SDL_WINDOW_FULLSCREEN_DESKTOP &&
         SDL_GetHintBoolean(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, SDL_TRUE)) {
-        m_MacNotchSpace =
-            MacNotchSpace::enter(m_Window, m_Preferences->width, m_Preferences->height);
+        m_MacNotchSpace = MacNotchSpace::enter(m_Window, m_BaseStreamResolution.width(),
+                                               m_BaseStreamResolution.height());
         if (m_MacNotchSpace) {
             m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast);
             return true;
@@ -4148,6 +4158,13 @@ public:
         : QThread(nullptr), m_Session(session), m_Budget(budget)
     {
         setObjectName("Async Conn Start");
+
+        // Capture the saved targets before the worker starts. The overlay can
+        // change settings on the session thread while a connection is in progress.
+        const auto* preferences = session->m_Preferences;
+        session->m_StreamConfig.bitrate = preferences->bitrateForCodec(false);
+        session->m_StreamConfig.pyrowaveBitrateKbps =
+            preferences->pyrowaveRequested() ? preferences->bitrateForCodec(true) : 0;
     }
 
     void run() override
@@ -4544,22 +4561,19 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         break;
     }
 
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Video bitrate: %d kbps", m_StreamConfig.bitrate);
+
     try {
         NvHTTP http(m_Computer);
         http.setReconnectBudget(budget);
+        const QSize videoSize(m_StreamConfig.width, m_StreamConfig.height);
+        const QSize unscaledResolution =
+            m_BaseStreamResolution != videoSize ? m_BaseStreamResolution : QSize();
         RemoteStreamConfig remoteStreamConfig(
-            m_Preferences->remoteResolution,
-            m_Preferences->remoteResolutionWidth,
-            m_Preferences->remoteResolutionHeight,
-            m_Preferences->remoteFps,
-            m_Preferences->remoteFpsRate,
-            m_Preferences->width,
-            m_Preferences->height,
-            maxBrightness,
-            minBrightness,
-            maxAverageBrightness,
-            sdrWhiteBrightness
-        );
+            m_Preferences->remoteResolution, m_Preferences->remoteResolutionWidth,
+            m_Preferences->remoteResolutionHeight, m_Preferences->remoteFps,
+            m_Preferences->remoteFpsRate, unscaledResolution.width(), unscaledResolution.height(),
+            maxBrightness, minBrightness, maxAverageBrightness, sdrWhiteBrightness);
         m_LastClientSdrWhiteNits = sdrWhiteBrightness;
         http.startApp(resumingSession ? "resume" : "launch", m_Computer->isNvidiaServerSoftware,
                       m_App.id, &m_StreamConfig, enableGameOptimizations,
@@ -4634,33 +4648,6 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
             m_StreamConfig.streamingRemotely = STREAM_CFG_AUTO;
             break;
         }
-    }
-
-    // If the user has chosen YUV444 without adjusting the bitrate but the host doesn't
-    // support YUV444 streaming, use the default non-444 bitrate for the stream instead.
-    // This should provide equivalent image quality for YUV420 as the stream would have
-    // had if the host supported YUV444 (though obviously with 4:2:0 subsampling).
-    // If the user has adjusted the bitrate from default, we'll assume they really wanted
-    // that value and not second guess them.
-    if (m_Preferences->enableYUV444 &&
-        !(m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444) &&
-        m_StreamConfig.bitrate == StreamingPreferences::getDefaultBitrate(m_StreamConfig.width,
-                                                                          m_StreamConfig.height,
-                                                                          m_StreamConfig.fps,
-                                                                          true)) {
-        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(m_StreamConfig.width,
-                                                                         m_StreamConfig.height,
-                                                                         m_StreamConfig.fps,
-                                                                         false);
-    }
-
-    if (m_Preferences->pyrowaveRequested()) {
-        m_StreamConfig.bitrate = m_Preferences->bitrateForCodec(
-            false, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
-            m_Preferences->enableYUV444 &&
-                (m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444));
-        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
-            true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
     }
 
     // A reconnect reuses callbacks that moonlight-common-c already filled in
@@ -5316,7 +5303,6 @@ void Session::exec()
         stopRemoteUsb();
     });
     m_MenuPanel->setBitrateChangeCallback([this](int bitrateKbps) {
-        // Manual adjustment takes over from the settings page auto-recompute.
         m_Preferences->setBitrateForCodec(m_ActiveVideoFormat == VIDEO_FORMAT_PYROWAVE,
                                           bitrateKbps);
         m_Preferences->save();

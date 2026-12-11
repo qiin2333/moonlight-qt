@@ -4,7 +4,10 @@
 
 #include <QGuiApplication>
 #include <QLibraryInfo>
+#include <QScreen>
 #include <QSystemTrayIcon>
+#include <QThread>
+#include <QWindow>
 
 #if defined(Q_OS_LINUX) && !defined(EMBEDDED_BUILD) && !defined(QT_NO_SYSTEMTRAYICON)
 #include <QScopedPointer>
@@ -28,33 +31,25 @@
 class SystemPropertyQueryThread : public QThread
 {
 public:
-    SystemPropertyQueryThread(SystemProperties* properties)
-        : QThread(properties), m_Properties(properties)
+    SystemPropertyQueryThread(SDL_Window* window, QObject* parent)
+        : QThread(parent), m_Window(window)
     {
         setObjectName("System Properties Async Query Thread");
     }
 
+    bool hasHardwareAcceleration = false;
+    bool rendererAlwaysFullScreen = false;
+    bool supportsHdr = false;
+    QSize maximumResolution{ 0, 0 };
+
 private:
     void run() override
     {
-        bool hasHardwareAcceleration;
-        bool rendererAlwaysFullScreen;
-        bool supportsHdr;
-        QSize maximumResolution;
-
-        Session::getDecoderInfo(m_Properties->testWindow, hasHardwareAcceleration, rendererAlwaysFullScreen, supportsHdr, maximumResolution);
-
-        // Propagate the decoder properties to the SystemProperties singleton and emit any change signals on the main thread
-        QMetaObject::invokeMethod(m_Properties, "updateDecoderProperties",
-                                  Qt::QueuedConnection,
-                                  Q_ARG(bool, hasHardwareAcceleration),
-                                  Q_ARG(bool, rendererAlwaysFullScreen),
-                                  Q_ARG(QSize, maximumResolution),
-                                  Q_ARG(bool, supportsHdr));
+        Session::getDecoderInfo(m_Window, hasHardwareAcceleration, rendererAlwaysFullScreen,
+                                supportsHdr, maximumResolution);
     }
 
-private:
-    SystemProperties* m_Properties;
+    SDL_Window* const m_Window;
 };
 
 SystemProperties::SystemProperties()
@@ -149,54 +144,94 @@ SystemProperties::SystemProperties()
 
 SystemProperties::~SystemProperties()
 {
-    waitForAsyncLoad();
+    if (systemPropertyQueryThread) {
+        systemPropertyQueryThread->wait();
+    }
+    releaseDecoderProbeWindow();
 }
 
-void SystemProperties::updateDecoderProperties(bool hasHardwareAcceleration, bool rendererAlwaysFullScreen, QSize maximumResolution, bool supportsHdr)
+void SystemProperties::finishDecoderProbe()
 {
-    SDL_assert(testWindow);
+    if (!testWindow) {
+        return;
+    }
 
-    if (hasHardwareAcceleration != this->hasHardwareAcceleration) {
-        this->hasHardwareAcceleration = hasHardwareAcceleration;
+    releaseDecoderProbeWindow();
+    const auto& probe = *systemPropertyQueryThread;
+
+    if (hasHardwareAcceleration != probe.hasHardwareAcceleration) {
+        hasHardwareAcceleration = probe.hasHardwareAcceleration;
         emit hasHardwareAccelerationChanged();
     }
 
-    if (rendererAlwaysFullScreen != this->rendererAlwaysFullScreen) {
-        this->rendererAlwaysFullScreen = rendererAlwaysFullScreen;
+    if (rendererAlwaysFullScreen != probe.rendererAlwaysFullScreen) {
+        rendererAlwaysFullScreen = probe.rendererAlwaysFullScreen;
         emit rendererAlwaysFullScreenChanged();
     }
 
-    if (maximumResolution != this->maximumResolution) {
-        this->maximumResolution = maximumResolution;
+    if (maximumResolution != probe.maximumResolution) {
+        maximumResolution = probe.maximumResolution;
         emit maximumResolutionChanged();
     }
 
-    if (supportsHdr != this->supportsHdr) {
-        this->supportsHdr = supportsHdr;
+    if (supportsHdr != probe.supportsHdr) {
+        supportsHdr = probe.supportsHdr;
         emit supportsHdrChanged();
     }
-
-    SDL_DestroyWindow(testWindow);
-    testWindow = nullptr;
-    SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
-QRect SystemProperties::getNativeResolution(int displayIndex)
+void SystemProperties::releaseDecoderProbeWindow()
 {
-    // Returns default constructed QRect if out of bounds
-    return monitorNativeResolutions.value(displayIndex);
+    if (testWindow) {
+        SDL_DestroyWindow(testWindow);
+        testWindow = nullptr;
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    }
 }
 
-QRect SystemProperties::getSafeAreaResolution(int displayIndex)
+void SystemProperties::observeDisplayWindow(QWindow* window)
 {
-    // Returns default constructed QRect if out of bounds
-    return monitorSafeAreaResolutions.value(displayIndex);
+    Q_ASSERT(!m_DisplayWindow);
+    m_DisplayWindow = window;
+    m_DisplayRefreshTimer.setSingleShot(true);
+    connect(&m_DisplayRefreshTimer, &QTimer::timeout, this,
+            &SystemProperties::refreshCurrentDisplayMode);
+    const auto scheduleRefresh = [this]() {
+        m_DisplayRefreshTimer.start();
+    };
+    connect(window, &QWindow::screenChanged, this, scheduleRefresh);
+    connect(qGuiApp, &QGuiApplication::screenAdded, this, scheduleRefresh);
+    connect(qGuiApp, &QGuiApplication::screenRemoved, this, scheduleRefresh);
+    scheduleRefresh();
 }
 
-int SystemProperties::getRefreshRate(int displayIndex)
+void SystemProperties::refreshCurrentDisplayMode()
 {
-    // Returns 0 if out of bounds
-    return monitorRefreshRates.value(displayIndex);
+    QScreen* screen = m_DisplayWindow ? m_DisplayWindow->screen() : nullptr;
+    if (screen != m_DisplayScreen) {
+        if (m_DisplayScreen) {
+            disconnect(m_DisplayScreen.data(), nullptr, this, nullptr);
+        }
+        m_DisplayScreen = screen;
+        if (screen) {
+            const auto scheduleRefresh = [this]() {
+                m_DisplayRefreshTimer.start();
+            };
+            connect(screen, &QScreen::geometryChanged, this, scheduleRefresh);
+            connect(screen, &QScreen::refreshRateChanged, this, scheduleRefresh);
+            connect(screen, &QScreen::physicalDotsPerInchChanged, this, scheduleRefresh);
+            connect(screen, &QScreen::logicalDotsPerInchChanged, this, scheduleRefresh);
+        }
+    }
+
+    const auto mode = StreamUtils::displayModeForScreen(screen);
+    if (mode.resolution != m_CurrentScreenResolution || mode.safeArea != m_CurrentScreenSafeArea ||
+        mode.fps != m_CurrentScreenFps) {
+        m_CurrentScreenResolution = mode.resolution;
+        m_CurrentScreenSafeArea = mode.safeArea;
+        m_CurrentScreenFps = mode.fps;
+        emit currentDisplayModeChanged();
+    }
 }
 
 bool SystemProperties::isApplicationQuitRequested() const
@@ -248,17 +283,21 @@ QString SystemProperties::systemTrayBackend() const
 
 void SystemProperties::startAsyncLoad()
 {
-    if (systemPropertyQueryThread) {
-        // Already started/completed
-        return;
-    }
-
     // This isn't actually asynchronous (due to the need to synchronize with
     // SdlGamepadKeyNavigation), but we don't query it in the constructor
     // because it's expensive.
     unmappedGamepads = SdlInputHandler::getUnmappedGamepads();
     if (!unmappedGamepads.isEmpty()) {
         emit unmappedGamepadsChanged();
+    }
+
+    startDecoderProbe();
+}
+
+void SystemProperties::startDecoderProbe()
+{
+    if (systemPropertyQueryThread) {
+        return;
     }
 
     // We initialize the video subsystem and test window on the main thread
@@ -280,85 +319,22 @@ void SystemProperties::startAsyncLoad()
         return;
     }
 
-    // Update display related attributes (max FPS, native resolution, etc).
-    //
-    // NB: SDL3 will forcefully refresh displays when a window is created,
-    // so we place this after the window creation to ensure we don't pay
-    // the penalty for mode enumeration twice.
-    refreshDisplays();
-
-    systemPropertyQueryThread = new SystemPropertyQueryThread(this);
+    systemPropertyQueryThread = new SystemPropertyQueryThread(testWindow, this);
+    connect(systemPropertyQueryThread, &QThread::finished, this,
+            &SystemProperties::finishDecoderProbe, Qt::QueuedConnection);
     systemPropertyQueryThread->start();
 }
 
-void SystemProperties::waitForAsyncLoad()
+void SystemProperties::prepareDecoderForStream(bool followScreenResolution)
 {
+    if (followScreenResolution) {
+        startDecoderProbe();
+    }
     if (systemPropertyQueryThread) {
         systemPropertyQueryThread->wait();
+        // The queued finished signal may still be pending when the stream starts.
+        finishDecoderProbe();
     }
-}
-
-void SystemProperties::refreshDisplays()
-{
-    if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                     "SDL_InitSubSystem(SDL_INIT_VIDEO) failed: %s",
-                     SDL_GetError());
-        return;
-    }
-
-    monitorNativeResolutions.clear();
-    monitorSafeAreaResolutions.clear();
-    monitorRefreshRates.clear();
-
-    SDL_DisplayMode bestMode;
-    for (int displayIndex = 0; displayIndex < SDL_GetNumVideoDisplays(); displayIndex++) {
-        SDL_DisplayMode desktopMode;
-        SDL_Rect safeArea;
-
-        if (StreamUtils::getNativeDesktopMode(displayIndex, &desktopMode, &safeArea)) {
-            if (desktopMode.w <= 8192 && desktopMode.h <= 8192) {
-                // Keep these lists compact because their QML consumers iterate until
-                // the first empty entry. Inserting by SDL display index is invalid if
-                // an earlier display was skipped (for example, a >8K virtual display).
-                monitorNativeResolutions.append(QRect(0, 0, desktopMode.w, desktopMode.h));
-                monitorSafeAreaResolutions.append(QRect(0, 0, safeArea.w, safeArea.h));
-            }
-            else {
-                SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
-                            "Skipping resolution over 8K: %dx%d",
-                            desktopMode.w, desktopMode.h);
-            }
-
-            // Start at desktop mode and work our way up
-            bestMode = desktopMode;
-            int numDisplayModes = SDL_GetNumDisplayModes(displayIndex);
-            for (int i = 0; i < numDisplayModes; i++) {
-                SDL_DisplayMode mode;
-                if (SDL_GetDisplayMode(displayIndex, i, &mode) == 0) {
-                    if (mode.w == desktopMode.w && mode.h == desktopMode.h) {
-                        if (mode.refresh_rate > bestMode.refresh_rate) {
-                            bestMode = mode;
-                        }
-                    }
-                }
-            }
-
-            // Try to normalize values around our our standard refresh rates.
-            // Some displays/OSes report values that are slightly off.
-            if (bestMode.refresh_rate >= 58 && bestMode.refresh_rate <= 62) {
-                monitorRefreshRates.append(60);
-            }
-            else if (bestMode.refresh_rate >= 28 && bestMode.refresh_rate <= 32) {
-                monitorRefreshRates.append(30);
-            }
-            else {
-                monitorRefreshRates.append(bestMode.refresh_rate);
-            }
-        }
-    }
-
-    SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
 /**

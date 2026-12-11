@@ -412,32 +412,27 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     // Resolve display's width and height
     static QRegularExpression resolutionRexExp("^(720|1080|1440|4K|resolution)$");
     QStringList resoOptions = parser.optionNames().filter(resolutionRexExp);
-    bool displaySet = !resoOptions.isEmpty();
-    if (displaySet) {
+    if (!resoOptions.isEmpty()) {
         QString name = resoOptions.last();
         if (name == "720") {
-            preferences->width  = 1280;
-            preferences->height = 720;
+            preferences->cliResolutionOverride = QSize(1280, 720);
         } else if (name == "1080") {
-            preferences->width  = 1920;
-            preferences->height = 1080;
+            preferences->cliResolutionOverride = QSize(1920, 1080);
         } else if (name == "1440") {
-            preferences->width  = 2560;
-            preferences->height = 1440;
+            preferences->cliResolutionOverride = QSize(2560, 1440);
         } else if (name == "4K") {
-            preferences->width  = 3840;
-            preferences->height = 2160;
+            preferences->cliResolutionOverride = QSize(3840, 2160);
         } else if (name == "resolution") {
             auto resolution = parser.getResolutionOptionValue(name);
-            preferences->width  = resolution.first;
-            preferences->height = resolution.second;
+            preferences->cliResolutionOverride = QSize(resolution.first, resolution.second);
         }
     }
 
     // Resolve --fps option
     if (parser.isSet("fps")) {
-        preferences->fps = parser.getIntOption("fps");
-        if (!inRange(preferences->fps, 10, 480)) {
+        const int fps = parser.getIntOption("fps");
+        preferences->cliFpsOverride = fps;
+        if (!inRange(fps, 10, 480)) {
             fprintf(stderr, "Warning: FPS is out of the supported range (10 - 480 FPS). Performance may suffer!\n");
         }
     }
@@ -573,16 +568,12 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
             mapValue(m_VideoCodecMap, parser.getChoiceOptionValue("video-codec")));
     }
 
-    // Resolve bitrate after codec and color settings are known.
     if (parser.isSet("bitrate")) {
-        preferences->bitrateKbps = parser.getIntOption("bitrate");
-        if (!inRange(preferences->bitrateKbps, 500, 800000)) {
+        const int bitrate = parser.getIntOption("bitrate");
+        if (!inRange(bitrate, 500, 800000)) {
             parser.showError("Bitrate must be in range: 500 - 800000");
         }
-        preferences->autoAdjustBitrate = false;
-    } else if (displaySet || parser.isSet("fps")) {
-        preferences->bitrateKbps = preferences->recommendedBitrateKbps();
-        preferences->autoAdjustBitrate = true;
+        preferences->setBitrateLaunchOverride(bitrate);
     }
 
     // Resolve --video-decoder option

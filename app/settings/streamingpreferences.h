@@ -4,6 +4,7 @@
 #include <QRect>
 #include <QQmlEngine>
 #include <QString>
+#include <optional>
 
 class QSettings;
 
@@ -53,12 +54,31 @@ public:
 
     static int getPyrowaveBitrate(int width, int height, int fps, bool hdr);
     int recommendedBitrateKbps() const;
+    Q_INVOKABLE int recommendedBitrateForDisplayMode(int width, int height, int fps) const;
+    Q_INVOKABLE static bool canFollowScreenResolution(const QSize& resolution,
+                                                      const QSize& decoderLimit, int scalePercent);
+    static QSize scaleStreamResolution(const QSize& resolution, int scalePercent);
+    int streamResolutionScalePercent() const
+    {
+        return streamResolutionScale ? streamResolutionScaleRatio : 100;
+    }
+    QSize streamResolutionForLaunch() const
+    {
+        return cliResolutionOverride.value_or(QSize(width, height));
+    }
+    int streamFpsForLaunch() const { return cliFpsOverride.value_or(fps); }
+    bool followsScreenResolutionForLaunch() const
+    {
+        return followScreenResolution && !cliResolutionOverride;
+    }
+    bool followsScreenFpsForLaunch() const { return followScreenFps && !cliFpsOverride; }
     VideoCodecConfig selectedVideoCodec() const { return videoCodecConfig; }
     void setVideoCodecConfig(VideoCodecConfig codec);
     VideoCodecConfig legacyVideoCodecConfig() const;
     bool pyrowaveRequested() const;
-    int bitrateForCodec(bool pyrowave, int width, int height, int fps, bool yuv444) const;
+    int bitrateForCodec(bool pyrowave) const;
     void setBitrateForCodec(bool pyrowave, int kbps);
+    void setBitrateLaunchOverride(int kbps);
 
     enum VideoDecoderSelection
     {
@@ -239,10 +259,11 @@ public:
     Q_PROPERTY(int width MEMBER width NOTIFY displayModeChanged)
     Q_PROPERTY(int height MEMBER height NOTIFY displayModeChanged)
     Q_PROPERTY(int fps MEMBER fps NOTIFY displayModeChanged)
+    Q_PROPERTY(bool followScreenResolution MEMBER followScreenResolution NOTIFY displayModeChanged)
+    Q_PROPERTY(bool followScreenFps MEMBER followScreenFps NOTIFY displayModeChanged)
     Q_PROPERTY(int bitrateKbps MEMBER bitrateKbps NOTIFY bitrateChanged)
     Q_PROPERTY(int fecPercentage MEMBER fecPercentage NOTIFY fecChanged)
     Q_PROPERTY(int fixedFecPercentage MEMBER fixedFecPercentage NOTIFY fixedFecChanged)
-    Q_PROPERTY(bool autoAdjustBitrate MEMBER autoAdjustBitrate NOTIFY autoAdjustBitrateChanged)
     Q_PROPERTY(bool enableSunshineAbr MEMBER enableSunshineAbr NOTIFY enableSunshineAbrChanged)
     Q_PROPERTY(bool ignoreAspectRatio MEMBER ignoreAspectRatio NOTIFY ignoreAspectRatioChanged)
     Q_PROPERTY(bool enableVsync MEMBER enableVsync NOTIFY enableVsyncChanged)
@@ -351,10 +372,13 @@ public:
     int width;
     int height;
     int fps;
+    bool followScreenResolution;
+    bool followScreenFps;
+    std::optional<QSize> cliResolutionOverride;
+    std::optional<int> cliFpsOverride;
     int bitrateKbps;
     int fecPercentage;
     int fixedFecPercentage;
-    bool autoAdjustBitrate;
     bool enableSunshineAbr;
     bool ignoreAspectRatio;
     bool enableVsync;
@@ -445,7 +469,6 @@ signals:
     void bitrateChanged();
     void fecChanged();
     void fixedFecChanged();
-    void autoAdjustBitrateChanged();
     void enableSunshineAbrChanged();
     void ignoreAspectRatioChanged();
     void enableVsyncChanged();
@@ -518,14 +541,12 @@ private:
     explicit StreamingPreferences(QQmlEngine *qmlEngine);
 
     QString getSuffixFromLanguage(Language lang);
-    void refreshRecommendedBitrate();
+    int calculateRecommendedBitrate(int width, int height, int fps, bool pyrowave) const;
+    std::optional<int> m_BitrateLaunchOverride;
 
-    // The existing bitrate and auto-adjust fields represent the active profile.
-    // Keep the two codec families' inactive values separate.
+    // bitrateKbps holds the active profile. Keep the inactive family separate.
     int m_LegacyBitrateKbps = 0;
-    bool m_LegacyAutoAdjustBitrate = true;
     int m_PyrowaveBitrateKbps = 0;
-    bool m_PyrowaveAutoAdjustBitrate = true;
 
     QStringList m_UsbForwardingBoundDevices;
 

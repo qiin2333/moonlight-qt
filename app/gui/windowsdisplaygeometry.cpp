@@ -146,7 +146,7 @@ bool monitorForName(const QString& name, Monitor& monitor)
     return false;
 }
 
-bool monitorForScreen(QScreen* screen, Monitor& monitor)
+bool monitorForScreen(QScreen* screen, Monitor& monitor, bool allowNearest)
 {
 #if defined(Q_OS_WIN32)
     if (!screen) {
@@ -156,6 +156,9 @@ bool monitorForScreen(QScreen* screen, Monitor& monitor)
     if (monitorForScreenExact(screen, monitor)) {
         return true;
     }
+    if (!allowNearest) {
+        return false;
+    }
 
     const QPoint center = screen->geometry().center();
     const POINT nativeCenter { center.x(), center.y() };
@@ -164,6 +167,7 @@ bool monitorForScreen(QScreen* screen, Monitor& monitor)
 #else
     Q_UNUSED(screen)
     Q_UNUSED(monitor)
+    Q_UNUSED(allowNearest)
     return false;
 #endif
 }
