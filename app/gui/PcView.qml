@@ -91,6 +91,24 @@ CenteredGridView {
         ComputerManager.computerAddCompleted.disconnect(addComplete)
     }
 
+    Connections {
+        target: ComputerManager
+        function onDirectApproval(uuid) {
+            if (pcGrid.StackView.status !== StackView.Active)
+                return
+            if (directDialog.visible && directDialog.hostUuid !== uuid)
+                return
+            // A request may have been cancelled since the worker emitted the signal.
+            if (ComputerManager.directConnectionStatus(uuid).code)
+                directDialog.showHost(uuid)
+        }
+    }
+
+    DirectConnectionDialog {
+        id: directDialog
+        manager: ComputerManager
+    }
+
     function pairingComplete(error)
     {
         // Close the PIN dialog
@@ -181,10 +199,8 @@ CenteredGridView {
             return
         }
 
-        if (realAddressCount === 1) {
-            if (openAppAfterSelection === true) {
-                openAppView(computerIndex, computerName, false)
-            }
+        if (realAddressCount === 1 && openAppAfterSelection === true) {
+            openAppView(computerIndex, computerName, false)
             return
         }
 
@@ -399,6 +415,8 @@ CenteredGridView {
             }
             sourceComponent: NavigableMenu {
                 id: pcContextMenu
+                property string directState: ""
+                onAboutToShow: directState = ComputerManager.directConnectionStatus(model.hostUuid).state || ""
                 initiator: pcContextMenuLoader.parent
                 MenuItem {
                     text: qsTr("PC Status: %1").arg(model.online ? qsTr("Online") : qsTr("Offline"))
@@ -413,9 +431,15 @@ CenteredGridView {
                     visible: model.online && model.paired
                 }
                 NavigableMenuItem {
+                    visible: pcContextMenu.directState !== ""
+                    text: qsTr("Remote direct connection")
+                    onTriggered: directDialog.showHost(model.hostUuid)
+                }
+                NavigableMenuItem {
                     text: qsTr("Select Connection IP")
                     onTriggered: showAddressSelectionForComputer(index, model.name, false)
-                    visible: model.online && model.paired && computerModel.hasMultipleConnectionAddresses(index)
+                    visible: pcContextMenu.directState === "pinned" ||
+                             (model.online && model.paired && computerModel.hasMultipleConnectionAddresses(index))
                 }
                 NavigableMenuItem {
                     readonly property bool canOverride: model.online && model.paired && model.supportsPhysicalDisplayMode

@@ -205,6 +205,9 @@ fi
 mkdir -p "$HELPER_APP/Contents/Resources"
 cp "$SOURCE_ROOT/clipboard-helper/qt.conf" "$HELPER_APP/Contents/Resources/qt.conf" || fail "Clipboard helper qt.conf copy failed!"
 
+echo Building strict EasyTier library into app bundle
+bash "$SOURCE_ROOT/scripts/build-macos-easytier.sh" "$MOONLIGHT_ARCH" "$BUILD_ROOT/easytier" "$APP_BUNDLE" || fail "EasyTier build failed"
+
 echo Building File Provider extension into app bundle
 bash "$SOURCE_ROOT/scripts/build-macos-fileprovider-extension.sh" "$SOURCE_ROOT" "$BUILD_FOLDER" "$BUILD_FOLDER/app/Moonlight.app" "$MOONLIGHT_ARCH" || fail "File Provider extension build failed"
 

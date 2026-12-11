@@ -217,9 +217,10 @@ public:
 
     QUrl m_BaseUrlHttp;
     QUrl m_BaseUrlHttps;
-private:
+    QNetworkReply* postEnrollment(QString action, QJsonObject body);
     QString getPairedServerInfo(NvLogLevel logLevel, int timeoutMs);
 
+private:
     void
     handleSslErrors(QNetworkReply* reply, const QList<QSslError>& errors);
 

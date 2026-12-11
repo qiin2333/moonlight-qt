@@ -27,7 +27,7 @@ APPEX_BINARY=$APPEX/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$AP
 
 if [ "$PACKAGE_ARCH" = universal ]; then
   for arch in arm64 x86_64; do
-    for binary in "$MAIN_BINARY" "$APPEX_BINARY" "$APP_BUNDLE/Contents/Helpers/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper" "$APP_BUNDLE/Contents/MacOS/moonlight-usbd"; do
+    for binary in "$APP_BUNDLE/Contents/Frameworks/libeasytier_ffi.dylib" "$MAIN_BINARY" "$APPEX_BINARY" "$APP_BUNDLE/Contents/Helpers/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper" "$APP_BUNDLE/Contents/MacOS/moonlight-usbd"; do
       lipo "$binary" -verify_arch "$arch"
     done
     nm -arch "$arch" -gU "$MAIN_BINARY" | grep -q PyrowaveVideoDecoder || fail "Missing $arch PyroWave decoder"
