@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Rendszerhangerő lekérése…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>A rendszer hangereje nem állítható</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Nem érhető el</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Közvetítés hangereje</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Rendszer hangereje</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Lejátszási hangerő</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

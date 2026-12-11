@@ -195,8 +195,9 @@ Item {
             Grid {
                 id: platformGrid
 
+                // rows 只能留给 Grid 按 columns 自己算：rows 和 columns 是两条独立绑定，
+                // 切换排布的那一帧可能对不上（5 个项、rows*columns 只有 1），会报警告。
                 columns: catalog.splitLayout ? 1 : catalog.platformKeys.length
-                rows: catalog.splitLayout ? catalog.platformKeys.length : 1
                 rowSpacing: Theme.spaceXs
                 columnSpacing: Theme.spaceXs
 

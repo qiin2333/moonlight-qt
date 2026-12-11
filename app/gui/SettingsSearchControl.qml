@@ -235,6 +235,8 @@ Item {
                 contentItem: Column {
                     spacing: Theme.spaceXs
                     Text {
+                        // 不给宽度就不省略，长标题会一直顶到面板边框
+                        width: parent.width
                                         text: modelData.row && modelData.row.title !== undefined
                                               ? modelData.row.title : modelData.title
                         color: Theme.text
@@ -245,9 +247,14 @@ Item {
                     }
                     Text {
                         width: parent.width
-                                        text: modelData.row && modelData.row.description !== undefined &&
+                                        // 有的说明是好几段拼出来的（带换行），不压成一行的话
+                                        // 会画到下面几条结果上。中文句读后面直接接下一句，
+                                        // 其余情况（英文句号等）补一个空格。
+                                        text: (modelData.row && modelData.row.description !== undefined &&
                                               modelData.row.description !== ""
-                                              ? modelData.row.description : modelData.categoryTitle
+                                              ? modelData.row.description : modelData.categoryTitle)
+                                             .replace(/([。．！？；：」』）])\s*\n+\s*/g, "$1")
+                                             .replace(/\s*\n+\s*/g, " ")
                         color: Theme.textSettingsSubtitle
                         font.family: Theme.fontSans
                         font.pointSize: Theme.fontSettingsSubtitle

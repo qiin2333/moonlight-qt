@@ -2,7 +2,9 @@ import QtQuick 2.9
 import QtQuick.Controls
 import QtQuick.Layouts 1.3
 import QtQuick.Window 2.2
-import Qt.labs.platform 1.1
+// 必须带命名空间：不带的话下面的 MenuItem 会解析成 labs.platform 的原生菜单项
+// （它从不显示），右键菜单第一行的「PC 状态」就整行消失了。
+import Qt.labs.platform 1.1 as Platform
 import QtCore
 
 import ComputerModel 1.0
@@ -1078,12 +1080,12 @@ CenteredGridView {
     }
 
     // 文件保存对话框
-    FileDialog {
+    Platform.FileDialog {
         id: saveFileDialog
         title: qsTr("Choose where to save")
         nameFilters: [qsTr("Image files (*.jpg *.jpeg *.png *.webp)"),
                       qsTr("Pipw images (*.avif *.gif *.bmp)")]
-        fileMode: FileDialog.SaveFile
+        fileMode: Platform.FileDialog.SaveFile
         property string exportSource: ""
 
         function openForBackground() {

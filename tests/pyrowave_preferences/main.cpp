@@ -45,6 +45,19 @@ int main(int argc, char* argv[])
     qunsetenv("MOONLIGHT_ENABLE_PYROWAVE");
     auto* prefs = StreamingPreferences::get();
     bool ok = true;
+    ok &= require(prefs->playbackVolume == 100, "fresh profiles play at full volume");
+    for (const int level : { 0, 37, 100 }) {
+        const bool savedMute = prefs->muteOnFocusLoss;
+        prefs->muteOnFocusLoss = !savedMute;
+        prefs->savePlaybackVolume(level);
+        prefs->reload();
+        ok &= require(prefs->playbackVolume == level, "playback volume survives reload");
+        ok &= require(prefs->muteOnFocusLoss == savedMute,
+                      "volume does not persist other stream overrides");
+    }
+    QSettings().setValue("playbackVolume", 150);
+    prefs->reload();
+    ok &= require(prefs->playbackVolume == 100, "stored volume cannot amplify playback");
     ok &= require(prefs->closeAction == StreamingPreferences::CA_EXIT,
                   "fresh profiles exit on close");
     for (auto action : { StreamingPreferences::CA_ASK, StreamingPreferences::CA_MINIMIZE_TO_TRAY,

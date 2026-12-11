@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Systeemvolume wordt opgehaald…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Systeemvolume kan niet worden aangepast</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Niet beschikbaar</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Streamvolume</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Systeemvolume</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Afspeelvolume</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

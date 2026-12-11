@@ -2463,6 +2463,26 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>시스템 음량을 읽는 중…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>시스템 음량을 조절할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>스트림 음량</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>시스템 음량</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>재생 음량</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="222"/>
         <source>Overlay Menu</source>
         <translation>오버레이 메뉴</translation>

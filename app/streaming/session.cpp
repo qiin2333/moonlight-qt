@@ -1,3 +1,4 @@
+#include "audio/systemvolume.h"
 #include "session.h"
 #include "videocallbacks.h"
 #include "clipboardhelperclient.h"
@@ -52,6 +53,7 @@
 // Scaling the icon down on Win32 looks dreadful, so render at lower res
 #define ICON_SIZE 32
 #include <windows.h>
+#include <SDL_syswm.h>
 #include <dxgi1_6.h>
 #include <wrl/client.h>
 #else
@@ -80,6 +82,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QThreadPool>
+#include <QSet>
 #include <QRunnable>
 #include <QReadLocker>
 #include <QSvgRenderer>
@@ -1338,7 +1341,8 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
                      !WMUtils::isRunningDesktopEnvironment()),
       m_Computer(computer), m_App(app), m_LaunchDisplayName(std::move(launchDisplayName)),
       m_LaunchUseVdd(launchUseVdd), m_Window(nullptr), m_VideoDecoder(nullptr),
-      m_DecoderLock(SDL_CreateMutex()), m_AudioMuted(false), m_QtWindow(nullptr),
+      m_DecoderLock(SDL_CreateMutex()), m_AudioMuted(false),
+      m_PlaybackVolume(m_Preferences->playbackVolume), m_QtWindow(nullptr),
       m_WaylandStreamWindow(nullptr), m_WaylandOverlayShortcutPressed(false),
       m_UnexpectedTermination(true), // Failure prior to streaming is unexpected
       m_InputHandler(nullptr), m_MouseEmulationRefCount(0), m_FlushingWindowEventsRef(0),
@@ -2830,6 +2834,11 @@ bool Session::usesQtWaylandStreamWindow() const
 
 void Session::minimizeStreamingWindow()
 {
+    // The detached button is a separate topmost window. Hide it before the
+    // asynchronous minimize/focus notifications arrive.
+    if (m_MenuButton) {
+        m_MenuButton->hideButton();
+    }
 #ifdef Q_OS_DARWIN
     // A full-screen Space belongs to the carrier. Remove it before minimizing its SDL child.
     m_MacNotchSpace.reset();
@@ -2852,6 +2861,19 @@ QRect Session::qtOverlayParentGeometry() const
     return qtOverlayGeometryForSdlWindow(m_Window);
 }
 
+QRect Session::qtOverlayButtonBounds() const
+{
+    const QRect window = qtOverlayParentGeometry();
+    if (!window.isValid() || !m_InputHandler || !isStreamingWindowFullscreen()) {
+        return window;
+    }
+
+    // In fullscreen the absolute pointer can be confined to the video, while
+    // the Qt window also includes the letterbox or pillarbox bars.
+    const SDL_Rect video = m_InputHandler->getVideoRegion(window.width(), window.height());
+    return QRect(window.x() + video.x, window.y() + video.y, video.w, video.h);
+}
+
 QPoint Session::qtOverlayPositionForSdlPoint(int x, int y) const
 {
     const QRect parentRect = qtOverlayParentGeometry();
@@ -2859,7 +2881,12 @@ QPoint Session::qtOverlayPositionForSdlPoint(int x, int y) const
         return QCursor::pos();
     }
 
-    return QPoint(parentRect.x() + x, parentRect.y() + y);
+    if (!m_WaylandStreamWindow) {
+        int w, h;
+        SDL_GetWindowSize(m_Window, &w, &h);
+        return OverlayButtonPlacement::mapWindowPoint(QPoint(x, y), QSize(w, h), parentRect);
+    }
+    return parentRect.topLeft() + QPoint(x, y);
 }
 
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
@@ -3066,8 +3093,20 @@ bool Session::isStreamingWindowVisible() const
     }
 
     Uint32 windowFlags = SDL_GetWindowFlags(m_Window);
-    return (windowFlags & SDL_WINDOW_SHOWN) &&
-           !(windowFlags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED));
+    if (!(windowFlags & SDL_WINDOW_SHOWN) ||
+        (windowFlags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))) {
+        return false;
+    }
+#ifdef Q_OS_WIN32
+    // A menu-close callback can run before SDL has consumed the native
+    // minimize event. Do not show the overlay again during that interval.
+    SDL_SysWMinfo info{};
+    SDL_VERSION(&info.version);
+    if (SDL_GetWindowWMInfo(m_Window, &info) && info.subsystem == SDL_SYSWM_WINDOWS) {
+        return IsWindowVisible(info.info.win.window) && !IsIconic(info.info.win.window);
+    }
+#endif
+    return true;
 }
 
 bool Session::isStreamingWindowFocused() const
@@ -3118,13 +3157,13 @@ void Session::syncQtOverlayWindowsWithSdlWindowState()
         return;
     }
 
-    if (m_Preferences->overlayMenuPosition != StreamingPreferences::OMP_BUTTON ||
+    if (!m_VideoDecoder || m_Preferences->overlayMenuPosition != StreamingPreferences::OMP_BUTTON ||
         (m_MenuPanel && (m_MenuPanel->isMenuVisible() || m_MenuPanel->isClosing()))) {
         m_MenuButton->hideButton();
         return;
     }
 
-    const QRect parentRect = qtOverlayParentGeometry();
+    const QRect parentRect = qtOverlayButtonBounds();
     if (parentRect.isValid()) {
         m_MenuButton->showButton(parentRect.x(), parentRect.y(),
                                  parentRect.width(), parentRect.height());
@@ -5249,6 +5288,10 @@ void Session::exec()
                                                     ? OverlayWindowMode::WaylandSubsurface
                                                     : OverlayWindowMode::Detached;
     m_MenuPanel = new OverlayMenuPanel(m_WaylandStreamWindow, overlayWindowMode);
+    SystemVolume::attach(m_MenuPanel);
+    m_MenuPanel->setPlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
+    connect(m_MenuPanel, &OverlayMenuPanel::playbackVolumeChanged, this,
+            [this](int volume) { m_PlaybackVolume.store(volume, std::memory_order_relaxed); });
     m_MenuButton = nullptr;
     m_Toast = new OverlayToast(m_WaylandStreamWindow, overlayWindowMode);
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
@@ -5283,6 +5326,7 @@ void Session::exec()
     });
     updateRemoteUsbMenuState();
     m_MenuPanel->setCloseCallback([this]() {
+        m_Preferences->savePlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
         // Record close timestamp for edge-trigger debounce
         m_MenuCloseTicks = SDL_GetTicks();
 
@@ -5330,14 +5374,8 @@ void Session::exec()
         showQtOverlayMenu(globalPosition, closeWhenPointerOutside);
     });
 
-    if (m_Preferences->overlayMenuPosition == StreamingPreferences::OMP_BUTTON) {
-        // Show button at initial position
-        const QRect parentRect = qtOverlayParentGeometry();
-        if (parentRect.isValid()) {
-            m_MenuButton->showButton(parentRect.x(), parentRect.y(),
-                                     parentRect.width(), parentRect.height());
-        }
-    }
+    // The first renderer determines whether the video is stretched. Place the
+    // button once input and rendering agree on the visible video region.
 
     // Switch to async logging mode when we enter the SDL loop
     StreamUtils::enterAsyncLoggingMode();
@@ -5471,6 +5509,7 @@ void Session::exec()
         }
     };
 
+    QSet<SDL_Keycode> menuKeysDown;
     SDL_Event event;
     for (;;) {
         hideGuiWindowWhenSettled(false);
@@ -5823,6 +5862,7 @@ void Session::exec()
             m_InputHandler->updatePointerRegionLock();
 
             SDL_UnlockMutex(m_DecoderLock);
+            syncQtOverlayWindowsWithSdlWindowState();
 #ifdef HAVE_PYROWAVE
             // The negotiated format can change after reconnecting. Report it
             // only after the decoder is ready and only when it changes.
@@ -5846,15 +5886,64 @@ void Session::exec()
         case SDL_KEYUP:
         case SDL_KEYDOWN: {
             presence.runCallbacks();
-            // Escape follows the same back/close rule as the controller. Swallow
-            // both halves of the key press so it cannot reach the remote app.
-            if (m_MenuPanel && (m_MenuPanel->isMenuVisible() || m_MenuPanel->isClosing()) &&
-                event.key.keysym.sym == SDLK_ESCAPE) {
-                if (event.type == SDL_KEYUP && m_MenuPanel->isMenuVisible()) {
-                    m_MenuPanel->gamepadBack();
-                }
+            const SDL_Keycode key = event.key.keysym.sym;
+            if (event.type == SDL_KEYDOWN && !event.key.repeat) {
+                // A focus change can discard the release of an earlier press.
+                menuKeysDown.remove(key);
+            }
+            if (event.type == SDL_KEYUP && menuKeysDown.remove(key)) {
                 break;
             }
+            if (event.type == SDL_KEYDOWN && event.key.repeat && menuKeysDown.contains(key) &&
+                !m_MenuPanel->isMenuVisible()) {
+                break;
+            }
+            const bool menuVisible =
+                m_MenuPanel && (m_MenuPanel->isMenuVisible() || m_MenuPanel->isClosing());
+
+            // Keyboard navigation belongs to the overlay while it is open.
+            // Consume both halves of each key so a release cannot reach the
+            // remote application after the menu closes.
+            if (menuVisible && event.type == SDL_KEYDOWN &&
+                (!event.key.repeat || menuKeysDown.contains(key))) {
+                const bool navigationKey = key == SDLK_UP || key == SDLK_DOWN || key == SDLK_LEFT ||
+                                           key == SDLK_RIGHT || key == SDLK_RETURN ||
+                                           key == SDLK_KP_ENTER || key == SDLK_ESCAPE ||
+                                           key == SDLK_BACKSPACE;
+                if (navigationKey) {
+                    menuKeysDown.insert(key);
+                    const bool repeatable =
+                        key == SDLK_UP || key == SDLK_DOWN || key == SDLK_LEFT || key == SDLK_RIGHT;
+                    if (m_MenuPanel->isMenuVisible() && (event.key.repeat == 0 || repeatable)) {
+                        switch (key) {
+                        case SDLK_UP:
+                            m_MenuPanel->gamepadMoveUp();
+                            break;
+                        case SDLK_DOWN:
+                            m_MenuPanel->gamepadMoveDown();
+                            break;
+                        case SDLK_LEFT:
+                            m_MenuPanel->gamepadAdjustSlider(-1);
+                            break;
+                        case SDLK_RIGHT:
+                            m_MenuPanel->gamepadAdjustSlider(1);
+                            break;
+                        case SDLK_RETURN:
+                        case SDLK_KP_ENTER:
+                            m_MenuPanel->gamepadSelect();
+                            break;
+                        case SDLK_ESCAPE:
+                        case SDLK_BACKSPACE:
+                            m_MenuPanel->gamepadBack();
+                            break;
+                        default:
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+
             // Ctrl+Alt+Shift+O toggles the Qt overlay menu.
             const bool overlayMenuKey =
                 event.key.keysym.sym == SDLK_o || event.key.keysym.scancode == SDL_SCANCODE_O;
@@ -6156,6 +6245,7 @@ void Session::exec()
     }
 
 DispatchDeferredCleanup:
+    m_Preferences->savePlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
     // Switch back to synchronous logging mode
     StreamUtils::exitAsyncLoggingMode();
 

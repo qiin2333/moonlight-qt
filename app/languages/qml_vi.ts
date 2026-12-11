@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Đang đọc âm lượng hệ thống…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Không thể điều chỉnh âm lượng hệ thống</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Không khả dụng</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Âm lượng luồng phát</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Âm lượng hệ thống</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Âm lượng phát</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

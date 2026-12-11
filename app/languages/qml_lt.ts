@@ -1454,6 +1454,30 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>Nuskaitomas sistemos garsumas…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Sistemos garsumo keisti negalima</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Nepasiekiama</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Srauto garsumas</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Sistemos garsumas</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Atkūrimo garsumas</translation>
+    </message>
+    <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
         <translation type="unfinished"></translation>

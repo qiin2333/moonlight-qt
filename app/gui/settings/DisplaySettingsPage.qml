@@ -35,7 +35,10 @@ Column {
 
             AutoResizingComboBox {
                 id: windowModeComboBox
-                maximumWidth: 260
+                // 最长的一项是带「(推荐)」的窗口模式：英文要 310px，希腊文 339px。
+                // 上限再低就会被截成「Borderless windowed (Recommer」。
+                // parent.parent 是这一行的内层布局：窄窗口（堆叠排布）下控件不能比它还宽。
+                maximumWidth: Math.min(360, Math.max(120, parent.parent.width))
                 textRole: "text"
                 enabled: !SystemProperties.rendererAlwaysFullScreen
                 hoverEnabled: true

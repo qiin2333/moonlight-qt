@@ -2248,6 +2248,26 @@
 <context>
     <name>OverlayMenuPanel</name>
     <message>
+        <source>Reading system volume…</source>
+        <translation>正在读取系统音量…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>无法调节系统音量</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>串流声音音量</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>系统音量</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>播放音量</translation>
+    </message>
+    <message>
         <source>Overlay Menu</source>
         <translation>悬浮菜单</translation>
     </message>
@@ -3111,6 +3131,10 @@
     <message>
         <source>Cancel</source>
         <translation>取消</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
     </message>
 </context>
 <context>

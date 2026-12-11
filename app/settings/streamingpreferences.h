@@ -18,6 +18,7 @@ public:
     getDefaultBitrate(int width, int height, int fps, bool yuv444);
 
     Q_INVOKABLE void save();
+    void savePlaybackVolume(int percent);
 
     void reload();
 
@@ -411,6 +412,7 @@ public:
     bool swapMouseButtons;
     bool swapWinAltKeys;
     bool muteOnFocusLoss;
+    int playbackVolume;
     bool backgroundGamepad;
     bool enableGamepadUiNavigation;
     GamepadQuitCombo gamepadQuitCombo;
