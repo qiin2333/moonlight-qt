@@ -101,8 +101,12 @@ MouseArea {
             return
         }
         var pixels = wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y * 0.6
+        // 边界跟着 ListView 的原点走：标签宽度随文字变化，切换语言或分类之后
+        // originX 可能不是 0，再按 0 起算会在起点挡住第一项、在终点露出空白。
+        var startX = list.originX
+        var endX = list.originX + Math.max(0, list.contentWidth - list.width)
         list.cancelFlick()
-        list.contentX = Math.max(0, Math.min(list.contentWidth - list.width, list.contentX - pixels))
+        list.contentX = Math.max(startX, Math.min(endX, list.contentX - pixels))
     }
 
     ListView {
