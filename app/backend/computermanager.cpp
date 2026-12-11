@@ -111,6 +111,7 @@ private:
         std::shared_ptr<EasyTier::Route> route;
         QElapsedTimer attempt, retry, enrollment;
         NvAddress lastSyncAddress;
+        bool forceEnrollmentRefresh = false;
         bool portsInUse = false;
 #endif
         // Always fetch the applist the first time
@@ -130,6 +131,7 @@ private:
                     retry.invalidate();
                     m_Computer->directRetryRequested = false;
                     m_Computer->directRetryWaiting = false;
+                    forceEnrollmentRefresh = true;
                 }
                 host = { m_Computer->uuid, m_Computer->serverCert };
                 pinned = m_Computer->pinnedAddress;
@@ -190,22 +192,28 @@ private:
             if (online && m_Computer->easyTierAddress.isNull()) {
                 route.reset();
                 retry.invalidate();
-                const bool refresh = authorized && pairedLan != lastSyncAddress;
+                const bool discoveryRefresh = authorized && !pairedLan.isNull();
+                const bool refreshDue = discoveryRefresh && pairedLan != lastSyncAddress &&
+                                        (!enrollment.isValid() || enrollment.elapsed() >= 5000);
                 if (!pairedLan.isNull() &&
-                    (refresh ||
+                    (forceEnrollmentRefresh || refreshDue ||
                      (pending && (!enrollment.isValid() || enrollment.elapsed() >= 5000)))) {
                     enrollment.start();
                     try {
                         // One background refresh per LAN connection. Explicit pending approvals
                         // still poll.
-                        lastSyncAddress = pairedLan;
                         NvHTTP http(pairedLan, httpsPort, host.certificate, true, &nam, host.uuid);
                         const auto result = EasyTier::syncEnrollment(host, http, record);
                         bool approvalChanged = false;
+                        bool syncAccepted = false;
                         {
                             QWriteLocker lock(&m_Computer->lock);
                             if (m_Computer->directEnrollmentGeneration == enrollmentGeneration) {
-                                if (result.credentialStoreError)
+                                if (discoveryRefresh) {
+                                    m_Computer->directDiscoveryRefreshError =
+                                        result.attempted && !result.syncSucceeded;
+                                    syncAccepted = result.syncSucceeded;
+                                } else if (result.credentialStoreError)
                                     m_Computer->directCredentialStoreError = true;
                                 else if (result.recordSaved)
                                     m_Computer->directCredentialStoreError = false;
@@ -218,6 +226,9 @@ private:
                                 }
                             }
                         }
+                        if (syncAccepted)
+                            lastSyncAddress = pairedLan;
+                        forceEnrollmentRefresh = false;
                         if (approvalChanged)
                             emit directApproval(host.uuid);
                     } catch (...) { /* Optional host API. */
@@ -802,12 +813,15 @@ QVariantMap ComputerManager::directConnectionStatus(QString uuid)
         const bool lan = online && EasyTier::onLan(computer->activeAddress);
         const bool canEnroll = lan && computer->pairState == NvComputer::PS_PAIRED;
         const bool credentialStoreError = computer->directCredentialStoreError;
+        const bool discoveryRefreshError = computer->directDiscoveryRefreshError;
         const bool enrolled = !record.value("config").toObject().isEmpty();
         const qint64 deadline = qint64(record.value("until").toDouble());
         const bool pending = deadline >= QDateTime::currentSecsSinceEpoch();
         QString state, code;
         if (credentialStoreError) {
             state = "credentialError";
+        } else if (discoveryRefreshError && lan) {
+            state = "discoveryError";
         } else if (enrolled) {
             if (!computer->pinnedAddress.isNull())
                 state = "pinned";
@@ -870,6 +884,7 @@ bool ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
             if (success) {
                 ++computer->directEnrollmentGeneration;
                 computer->directCredentialStoreError = false;
+                computer->directDiscoveryRefreshError = false;
             }
             return success;
         }
@@ -880,6 +895,7 @@ bool ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
             if (success) {
                 ++computer->directEnrollmentGeneration;
                 computer->directCredentialStoreError = false;
+                computer->directDiscoveryRefreshError = false;
             }
             return success;
         }

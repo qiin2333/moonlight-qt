@@ -4573,6 +4573,14 @@
         <translation>主机不可达，Moonlight 将自动重试。请检查 Sunshine 是否正在运行，也可以立即重试。</translation>
     </message>
     <message>
+        <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
+        <translation>无法刷新主机的异地连接信息。现有授权仍会保留。请在同一局域网内重试。</translation>
+    </message>
+    <message>
+        <source>Retry discovery</source>
+        <translation>重试发现</translation>
+    </message>
+    <message>
         <source>Remote direct connection</source>
         <translation>异地直连</translation>
     </message>

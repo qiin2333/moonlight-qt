@@ -112,6 +112,7 @@ public:
     QString directApprovalCode;
     qint64 directApprovalDeadline = 0;
     bool directCredentialStoreError = false;
+    bool directDiscoveryRefreshError = false;
     quint64 directEnrollmentGeneration = 0;
     bool directRetryRequested = false;
     bool directPortsInUse = false;

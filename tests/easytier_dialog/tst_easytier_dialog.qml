@@ -20,7 +20,7 @@ TestCase {
             if (uuid !== "test-host") return {}
             return {name: "Living room", state: state, code: code,
                     canEnroll: ["disabled", "expired", "unavailable", "rejected"].includes(state),
-                    canDisable: ["pending", "retrying", "direct", "lan", "ready", "pinned"].includes(state)}
+                    canDisable: ["pending", "retrying", "discoveryError", "direct", "lan", "ready", "pinned"].includes(state)}
         }
         function setDirectConnectionEnabled(uuid, enabled) {
             lastHost = uuid
@@ -98,5 +98,16 @@ TestCase {
     function test_removedHost() {
         panel.showHost("unknown-host")
         tryVerify(() => !panel.visible)
+    }
+
+    function test_discoveryRefreshErrorKeepsAuthorizationActions() {
+        backend.state = "discoveryError"
+        panel.refresh()
+        const retry = findChild(panel.contentItem, "retryButton")
+        const disable = findChild(panel.contentItem, "disableButton")
+        verify(retry && retry.visible)
+        compare(retry.text, "Retry discovery")
+        verify(disable && disable.visible)
+        compare(disable.text, "Disable remote direct connection")
     }
 }

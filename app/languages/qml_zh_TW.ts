@@ -3454,6 +3454,14 @@
         <translation>無法連線至主機，Moonlight 將自動重試。請確認 Sunshine 是否正在執行，也可以立即重試。</translation>
     </message>
     <message>
+        <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
+        <translation>無法更新主機的異地連線資訊。現有授權仍會保留。請在同一個區域網路內重試。</translation>
+    </message>
+    <message>
+        <source>Retry discovery</source>
+        <translation>重試探索</translation>
+    </message>
+    <message>
         <source>Remote direct connection</source>
         <translation>異地直連</translation>
     </message>
