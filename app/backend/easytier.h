@@ -20,9 +20,10 @@ struct EnrollmentResult
     bool credentialStoreError = false;
 };
 
+bool canRefreshDiscovery(const QJsonObject& record);
 bool onLan(const NvAddress& address);
 bool beginEnrollment(const Host& host, bool freshPairing = true);
-EnrollmentResult enrollPending(const Host& host, NvHTTP& http, const QJsonObject& expectedRecord);
+EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObject& expectedRecord);
 QJsonObject readRecord(const Host& host);
 bool forget(const QString& uuid);
 
