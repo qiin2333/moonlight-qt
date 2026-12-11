@@ -30,7 +30,7 @@ jobs:
         gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" |
           jq -e --arg sha "$SOURCE_SHA" --arg repo "$GITHUB_REPOSITORY" '.head_sha == $sha and .head_repository.full_name == $repo and .event == "release" and .workflow_id == 164545988 and .run_number == 1240 and .conclusion == "failure"'
         gh run view "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --json jobs |
-          jq -e '.jobs | length == 14 and ([.[] | select(.name == "release" and .conclusion == "failure")] | length == 1) and ([.[] | select(.name != "release" and .conclusion == "success")] | length == 13)'
+          jq -e '.jobs | length == 15 and ([.[] | select(.name == "release" and .conclusion == "failure")] | length == 1) and ([.[] | select(.name != "release" and .conclusion == "success")] | length == 14)'
         gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft |
           jq -e --arg tag "$RELEASE_TAG" '.tagName == $tag and .isDraft == false'
 
