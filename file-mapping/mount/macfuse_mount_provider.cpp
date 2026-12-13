@@ -1,4 +1,5 @@
 #include "macfuse_mount_provider.h"
+#include "file_mapping_paths.h"
 #include "filenameutils.h"
 
 #include <QDateTime>
@@ -10,7 +11,6 @@
 #include <QMutexLocker>
 #include <QProcess>
 #include <QSet>
-#include <QStandardPaths>
 #include <QStringList>
 #include <QUrl>
 #include <QWaitCondition>
@@ -801,14 +801,7 @@ QString MacFuseMountProvider::safeName(const QString& name, const QString& fallb
 
 QString MacFuseMountProvider::mountBasePath()
 {
-    QString base = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-    if (base.isEmpty()) {
-        base = QDir::homePath();
-    }
-    if (base.isEmpty()) {
-        base = QDir::tempPath();
-    }
-    return QDir(QDir(base).filePath(QStringLiteral("Moonlight Host Files"))).filePath(QStringLiteral("Mounted"));
+    return QDir(FileMapping::localDataDirectory()).filePath(QStringLiteral("Mounted"));
 }
 
 QString MacFuseMountProvider::mountPathForRequest(const MountRequest& request)

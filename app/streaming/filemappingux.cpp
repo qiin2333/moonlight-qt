@@ -2,6 +2,7 @@
 
 #include "filemappingclient.h"
 #include "filemappingprotocoladapter.h"
+#include "mount/file_mapping_paths.h"
 #include "mount/mount_coordinator.h"
 #include "mount/mount_provider_factory.h"
 #include "SDL_compat.h"
@@ -13,7 +14,6 @@
 #include <QMutexLocker>
 #include <QObject>
 #include <QRunnable>
-#include <QStandardPaths>
 #include <QThreadPool>
 
 #include <utility>
@@ -276,14 +276,7 @@ QString stateName(OverlayMenuPanel::FileMappingState state)
 
 QString diagnosticsDirectory()
 {
-    QString base = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-    if (base.isEmpty()) {
-        base = QDir::homePath();
-    }
-    if (base.isEmpty()) {
-        base = QDir::tempPath();
-    }
-    return QDir(base).filePath(QStringLiteral("Moonlight Host Files"));
+    return FileMapping::localDataDirectory();
 }
 
 QString diagnosticsPath()

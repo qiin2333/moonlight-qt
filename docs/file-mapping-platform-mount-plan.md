@@ -651,8 +651,14 @@ Every user-visible file mapping action should leave a diagnostic trail:
 Desktop builds write these events to:
 
 ```text
-~/Moonlight Host Files/Moonlight File Mapping Diagnostics.log
+<app cache directory>/file-mapping/Moonlight File Mapping Diagnostics.log
 ```
+
+The file mapping data directory (`FileMapping::localDataDirectory()`, see
+`file-mapping/mount/file_mapping_paths.h`) resolves to the per-app cache
+location — `~/Library/Caches/<org>/<app>/file-mapping` on macOS — so the home
+folder never shows a visible "Moonlight Host Files" directory. Diagnostics,
+Finder mirror snapshots and macFUSE mount points all live under it.
 
 macOS Finder reveal can be tested without Sunshine by running the mirror E2E harness:
 
@@ -664,7 +670,7 @@ Expected result:
 
 - the harness prints `file_mapping_mirror_e2e=passed`
 - Finder reveals the generated `README.txt` on macOS
-- the generated snapshot remains under `~/Moonlight Host Files/<host-session>` for inspection
+- the generated snapshot remains under `<file mapping data directory>/<host-session>` for inspection
 
 Release a new user-test build only after:
 

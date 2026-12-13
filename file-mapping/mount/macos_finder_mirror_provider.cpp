@@ -1,4 +1,5 @@
 #include "macos_finder_mirror_provider.h"
+#include "file_mapping_paths.h"
 #include "filenameutils.h"
 
 #include <QDesktopServices>
@@ -6,7 +7,6 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
-#include <QStandardPaths>
 #include <QUrl>
 
 namespace FileMapping {
@@ -214,14 +214,7 @@ QString MacOSFinderMirrorProvider::uniqueChildPath(const QString& parentPath, co
 
 QString MacOSFinderMirrorProvider::cacheBasePath()
 {
-    QString base = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-    if (base.isEmpty()) {
-        base = QDir::homePath();
-    }
-    if (base.isEmpty()) {
-        base = QDir::tempPath();
-    }
-    return QDir(base).filePath(QStringLiteral("Moonlight Host Files"));
+    return FileMapping::localDataDirectory();
 }
 
 QString MacOSFinderMirrorProvider::cacheRootPath(const MountRequest& request)
