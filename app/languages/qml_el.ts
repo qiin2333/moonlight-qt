@@ -1190,7 +1190,7 @@
     </message>
     <message>
         <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
-        <translation>Στέλνει το πρωτότυπο PCM στο DualSense: μέσω USB στο ηχητικό τελικό σημείο του, συμπεριλαμβανομένου του ήχου του ηχείου του χειριστηρίου. Μέσω Bluetooth ως αναφορές απτικής HID (φιλτραρισμένες χαμηλοπερατά, περίπου 2 kHz, 8 bit), μόνο απτική λειτουργία. Ο χειριστής ελέγχεται πριν τη σύνδεση. Οι αλλαγές εφαρμόζονται στην επόμενη ροή.</translation>
+        <translation>Στέλνει το πρωτότυπο PCM στο DualSense: μέσω USB στο ηχητικό τελικό σημείο του, συμπεριλαμβανομένου του ήχου του ηχείου του χειριστηρίου. Μέσω Bluetooth ως αναφορές απτικής HID (φιλτραρισμένες χαμηλοπερατά, περίπου 2 kHz, 8 bit), μόνο απτική λειτουργία. Το χειριστήριο ελέγχεται πριν από τη σύνδεση. Οι αλλαγές εφαρμόζονται στην επόμενη ροή.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>

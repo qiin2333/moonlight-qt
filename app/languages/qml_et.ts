@@ -853,7 +853,7 @@
     </message>
     <message>
         <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
-        <translation>Absoluutne hiir on täpsem ja sobib töölauaks; mängude kaamerajuhtimise puhul lülita välja. Vaheta voogesituse ajal klahviga Ctrl+Alt+Shift+M.</translation>
+        <translation>Absoluutne hiir reageerib kiiremini ja sobib töölauaks; mängude kaamerajuhtimise puhul lülita välja. Vaheta voogesituse ajal klahviga Ctrl+Alt+Shift+M.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>

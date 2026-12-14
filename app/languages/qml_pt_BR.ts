@@ -1182,15 +1182,15 @@
     </message>
     <message>
         <source>Bluetooth haptics strength</source>
-        <translation>Intensidade do hapt por Bluetooth</translation>
+        <translation>Intensidade da resposta háptica por Bluetooth</translation>
     </message>
     <message>
         <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
-        <translation>Amplifica o hapt nativo de um DualSense conectado por Bluetooth, no qual ele é enviado em amostras de 8 bits. Pela USB, o hapt é reproduzido sem alterações. As alterações valem para a próxima transmissão.</translation>
+        <translation>Amplifica a resposta háptica nativa de um DualSense conectado por Bluetooth, na qual ela é enviada em amostras de 8 bits. Pela USB, a resposta háptica é reproduzida sem alterações. As alterações valem para a próxima transmissão.</translation>
     </message>
     <message>
         <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
-        <translation>Envia o PCM original ao DualSense: pela USB ao seu ponto de áudio, incluindo o som do alto-falante do controle; por Bluetooth como relatórios de hapt HID (filtrados, cerca de 2 kHz, 8 bits), apenas hapt. O controle é verificado antes de conectar. As alterações valem para a próxima transmissão.</translation>
+        <translation>Envia o PCM original ao DualSense: pela USB ao seu ponto de áudio, incluindo o som do alto-falante do controle; por Bluetooth como relatórios de resposta háptica HID (filtrados, cerca de 2 kHz, 8 bits), apenas resposta háptica. O controle é verificado antes de conectar. As alterações valem para a próxima transmissão.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2669,7 +2669,7 @@
     </message>
         <message>
         <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
-        <translation>O hapt físico do DualSense foi selecionado, mas nenhum DualSense foi encontrado ainda, nem por USB nem por Bluetooth. O Moonlight continuará verificando durante esta transmissão.</translation>
+        <translation>A resposta háptica física do DualSense foi selecionada, mas nenhum DualSense foi encontrado ainda, nem por USB nem por Bluetooth. O Moonlight continuará verificando durante esta transmissão.</translation>
     </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
