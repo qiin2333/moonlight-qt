@@ -852,9 +852,8 @@
         <translation>Απόλυτη λειτουργία ποντικιού</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>Στέλνει τη θέση του ποντικιού αντί για την κίνησή του. Είναι ιδανική για απομακρυσμένη επιφάνεια εργασίας· η σχετική λειτουργία είναι καλύτερη για τα περισσότερα παιχνίδια.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>Η απόλυτη λειτουργία είναι πιο άμεση και ταιριάζει στην επιφάνεια εργασίας· απενεργοποιήστε την για την κάμερα στα παιχνίδια. Εναλλαγή με Ctrl+Alt+Shift+M κατά τη ροή.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1102,11 +1101,6 @@
         <translation>Αυτό επιτρέπει τον απρόσκοπτο έλεγχο του ποντικιού χωρίς να συλλαμβάνεται ο δρομέας του ποντικιού του υπολογιστή-πελάτη. Είναι ιδανικό για χρήση απομακρυσμένης επιφάνειας εργασίας, αλλά δεν θα λειτουργήσει στα περισσότερα παιχνίδια.</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>Μπορείτε να το αλλάξετε κατά τη ροή χρησιμοποιώντας Ctrl+Alt+Shift+M.</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>ΣΗΜΕΙΩΣΗ: Λόγω ενός σφάλματος στο GeForce Experience, αυτή η επιλογή ενδέχεται να μην λειτουργεί σωστά εάν ο κεντρικός υπολογιστής σας διαθέτει πολλαπλές οθόνες.</translation>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>Ένταση απτικής λειτουργίας Bluetooth</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>Ενισχύει τη φυσική απτική λειτουργία ενός DualSense συνδεδεμένου μέσω Bluetooth, όπου αποστέλλεται ως δείγματα 8 bit. Μέσω USB η απτική λειτουργία αναπαράγεται αμετάβλητη. Οι αλλαγές εφαρμόζονται στην επόμενη ροή.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>Στέλνει το πρωτότυπο PCM στο DualSense: μέσω USB στο ηχητικό τελικό σημείο του, συμπεριλαμβανομένου του ήχου του ηχείου του χειριστηρίου. Μέσω Bluetooth ως αναφορές απτικής HID (φιλτραρισμένες χαμηλοπερατά, περίπου 2 kHz, 8 bit), μόνο απτική λειτουργία. Ο χειριστής ελέγχεται πριν τη σύνδεση. Οι αλλαγές εφαρμόζονται στην επόμενη ροή.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2661,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>Επιλέχθηκε η φυσική απτική λειτουργία DualSense, αλλά δεν βρέθηκε ακόμη DualSense ούτε μέσω USB ούτε μέσω Bluetooth. Το Moonlight θα συνεχίσει να αναζητά κατά τη ροή.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2675,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>Αδυναμία αρχικοποίησης του αποκωδικοποιητή βίντεο. Ελέγξτε τις ρυθμίσεις ροής και δοκιμάστε ξανά.</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>Η απόλυτη λειτουργία ποντικιού μπορεί να προκαλέσει προβλήματα στα παιχνίδια.</translation>
     </message>
 </context>
 <context>
@@ -2965,6 +2970,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>Λειτουργία ποντικιού: Σχετική</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>Η απόλυτη λειτουργία ποντικιού είναι ενεργή. Πατήστε Ctrl+Alt+Shift+M για να μεταβείτε στη σχετική λειτουργία.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>Η σχετική λειτουργία ποντικιού είναι ενεργή. Πατήστε Ctrl+Alt+Shift+M για να μεταβείτε στην απόλυτη λειτουργία.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>

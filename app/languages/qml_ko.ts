@@ -1726,9 +1726,8 @@
         <translation>절대 마우스 모드</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>마우스 이동량 대신 위치를 전송합니다. 원격 데스크톱에 적합하며 대부분의 게임에는 상대 모드가 더 적합합니다.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>절대 마우스는 데스크톱 작업에 더 부드럽습니다. 게임에서 시점을 돌릴 때는 끄세요. Ctrl+Alt+Shift+M 키로 전환할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -2169,11 +2168,6 @@
         <translation>클라이언트의 마우스 커서 캡처없이 원활한 마우스 제어가 가능합니다. 원격 데스크톱 사용에 이상적이지만 대부분의 게임에서는 작동하지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="382"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>스트리밍 중에 Ctrl+Alt+Shift+M을 사용하여 전환 할 수 있습니다.</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="383"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>참고: GeForce Experience의 버그로 인해 호스트 PC에 다중 모니터가 있는 경우 이 옵션이 제대로 작동하지 않을 수 있습니다.</translation>
@@ -2253,6 +2247,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="488"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation>시뮬레이션 DualSense(분석된 진동)</translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>블루투스 햅틱 강도</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>블루투스로 연결된 DualSense의 네이티브 햅틱은 8비트 샘플로 전송되므로 증폭합니다. USB 연결 시에는 햅틱이 그대로 재생됩니다. 변경 사항은 다음 스트리밍부터 적용됩니다.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>원본 제작된 PCM을 DualSense로 전송합니다. USB에서는 컨트롤러 스피커 오디오를 포함한 오디오 엔드포인트로, Bluetooth에서는 HID 햅틱 리포트(저역 통과 필터링, 약 2kHz, 8비트)로 햅틱만 전송합니다. 연결 전에 컨트롤러를 확인합니다. 변경 사항은 다음 스트리밍부터 적용됩니다.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="480"/>
@@ -4039,7 +4045,10 @@
         <source>Reconnected</source>
         <translation>다시 연결됨</translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>물리 DualSense 햅틱이 선택되었지만 USB나 블루투스로 아직 DualSense를 찾지 못했습니다. Moonlight는 이 스트리밍 중에도 계속 확인합니다.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="2293"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation>실물 DualSense 햅틱을 선택했지만 활성 USB DualSense 4채널 오디오 엔드포인트를 아직 찾지 못했습니다. Moonlight는 스트리밍 중 계속 확인합니다.</translation>
@@ -4053,10 +4062,6 @@
         <location filename="../streaming/session.cpp" line="5486"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>비디오 디코더를 초기화 할 수 없습니다. 스트리밍 설정을 확인하고 다시 시도하십시오.</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>절대 마우스 모드는 게임에서 문제를 일으킬 수 있습니다.</translation>
     </message>
 </context>
 <context>
@@ -4866,6 +4871,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>마우스 모드: 상대</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>절대 마우스 모드가 켜져 있습니다. Ctrl+Alt+Shift+M 키로 상대 마우스 모드로 전환하세요.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>상대 마우스 모드가 켜져 있습니다. Ctrl+Alt+Shift+M 키로 절대 마우스 모드로 전환하세요.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>

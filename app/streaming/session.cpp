@@ -12,6 +12,7 @@
 #endif
 #include "streaming/audio/dualsensehaptics.h"
 #include "streaming/audio/dualsensehapticscalibration.h"
+#include "streaming/input/mousemodestatus.h"
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
 #include "streaming/input/stylusreplaytest.h"
 #include "streaming/input/gamepadglyphs.h"
@@ -2129,7 +2130,7 @@ bool Session::validateLaunch(SDL_Window* testWindow)
 
     if (StreamingPreferences::isAbsoluteMouseMode(m_Preferences->mouseMode) &&
         !m_App.isAppCollectorGame) {
-        emitLaunchWarning(tr("Absolute mouse mode may cause problems in games."));
+        emitLaunchWarning(MouseModeStatus::mouseModeToast(true));
     }
 
     if (!(m_SupportedVideoFormats & VIDEO_FORMAT_PYROWAVE) &&

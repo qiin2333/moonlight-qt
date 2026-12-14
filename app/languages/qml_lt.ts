@@ -852,9 +852,8 @@
         <translation>Absoliutus pelės režimas</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>Siunčia pelės padėtį, o ne judėjimą. Tinka nuotoliniam darbalaukiui; daugumai žaidimų geriau naudoti santykinį režimą.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>Absoliuti pelė tikslesnė ir tinka darbalaukiui; žaidimuose su kamera geriau išjungti. Perjungti — Ctrl+Alt+Shift+M transliacijos metu.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1102,11 +1101,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation type="unfinished"></translation>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>„Bluetooth“ haptikos stiprumas</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>Padidina „Bluetooth“ prijungto DualSense natyvinę haptiką, kur ji siunčiama kaip 8 bitų pavyzdžiai. Per USB haptika grojama nepakeista. Pakeitimai taikomi nuo kitos transliacijos.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>Siunčia originalų PCM į DualSense: per USB į jo garso galinį tašką, įskaitant valdiklio garsiakalbio garsą; per Bluetooth kaip HID haptikos ataskaitas (ŽF filtruotas, apie 2 kHz, 8 bitų), tik haptika. Valdiklis patikrinamas prieš prisijungiant. Pakeitimai taikomi nuo kitos transliacijos.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2661,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>Pasirinkta fizinė DualSense haptika, tačiau DualSense dar nerastas nei per USB, nei per Bluetooth. Moonlight toliau ieškos transliacijos metu.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2675,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>Absoliutus pelės režimas gali sukelti problemų žaidimuose.</translation>
     </message>
 </context>
 <context>
@@ -2965,6 +2970,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>Pelės režimas: santykinis</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>Absoliutusis pelės režimas įjungtas. Norėdami pereiti į santykinį režimą, paspauskite Ctrl+Alt+Shift+M.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>Santykinis pelės režimas įjungtas. Norėdami pereiti į absoliutųjį režimą, paspauskite Ctrl+Alt+Shift+M.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>

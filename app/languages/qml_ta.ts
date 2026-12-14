@@ -852,9 +852,8 @@
         <translation>முழுமையான சுட்டி முறை</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>சுட்டியின் இயக்கத்திற்குப் பதிலாக அதன் இடத்தை அனுப்புகிறது. தொலைநிலைப் பணிமேடைக்கு ஏற்றது; பெரும்பாலான விளையாட்டுகளுக்குச் சார்பு முறை சிறந்தது.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>முழுமையான மவுஸ் டெஸ்க்டாப்புக்கு ஏற்றது; விளையாட்டுகளில் கேமராவுக்கு அதை மூடவும். ஸ்ட்ரீமிங்கின் போது Ctrl+Alt+Shift+M மூலம் மாறவும்.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1102,11 +1101,6 @@
         <translation>இது வாடிக்கையாளரின் மவுச் கர்சரைக் கைப்பற்றாமல் தடையற்ற சுட்டி கட்டுப்பாட்டை செயல்படுத்துகிறது. தொலைநிலை டெச்க்டாப் பயன்பாட்டிற்கு இது ஏற்றது, ஆனால் பெரும்பாலான விளையாட்டுகளில் வேலை செய்யாது.</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>Ctrl+Alt+Shift+M ஐப் பயன்படுத்தி ச்ட்ரீமிங் செய்யும் போது இதை மாற்றலாம்.</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>குறிப்பு: சியிபோர்ச் அனுபவத்தில் ஒரு பிழை காரணமாக, உங்கள் புரவலன் கணினியில் பல மானிட்டர்கள் இருந்தால் இந்த விருப்பம் சரியாக வேலை செய்யாது.</translation>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>புளூடூத் ஹாப்டிக்ஸ் வலிமை</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>புளூடூத் மூலம் இணைக்கப்பட்ட DualSense-க்கான மூல ஹாப்டிக்ஸை பெருக்குகிறது, அங்கு அவை 8-பிட் மாதிரிகளாக அனுப்பப்படும். USB வழியாக ஹாப்டிக்ஸ் மாற்றமின்றி இயங்கும். மாற்றங்கள் அடுத்த ஸ்ட்ரீமிங்கில் பயன்படும்.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>உருவாக்கப்பட்ட அசல் PCM ஐ DualSense-க்கு அனுப்புகிறது: USB வழியாக அதன் ஆடியோ எண்பாயிண்ட்டுக்கு, கன்ட்ரோலர் ஸ்பீக்கர் ஒலி உட்பட; புளூடூத் வழியாக HID ஹாப்டிக்ஸ் அறிக்கைகளாக (லோ-பாஸ் வடிகட்டியது, சுமார் 2 kHz, 8-பிட்), ஹாப்டிக்ஸ் மட்டும். இணைக்கும் முன் கன்ட்ரோலர் சரிபார்க்கப்படும். மாற்றங்கள் அடுத்த ஸ்ட்ரீமிங்கில் பயன்படும்.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2661,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>உடல் DualSense ஹாப்டிக்ஸ் தேர்ந்தெடுக்கப்பட்டது, ஆனால் USB அல்லது புளூடூத் வழியாக இன்னும் DualSense கிடைக்கவில்லை. Moonlight இந்த ஸ்ட்ரீமிங்கின் போது தொடர்ந்து கண்டறியும்.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2675,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>வீடியோ டிகோடரை துவக்க முடியவில்லை. உங்கள் ச்ட்ரீமிங் அமைப்புகளை சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>முழுமையான மவுஸ் பயன்முறை கேம்களில் சிக்கல்களை ஏற்படுத்தலாம்.</translation>
     </message>
 </context>
 <context>
@@ -2965,6 +2970,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>மவுஸ் பயன்முறை: ஒப்பீட்டு</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>முழுமையான மவுஸ் பயன்முறை இயக்கப்பட்டுள்ளது. ஒப்பீட்டு பயன்முறைக்கு மாற Ctrl+Alt+Shift+M ஐ அழுத்தவும்.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>ஒப்பீட்டு மவுஸ் பயன்முறை இயக்கப்பட்டுள்ளது. முழுமையான பயன்முறைக்கு மாற Ctrl+Alt+Shift+M ஐ அழுத்தவும்.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>

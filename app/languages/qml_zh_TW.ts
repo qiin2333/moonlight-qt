@@ -1024,9 +1024,8 @@
         <translation>絕對滑鼠模式</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>傳送滑鼠位置而非移動量。適合遠端桌面；相對模式更適合大多數遊戲。</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>絕對滑鼠更跟手，適合操作桌面；玩遊戲轉視角時請關閉。快速鍵 Ctrl+Alt+Shift+M 切換。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1282,11 +1281,6 @@
         <translation>這可以實現無縫滑鼠控制，而無須捕捉用戶端的滑鼠指標。這是理想的遠端桌面選擇，但在大多數遊戲中不起作用。</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>您可以在串流時按下 Ctrl+Alt+Shift+M 以切換。</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>提醒：由於 GeForce Experience 的錯誤，如果您的主機電腦有多部顯示器，此選項可能無法正常運作。</translation>
@@ -1370,6 +1364,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation>模擬 DualSense（分析後的震動）</translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>藍牙觸覺回饋強度</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>放大透過藍牙連接的 DualSense 的原生觸覺回饋（此時以 8 位元取樣傳送）；USB 連接時觸覺回饋依原始資料播放。變更將於下次串流時生效。</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>將原始製作的觸覺 PCM 資料傳送到 DualSense：USB 連接時傳送到其音訊端點（包括手柄喇叭聲音）；藍牙連接時以 HID 觸覺報告形式傳送（經低通濾波，約 2 kHz、8 位元），僅包含觸覺資料。連接前會檢查手把。變更將於下次串流時生效。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2970,7 +2976,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>已選擇實體 DualSense 觸覺回饋，但尚未透過 USB 或藍牙發現 DualSense 手把。Moonlight 將在本次串流期間繼續偵測。</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation>已選擇實體 DualSense 觸覺回饋，但尚未找到使用中的 USB DualSense 四聲道音訊端點。Moonlight 將在本次串流期間繼續檢查。</translation>
@@ -2984,10 +2993,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>無法初始化畫面解碼器。請檢查您的串流設定並再試一次。</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>絕對滑鼠模式可能導致部分遊戲出現問題。</translation>
     </message>
     <message>
         <source>PyroWave requires full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session.</source>
@@ -3333,6 +3338,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>滑鼠模式：相對</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>已開啟絕對滑鼠模式，按 Ctrl+Alt+Shift+M 切換為相對滑鼠</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>已開啟相對滑鼠模式，按 Ctrl+Alt+Shift+M 切換為絕對滑鼠</translation>
     </message>
     <message>
         <source>Cursor: Local</source>

@@ -852,9 +852,8 @@
         <translation>Absoluta musreĝimo</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>Sendas la muspozicion anstataŭ la movon. Plej taŭgas por fora labortablo; relativa reĝimo pli taŭgas por plej multaj ludoj.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>La absoluta muso estas pli reakcia kaj taŭgas por la labortablo; en ludoj kun kamerao malŝaltu ĝin. Ŝanĝu per Ctrl+Alt+Shift+M dum elsendo.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1102,11 +1101,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation type="unfinished"></translation>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>Forto de Bluetooth-hapto</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>Plifortigas la denaskan hapton de DualSense konektita per Bluetooth, kie ĝi estas sendata kiel 8-bitaj specimenoj. Per USB la hapto ludiĝas neŝanĝita. Ŝanĝoj efektiviĝos ĉe la sekva elsendo.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>Sendas la originan PCM-on al la DualSense: per USB al ĝia aŭdia finpunkto, inkluzive de la sonorila sono de la kontrolilo; per Bluetooth kiel HID-haptaj raportoj (malalt-pasaj filtritaj, ĉirkaŭ 2 kHz, 8-bita), nur hapto. La kontrolilo estas kontrolita antaŭ konekto. Ŝanĝoj efektiviĝos ĉe la sekva elsendo.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2661,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>Fizika DualSense-hapto estis elektita, sed ankoraŭ ne troviĝis DualSense, nek per USB nek per Bluetooth. Moonlight daŭre serĉos dum la elsendo.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2675,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>Absoluta musreĝimo povas kaŭzi problemojn en ludoj.</translation>
     </message>
 </context>
 <context>
@@ -2965,6 +2970,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>Musreĝimo: Relativa</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>La absoluta musreĝimo estas ŝaltita. Premu Ctrl+Alt+Shift+M por ŝanĝi al la relativa musreĝimo.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>La relativa musreĝimo estas ŝaltita. Premu Ctrl+Alt+Shift+M por ŝanĝi al la absoluta musreĝimo.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>

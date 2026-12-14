@@ -852,9 +852,8 @@
         <translation>निरपेक्ष माउस मोड</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>माउस की गति के बजाय उसकी स्थिति भेजता है। रिमोट डेस्कटॉप के लिए उपयुक्त; अधिकांश गेम के लिए सापेक्ष मोड बेहतर है।</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>एब्सोल्यूट माउस डेस्कटॉप के लिए बेहतर है; गेम में कैमरा घुमाने के लिए इसे बंद करें। स्ट्रीमिंग के दौरान Ctrl+Alt+Shift+M से बदलें।</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1102,11 +1101,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation type="unfinished"></translation>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>ब्लूटूथ हैप्टिक्स की ताकत</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>ब्लूटूथ से जुड़े DualSense के लिए नेटिव हैप्टिक्स को बढ़ाता है, जहाँ उन्हें 8-बिट सैंपल के रूप में भेजा जाता है। USB पर हैप्टिक्स बिना बदले चलते हैं। बदलाव अगली स्ट्रीमिंग से लागू होंगे।</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>मूल बनाए गए PCM को DualSense पर भेजता है: USB पर उसके ऑडियो एंडपॉइंट पर, जिसमें कंट्रोलर स्पीकर ऑडियो शामिल है; ब्लूटूथ पर HID हैप्टिक्स रिपोर्ट के रूप में (लो-पास फ़िल्टर किया हुआ, लगभग 2 kHz, 8-बिट), केवल हैप्टिक्स। कनेक्ट करने से पहले कंट्रोलर जाँचा जाता है। बदलाव अगली स्ट्रीमिंग से लागू होंगे।</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2661,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>फ़िज़िकल DualSense हैप्टिक्स चुना गया है, लेकिन अभी तक USB या ब्लूटूथ से कोई DualSense नहीं मिला है। Moonlight इस स्ट्रीमिंग के दौरान जाँच जारी रखेगा।</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2675,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>एब्सोल्यूट माउस मोड गेम में समस्याएँ पैदा कर सकता है।</translation>
     </message>
 </context>
 <context>
@@ -2965,6 +2970,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>माउस मोड: रिलेटिव</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>एब्सोल्यूट माउस मोड चालू है। रिलेटिव माउस मोड पर जाने के लिए Ctrl+Alt+Shift+M दबाएँ।</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>रिलेटिव माउस मोड चालू है। एब्सोल्यूट माउस मोड पर जाने के लिए Ctrl+Alt+Shift+M दबाएँ।</translation>
     </message>
     <message>
         <source>Cursor: Local</source>
