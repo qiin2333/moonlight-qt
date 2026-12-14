@@ -852,9 +852,8 @@
         <translation>Absoluter Mausmodus</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>Sendet die Mausposition statt der Bewegung. Ideal für den Remote-Desktop; der relative Modus eignet sich besser für die meisten Spiele.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>Der absolute Mausmodus reagiert direkter und eignet sich für den Desktop; bei Spielen mit Kamerasteuerung deaktivieren. Umschalten während des Streamings mit Ctrl+Alt+Shift+M.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1102,11 +1101,6 @@
         <translation>Dies ermöglicht eine nahtlose Maussteuerung, ohne den Mauszeiger des PCs zu erfassen. Es ist ideal für die Remote-Desktop-Nutzung, funktioniert aber bei den meisten Spielen nicht.</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>Sie können dies während des Streamens mit Strg+Alt+Shift+M umstellen.</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>HINWEIS: Aufgrund eines Fehlers in GeForce Experience funktioniert diese Option möglicherweise nicht richtig, wenn Ihr Host-PC mehrere Monitore hat.</translation>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>Bluetooth-Haptikstärke</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>Verstärkt die native Haptik eines über Bluetooth verbundenen DualSense, da sie als 8-Bit-Samples gesendet wird. Über USB wird die Haptik unverändert wiedergegeben. Änderungen gelten ab dem nächsten Stream.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>Sendet das original produzierte PCM an den DualSense: über USB an den Audio-Endpunkt, einschließlich Controller-Lautsprecherton; über Bluetooth als HID-Haptikberichte (tiefpassgefiltert, etwa 2 kHz, 8 Bit), nur Haptik. Der Controller wird vor der Verbindung geprüft. Änderungen gelten ab dem nächsten Stream.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2661,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>Physische DualSense-Haptik wurde ausgewählt, aber noch kein DualSense gefunden – weder über USB noch über Bluetooth. Moonlight sucht während dieser Sitzung weiter.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2675,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>Videodecoder konnte nicht initialisiert werden. Bitte prüfen Sie Ihre Streaming-Einstellungen und versuchen Sie es erneut.</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>Der absolute Mausmodus kann in Spielen zu Problemen führen.</translation>
     </message>
 </context>
 <context>
@@ -2965,6 +2970,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>Mausmodus: Relativ</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>Der absolute Mausmodus ist aktiv. Drücken Sie Ctrl+Alt+Shift+M, um zum relativen Mausmodus zu wechseln.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>Der relative Mausmodus ist aktiv. Drücken Sie Ctrl+Alt+Shift+M, um zum absoluten Mausmodus zu wechseln.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>

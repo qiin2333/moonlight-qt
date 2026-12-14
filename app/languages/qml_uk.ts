@@ -852,9 +852,8 @@
         <translation>Абсолютний режим миші</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>Надсилає положення миші замість її руху. Підходить для віддаленого робочого столу; відносний режим кращий для більшості ігор.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>Абсолютний режим миші зручніший для робочого столу; у іграх із камерою його краще вимикати. Перемикання — Ctrl+Alt+Shift+M під час трансляції.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1102,11 +1101,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>ПРИМІТКА: Через помилку у GeForce Experience, ця опція може працювати не правильно, якщо у хост-ПК є кілька моніторів.</translation>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>Сила гаптики через Bluetooth</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>Підсилює власну гаптику DualSense, підключеного через Bluetooth, де вона надсилається 8-бітними семплами. Через USB гаптику відтворено без змін. Зміни набудуть чинності з наступної трансляції.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>Надсилає оригінальний PCM на DualSense: через USB — на його аудіокінцеву точку, включно зі звуком динаміка контролера; через Bluetooth — як HID-звіти гаптики (з низькочастотним фільтруванням, близько 2 кГц, 8 біт), лише гаптика. Контролер перевіряється перед підключенням. Зміни набудуть чинності з наступної трансляції.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2661,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>Вибрано фізичну гаптику DualSense, але DualSense ще не знайдено ані через USB, ані через Bluetooth. Moonlight продовжить пошук під час трансляції.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2675,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>Не вдалося ініціалізувати відео декодер. Перевірте налаштування трансляції та спробуйте знову.</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>Абсолютний режим миші може викликати проблеми в іграх.</translation>
     </message>
 </context>
 <context>
@@ -2965,6 +2970,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>Режим миші: відносний</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>Увімкнено абсолютний режим миші. Натисніть Ctrl+Alt+Shift+M, щоб перейти у відносний режим.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>Увімкнено відносний режим миші. Натисніть Ctrl+Alt+Shift+M, щоб перейти до абсолютного режиму.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>

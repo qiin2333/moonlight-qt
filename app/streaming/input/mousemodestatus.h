@@ -12,6 +12,18 @@ inline QString mouseMode(bool absolute)
                     : QCoreApplication::translate("MouseModeStatus", "Mouse mode: Relative");
 }
 
+// Toast/warning sentence that names the active mode and gives the toggle
+// shortcut, so the next action is always obvious.
+inline QString mouseModeToast(bool absolute)
+{
+    return absolute ? QCoreApplication::translate("MouseModeStatus",
+                                                  "Absolute mouse mode is on. Press "
+                                                  "Ctrl+Alt+Shift+M to switch to relative mouse.")
+                    : QCoreApplication::translate("MouseModeStatus",
+                                                  "Relative mouse mode is on. Press "
+                                                  "Ctrl+Alt+Shift+M to switch to absolute mouse.");
+}
+
 inline QString cursorMode(bool local)
 {
     return local ? QCoreApplication::translate("MouseModeStatus", "Cursor: Local")

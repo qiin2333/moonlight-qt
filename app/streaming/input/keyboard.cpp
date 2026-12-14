@@ -210,7 +210,7 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
     const bool local = m_MouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL;
     QString message = MouseModeStatus::cursorMode(local);
     if (includeMouseMode) {
-        message = MouseModeStatus::mouseMode(absolute) + QStringLiteral(" · ") + message;
+        message = MouseModeStatus::mouseModeToast(absolute) + QStringLiteral("\n") + message;
     }
     const bool showOverlayHint = appendRelativeOverlayHint(message);
     int duration = showOverlayHint ? 5000 : 2000;
@@ -263,7 +263,7 @@ void SdlInputHandler::showRelativeOverlayHintIfNeeded()
         !isCaptureActive()) {
         return;
     }
-    QString message = MouseModeStatus::mouseMode(false);
+    QString message = MouseModeStatus::mouseModeToast(false);
     if (appendRelativeOverlayHint(message)) {
         session->showStreamingToast(message, 5000);
     }

@@ -463,8 +463,7 @@ Column {
         ToggleRow {
             title: qsTr("Absolute mouse mode")
             searchKeywords: "Absolute mouse mode relative mouse mode remote desktop games"
-            description: qsTr("Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.") + " " +
-                         qsTr("You can toggle this while streaming using Ctrl+Alt+Shift+M.") + "\n\n" +
+            description: qsTr("Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.") + "\n\n" +
                          qsTr("NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.")
             checked: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
             onToggled: function(value) {

@@ -852,9 +852,8 @@
         <translation>โหมดเมาส์สัมบูรณ์</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>ส่งตำแหน่งเมาส์แทนการเคลื่อนที่ เหมาะสำหรับเดสก์ท็อประยะไกล ส่วนโหมดสัมพัทธ์เหมาะกับเกมส่วนใหญ่</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>เมาส์แบบสัมบูรณ์เหมาะกับงานเดสก์ท็อป เล่นเกมที่ต้องหมุนมุมกล้องให้ปิด สลับด้วย Ctrl+Alt+Shift+M ระหว่างสตรีมมิ่ง</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1102,11 +1101,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation type="unfinished"></translation>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>ความแรงแฮปติกส์บลูทูธ</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>ขยายแฮปติกส์ดั้งเดิมของ DualSense ที่เชื่อมต่อผ่านบลูทูธ ซึ่งส่งเป็นตัวอย่างเสียง 8 บิต ส่วน USB จะเล่นแฮปติกส์ตามต้นฉบับ การเปลี่ยนแปลงจะมีผลในการสตรีมมิ่งครั้งถัดไป</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>ส่ง PCM ต้นฉบับไปยัง DualSense: ผ่าน USB ไปยังจุดเชื่อมต่อเสียงของตัวมันเอง รวมถึงเสียงลำโพงของตัวคอนโทรลเลอร์ ผ่านบลูทูธเป็นรายงานแฮปติกส์ HID (กรองความถี่ต่ำ ประมาณ 2 kHz 8 บิต) เฉพาะแฮปติกส์เท่านั้น ตรวจสอบตัวคอนโทรลเลอร์ก่อนเชื่อมต่อ การเปลี่ยนแปลงจะมีผลในการสตรีมมิ่งครั้งถัดไป</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2661,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>เลือกใช้แฮปติกส์ DualSense แบบฟิสิคัลไว้ แต่ยังไม่พบ DualSense ทั้งจาก USB และบลูทูธ Moonlight จะตรวจสอบต่อไประหว่างสตรีมมิ่ง</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2675,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>ไม่สามารถเริ่มการถอดรหัสวิดีโอ โปรดตรวจสอบการตั้งค่าการสตรีมแล้วลองใหม่</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>โหมดเมาส์สัมบูรณ์อาจทำให้เกิดปัญหาในเกมได้</translation>
     </message>
 </context>
 <context>
@@ -2965,6 +2970,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>โหมดเมาส์: แบบสัมพัทธ์</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>เปิดโหมดเมาส์แบบสัมบูรณ์อยู่ กด Ctrl+Alt+Shift+M เพื่อสลับเป็นโหมดเมาส์แบบสัมพัทธ์</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>เปิดโหมดเมาส์แบบสัมพัทธ์อยู่ กด Ctrl+Alt+Shift+M เพื่อสลับเป็นโหมดเมาส์แบบสัมบูรณ์</translation>
     </message>
     <message>
         <source>Cursor: Local</source>

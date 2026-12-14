@@ -852,9 +852,8 @@
         <translation>Chế độ chuột tuyệt đối</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>Gửi vị trí thay vì chuyển động của chuột. Phù hợp với màn hình máy tính từ xa; chế độ tương đối tốt hơn cho hầu hết trò chơi.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
+        <translation>Chuột tuyệt đối mượt hơn và phù hợp dùng desktop; tắt khi chơi game cần xoay góc nhìn. Chuyển đổi bằng Ctrl+Alt+Shift+M khi đang truyền.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1102,11 +1101,6 @@
         <translation>Việc này bật điều khiển chuột liền mạch mà không bắt con trỏ chuột của máy khách. Nó là lý tưởng cho việc sử dụng máy tính từ xa nhưng sẽ không hoạt động trong đa số trò chơi.</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>Bạn có thể bật/tắt việc này trong khi stream bằng Ctrl+Alt+Shift+M.</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>LƯU Ý: Vì một lỗi trong GeForce Experience, tuỳ chọn này có thể sẽ không hoạt động đúng nếu PC chủ của bạn có nhiều màn hình.</translation>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>Cường độ phản hồi xúc giác Bluetooth</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>Khuếch đại phản hồi xúc giác gốc của DualSense kết nối qua Bluetooth, nơi chúng được gửi dưới dạng mẫu 8-bit. Qua USB, phản hồi xúc giác được phát nguyên bản. Thay đổi sẽ áp dụng từ lần truyền tiếp theo.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>Gửi PCM gốc tới DualSense: qua USB tới điểm cuối âm thanh của nó, bao gồm cả âm thanh loa tay cầm; qua Bluetooth dưới dạng báo cáo xúc giác HID (lọc thông thấp, khoảng 2 kHz, 8-bit), chỉ có xúc giác. Tay cầm được kiểm tra trước khi kết nối. Thay đổi sẽ áp dụng từ lần truyền tiếp theo.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -2661,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>Đã chọn phản hồi xúc giác vật lý của DualSense nhưng chưa tìm thấy DualSense qua USB hay Bluetooth. Moonlight sẽ tiếp tục kiểm tra trong phiên truyền này.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2675,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>Không thể khởi tạo trình giải mã video. Vui lòng kiểm tra cài đặt stream của bạn và thử lại.</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>Chế độ chuột tuyệt đối có thể gây ra vấn đề trong trò chơi.</translation>
     </message>
 </context>
 <context>
@@ -2965,6 +2970,14 @@
     <message>
         <source>Mouse mode: Relative</source>
         <translation>Chế độ chuột: Tương đối</translation>
+    </message>
+    <message>
+        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
+        <translation>Chế độ chuột tuyệt đối đang bật. Nhấn Ctrl+Alt+Shift+M để chuyển sang chế độ chuột tương đối.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
+        <translation>Chế độ chuột tương đối đang bật. Nhấn Ctrl+Alt+Shift+M để chuyển sang chế độ chuột tuyệt đối.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>
