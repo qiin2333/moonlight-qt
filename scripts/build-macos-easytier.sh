@@ -11,12 +11,24 @@ esac
 work="$2"
 bundle="$3"
 mkdir -p "$work"
-src=$(mktemp -d "$work/source-XXXXXXXX")
-trap 'rm -rf "$src"' EXIT
-git -C "$src" init --quiet
-git -C "$src" fetch --quiet --no-tags --depth=1 https://github.com/AlkaidLab/EasyTier.git "$revision"
-git -C "$src" checkout --quiet --detach "$revision"
-patch -d "$src" -p1 < "$(dirname "$0")/easytier-macos-instance-state.patch"
+# 固定源码路径：cargo 对本地路径依赖按 mtime 记录指纹，路径或时间戳变化都会让
+# target 缓存失效。CI 会把 source 与 target 一起缓存（见 build-macos.yml），
+# 命中时跳过重新拉取，保持指纹稳定。
+src="$work/source"
+patch_file="$(dirname "$0")/easytier-macos-instance-state.patch"
+stamp="$work/.source-stamp"
+want="$revision $(shasum -a 256 "$patch_file" | awk '{print $1}')"
+if [[ -d "$src/.git" && "$(cat "$stamp" 2>/dev/null)" == "$want" ]]; then
+    echo "Reusing cached EasyTier source at $revision"
+else
+    rm -rf "$src" "$stamp"
+    mkdir -p "$src"
+    git -C "$src" init --quiet
+    git -C "$src" fetch --quiet --no-tags --depth=1 https://github.com/AlkaidLab/EasyTier.git "$revision"
+    git -C "$src" checkout --quiet --detach "$revision"
+    patch -d "$src" -p1 < "$patch_file"
+    echo "$want" > "$stamp"
+fi
 
 export CARGO_TARGET_DIR="$work/target"
 export CARGO_NET_GIT_FETCH_WITH_CLI=true

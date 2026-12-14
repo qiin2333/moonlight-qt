@@ -167,6 +167,19 @@ jobs:
           popd
         done
 
+    # EasyTier 的 Rust 构建是 macOS job 的耗时大头：固定源码路径后，把
+    # source/target 与 cargo registry、rustup 工具链一起缓存，命中时
+    # cargo 按指纹跳过绝大部分重编。key 绑定 EasyTier revision 与构建脚本。
+    - name: Restore EasyTier build cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          ~/.rustup/toolchains/1.95.0-*
+          build/easytier
+        key: easytier-macos-${{ matrix.arch }}-e8f603460d35a737ac4f031fa9dc7ed35d13c0a5-rust1.95.0-${{ hashFiles('scripts/build-macos-easytier.sh', 'scripts/easytier-macos-instance-state.patch') }}
+
     - name: Prepare EasyTier build tools
       run: |
         command -v protoc >/dev/null || brew install protobuf
