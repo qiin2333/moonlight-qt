@@ -154,7 +154,7 @@ Requirements:
 - Qt 6 SDK, preferably close to the Qt 6.11.x version used by CI.
 - Xcode 14 or later.
 - `create-dmg` when producing DMG artifacts.
-- `rustup`, Rust 1.95.0 and `protoc` (Homebrew package `protobuf`) to build the bundled EasyTier direct connection library.
+- Network access to download and verify the macOS EasyTier direct connection runtime from the EasyTier strict release during packaging.
 
 Build and package for the current Mac’s architecture:
 
