@@ -99,7 +99,15 @@ jobs:
     - name: Fetch protocol headers
       run: git submodule update --init moonlight-common-c/moonlight-common-c
 
+    - name: Restore cached PyroWave runtime
+      id: pyrowave-runtime
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/pyrowave-prefix
+        key: pyrowave-runtime-${{ runner.arch }}-cc91cbf6363721d19d135d05ca8e3d8665ea6afd-${{ hashFiles('scripts/build-pyrowave-runtime.sh') }}
+
     - name: Fetch pinned AlkaidLab PyroWave runtime source
+      if: steps.pyrowave-runtime.outputs.cache-hit != 'true'
       uses: actions/checkout@v4
       with:
         repository: AlkaidLab/pyrowave
@@ -114,9 +122,14 @@ jobs:
         sudo apt-get install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libavutil-dev libvulkan-dev mesa-vulkan-drivers pkg-config cmake ninja-build
 
     - name: Build and install the pinned PyroWave runtime
+      if: steps.pyrowave-runtime.outputs.cache-hit != 'true'
       run: |
         PREFIX="$RUNNER_TEMP/pyrowave-prefix"
         scripts/build-pyrowave-runtime.sh "$GITHUB_WORKSPACE/pyrowave-test-dependency" "$PREFIX" ON
+
+    - name: Export PyroWave runtime paths
+      run: |
+        PREFIX="$RUNNER_TEMP/pyrowave-prefix"
         echo "PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
         echo "LD_LIBRARY_PATH=$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
 
@@ -219,8 +232,10 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-      with:
-        submodules: recursive
+
+    # 子模块浅克隆：默认的 recursive 克隆会拉每个子模块的完整历史。
+    - name: Checkout Windows submodules
+      run: git submodule update --init --recursive --depth 1 --jobs 4
 
     - name: Set up Windows build environment
       uses: ./.github/actions/setup-windows
@@ -466,8 +481,12 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
-        submodules: recursive
         fetch-depth: 0
+
+    # 主仓库保留完整历史：build-appimage.sh 用 git describe 推导版本号。
+    # 子模块浅克隆；AMF 仅 Windows 使用（app.pro 里 win32:!winrt），排除。
+    - name: Checkout Linux submodules
+      run: git submodule update --init --recursive --depth 1 --jobs 4 -- . ':(exclude)third-party/AMF'
 
     - name: Get version
       run: |
@@ -921,8 +940,12 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
-        submodules: recursive
         fetch-depth: 0
+
+    # 主仓库保留完整历史：build-steamlink-app.sh 用 git describe 推导版本号。
+    # 子模块浅克隆；AMF 仅 Windows 使用，排除。
+    - name: Checkout SteamLink submodules
+      run: git submodule update --init --recursive --depth 1 --jobs 4 -- . ':(exclude)third-party/AMF'
 
     - name: Install dependencies
       run: |
