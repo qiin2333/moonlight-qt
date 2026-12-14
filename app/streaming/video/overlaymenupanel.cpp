@@ -263,7 +263,7 @@ void OverlayMenuPanel::buildMenuLevels()
 #endif
     top.items.push_back({ tr("Mouse"), QString(), MenuItemType::SubMenu, MenuAction::MenuActionMax,
                           4, true, false, false });
-    top.items.push_back({tr("Toggle Fullscreen"), QString(), MenuItemType::Action,
+    top.items.push_back({tr("Toggle Fullscreen"), "Ctrl+Alt+Shift+X", MenuItemType::Action,
                          MenuAction::ToggleFullScreen, 0, true, false, false});
     top.items.push_back({ tr("Playback volume"),
                           {},
@@ -1454,7 +1454,14 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
             bool hasLongDetail = !item.detail.isEmpty() && item.detail.length() > 3;
             bool hasShortDetail = !item.detail.isEmpty() && item.detail.length() <= 3;
 
-            if (hasLongDetail) {
+            const QRect row(labelX, itemY, cw - labelX - textPad, m_ItemHeight);
+            const auto metrics = p.fontMetrics();
+            if (item.action == MenuAction::ToggleFullScreen &&
+                metrics.horizontalAdvance(item.label) + 8 + metrics.horizontalAdvance(item.detail) <= row.width()) {
+                p.drawText(row, Qt::AlignLeft | Qt::AlignVCenter, item.label);
+                p.setPen(MenuDim);
+                p.drawText(row, Qt::AlignRight | Qt::AlignVCenter, item.detail);
+            } else if (hasLongDetail) {
                 int topH = qRound(m_ItemHeight * 0.58);
                 QRect lb(labelX, itemY, cw - labelX - textPad, topH);
                 p.drawText(lb, Qt::AlignLeft | Qt::AlignBottom, item.label);
