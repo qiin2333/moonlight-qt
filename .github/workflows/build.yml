@@ -953,31 +953,10 @@ jobs:
         sudo apt update
         sudo apt install -y libc6:i386 libstdc++6:i386
 
-    - name: Derive weekly cache key
-      run: echo "WEEK=$(date +%G-W%V)" >> $GITHUB_ENV
-
-    - name: Restore SteamLink SDK
-      id: steamlink-sdk
-      uses: actions/cache@v4
-      with:
-        path: ~/steamlink-sdk
-        key: steamlink-sdk-${{ env.WEEK }}
-        restore-keys: |
-          steamlink-sdk-
-
+    # 不缓存 SDK：恢复 1.5GB 缓存与一次浅克隆耗时相当（37s），而按周 key
+    # 每周新增一份 1.5GB，曾同时存下 3 份共 4.7GB，挤占全仓库缓存预算。
     - name: Download SteamLink SDK
-      if: steps.steamlink-sdk.outputs.cache-hit != 'true'
-      run: |
-        # restore-keys 命中上周缓存时目录已存在——不能直接沿用,否则旧 SDK 会被
-        # cache post-step 打上本周的新 key 无限传递。fetch + reset 到远端 HEAD,
-        # 让 SDK 始终跟住上游默认分支(变更不频繁,fetch 增量很小)。
-        if [ -d "$HOME/steamlink-sdk/.git" ]; then
-          git -C "$HOME/steamlink-sdk" fetch --depth=1 origin
-          git -C "$HOME/steamlink-sdk" remote set-head origin --auto
-          git -C "$HOME/steamlink-sdk" reset --hard origin/HEAD
-        else
-          git clone --depth=1 https://github.com/ValveSoftware/steamlink-sdk.git "$HOME/steamlink-sdk"
-        fi
+      run: git clone --depth=1 https://github.com/ValveSoftware/steamlink-sdk.git "$HOME/steamlink-sdk"
 
     - name: Get version
       run: |
