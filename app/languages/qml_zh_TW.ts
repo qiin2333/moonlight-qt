@@ -642,8 +642,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>全螢幕通常能夠提供最佳效能，但無邊框視窗較能支援 macOS Spaces、Alt+Tab、截圖工具、遊戲嵌入介面等功能。</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>全螢幕通常能夠提供最佳效能，但無邊框視窗較能支援 macOS Spaces、%1、截圖工具、遊戲嵌入介面等功能。</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -1024,8 +1024,8 @@
         <translation>絕對滑鼠模式</translation>
     </message>
     <message>
-        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
-        <translation>絕對滑鼠更跟手，適合操作桌面；玩遊戲轉視角時請關閉。快速鍵 Ctrl+Alt+Shift+M 切換。</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>絕對滑鼠更跟手，適合操作桌面；玩遊戲轉視角時請關閉。快速鍵 %1 切換。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1049,8 +1049,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>串流時可以使用 Ctrl+Alt+Shift+L 切換此項。</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>串流時可以使用 %1 切換此項。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -1109,8 +1109,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>在你使用 Alt+Tab 切換離開串流視窗或按下其他視窗時，Moonlight 將靜音。</translation>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
+        <translation>在你使用 %1 切換離開串流視窗或按下其他視窗時，Moonlight 將靜音。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
@@ -1297,7 +1297,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1312,8 +1312,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>這可以擷取系統範圍的鍵盤快速鍵，例如 Alt + Tab，這些快速鍵通常在串流時由用戶端系統處理。</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>這可以擷取系統範圍的鍵盤快速鍵，例如 %1，這些快速鍵通常在串流時由用戶端系統處理。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
@@ -3340,12 +3340,12 @@
         <translation>滑鼠模式：相對</translation>
     </message>
     <message>
-        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
-        <translation>已開啟絕對滑鼠模式，按 Ctrl+Alt+Shift+M 切換為相對滑鼠</translation>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>已開啟絕對滑鼠模式，按 %1 切換為相對滑鼠</translation>
     </message>
     <message>
-        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
-        <translation>已開啟相對滑鼠模式，按 Ctrl+Alt+Shift+M 切換為絕對滑鼠</translation>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>已開啟相對滑鼠模式，按 %1 切換為絕對滑鼠</translation>
     </message>
     <message>
         <source>Cursor: Local</source>
@@ -3388,12 +3388,12 @@
         <translation>此主機不支援游標形狀同步。</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>如果遠端桌面沒有游標，可按 Ctrl+Alt+Shift+N 切換 Sunshine 影片游標。</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>如果遠端桌面沒有游標，可按 %1 切換 Sunshine 影片游標。</translation>
     </message>
     <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>按 Ctrl+Alt+Shift+O 開啟懸浮選單。</translation>
+        <source>Press %1 to open the overlay menu.</source>
+        <translation>按 %1 開啟懸浮選單。</translation>
     </message>
 </context>
 </TS>

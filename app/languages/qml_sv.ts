@@ -510,8 +510,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>Helskärm ger i allmänhet den bästa prestandan, men fönsterläge kan fungera bättre med funktioner som macOS Spaces, Alt+Tab, verktyg för skärmdumpning, överlagringar på skärmen osv.</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>Helskärm ger i allmänhet den bästa prestandan, men fönsterläge kan fungera bättre med funktioner som macOS Spaces, %1, verktyg för skärmdumpning, överlagringar på skärmen osv.</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -852,8 +852,8 @@
         <translation>Absolut musläge</translation>
     </message>
     <message>
-        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
-        <translation>Absolut mus känns mer direkt och passar skrivbordet; stäng av den för kamerakontroll i spel. Växla med Ctrl+Alt+Shift+M under strömningen.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>Absolut mus känns mer direkt och passar skrivbordet; stäng av den för kamerakontroll i spel. Växla med %1 under strömningen.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -877,8 +877,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>Du kan växla detta under strömning genom att använda Ctrl+Alt+Shift+L.</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>Du kan växla detta under strömning genom att använda %1.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -937,8 +937,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Stänger av Moonlights ljud när du Alt+Tab ut ur strömmen eller klickar på ett annat fönster.</translation>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
+        <translation>Stänger av Moonlights ljud när du %1 ut ur strömmen eller klickar på ett annat fönster.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
@@ -1117,7 +1117,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1127,8 +1127,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>Detta gör det möjligt att fånga upp tangentbordsgenvägar för hela systemet, t.ex. Alt+Tab, som normalt skulle hanteras av klientens operativsystem under strömning.</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>Detta gör det möjligt att fånga upp tangentbordsgenvägar för hela systemet, t.ex. %1, som normalt skulle hanteras av klientens operativsystem under strömning.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
@@ -2972,12 +2972,12 @@
         <translation>Musläge: Relativt</translation>
     </message>
     <message>
-        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
-        <translation>Absolut musläge är aktiverat. Tryck på Ctrl+Alt+Shift+M för att växla till relativt musläge.</translation>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>Absolut musläge är aktiverat. Tryck på %1 för att växla till relativt musläge.</translation>
     </message>
     <message>
-        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
-        <translation>Relativt musläge är aktiverat. Tryck på Ctrl+Alt+Shift+M för att växla till absolut musläge.</translation>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>Relativt musläge är aktiverat. Tryck på %1 för att växla till absolut musläge.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>
@@ -3020,12 +3020,12 @@
         <translation>Den här värdenheten stöder inte synkronisering av markörform.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>Om skrivbordsmarkören saknas trycker du på Ctrl+Alt+Shift+N för att växla Sunshine-videomarkören.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>Om skrivbordsmarkören saknas trycker du på %1 för att växla Sunshine-videomarkören.</translation>
     </message>
     <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Tryck på Ctrl+Alt+Shift+O för att öppna överläggsmenyn.</translation>
+        <source>Press %1 to open the overlay menu.</source>
+        <translation>Tryck på %1 för att öppna överläggsmenyn.</translation>
     </message>
 </context>
 </TS>

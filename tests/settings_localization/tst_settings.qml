@@ -54,13 +54,16 @@ TestCase {
         compare(qsTranslate("LegacySettingsPage", "Absolute mouse mode"), "绝对鼠标模式")
         compare(qsTranslate("LegacySettingsPage", "Display remote cursor locally"), "在本地显示远程光标")
         compare(qsTranslate("LegacySettingsPage", "Pointer region lock"), "指针区域锁定")
-        compare(qsTranslate("MouseModeStatus", "Press Ctrl+Alt+Shift+O to open the overlay menu."), "按 Ctrl+Alt+Shift+O 打开悬浮菜单。")
+        var prefix = Qt.platform.os === "osx" ? "⌃⌥⇧" : "Ctrl+Alt+Shift+"
+        var overlay = prefix + "O"
+        var mouseMode = prefix + "M"
+        compare(qsTranslate("MouseModeStatus", "Press %1 to open the overlay menu.").arg(overlay), "按 " + overlay + " 打开悬浮菜单。")
         compare(qsTranslate("OverlayMenuPanel", "Toggle Sunshine cursor"), "切换 Sunshine 光标")
-        compare(qsTranslate("MouseModeStatus", "Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse."), "已开启绝对鼠标模式，按 Ctrl+Alt+Shift+M 切换为相对鼠标")
-        compare(qsTranslate("MouseModeStatus", "Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse."), "已开启相对鼠标模式，按 Ctrl+Alt+Shift+M 切换为绝对鼠标")
+        compare(qsTranslate("MouseModeStatus", "Absolute mouse mode is on. Press %1 to switch to relative mouse.").arg(mouseMode), "已开启绝对鼠标模式，按 " + mouseMode + " 切换为相对鼠标")
+        compare(qsTranslate("MouseModeStatus", "Relative mouse mode is on. Press %1 to switch to absolute mouse.").arg(mouseMode), "已开启相对鼠标模式，按 " + mouseMode + " 切换为绝对鼠标")
         compare(qsTranslate("Session", "Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream."), "已选择实体 DualSense 触觉反馈，但尚未通过 USB 或蓝牙发现 DualSense 手柄。Moonlight 将在本次串流期间继续检测。")
         compare(qsTranslate("LegacySettingsPage", "Bluetooth haptics strength"), "蓝牙触觉反馈强度")
-        compare(qsTranslate("LegacySettingsPage", "Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming."), "绝对鼠标更跟手，适合操作桌面；玩游戏转视角时请关闭。快捷键 Ctrl+Alt+Shift+M 切换。")
+        compare(qsTranslate("LegacySettingsPage", "Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.").arg(mouseMode), "绝对鼠标更跟手，适合操作桌面；玩游戏转视角时请关闭。快捷键 " + mouseMode + " 切换。")
         compare(qsTranslate("BasicSettingsPage", "Streaming quality"), "串流质量")
         compare(qsTranslate("BasicSettingsPage", "PyroWave (Experimental)"), "PyroWave（实验性）")
         compare(qsTranslate("LegacySettingsPage", "PyroWave support is not included in this build."), "当前版本未编入 PyroWave 支持。")

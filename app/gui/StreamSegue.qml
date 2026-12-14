@@ -335,7 +335,7 @@ Item {
             // gamepad usage.
             hintText.text = qsTr("Tip:") + " " + qsTr("Press %1 to disconnect your session").arg(SdlGamepadKeyNavigation.getConnectedGamepads() > 0 &&
                                                   SdlGamepadKeyNavigation.gamepadQuitComboEnabled() ?
-                                                  quitComboHintText() : qsTr("Ctrl+Alt+Shift+Q"))
+                                                  quitComboHintText() : SystemProperties.streamingShortcutText(Qt.Key_Q))
 
             // Stop GUI gamepad usage now
             SdlGamepadKeyNavigation.disable()

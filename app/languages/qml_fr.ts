@@ -510,8 +510,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>Le plein écran offre généralement les meilleures performances, mais le mode fenêtre sans bordure peut mieux fonctionner avec des fonctionnalités comme les espaces sur macOS, Alt+Tab, les outils de capture d&apos;écran, les overlays, etc.</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>Le plein écran offre généralement les meilleures performances, mais le mode fenêtre sans bordure peut mieux fonctionner avec des fonctionnalités comme les espaces sur macOS, %1, les outils de capture d&apos;écran, les overlays, etc.</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -852,8 +852,8 @@
         <translation>Mode souris absolu</translation>
     </message>
     <message>
-        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
-        <translation>La souris absolue est plus réactive et convient au bureau ; désactivez-la pour la caméra dans les jeux. Basculez avec Ctrl+Alt+Shift+M pendant le streaming.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>La souris absolue est plus réactive et convient au bureau ; désactivez-la pour la caméra dans les jeux. Basculez avec %1 pendant le streaming.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -877,8 +877,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>Vous pouvez basculer ce paramètre pendant le stream en utilisant Ctrl+Alt+Maj+L.</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>Vous pouvez basculer ce paramètre pendant le stream en utilisant %1.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -937,8 +937,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Coupe le son du stream quand vous faites Alt+Tab ou si vous cliquez sur une autre fenêtre.</translation>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
+        <translation>Coupe le son du stream quand vous faites %1 ou si vous cliquez sur une autre fenêtre.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
@@ -1117,7 +1117,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1127,8 +1127,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>Ceci permet la capture de raccourcis clavier système comme Alt+Tab, normalement utilisés par le système d’exploitation client.</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>Ceci permet la capture de raccourcis clavier système comme %1, normalement utilisés par le système d’exploitation client.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
@@ -2972,12 +2972,12 @@
         <translation>Mode souris : relatif</translation>
     </message>
     <message>
-        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
-        <translation>Le mode souris absolu est activé. Appuyez sur Ctrl+Alt+Shift+M pour passer en mode souris relatif.</translation>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>Le mode souris absolu est activé. Appuyez sur %1 pour passer en mode souris relatif.</translation>
     </message>
     <message>
-        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
-        <translation>Le mode souris relatif est activé. Appuyez sur Ctrl+Alt+Shift+M pour passer en mode souris absolu.</translation>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>Le mode souris relatif est activé. Appuyez sur %1 pour passer en mode souris absolu.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>
@@ -3020,12 +3020,12 @@
         <translation>Cet hôte ne prend pas en charge la synchronisation de la forme du curseur.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>Si le curseur du bureau est absent, appuyez sur Ctrl+Alt+Maj+N pour activer ou désactiver le curseur vidéo Sunshine.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>Si le curseur du bureau est absent, appuyez sur %1 pour activer ou désactiver le curseur vidéo Sunshine.</translation>
     </message>
     <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Appuyez sur Ctrl+Alt+Shift+O pour ouvrir le menu superposé.</translation>
+        <source>Press %1 to open the overlay menu.</source>
+        <translation>Appuyez sur %1 pour ouvrir le menu superposé.</translation>
     </message>
 </context>
 </TS>

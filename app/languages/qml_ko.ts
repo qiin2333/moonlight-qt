@@ -1040,8 +1040,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="31"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>전체 화면은 일반적으로 최상의 성능을 제공하지만 테두리 없는 창은 macOS Spaces, Alt+Tab, 스크린샷 도구, 화면 오버레이 등과 같은 기능에서 더 잘 작동합니다.</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>전체 화면은 일반적으로 최상의 성능을 제공하지만 테두리 없는 창은 macOS Spaces, %1, 스크린샷 도구, 화면 오버레이 등과 같은 기능에서 더 잘 작동합니다.</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="44"/>
@@ -1726,8 +1726,8 @@
         <translation>절대 마우스 모드</translation>
     </message>
     <message>
-        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
-        <translation>절대 마우스는 데스크톱 작업에 더 부드럽습니다. 게임에서 시점을 돌릴 때는 끄세요. Ctrl+Alt+Shift+M 키로 전환할 수 있습니다.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>절대 마우스는 데스크톱 작업에 더 부드럽습니다. 게임에서 시점을 돌릴 때는 끄세요. %1 키로 전환할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1751,8 +1751,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>스트리밍 중에 Ctrl+Alt+Shift+L을 사용하여 전환할 수 있습니다.</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>스트리밍 중에 %1을 사용하여 전환할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -1811,8 +1811,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="68"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>스트림에서 Alt+Tab을 누르거나 다른 창을 클릭하면 Moonlight의 오디오를 음소거합니다.</translation>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
+        <translation>스트림에서 %1을 누르거나 다른 창을 클릭하면 Moonlight의 오디오를 음소거합니다.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="74"/>
@@ -2184,8 +2184,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="391"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
-        <translation>스트리밍 중 Ctrl+Alt+Shift+C로 전환할 수 있습니다.</translation>
+        <source>You can toggle this while streaming using %1.</source>
+        <translation>스트리밍 중 %1로 전환할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="422"/>
@@ -2194,8 +2194,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="423"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>일반적으로 클라이언트 OS에서 처리하는 Alt+Tab과 같은 시스템 전체 키보드 단축키를 캡처합니다.</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>일반적으로 클라이언트 OS에서 처리하는 %1과 같은 시스템 전체 키보드 단축키를 캡처합니다.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="424"/>
@@ -4873,12 +4873,12 @@
         <translation>마우스 모드: 상대</translation>
     </message>
     <message>
-        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
-        <translation>절대 마우스 모드가 켜져 있습니다. Ctrl+Alt+Shift+M 키로 상대 마우스 모드로 전환하세요.</translation>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>절대 마우스 모드가 켜져 있습니다. %1 키로 상대 마우스 모드로 전환하세요.</translation>
     </message>
     <message>
-        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
-        <translation>상대 마우스 모드가 켜져 있습니다. Ctrl+Alt+Shift+M 키로 절대 마우스 모드로 전환하세요.</translation>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>상대 마우스 모드가 켜져 있습니다. %1 키로 절대 마우스 모드로 전환하세요.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>
@@ -4921,12 +4921,12 @@
         <translation>이 호스트는 커서 모양 동기화를 지원하지 않습니다.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>데스크톱 커서가 없는 경우, Ctrl+Alt+Shift+N 키를 눌러 Sunshine 비디오 커서를 전환하세요.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>데스크톱 커서가 없는 경우, %1 키를 눌러 Sunshine 비디오 커서를 전환하세요.</translation>
     </message>
     <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Ctrl+Alt+Shift+O를 눌러 오버레이 메뉴를 여세요.</translation>
+        <source>Press %1 to open the overlay menu.</source>
+        <translation>%1를 눌러 오버레이 메뉴를 여세요.</translation>
     </message>
 </context>
 </TS>

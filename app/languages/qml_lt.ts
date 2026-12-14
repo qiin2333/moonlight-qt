@@ -510,7 +510,7 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -852,8 +852,8 @@
         <translation>Absoliutus pelės režimas</translation>
     </message>
     <message>
-        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
-        <translation>Absoliuti pelė tikslesnė ir tinka darbalaukiui; žaidimuose su kamera geriau išjungti. Perjungti — Ctrl+Alt+Shift+M transliacijos metu.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>Absoliuti pelė tikslesnė ir tinka darbalaukiui; žaidimuose su kamera geriau išjungti. Perjungti — %1 transliacijos metu.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -877,8 +877,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>Tai galite perjungti transliacijos metu naudodami Ctrl+Alt+Shift+L.</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>Tai galite perjungti transliacijos metu naudodami %1.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -937,7 +937,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1117,7 +1117,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1127,7 +1127,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2972,12 +2972,12 @@
         <translation>Pelės režimas: santykinis</translation>
     </message>
     <message>
-        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
-        <translation>Absoliutusis pelės režimas įjungtas. Norėdami pereiti į santykinį režimą, paspauskite Ctrl+Alt+Shift+M.</translation>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>Absoliutusis pelės režimas įjungtas. Norėdami pereiti į santykinį režimą, paspauskite %1.</translation>
     </message>
     <message>
-        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
-        <translation>Santykinis pelės režimas įjungtas. Norėdami pereiti į absoliutųjį režimą, paspauskite Ctrl+Alt+Shift+M.</translation>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>Santykinis pelės režimas įjungtas. Norėdami pereiti į absoliutųjį režimą, paspauskite %1.</translation>
     </message>
     <message>
         <source>Cursor: Local</source>
@@ -3020,12 +3020,12 @@
         <translation>Šis pagrindinis kompiuteris nepalaiko žymeklio formos sinchronizavimo.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>Jei darbalaukio žymeklio nėra, paspauskite Ctrl+Alt+Shift+N, kad perjungtumėte „Sunshine“ vaizdo žymeklį.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>Jei darbalaukio žymeklio nėra, paspauskite %1, kad perjungtumėte „Sunshine“ vaizdo žymeklį.</translation>
     </message>
     <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Paspauskite Ctrl+Alt+Shift+O, kad atvertumėte perdangos meniu.</translation>
+        <source>Press %1 to open the overlay menu.</source>
+        <translation>Paspauskite %1, kad atvertumėte perdangos meniu.</translation>
     </message>
 </context>
 </TS>

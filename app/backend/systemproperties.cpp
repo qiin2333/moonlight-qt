@@ -16,6 +16,7 @@
 #endif
 
 #include "gui/quitawareapplication.h"
+#include "gui/shortcuttext.h"
 #include "streaming/session.h"
 #include "streaming/streamutils.h"
 #include "streaming/video/videoenhancement.h"
@@ -197,6 +198,16 @@ int SystemProperties::getRefreshRate(int displayIndex)
 {
     // Returns 0 if out of bounds
     return monitorRefreshRates.value(displayIndex);
+}
+
+QString SystemProperties::streamingShortcutText(Qt::Key key) const
+{
+    return ShortcutText::streaming(key);
+}
+
+QString SystemProperties::appSwitchShortcutText() const
+{
+    return ShortcutText::switchApplications();
 }
 
 bool SystemProperties::isApplicationQuitRequested() const

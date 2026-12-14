@@ -510,8 +510,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>ปกติแล้วโหมดเต็มจอจะให้ประสิทธิภาพดีที่สุด แต่ borderless windowed อาจจะดีกว่ากับฟีดเจอร์บางอย่างเช่น macOS Spaces หรือ Alt+Tab หรือการอัดสกรีนชอท หรืิอโอเวอร์เลย์บนจอ ฯลฯ</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>ปกติแล้วโหมดเต็มจอจะให้ประสิทธิภาพดีที่สุด แต่ borderless windowed อาจจะดีกว่ากับฟีดเจอร์บางอย่างเช่น macOS Spaces หรือ %1 หรือการอัดสกรีนชอท หรืิอโอเวอร์เลย์บนจอ ฯลฯ</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -852,8 +852,8 @@
         <translation>โหมดเมาส์สัมบูรณ์</translation>
     </message>
     <message>
-        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press Ctrl+Alt+Shift+M to toggle while streaming.</source>
-        <translation>เมาส์แบบสัมบูรณ์เหมาะกับงานเดสก์ท็อป เล่นเกมที่ต้องหมุนมุมกล้องให้ปิด สลับด้วย Ctrl+Alt+Shift+M ระหว่างสตรีมมิ่ง</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>เมาส์แบบสัมบูรณ์เหมาะกับงานเดสก์ท็อป เล่นเกมที่ต้องหมุนมุมกล้องให้ปิด สลับด้วย %1 ระหว่างสตรีมมิ่ง</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -877,8 +877,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>คุณสามารถสลับการตั้งค่านี้ระหว่างสตรีมได้โดยใช้ Ctrl+Alt+Shift+L</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>คุณสามารถสลับการตั้งค่านี้ระหว่างสตรีมได้โดยใช้ %1</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -937,7 +937,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1117,7 +1117,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1127,7 +1127,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2972,12 +2972,12 @@
         <translation>โหมดเมาส์: แบบสัมพัทธ์</translation>
     </message>
     <message>
-        <source>Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse.</source>
-        <translation>เปิดโหมดเมาส์แบบสัมบูรณ์อยู่ กด Ctrl+Alt+Shift+M เพื่อสลับเป็นโหมดเมาส์แบบสัมพัทธ์</translation>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>เปิดโหมดเมาส์แบบสัมบูรณ์อยู่ กด %1 เพื่อสลับเป็นโหมดเมาส์แบบสัมพัทธ์</translation>
     </message>
     <message>
-        <source>Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse.</source>
-        <translation>เปิดโหมดเมาส์แบบสัมพัทธ์อยู่ กด Ctrl+Alt+Shift+M เพื่อสลับเป็นโหมดเมาส์แบบสัมบูรณ์</translation>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>เปิดโหมดเมาส์แบบสัมพัทธ์อยู่ กด %1 เพื่อสลับเป็นโหมดเมาส์แบบสัมบูรณ์</translation>
     </message>
     <message>
         <source>Cursor: Local</source>
@@ -3020,12 +3020,12 @@
         <translation>โฮสต์นี้ไม่รองรับการซิงค์รูปทรงเคอร์เซอร์</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>หากไม่มีเคอร์เซอร์บนเดสก์ท็อป ให้กด Ctrl+Alt+Shift+N เพื่อสลับเคอร์เซอร์วิดีโอของ Sunshine</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>หากไม่มีเคอร์เซอร์บนเดสก์ท็อป ให้กด %1 เพื่อสลับเคอร์เซอร์วิดีโอของ Sunshine</translation>
     </message>
     <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>กด Ctrl+Alt+Shift+O เพื่อเปิดเมนูโอเวอร์เลย์</translation>
+        <source>Press %1 to open the overlay menu.</source>
+        <translation>กด %1 เพื่อเปิดเมนูโอเวอร์เลย์</translation>
     </message>
 </context>
 </TS>

@@ -111,8 +111,21 @@ int main(int argc, char** argv)
             "first relative capture with an enabled overlay must show the hint");
     require(!MouseModeStatus::takeOverlayShortcutHint(true, true, hintShown),
             "the overlay shortcut hint must be shown only once per session");
-    require(MouseModeStatus::overlayShortcutHint().contains(QStringLiteral("Ctrl+Alt+Shift+O")),
+#ifdef Q_OS_MACOS
+    const auto shortcutPrefix = QStringLiteral("⌃⌥⇧");
+    const auto switchApplications = QStringLiteral("⌘⇥");
+#else
+    const auto shortcutPrefix = QStringLiteral("Ctrl+Alt+Shift+");
+    const auto switchApplications = QStringLiteral("Alt+Tab");
+#endif
+    require(ShortcutText::switchApplications() == switchApplications,
+            "the app-switch hint must use the system shortcut");
+    require(MouseModeStatus::overlayShortcutHint().contains(shortcutPrefix + QLatin1Char('O')),
             "the overlay hint must name the menu shortcut");
+    const auto mouseModeShortcut = shortcutPrefix + QLatin1Char('M');
+    require(MouseModeStatus::mouseModeToast(true).contains(mouseModeShortcut) &&
+                MouseModeStatus::mouseModeToast(false).contains(mouseModeShortcut),
+            "both mouse mode hints must use the native streaming shortcut");
 
     RemoteCursorUpdate shape;
     shape.hasShape = true;

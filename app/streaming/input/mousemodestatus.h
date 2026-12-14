@@ -1,5 +1,7 @@
 #pragma once
 
+#include "gui/shortcuttext.h"
+
 #include <QCoreApplication>
 #include <QString>
 
@@ -16,12 +18,14 @@ inline QString mouseMode(bool absolute)
 // shortcut, so the next action is always obvious.
 inline QString mouseModeToast(bool absolute)
 {
-    return absolute ? QCoreApplication::translate("MouseModeStatus",
-                                                  "Absolute mouse mode is on. Press "
-                                                  "Ctrl+Alt+Shift+M to switch to relative mouse.")
-                    : QCoreApplication::translate("MouseModeStatus",
-                                                  "Relative mouse mode is on. Press "
-                                                  "Ctrl+Alt+Shift+M to switch to absolute mouse.");
+    return absolute ? QCoreApplication::translate(
+                          "MouseModeStatus",
+                          "Absolute mouse mode is on. Press %1 to switch to relative mouse.")
+                          .arg(ShortcutText::streaming(Qt::Key_M))
+                    : QCoreApplication::translate(
+                          "MouseModeStatus",
+                          "Relative mouse mode is on. Press %1 to switch to absolute mouse.")
+                          .arg(ShortcutText::streaming(Qt::Key_M));
 }
 
 inline QString cursorMode(bool local)
@@ -41,7 +45,7 @@ inline bool takeOverlayShortcutHint(bool relative, bool overlayEnabled, bool& al
 
 inline QString overlayShortcutHint()
 {
-    return QCoreApplication::translate("MouseModeStatus",
-                                       "Press Ctrl+Alt+Shift+O to open the overlay menu.");
+    return QCoreApplication::translate("MouseModeStatus", "Press %1 to open the overlay menu.")
+        .arg(ShortcutText::streaming(Qt::Key_O));
 }
 }
