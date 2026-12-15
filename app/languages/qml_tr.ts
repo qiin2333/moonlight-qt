@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Kaplama menüsünü açmak için Ctrl+Alt+Shift+O tuşlarına basın.</translation>
+        <translation type="vanished">Kaplama menüsünü açmak için Ctrl+Alt+Shift+O tuşlarına basın.</translation>
     </message>
 </context>
 </TS>

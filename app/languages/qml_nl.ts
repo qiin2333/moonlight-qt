@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Druk op Ctrl+Alt+Shift+O om het overlaymenu te openen.</translation>
+        <translation type="vanished">Druk op Ctrl+Alt+Shift+O om het overlaymenu te openen.</translation>
     </message>
 </context>
 </TS>

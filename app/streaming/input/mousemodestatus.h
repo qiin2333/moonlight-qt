@@ -24,24 +24,21 @@ inline QString mouseModeToast(bool absolute)
                                                   "Ctrl+Alt+Shift+M to switch to absolute mouse.");
 }
 
+// Sentence for in-stream notices. The first notice in a session teaches the
+// toggle shortcut; later ones only name the active mode so that repeated
+// toggles stay unobtrusive.
+inline QString mouseModeNotice(bool absolute, bool& shortcutHintShown)
+{
+    if (shortcutHintShown) {
+        return mouseMode(absolute);
+    }
+    shortcutHintShown = true;
+    return mouseModeToast(absolute);
+}
+
 inline QString cursorMode(bool local)
 {
     return local ? QCoreApplication::translate("MouseModeStatus", "Cursor: Local")
                  : QCoreApplication::translate("MouseModeStatus", "Cursor: Host video");
-}
-
-inline bool takeOverlayShortcutHint(bool relative, bool overlayEnabled, bool& alreadyShown)
-{
-    if (!relative || !overlayEnabled || alreadyShown) {
-        return false;
-    }
-    alreadyShown = true;
-    return true;
-}
-
-inline QString overlayShortcutHint()
-{
-    return QCoreApplication::translate("MouseModeStatus",
-                                       "Press Ctrl+Alt+Shift+O to open the overlay menu.");
 }
 }

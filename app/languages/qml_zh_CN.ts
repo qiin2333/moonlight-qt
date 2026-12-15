@@ -4513,7 +4513,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>按 Ctrl+Alt+Shift+O 打开悬浮菜单。</translation>
+        <translation type="vanished">按 Ctrl+Alt+Shift+O 打开悬浮菜单。</translation>
     </message>
 </context>
 </TS>

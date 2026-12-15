@@ -316,6 +316,7 @@ void StreamingPreferences::reload()
     mouseMode = loadMouseMode(settings);
     m_HasMouseModeLaunchOverride = false;
     m_PersistedMouseMode = mouseMode;
+    mouseModeShortcutHintShown = loadMouseModeShortcutHintShown(settings);
     const int storedPointerRegionLock =
         settings.value(SER_POINTERREGIONLOCK, static_cast<int>(PointerRegionLockMode::PRL_AUTO))
             .toInt();
@@ -879,6 +880,7 @@ void StreamingPreferences::save()
     settings.setValue(SER_MDNS, enableMdns);
     settings.setValue(SER_QUITAPPAFTER, quitAppAfter);
     saveMouseMode(settings, m_HasMouseModeLaunchOverride ? m_PersistedMouseMode : mouseMode);
+    saveMouseModeShortcutHintShown(settings, mouseModeShortcutHintShown);
     settings.setValue(SER_POINTERREGIONLOCK, static_cast<int>(pointerRegionLockMode));
     settings.setValue(SER_ABSTOUCHMODE, absoluteTouchMode);
     settings.setValue(SER_NATIVETOUCHPAD, enableNativeTouchpad);

@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>A fedvénymenü megnyitásához nyomd meg a Ctrl+Alt+Shift+O billentyűket.</translation>
+        <translation type="vanished">A fedvénymenü megnyitásához nyomd meg a Ctrl+Alt+Shift+O billentyűket.</translation>
     </message>
 </context>
 </TS>

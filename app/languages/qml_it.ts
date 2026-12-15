@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Premi Ctrl+Alt+Shift+O per aprire il menu in sovrimpressione.</translation>
+        <translation type="vanished">Premi Ctrl+Alt+Shift+O per aprire il menu in sovrimpressione.</translation>
     </message>
 </context>
 </TS>
