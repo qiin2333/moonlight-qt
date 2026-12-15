@@ -134,6 +134,13 @@ int main(int argc, char** argv)
                 !condensedAbsoluteNotice.contains(QStringLiteral("Ctrl+Alt+Shift+M")),
             "the full notice must be shared across modes: a relative notice "
             "must condense the following absolute notice");
+    require(!P::loadMouseModeShortcutHintShown(settings),
+            "the shortcut hint must default to not shown");
+    P::saveMouseModeShortcutHintShown(settings, true);
+    require(P::loadMouseModeShortcutHintShown(settings), "the shown shortcut hint must round-trip");
+    P::saveMouseModeShortcutHintShown(settings, false);
+    require(!P::loadMouseModeShortcutHintShown(settings),
+            "the shortcut hint must round-trip back to false");
 
     RemoteCursorUpdate shape;
     shape.hasShape = true;

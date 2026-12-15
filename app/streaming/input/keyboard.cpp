@@ -213,6 +213,9 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
         // The condensed notice is a single line naming the mode; the cursor
         // line only accompanies the full notice and cursor toggles.
         const bool condensed = m_MouseModeShortcutHintShown;
+        if (!condensed) {
+            session->markMouseModeShortcutHintShown();
+        }
         message = MouseModeStatus::mouseModeNotice(absolute, m_MouseModeShortcutHintShown) +
                   (condensed ? QString() : QStringLiteral("\n") + message);
     }
@@ -272,8 +275,13 @@ void SdlInputHandler::showRelativeOverlayHintIfNeeded()
         return;
     }
     // The full sentence that teaches the toggle shortcut is shown once per
-    // session, whichever mode comes first; later notices only name the mode.
+    // installation, whichever mode comes first; later notices only name the
+    // mode.
+    const bool teachesShortcut = !m_MouseModeShortcutHintShown;
     message.prepend(MouseModeStatus::mouseModeNotice(false, m_MouseModeShortcutHintShown));
+    if (teachesShortcut) {
+        session->markMouseModeShortcutHintShown();
+    }
     session->showStreamingToast(message, 5000);
 }
 
