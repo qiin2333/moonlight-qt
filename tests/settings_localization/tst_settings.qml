@@ -54,7 +54,6 @@ TestCase {
         compare(qsTranslate("LegacySettingsPage", "Absolute mouse mode"), "绝对鼠标模式")
         compare(qsTranslate("LegacySettingsPage", "Display remote cursor locally"), "在本地显示远程光标")
         compare(qsTranslate("LegacySettingsPage", "Pointer region lock"), "指针区域锁定")
-        compare(qsTranslate("MouseModeStatus", "Press Ctrl+Alt+Shift+O to open the overlay menu."), "按 Ctrl+Alt+Shift+O 打开悬浮菜单。")
         compare(qsTranslate("OverlayMenuPanel", "Toggle Sunshine cursor"), "切换 Sunshine 光标")
         compare(qsTranslate("MouseModeStatus", "Absolute mouse mode is on. Press Ctrl+Alt+Shift+M to switch to relative mouse."), "已开启绝对鼠标模式，按 Ctrl+Alt+Shift+M 切换为相对鼠标")
         compare(qsTranslate("MouseModeStatus", "Relative mouse mode is on. Press Ctrl+Alt+Shift+M to switch to absolute mouse."), "已开启相对鼠标模式，按 Ctrl+Alt+Shift+M 切换为绝对鼠标")

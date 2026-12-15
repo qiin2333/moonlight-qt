@@ -5654,7 +5654,6 @@ void Session::exec()
                 }
                 m_InputHandler->notifyFocusGained();
                 syncQtOverlayWindowsWithSdlWindowState();
-                m_InputHandler->showRelativeOverlayHintIfNeeded();
                 break;
             case SDL_WINDOWEVENT_LEAVE:
                 m_InputHandler->notifyMouseLeave();
@@ -5681,7 +5680,6 @@ void Session::exec()
             // Capture the mouse on SDL_WINDOWEVENT_ENTER if needed
             if (needsFirstEnterCapture && event.window.event == SDL_WINDOWEVENT_ENTER) {
                 m_InputHandler->setCaptureActive(true);
-                m_InputHandler->showRelativeOverlayHintIfNeeded();
                 needsFirstEnterCapture = false;
             }
 
@@ -5862,7 +5860,6 @@ void Session::exec()
                 // is set up, this ensures the window re-creation is already done.
                 if (needsPostDecoderCreationCapture) {
                     m_InputHandler->setCaptureActive(true);
-                    m_InputHandler->showRelativeOverlayHintIfNeeded();
                     needsPostDecoderCreationCapture = false;
                 }
             }

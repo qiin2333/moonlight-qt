@@ -46,8 +46,7 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
                     ? QCoreApplication::translate("MouseModeStatus", "Mouse captured.")
                     : QCoreApplication::translate(
                           "MouseModeStatus", "Mouse released. Click the stream to resume control.");
-            const bool showHint = captured && appendRelativeOverlayHint(message);
-            Session::get()->showStreamingToast(message, showHint ? 5000 : 2000);
+            Session::get()->showStreamingToast(message);
         }
         break;
 
@@ -219,13 +218,12 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
         message = MouseModeStatus::mouseModeNotice(absolute, m_MouseModeShortcutHintShown) +
                   (condensed ? QString() : QStringLiteral("\n") + message);
     }
-    const bool showOverlayHint = appendRelativeOverlayHint(message);
-    int duration = showOverlayHint ? 5000 : 1500;
+    int duration = 1500;
     if (cursorResult != LI_CURSOR_MODE_OK && cursorResult != LI_CURSOR_MODE_ERR_UNSUPPORTED) {
         message +=
             QStringLiteral("\n") +
             QCoreApplication::translate("MouseModeStatus", "Failed to send cursor mode request.");
-        duration = showOverlayHint ? 5000 : 4000;
+        duration = 4000;
     } else if (local && cursorResult == LI_CURSOR_MODE_ERR_UNSUPPORTED &&
                !m_CursorFallbackHintShown) {
         m_CursorFallbackHintShown = true;
@@ -234,8 +232,7 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
             QCoreApplication::translate("MouseModeStatus",
                                         "This host does not support cursor shape synchronization.");
         duration = 4000;
-    } else if (!local && !showOverlayHint && session->supportsSunshineCursorShortcut() &&
-               !m_HostCursorHintShown) {
+    } else if (!local && session->supportsSunshineCursorShortcut() && !m_HostCursorHintShown) {
         m_HostCursorHintShown = true;
         message += QStringLiteral("\n") +
                    QCoreApplication::translate(
@@ -244,45 +241,6 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
         duration = 5000;
     }
     session->showStreamingToast(message, duration);
-}
-
-bool SdlInputHandler::appendRelativeOverlayHint(QString& message)
-{
-    Session* session = Session::get();
-    if (session == nullptr || session->m_Toast == nullptr || !session->isStreamingWindowVisible() ||
-        !session->isStreamingWindowFocused() || !session->qtOverlayParentGeometry().isValid()) {
-        return false;
-    }
-    if (!MouseModeStatus::takeOverlayShortcutHint(!isAbsoluteMouseMode(),
-                                                  session->m_Preferences->overlayMenuPosition !=
-                                                      StreamingPreferences::OMP_DISABLED,
-                                                  m_OverlayShortcutHintShown)) {
-        return false;
-    }
-    message += QStringLiteral("\n") + MouseModeStatus::overlayShortcutHint();
-    return true;
-}
-
-void SdlInputHandler::showRelativeOverlayHintIfNeeded()
-{
-    Session* session = Session::get();
-    if (session == nullptr || session->m_ConnectionInterrupted || session->isReconnecting() ||
-        !isCaptureActive()) {
-        return;
-    }
-    QString message;
-    if (!appendRelativeOverlayHint(message)) {
-        return;
-    }
-    // The full sentence that teaches the toggle shortcut is shown once per
-    // installation, whichever mode comes first; later notices only name the
-    // mode.
-    const bool teachesShortcut = !m_MouseModeShortcutHintShown;
-    message.prepend(MouseModeStatus::mouseModeNotice(false, m_MouseModeShortcutHintShown));
-    if (teachesShortcut) {
-        session->markMouseModeShortcutHintShown();
-    }
-    session->showStreamingToast(message, 5000);
 }
 
 void SdlInputHandler::requestHostCursorToggle()

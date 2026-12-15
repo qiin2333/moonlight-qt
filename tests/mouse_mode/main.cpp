@@ -102,18 +102,6 @@ int main(int argc, char** argv)
     require(!P::shouldLockPointerRegion(P::MM_RELATIVE, P::PRL_ALWAYS, false),
             "pointer region lock mode must not affect relative mouse mode (false)");
 
-    bool hintShown = false;
-    require(!MouseModeStatus::takeOverlayShortcutHint(false, true, hintShown) && !hintShown,
-            "absolute mode must not consume the relative overlay hint");
-    require(!MouseModeStatus::takeOverlayShortcutHint(true, false, hintShown) && !hintShown,
-            "a disabled overlay must not consume or show the shortcut hint");
-    require(MouseModeStatus::takeOverlayShortcutHint(true, true, hintShown) && hintShown,
-            "first relative capture with an enabled overlay must show the hint");
-    require(!MouseModeStatus::takeOverlayShortcutHint(true, true, hintShown),
-            "the overlay shortcut hint must be shown only once per session");
-    require(MouseModeStatus::overlayShortcutHint().contains(QStringLiteral("Ctrl+Alt+Shift+O")),
-            "the overlay hint must name the menu shortcut");
-
     bool mouseModeHintShown = false;
     require(MouseModeStatus::mouseModeNotice(true, mouseModeHintShown)
                     .contains(QStringLiteral("Ctrl+Alt+Shift+M")) &&
