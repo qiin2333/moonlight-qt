@@ -278,6 +278,10 @@ public:
 
     void showMouseModeNotification(bool includeMouseMode, int cursorResult);
 
+    // Session calls this when the launch warning already taught the toggle
+    // shortcut, so in-stream notices start condensed.
+    void setMouseModeShortcutHintShown(bool shown) { m_MouseModeShortcutHintShown = shown; }
+
     // The first relative capture may happen at startup or on a windowed click.
     void showRelativeOverlayHintIfNeeded();
 
@@ -479,6 +483,7 @@ private:
     bool m_HostCursorHintShown = false;
     bool m_CursorFallbackHintShown = false;
     bool m_OverlayShortcutHintShown = false;
+    bool m_MouseModeShortcutHintShown = false;
     std::atomic<int> m_LocalCursorMode;
     bool m_RemoteCursorVisible;
     SDL_Cursor* m_RemoteCursor;

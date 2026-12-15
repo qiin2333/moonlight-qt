@@ -114,6 +114,16 @@ int main(int argc, char** argv)
     require(MouseModeStatus::overlayShortcutHint().contains(QStringLiteral("Ctrl+Alt+Shift+O")),
             "the overlay hint must name the menu shortcut");
 
+    bool mouseModeHintShown = false;
+    require(MouseModeStatus::mouseModeNotice(true, mouseModeHintShown)
+                    .contains(QStringLiteral("Ctrl+Alt+Shift+M")) &&
+                mouseModeHintShown,
+            "the first mouse mode notice must teach the toggle shortcut");
+    const QString condensedNotice = MouseModeStatus::mouseModeNotice(false, mouseModeHintShown);
+    require(condensedNotice == MouseModeStatus::mouseMode(false) &&
+                !condensedNotice.contains(QStringLiteral("Ctrl+Alt+Shift+M")),
+            "later mouse mode notices must only name the active mode");
+
     RemoteCursorUpdate shape;
     shape.hasShape = true;
     shape.visible = true;

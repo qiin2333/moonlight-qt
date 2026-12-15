@@ -2112,13 +2112,15 @@ bool Session::initialize(QQuickWindow* qtWindow)
     return true;
 }
 
-void Session::emitLaunchWarning(QString text)
+bool Session::emitLaunchWarning(QString text)
 {
-    if (m_Preferences->configurationWarnings) {
-        // Queue this launch warning to be displayed after validation
-        m_LaunchWarnings.append(text);
-        emit launchWarningsChanged();
+    if (!m_Preferences->configurationWarnings) {
+        return false;
     }
+    // Queue this launch warning to be displayed after validation
+    m_LaunchWarnings.append(text);
+    emit launchWarningsChanged();
+    return true;
 }
 
 bool Session::validateLaunch(SDL_Window* testWindow)
@@ -2130,7 +2132,9 @@ bool Session::validateLaunch(SDL_Window* testWindow)
 
     if (StreamingPreferences::isAbsoluteMouseMode(m_Preferences->mouseMode) &&
         !m_App.isAppCollectorGame) {
-        emitLaunchWarning(MouseModeStatus::mouseModeToast(true));
+        // The launch toast already teaches the toggle shortcut; later in-stream
+        // notices only name the active mode.
+        m_MouseModeLaunchHintShown = emitLaunchWarning(MouseModeStatus::mouseModeToast(true));
     }
 
     if (!(m_SupportedVideoFormats & VIDEO_FORMAT_PYROWAVE) &&
@@ -4789,6 +4793,7 @@ void Session::start()
     // NB: m_InputHandler must be initialized before starting the connection.
     m_InputHandler = new SdlInputHandler(*m_Preferences, m_StreamConfig.width,
                                          m_StreamConfig.height, enablePhysicalDualSenseHaptics);
+    m_InputHandler->setMouseModeShortcutHintShown(m_MouseModeLaunchHintShown);
     updateDualSenseHapticsControllerTarget();
 
     // Kick off the async connection thread then return to the caller to pump the event loop
