@@ -102,26 +102,39 @@ int main(int argc, char** argv)
     require(!P::shouldLockPointerRegion(P::MM_RELATIVE, P::PRL_ALWAYS, false),
             "pointer region lock mode must not affect relative mouse mode (false)");
 
+#ifdef Q_OS_MACOS
+    const auto shortcutPrefix = QStringLiteral("\u2303\u2325\u21E7");
+    const auto switchApplications = QStringLiteral("\u2318\u21E5");
+#else
+    const auto shortcutPrefix = QStringLiteral("Ctrl+Alt+Shift+");
+    const auto switchApplications = QStringLiteral("Alt+Tab");
+#endif
+    require(ShortcutText::switchApplications() == switchApplications,
+            "the app-switch hint must use the system shortcut");
+    const auto mouseModeShortcut = shortcutPrefix + QLatin1Char('M');
     bool mouseModeHintShown = false;
-    require(MouseModeStatus::mouseModeNotice(true, mouseModeHintShown)
-                    .contains(QStringLiteral("Ctrl+Alt+Shift+M")) &&
-                mouseModeHintShown,
-            "the first mouse mode notice must teach the toggle shortcut");
+    require(
+        MouseModeStatus::mouseModeNotice(true, mouseModeHintShown).contains(mouseModeShortcut) &&
+            mouseModeHintShown,
+        "the first mouse mode notice must teach the toggle shortcut");
     const QString condensedNotice = MouseModeStatus::mouseModeNotice(false, mouseModeHintShown);
     require(condensedNotice == MouseModeStatus::mouseMode(false) &&
-                !condensedNotice.contains(QStringLiteral("Ctrl+Alt+Shift+M")),
+                !condensedNotice.contains(mouseModeShortcut),
             "later mouse mode notices must only name the active mode");
     bool relativeHintShown = false;
-    require(MouseModeStatus::mouseModeNotice(false, relativeHintShown)
-                    .contains(QStringLiteral("Ctrl+Alt+Shift+M")) &&
-                relativeHintShown,
-            "the first relative notice must teach the toggle shortcut");
+    require(
+        MouseModeStatus::mouseModeNotice(false, relativeHintShown).contains(mouseModeShortcut) &&
+            relativeHintShown,
+        "the first relative notice must teach the toggle shortcut");
     const QString condensedAbsoluteNotice =
         MouseModeStatus::mouseModeNotice(true, relativeHintShown);
     require(condensedAbsoluteNotice == MouseModeStatus::mouseMode(true) &&
-                !condensedAbsoluteNotice.contains(QStringLiteral("Ctrl+Alt+Shift+M")),
+                !condensedAbsoluteNotice.contains(mouseModeShortcut),
             "the full notice must be shared across modes: a relative notice "
             "must condense the following absolute notice");
+    require(MouseModeStatus::mouseModeToast(true).contains(mouseModeShortcut) &&
+                MouseModeStatus::mouseModeToast(false).contains(mouseModeShortcut),
+            "both mouse mode hints must use the native streaming shortcut");
     require(!P::loadMouseModeShortcutHintShown(settings),
             "the shortcut hint must default to not shown");
     P::saveMouseModeShortcutHintShown(settings, true);

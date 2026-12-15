@@ -234,10 +234,12 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
         duration = 4000;
     } else if (!local && session->supportsSunshineCursorShortcut() && !m_HostCursorHintShown) {
         m_HostCursorHintShown = true;
-        message += QStringLiteral("\n") +
-                   QCoreApplication::translate(
-                       "MouseModeStatus", "If the desktop cursor is missing, press "
-                                          "Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.");
+        message +=
+            QStringLiteral("\n") +
+            QCoreApplication::translate(
+                "MouseModeStatus",
+                "If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.")
+                .arg(ShortcutText::streaming(Qt::Key_N));
         duration = 5000;
     }
     session->showStreamingToast(message, duration);

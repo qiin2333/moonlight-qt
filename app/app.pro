@@ -383,6 +383,7 @@ HEADERS += \
     path.h \
     settings/mappingmanager.h \
     gui/sdlgamepadkeynavigation.h \
+    gui/shortcuttext.h \
     gui/windowplacement.h \
     gui/windowsdisplaygeometry.h \
     gui/windowswindowchrome.h \

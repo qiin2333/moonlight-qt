@@ -1,5 +1,4 @@
-QT += core qml
-QT -= gui
+QT += core gui qml
 CONFIG += console c++17
 CONFIG -= app_bundle
 TARGET = mouse_mode
