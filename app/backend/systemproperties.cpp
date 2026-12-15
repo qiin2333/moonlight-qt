@@ -208,6 +208,13 @@ void SystemProperties::observeDisplayWindow(QWindow* window)
 
 void SystemProperties::refreshCurrentDisplayMode()
 {
+    // While a stream is active the session thread owns the SDL video
+    // subsystem and pumps its events. Probing displays here would init/quit
+    // the subsystem and pump events on the Qt thread, racing with the stream,
+    // so keep the last known mode until the stream ends.
+    if (Session::get() != nullptr) {
+        return;
+    }
     QScreen* screen = m_DisplayWindow ? m_DisplayWindow->screen() : nullptr;
     if (screen != m_DisplayScreen) {
         if (m_DisplayScreen) {
