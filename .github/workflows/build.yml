@@ -85,6 +85,9 @@ jobs:
     - name: Check the update manifest is built and signed correctly
       run: python3 -m unittest discover -s tests/update_manifest -p 'test_*.py'
 
+    - name: Test client-resolution integration
+      run: python3 -m unittest discover -s tests/resolution_match -p 'test_*.py'
+
   pyrowave-tests:
     runs-on: ubuntu-latest
     permissions:
