@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Stisknutím Ctrl+Alt+Shift+O otevřete nabídku překrytí.</translation>
+        <translation type="vanished">Stisknutím Ctrl+Alt+Shift+O otevřete nabídku překrytí.</translation>
     </message>
 </context>
 </TS>

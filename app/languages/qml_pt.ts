@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Prima Ctrl+Alt+Shift+O para abrir o menu sobreposto.</translation>
+        <translation type="vanished">Prima Ctrl+Alt+Shift+O para abrir o menu sobreposto.</translation>
     </message>
 </context>
 </TS>

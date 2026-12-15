@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Натиснете Ctrl+Alt+Shift+O, за да отворите менюто на наслагването.</translation>
+        <translation type="vanished">Натиснете Ctrl+Alt+Shift+O, за да отворите менюто на наслагването.</translation>
     </message>
 </context>
 </TS>

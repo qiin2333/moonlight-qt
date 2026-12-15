@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Πατήστε Ctrl+Alt+Shift+O για να ανοίξετε το μενού επικάλυψης.</translation>
+        <translation type="vanished">Πατήστε Ctrl+Alt+Shift+O για να ανοίξετε το μενού επικάλυψης.</translation>
     </message>
 </context>
 </TS>

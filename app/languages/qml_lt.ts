@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Paspauskite Ctrl+Alt+Shift+O, kad atvertumėte perdangos meniu.</translation>
+        <translation type="vanished">Paspauskite Ctrl+Alt+Shift+O, kad atvertumėte perdangos meniu.</translation>
     </message>
 </context>
 </TS>

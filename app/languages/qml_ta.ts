@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>மேலடுக்கு பட்டியலைத் திறக்க Ctrl+Alt+Shift+O அழுத்தவும்.</translation>
+        <translation type="vanished">மேலடுக்கு பட்டியலைத் திறக்க Ctrl+Alt+Shift+O அழுத்தவும்.</translation>
     </message>
 </context>
 </TS>
