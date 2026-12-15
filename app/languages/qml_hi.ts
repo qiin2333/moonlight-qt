@@ -510,7 +510,7 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -852,9 +852,8 @@
         <translation>निरपेक्ष माउस मोड</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>माउस की गति के बजाय उसकी स्थिति भेजता है। रिमोट डेस्कटॉप के लिए उपयुक्त; अधिकांश गेम के लिए सापेक्ष मोड बेहतर है।</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>एब्सोल्यूट माउस डेस्कटॉप के लिए बेहतर है; गेम में कैमरा घुमाने के लिए इसे बंद करें। स्ट्रीमिंग के दौरान %1 से बदलें।</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -878,8 +877,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>आप स्ट्रीमिंग के दौरान Ctrl+Alt+Shift+L का उपयोग करके इसे टॉगल कर सकते हैं।</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>आप स्ट्रीमिंग के दौरान %1 का उपयोग करके इसे टॉगल कर सकते हैं।</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -938,7 +937,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1102,11 +1101,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation type="unfinished"></translation>
@@ -1123,7 +1117,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1133,7 +1127,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>ब्लूटूथ हैप्टिक्स की ताकत</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>ब्लूटूथ से जुड़े DualSense के लिए नेटिव हैप्टिक्स को बढ़ाता है, जहाँ उन्हें 8-बिट सैंपल के रूप में भेजा जाता है। USB पर हैप्टिक्स बिना बदले चलते हैं। बदलाव अगली स्ट्रीमिंग से लागू होंगे।</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>मूल बनाए गए PCM को DualSense पर भेजता है: USB पर उसके ऑडियो एंडपॉइंट पर, जिसमें कंट्रोलर स्पीकर ऑडियो शामिल है; ब्लूटूथ पर HID हैप्टिक्स रिपोर्ट के रूप में (लो-पास फ़िल्टर किया हुआ, लगभग 2 kHz, 8-बिट), केवल हैप्टिक्स। कनेक्ट करने से पहले कंट्रोलर जाँचा जाता है। बदलाव अगली स्ट्रीमिंग से लागू होंगे।</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -1453,6 +1459,30 @@
 </context>
 <context>
     <name>OverlayMenuPanel</name>
+    <message>
+        <source>Reading system volume…</source>
+        <translation>सिस्टम वॉल्यूम पढ़ा जा रहा है…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>सिस्टम वॉल्यूम बदला नहीं जा सकता</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>उपलब्ध नहीं</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>स्ट्रीम वॉल्यूम</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>सिस्टम वॉल्यूम</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>प्लेबैक वॉल्यूम</translation>
+    </message>
     <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
@@ -2637,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>फ़िज़िकल DualSense हैप्टिक्स चुना गया है, लेकिन अभी तक USB या ब्लूटूथ से कोई DualSense नहीं मिला है। Moonlight इस स्ट्रीमिंग के दौरान जाँच जारी रखेगा।</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2651,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>एब्सोल्यूट माउस मोड गेम में समस्याएँ पैदा कर सकता है।</translation>
     </message>
 </context>
 <context>
@@ -2943,6 +2972,14 @@
         <translation>माउस मोड: रिलेटिव</translation>
     </message>
     <message>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>एब्सोल्यूट माउस मोड चालू है। रिलेटिव माउस मोड पर जाने के लिए %1 दबाएँ।</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>रिलेटिव माउस मोड चालू है। एब्सोल्यूट माउस मोड पर जाने के लिए %1 दबाएँ।</translation>
+    </message>
+    <message>
         <source>Cursor: Local</source>
         <translation>कर्सर: लोकल</translation>
     </message>
@@ -2983,12 +3020,13 @@
         <translation>यह होस्ट कर्सर के आकार के सिंक्रोनाइज़ेशन को सपोर्ट नहीं करता है।</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>अगर डेस्कटॉप कर्सर मौजूद नहीं है, तो Sunshine वीडियो कर्सर को टॉगल करने के लिए Ctrl+Alt+Shift+N दबाएँ।</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>अगर डेस्कटॉप कर्सर मौजूद नहीं है, तो Sunshine वीडियो कर्सर को टॉगल करने के लिए %1 दबाएँ।</translation>
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>ओवरले मेनू खोलने के लिए Ctrl+Alt+Shift+O दबाएँ।</translation>
+        <translation type="vanished">ओवरले मेनू खोलने के लिए Ctrl+Alt+Shift+O दबाएँ।</translation>
+
     </message>
 </context>
 </TS>

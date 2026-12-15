@@ -510,8 +510,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>Полноэкранный режим уменьшает задержку и улучшает производительность, но режим в окне без рамки может лучше работать с Alt+Tab, инструментами для создания скриншотов, оверлеями и Spaces в MacOS.</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>Полноэкранный режим уменьшает задержку и улучшает производительность, но режим в окне без рамки может лучше работать с %1, инструментами для создания скриншотов, оверлеями и Spaces в MacOS.</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -852,9 +852,8 @@
         <translation>Абсолютный режим мыши</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>Передаёт положение мыши вместо её движения. Подходит для удалённого рабочего стола; для большинства игр лучше относительный режим.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>Абсолютный режим мыши удобнее для рабочего стола; в играх с камерой его лучше отключать. Переключение — %1 во время трансляции.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -878,8 +877,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>Вы можете переключить эту настройку во время стрима нажатием Ctrl+Alt+Shift+L.</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>Вы можете переключить эту настройку во время стрима нажатием %1.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -938,8 +937,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Когда Вы переключаетесь на другое окно на клиенте, Moonlight будет заглушен, пока Вы не переключитесь обратно.</translation>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
+        <translation>Когда Вы переключаетесь на другое окно с помощью %1 или щелчком мыши на клиенте, Moonlight будет заглушен, пока Вы не переключитесь обратно.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
@@ -1102,11 +1101,6 @@
         <translation>Удобно для удалённого рабочего стола, т.к. курсор мыши не будет &quot;захвачен&quot; и может уходить за пределы окна Moonlight. Не будет работать в большинстве игр.</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>Вы можете переключить эту настройку во время стрима нажатием Ctrl+Alt+Shift+M.</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>Предупреждение: Из-за бага GeForce Experience эта настройка может не работать, если к хост-ПК подключено несколько мониторов.</translation>
@@ -1123,7 +1117,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1133,8 +1127,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>Это включает захват комбинаций вроде Alt+Tab, которые иначе бы обычно обрабатывались операционной системой.</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>Это включает захват комбинаций вроде %1, которые иначе бы обычно обрабатывались операционной системой.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>Сила гаптики по Bluetooth</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>Усиливает собственную гаптику DualSense, подключённого по Bluetooth, где она отправляется 8-битными сэмплами. По USB гаптика воспроизводится без изменений. Изменения вступят в силу со следующей трансляции.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>Отправляет оригинальный PCM на DualSense: по USB — на его аудиоконечную точку, включая звук динамика контроллера; по Bluetooth — как HID-отчёты гаптики (с низкочастотной фильтрацией, около 2 кГц, 8 бит), только гаптика. Контроллер проверяется перед подключением. Изменения вступят в силу со следующей трансляции.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -1453,6 +1459,30 @@
 </context>
 <context>
     <name>OverlayMenuPanel</name>
+    <message>
+        <source>Reading system volume…</source>
+        <translation>Получение громкости системы…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Регулировка системной громкости недоступна</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Недоступно</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Громкость трансляции</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Системная громкость</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Громкость воспроизведения</translation>
+    </message>
     <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
@@ -2637,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>Выбрана физическая гаптика DualSense, но DualSense ещё не найден ни по USB, ни по Bluetooth. Moonlight продолжит поиск во время трансляции.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2651,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>Не удалось запустить декодирование видео. Проверьте настройки стрима и попробуйте ещё раз.</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>Абсолютный режим мыши может вызвать проблемы в играх.</translation>
     </message>
 </context>
 <context>
@@ -2943,6 +2972,14 @@
         <translation>Режим мыши: относительный</translation>
     </message>
     <message>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>Включён абсолютный режим мыши. Нажмите %1, чтобы переключиться на относительный режим.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>Включён относительный режим мыши. Нажмите %1, чтобы переключиться на абсолютный режим.</translation>
+    </message>
+    <message>
         <source>Cursor: Local</source>
         <translation>Курсор: локальный</translation>
     </message>
@@ -2983,12 +3020,13 @@
         <translation>Этот хост не поддерживает синхронизацию формы курсора.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>Если курсора на рабочем столе нет, нажмите Ctrl+Alt+Shift+N, чтобы переключить видеокурсор Sunshine.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>Если курсора на рабочем столе нет, нажмите %1, чтобы переключить видеокурсор Sunshine.</translation>
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Нажмите Ctrl+Alt+Shift+O, чтобы открыть меню наложения.</translation>
+        <translation type="vanished">Нажмите Ctrl+Alt+Shift+O, чтобы открыть меню наложения.</translation>
+
     </message>
 </context>
 </TS>

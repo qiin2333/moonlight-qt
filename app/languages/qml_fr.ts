@@ -510,8 +510,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>Le plein écran offre généralement les meilleures performances, mais le mode fenêtre sans bordure peut mieux fonctionner avec des fonctionnalités comme les espaces sur macOS, Alt+Tab, les outils de capture d&apos;écran, les overlays, etc.</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>Le plein écran offre généralement les meilleures performances, mais le mode fenêtre sans bordure peut mieux fonctionner avec des fonctionnalités comme les espaces sur macOS, %1, les outils de capture d&apos;écran, les overlays, etc.</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -852,9 +852,8 @@
         <translation>Mode souris absolu</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>Envoie la position de la souris plutôt que son mouvement. Idéal pour le bureau à distance ; le mode relatif convient mieux à la plupart des jeux.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>La souris absolue est plus réactive et convient au bureau ; désactivez-la pour la caméra dans les jeux. Basculez avec %1 pendant le streaming.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -878,8 +877,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>Vous pouvez basculer ce paramètre pendant le stream en utilisant Ctrl+Alt+Maj+L.</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>Vous pouvez basculer ce paramètre pendant le stream en utilisant %1.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -938,8 +937,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Coupe le son du stream quand vous faites Alt+Tab ou si vous cliquez sur une autre fenêtre.</translation>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
+        <translation>Coupe le son du stream quand vous faites %1 ou si vous cliquez sur une autre fenêtre.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
@@ -1102,11 +1101,6 @@
         <translation>Cela permet un contrôle transparent de la souris, sans capturer le curseur du client. C&apos;est idéal pour l’utilisation du bureau à distance, mais ne fonctionnera pas dans la plupart des jeux.</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>Vous pouvez alterner entre les deux pendant le stream en utilisant Ctrl+Alt+Maj+M.</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>REMARQUE : En raison d&apos;un bug dans GeForce Experience, cette option peut ne pas fonctionner correctement si votre PC hôte a plusieurs moniteurs.</translation>
@@ -1123,7 +1117,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1133,8 +1127,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>Ceci permet la capture de raccourcis clavier système comme Alt+Tab, normalement utilisés par le système d’exploitation client.</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>Ceci permet la capture de raccourcis clavier système comme %1, normalement utilisés par le système d’exploitation client.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>Intensité des haptiques Bluetooth</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>Amplifie les haptiques natives d'un DualSense connecté en Bluetooth, où elles sont envoyées en échantillons 8 bits. En USB, les haptiques sont jouées inchangées. Les changements s'appliquent au prochain stream.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>Envoie le PCM original au DualSense : en USB vers son point de terminaison audio, y compris le son du haut-parleur de la manette ; en Bluetooth sous forme de rapports haptiques HID (filtrage passe-bas, environ 2 kHz, 8 bits), haptique uniquement. La manette est vérifiée avant la connexion. Les changements s'appliquent au prochain stream.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -1453,6 +1459,30 @@
 </context>
 <context>
     <name>OverlayMenuPanel</name>
+    <message>
+        <source>Reading system volume…</source>
+        <translation>Lecture du volume du système…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>Le volume du système ne peut pas être réglé</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>Indisponible</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>Volume du flux</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>Volume du système</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>Volume de lecture</translation>
+    </message>
     <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
@@ -2637,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>Les haptiques DualSense physiques ont été sélectionnées, mais aucun DualSense n&apos;a encore été trouvé, ni en USB ni en Bluetooth. Moonlight continuera de chercher pendant cette session.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2651,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>Impossible d&apos;initialiser le décodeur vidéo. Veuillez vérifier vos paramètres de streaming et réessayez.</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>Le mode souris absolu peut causer des problèmes dans les jeux.</translation>
     </message>
 </context>
 <context>
@@ -2943,6 +2972,14 @@
         <translation>Mode souris : relatif</translation>
     </message>
     <message>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>Le mode souris absolu est activé. Appuyez sur %1 pour passer en mode souris relatif.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>Le mode souris relatif est activé. Appuyez sur %1 pour passer en mode souris absolu.</translation>
+    </message>
+    <message>
         <source>Cursor: Local</source>
         <translation>Curseur : local</translation>
     </message>
@@ -2983,12 +3020,13 @@
         <translation>Cet hôte ne prend pas en charge la synchronisation de la forme du curseur.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>Si le curseur du bureau est absent, appuyez sur Ctrl+Alt+Maj+N pour activer ou désactiver le curseur vidéo Sunshine.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>Si le curseur du bureau est absent, appuyez sur %1 pour activer ou désactiver le curseur vidéo Sunshine.</translation>
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Appuyez sur Ctrl+Alt+Shift+O pour ouvrir le menu superposé.</translation>
+        <translation type="vanished">Appuyez sur Ctrl+Alt+Shift+O pour ouvrir le menu superposé.</translation>
+
     </message>
 </context>
 </TS>

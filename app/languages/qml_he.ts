@@ -510,7 +510,7 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -852,9 +852,8 @@
         <translation>מצב עכבר מוחלט</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>שולח את מיקום העכבר במקום את תנועתו. מתאים לשולחן עבודה מרוחק; מצב יחסי מתאים יותר לרוב המשחקים.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>עכבר מוחלט מגיב ישירות יותר ומתאים לשולחן העבודה; כבו אותו לשליטה במצלמה במשחקים. החליפו עם %1 בזמן הסטרימינג.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -878,8 +877,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>ניתן להחליף מצב זה במהלך הזרמה באמצעות Ctrl+Alt+Shift+L.</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>ניתן להחליף מצב זה במהלך הזרמה באמצעות %1.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -938,7 +937,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1102,11 +1101,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation type="unfinished"></translation>
@@ -1123,7 +1117,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1133,7 +1127,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>עוצמת מגע ב-Bluetooth</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>מגביר מגע מקורי עבור DualSense המחובר ב-Bluetooth, שם הוא נשלח כדגימות 8 סיביות. ב-USB המגע מופעל ללא שינוי. השינויים ייכנסו לתוקף בסטרימינג הבא.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>שולח את ה-PCM המקורי אל ה-DualSense: ב-USB אל נקודת הקצה השמע שלו, כולל צליל הרמקול של השלט; ב-Bluetooth כדוחות מגע HID (מסוננים מעבירה תחתונה, כ-2kHz, 8 סיביות), מגע בלבד. השלט נבדק לפני החיבור. השינויים ייכנסו לתוקף בסטרימינג הבא.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -1453,6 +1459,30 @@
 </context>
 <context>
     <name>OverlayMenuPanel</name>
+    <message>
+        <source>Reading system volume…</source>
+        <translation>עוצמת השמע של המערכת נקראת…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>לא ניתן לשנות את עוצמת השמע של המערכת</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>לא זמין</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>עוצמת השמע של ההזרמה</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>עוצמת השמע של המערכת</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>עוצמת קול בהשמעה</translation>
+    </message>
     <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
@@ -2637,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>נבחרו מגע פיזי של DualSense, אך עדיין לא נמצא DualSense, הן ב-USB והן ב-Bluetooth. Moonlight ימשיך לבדוק במהלך הסטרימינג.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2651,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>מצב עכבר מוחלט עלול לגרום לבעיות במשחקים.</translation>
     </message>
 </context>
 <context>
@@ -2943,6 +2972,14 @@
         <translation>מצב עכבר: יחסי</translation>
     </message>
     <message>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>מצב העכבר המוחלט מופעל. לחצו על %1 כדי לעבור למצב העכבר היחסי.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>מצב העכבר היחסי מופעל. לחצו על %1 כדי לעבור למצב העכבר המוחלט.</translation>
+    </message>
+    <message>
         <source>Cursor: Local</source>
         <translation>סמן: מקומי</translation>
     </message>
@@ -2983,12 +3020,13 @@
         <translation>מארח זה אינו תומך בסנכרון צורת הסמן.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>אם סמן שולחן העבודה חסר, יש ללחוץ על Ctrl+Alt+Shift+N כדי להפעיל או להשבית את סמן הווידאו של Sunshine.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>אם סמן שולחן העבודה חסר, יש ללחוץ על %1 כדי להפעיל או להשבית את סמן הווידאו של Sunshine.</translation>
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>לחץ על Ctrl+Alt+Shift+O כדי לפתוח את תפריט שכבת העל.</translation>
+        <translation type="vanished">לחץ על Ctrl+Alt+Shift+O כדי לפתוח את תפריט שכבת העל.</translation>
+
     </message>
 </context>
 </TS>

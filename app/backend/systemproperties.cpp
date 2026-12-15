@@ -19,6 +19,7 @@
 #endif
 
 #include "gui/quitawareapplication.h"
+#include "gui/shortcuttext.h"
 #include "streaming/session.h"
 #include "streaming/streamutils.h"
 #include "streaming/video/videoenhancement.h"
@@ -232,6 +233,16 @@ void SystemProperties::refreshCurrentDisplayMode()
         m_CurrentScreenFps = mode.fps;
         emit currentDisplayModeChanged();
     }
+}
+
+QString SystemProperties::streamingShortcutText(Qt::Key key) const
+{
+    return ShortcutText::streaming(key);
+}
+
+QString SystemProperties::appSwitchShortcutText() const
+{
+    return ShortcutText::switchApplications();
 }
 
 bool SystemProperties::isApplicationQuitRequested() const

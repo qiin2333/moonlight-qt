@@ -510,7 +510,7 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -852,9 +852,8 @@
         <translation>دۆخی ڕەهای مشک</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>شوێنی مشک دەنێرێت لە جیاتی جوڵەکەی. بۆ مێزی کاری دوور باشترە؛ دۆخی ڕێژەیی بۆ زۆربەی یارییەکان باشترە.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>ماوسی ڕەها بۆ دەسکتۆپ باشترە؛ لە یارییەکاندا بۆ کۆنترۆڵی کامێرا بیکوژێنەوە. لە کاتی پەخشکردندا بە %1 بگۆڕە.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -878,8 +877,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>دەتوانیت لە کاتی پەخشدا بە Ctrl+Alt+Shift+L ئەمە بگۆڕیت.</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>دەتوانیت لە کاتی پەخشدا بە %1 ئەمە بگۆڕیت.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -938,7 +937,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1102,11 +1101,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation type="unfinished"></translation>
@@ -1123,7 +1117,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1133,7 +1127,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>بەهێزی هەپتیکی بلوتوث</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>هەپتیکی ڕەسەنی DualSenseـێك كە بە بلوتوث بەستراوە بەهێز دەكات، لەوێدا وەك نموونەی 8-بیت دەنێردرێت. بە USB هەپتیك وەك خۆی دەژەێترێت. گۆڕانکارییەكان لە پەخشی داهاتوو جێبەجێ دەبن.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>PCMـی ڕەسەنی دروستكراو دەنێردرێت بۆ DualSense: بە USB بۆ كۆتاییه‌ی ده‌نگه‌كه‌ی، له‌گه‌ڵ ده‌نگی سپیكه‌ری كۆنترۆڵ؛ بە بلوتوث وەك راپۆرتی هەپتیکی HID (پاڵاوتنی نزم، نزیكه‌ی 2 kHz، 8-بیت)، تەنها هەپتیك. كۆنترۆڵ پێش بەستن پشكنێن دەكرێت. گۆڕانکارییەكان لە پەخشی داهاتوو جێبەجێ دەبن.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -1453,6 +1459,30 @@
 </context>
 <context>
     <name>OverlayMenuPanel</name>
+    <message>
+        <source>Reading system volume…</source>
+        <translation>ئاستی دەنگی سیستەم دەخوێندرێتەوە…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>ڕێکخستنی ئاستی دەنگی سیستەم بەردەست نییە</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>بەردەست نییە</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>ئاستی دەنگی ستریم</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>ئاستی دەنگی سیستەم</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>دەنگی لێدانەوە</translation>
+    </message>
     <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
@@ -2637,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>هەڵبژێردراوی هەپتیکی فیزیکی DualSenseـە، بەڵام هێشتا هیچ DualSenseـێك نەدۆزرایەوە، نە بە USB و نە بە بلوتوث. Moonlight لە کاتی پەخشکردندا بەردەوام دەبێت لە گەڕان.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2651,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>دۆخی ڕەهای ماوس لەوانەیە کێشە لە یارییەکاندا دروست بکات.</translation>
     </message>
 </context>
 <context>
@@ -2943,6 +2972,14 @@
         <translation>شێوازی مۆس: ڕێژەیی</translation>
     </message>
     <message>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>دۆخی ڕەهای ماوس چالاکە. بۆ گۆڕین بۆ دۆخی ڕێژەیی کلیلی %1 دابگرە.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>دۆخی ڕێژەیی ماوس چالاکە. بۆ گۆڕین بۆ دۆخی ڕەها کلیلی %1 دابگرە.</translation>
+    </message>
+    <message>
         <source>Cursor: Local</source>
         <translation>نیشاندەر: ناوخۆیی</translation>
     </message>
@@ -2983,12 +3020,13 @@
         <translation>ئەم خاوەنماڵە پشتگیری لە هاوکاتکردنی شێوەی نیشاندەر ناکات.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>ئەگەر نیشاندەری دێسکتۆپ نەبوو، Ctrl+Alt+Shift+N پەس بکە بۆ گۆڕینی نیشاندەری ڤیدیۆی Sunshine.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>ئەگەر نیشاندەری دێسکتۆپ نەبوو، %1 پەس بکە بۆ گۆڕینی نیشاندەری ڤیدیۆی Sunshine.</translation>
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>بۆ کردنەوەی لیستی سەرشاشە، Ctrl+Alt+Shift+O دابگرە.</translation>
+        <translation type="vanished">بۆ کردنەوەی لیستی سەرشاشە، Ctrl+Alt+Shift+O دابگرە.</translation>
+
     </message>
 </context>
 </TS>

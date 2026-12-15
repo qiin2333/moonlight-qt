@@ -642,8 +642,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>全螢幕通常能夠提供最佳效能，但無邊框視窗較能支援 macOS Spaces、Alt+Tab、截圖工具、遊戲嵌入介面等功能。</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>全螢幕通常能夠提供最佳效能，但無邊框視窗較能支援 macOS Spaces、%1、截圖工具、遊戲嵌入介面等功能。</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -1024,9 +1024,8 @@
         <translation>絕對滑鼠模式</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>傳送滑鼠位置而非移動量。適合遠端桌面；相對模式更適合大多數遊戲。</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>絕對滑鼠更跟手，適合操作桌面；玩遊戲轉視角時請關閉。快速鍵 %1 切換。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1050,8 +1049,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>串流時可以使用 Ctrl+Alt+Shift+L 切換此項。</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>串流時可以使用 %1 切換此項。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -1110,8 +1109,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>在你使用 Alt+Tab 切換離開串流視窗或按下其他視窗時，Moonlight 將靜音。</translation>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
+        <translation>在你使用 %1 切換離開串流視窗或按下其他視窗時，Moonlight 將靜音。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
@@ -1282,11 +1281,6 @@
         <translation>這可以實現無縫滑鼠控制，而無須捕捉用戶端的滑鼠指標。這是理想的遠端桌面選擇，但在大多數遊戲中不起作用。</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>您可以在串流時按下 Ctrl+Alt+Shift+M 以切換。</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>提醒：由於 GeForce Experience 的錯誤，如果您的主機電腦有多部顯示器，此選項可能無法正常運作。</translation>
@@ -1303,7 +1297,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1318,8 +1312,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>這可以擷取系統範圍的鍵盤快速鍵，例如 Alt + Tab，這些快速鍵通常在串流時由用戶端系統處理。</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>這可以擷取系統範圍的鍵盤快速鍵，例如 %1，這些快速鍵通常在串流時由用戶端系統處理。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
@@ -1370,6 +1364,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation>模擬 DualSense（分析後的震動）</translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>藍牙觸覺回饋強度</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>放大透過藍牙連接的 DualSense 的原生觸覺回饋（此時以 8 位元取樣傳送）；USB 連接時觸覺回饋依原始資料播放。變更將於下次串流時生效。</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>將原始製作的觸覺 PCM 資料傳送到 DualSense：USB 連接時傳送到其音訊端點（包括手柄喇叭聲音）；藍牙連接時以 HID 觸覺報告形式傳送（經低通濾波，約 2 kHz、8 位元），僅包含觸覺資料。連接前會檢查手把。變更將於下次串流時生效。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -1686,6 +1692,30 @@
 </context>
 <context>
     <name>OverlayMenuPanel</name>
+    <message>
+        <source>Reading system volume…</source>
+        <translation>正在讀取系統音量…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>無法調整系統音量</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>無法使用</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>串流聲音音量</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>系統音量</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>播放音量</translation>
+    </message>
     <message>
         <source>Connecting — select to cancel</source>
         <translation>正在連線 · 選擇此項取消</translation>
@@ -2532,6 +2562,10 @@
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
+    <message>
+        <source>Close</source>
+        <translation>關閉</translation>
+    </message>
 </context>
 <context>
     <name>QuitSegue</name>
@@ -2942,7 +2976,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>已選擇實體 DualSense 觸覺回饋，但尚未透過 USB 或藍牙發現 DualSense 手把。Moonlight 將在本次串流期間繼續偵測。</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation>已選擇實體 DualSense 觸覺回饋，但尚未找到使用中的 USB DualSense 四聲道音訊端點。Moonlight 將在本次串流期間繼續檢查。</translation>
@@ -2956,10 +2993,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>無法初始化畫面解碼器。請檢查您的串流設定並再試一次。</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>絕對滑鼠模式可能導致部分遊戲出現問題。</translation>
     </message>
     <message>
         <source>PyroWave requires full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session.</source>
@@ -3307,6 +3340,14 @@
         <translation>滑鼠模式：相對</translation>
     </message>
     <message>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>已開啟絕對滑鼠模式，按 %1 切換為相對滑鼠</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>已開啟相對滑鼠模式，按 %1 切換為絕對滑鼠</translation>
+    </message>
+    <message>
         <source>Cursor: Local</source>
         <translation>游標：本機</translation>
     </message>
@@ -3347,12 +3388,13 @@
         <translation>此主機不支援游標形狀同步。</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>如果遠端桌面沒有游標，可按 Ctrl+Alt+Shift+N 切換 Sunshine 影片游標。</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>如果遠端桌面沒有游標，可按 %1 切換 Sunshine 影片游標。</translation>
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>按 Ctrl+Alt+Shift+O 開啟懸浮選單。</translation>
+        <translation type="vanished">按 Ctrl+Alt+Shift+O 開啟懸浮選單。</translation>
+
     </message>
 </context>
 </TS>

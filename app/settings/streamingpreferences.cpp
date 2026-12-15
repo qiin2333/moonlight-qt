@@ -316,6 +316,7 @@ void StreamingPreferences::reload()
     mouseMode = loadMouseMode(settings);
     m_HasMouseModeLaunchOverride = false;
     m_PersistedMouseMode = mouseMode;
+    mouseModeShortcutHintShown = loadMouseModeShortcutHintShown(settings);
     const int storedPointerRegionLock =
         settings.value(SER_POINTERREGIONLOCK, static_cast<int>(PointerRegionLockMode::PRL_AUTO))
             .toInt();
@@ -376,6 +377,7 @@ void StreamingPreferences::reload()
     swapMouseButtons = settings.value(SER_SWAPMOUSEBUTTONS, false).toBool();
     swapWinAltKeys = settings.value(SER_SWAPWINALTKEYS, false).toBool();
     muteOnFocusLoss = settings.value(SER_MUTEONFOCUSLOSS, false).toBool();
+    playbackVolume = qBound(0, settings.value("playbackVolume", 100).toInt(), 100);
     backgroundGamepad = settings.value(SER_BACKGROUNDGAMEPAD, false).toBool();
     m_PersistedGamepadUiNavigation = settings.value(SER_GAMEPADUINAVIGATION, true).toBool();
     enableGamepadUiNavigation = m_HasGamepadUiNavigationLaunchOverride
@@ -842,6 +844,16 @@ void StreamingPreferences::setGamepadUiNavigationEnabled(bool enabled)
     emit enableGamepadUiNavigationChanged();
 }
 
+void StreamingPreferences::savePlaybackVolume(int percent)
+{
+    percent = qBound(0, percent, 100);
+    if (percent != playbackVolume) {
+        playbackVolume = percent;
+        // A stream may have temporary CLI overrides; persist only this setting.
+        QSettings().setValue(QStringLiteral("playbackVolume"), percent);
+    }
+}
+
 void StreamingPreferences::save()
 {
     QSettings settings;
@@ -869,6 +881,7 @@ void StreamingPreferences::save()
     settings.setValue(SER_MDNS, enableMdns);
     settings.setValue(SER_QUITAPPAFTER, quitAppAfter);
     saveMouseMode(settings, m_HasMouseModeLaunchOverride ? m_PersistedMouseMode : mouseMode);
+    saveMouseModeShortcutHintShown(settings, mouseModeShortcutHintShown);
     settings.setValue(SER_POINTERREGIONLOCK, static_cast<int>(pointerRegionLockMode));
     settings.setValue(SER_ABSTOUCHMODE, absoluteTouchMode);
     settings.setValue(SER_NATIVETOUCHPAD, enableNativeTouchpad);

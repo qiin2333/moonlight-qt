@@ -984,8 +984,8 @@
         <translation>显示模式</translation>
     </message>
     <message>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>全屏通常提供最好的性能，但是无边框窗口可以更好地与 macOS Spaces、Alt+Tab、屏幕截图工具、屏幕覆盖等功能配合使用。</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>全屏通常提供最好的性能，但是无边框窗口可以更好地与 macOS Spaces、%1、屏幕截图工具、屏幕覆盖等功能配合使用。</translation>
     </message>
     <message>
         <source>Fullscreen</source>
@@ -1518,9 +1518,8 @@
         <translation>绝对鼠标模式</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>发送鼠标位置而非移动量。适合远程桌面；相对模式更适合大多数游戏。</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>绝对鼠标更跟手，适合操作桌面；玩游戏转视角时请关闭。快捷键 %1 切换。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -1544,8 +1543,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>串流时可以使用 Ctrl+Alt+Shift+L 切换此项。</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>串流时可以使用 %1 切换此项。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -1594,8 +1593,8 @@
         <translation>当 Moonlight 失去焦点时静音</translation>
     </message>
     <message>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>当你用 Alt+Tab 键离开流式传输或者点击其他窗口时，Moonlight 将静音。</translation>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
+        <translation>当你用 %1 键离开流式传输或者点击其他窗口时，Moonlight 将静音。</translation>
     </message>
     <message>
         <source>Enable microphone streaming (test)</source>
@@ -1874,10 +1873,6 @@
         <translation>这可以实现无缝鼠标控制，而无需捕获客户端的鼠标光标。这是理想的远程桌面使用方案，但不会在大多数游戏中工作。</translation>
     </message>
     <message>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>你可以使用 Ctrl+Alt+Shift+M 切换鼠标控制模式。</translation>
-    </message>
-    <message>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>注意：由于 GeForce Experience 的 Bug，如果你的主机有多个显示器，则此选项可能无法正常工作。</translation>
     </message>
@@ -1890,8 +1885,8 @@
         <translation>让客户端的鼠标指针在串流画面里可见。</translation>
     </message>
     <message>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
-        <translation>你可以使用 Ctrl+Alt+Shift+C 切换显示本地鼠标模式。</translation>
+        <source>You can toggle this while streaming using %1.</source>
+        <translation>你可以使用 %1 切换显示本地鼠标模式。</translation>
     </message>
     <message>
         <source>Capture system keyboard shortcuts</source>
@@ -1902,8 +1897,8 @@
         <translation>捕获模式</translation>
     </message>
     <message>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>这样可以捕获系统范围的键盘快捷键，例如 Alt + Tab，这些快捷键通常在流式传输时由客户端系统处理。</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>这样可以捕获系统范围的键盘快捷键，例如 %1，这些快捷键通常在流式传输时由客户端系统处理。</translation>
     </message>
     <message>
         <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
@@ -1944,6 +1939,18 @@
     <message>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation>模拟 DualSense（分析后的振动）</translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>蓝牙触觉反馈强度</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>放大通过蓝牙连接的 DualSense 的原生触觉反馈（此时以 8 位采样发送）；USB 连接时触觉反馈按原始数据播放。更改将在下次串流时生效。</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>将原始制作的触觉 PCM 数据发送到 DualSense：USB 连接时发送到其音频端点（包括手柄扬声器声音）；蓝牙连接时以 HID 触觉报告形式发送（经低通滤波，约 2 kHz、8 位），仅包含触觉数据。连接前会检查手柄。更改将在下次串流时生效。</translation>
     </message>
     <message>
         <source>Sends the original authored PCM to channels 3 and 4 of a USB-connected DualSense. The endpoint is checked before connecting. Changes apply to the next stream.</source>
@@ -2231,6 +2238,26 @@
 </context>
 <context>
     <name>OverlayMenuPanel</name>
+    <message>
+        <source>Reading system volume…</source>
+        <translation>正在读取系统音量…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>无法调节系统音量</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>串流声音音量</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>系统音量</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>播放音量</translation>
+    </message>
     <message>
         <source>Overlay Menu</source>
         <translation>悬浮菜单</translation>
@@ -3096,6 +3123,10 @@
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
 </context>
 <context>
     <name>QuitSegue</name>
@@ -3543,7 +3574,10 @@
         <source>Reconnected</source>
         <translation>已重连</translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>已选择实体 DualSense 触觉反馈，但尚未通过 USB 或蓝牙发现 DualSense 手柄。Moonlight 将在本次串流期间继续检测。</translation>
+    </message><message>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation>已选择实体 DualSense 触觉反馈，但尚未发现活动的 USB DualSense 四声道音频端点。Moonlight 将在本次串流期间继续检测。</translation>
     </message>
@@ -3570,10 +3604,6 @@
     <message>
         <source>This USB device is in use by macOS and cannot be forwarded.</source>
         <translation>此 USB 设备正由 macOS 使用，无法转发。</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>绝对鼠标模式可能导致部分游戏出现问题。</translation>
     </message>
     <message>
         <source>PyroWave requires full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session.</source>
@@ -4430,6 +4460,14 @@
         <translation>鼠标模式：相对</translation>
     </message>
     <message>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>已开启绝对鼠标模式，按 %1 切换为相对鼠标</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>已开启相对鼠标模式，按 %1 切换为绝对鼠标</translation>
+    </message>
+    <message>
         <source>Cursor: Local</source>
         <translation>光标：本地</translation>
     </message>
@@ -4470,12 +4508,13 @@
         <translation>此主机不支持光标形状同步。</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>如果远程桌面没有光标，可按 Ctrl+Alt+Shift+N 切换 Sunshine 视频光标。</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>如果远程桌面没有光标，可按 %1 切换 Sunshine 视频光标。</translation>
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>按 Ctrl+Alt+Shift+O 打开悬浮菜单。</translation>
+        <translation type="vanished">按 Ctrl+Alt+Shift+O 打开悬浮菜单。</translation>
+
     </message>
 </context>
 </TS>

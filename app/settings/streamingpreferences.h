@@ -19,6 +19,7 @@ public:
     getDefaultBitrate(int width, int height, int fps, bool yuv444);
 
     Q_INVOKABLE void save();
+    void savePlaybackVolume(int percent);
 
     void reload();
 
@@ -387,12 +388,16 @@ public:
     bool enableMdns;
     bool quitAppAfter;
     MouseMode mouseMode;
+    bool mouseModeShortcutHintShown;
     PointerRegionLockMode pointerRegionLockMode;
     MouseMode getMouseMode() const { return mouseMode; }
     void setMouseMode(MouseMode mode);
     void setMouseModeLaunchOverride(MouseMode mode);
+    void setMouseModeShortcutHintShown(bool shown);
     static MouseMode loadMouseMode(const QSettings& settings);
     static void saveMouseMode(QSettings& settings, MouseMode mode);
+    static bool loadMouseModeShortcutHintShown(const QSettings& settings);
+    static void saveMouseModeShortcutHintShown(QSettings& settings, bool shown);
     static bool isAbsoluteMouseMode(MouseMode mode) { return mode != MM_RELATIVE; }
     static MouseMode toggleMouseInputMode(MouseMode mode, MouseMode& lastAbsoluteMode);
     static MouseMode toggleMouseCursorMode(MouseMode mode);
@@ -424,6 +429,7 @@ public:
     bool swapMouseButtons;
     bool swapWinAltKeys;
     bool muteOnFocusLoss;
+    int playbackVolume;
     bool backgroundGamepad;
     bool enableGamepadUiNavigation;
     GamepadQuitCombo gamepadQuitCombo;

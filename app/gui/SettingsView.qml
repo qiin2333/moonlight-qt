@@ -355,6 +355,8 @@ FocusScope {
                 }
                 width: parent.width - Theme.spaceXs * 2
                 page: settingsPage
+                shortcutText: settingsPage.ApplicationWindow.window
+                              ? settingsPage.ApplicationWindow.window.settingsSearchShortcutText : ""
                 z: 10
             }
         }

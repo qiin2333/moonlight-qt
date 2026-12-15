@@ -31,11 +31,15 @@ Column {
             title: qsTr("Display mode")
             searchKeywords: "Display mode"
             searchFocusTarget: windowModeComboBox
-            description: qsTr("Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.")
+            description: qsTr("Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.")
+                             .arg(SystemProperties.appSwitchShortcutText())
 
             AutoResizingComboBox {
                 id: windowModeComboBox
-                maximumWidth: 260
+                // 最长的一项是带「(推荐)」的窗口模式：英文要 310px，希腊文 339px。
+                // 上限再低就会被截成「Borderless windowed (Recommer」。
+                // parent.parent 是这一行的内层布局：窄窗口（堆叠排布）下控件不能比它还宽。
+                maximumWidth: Math.min(360, Math.max(120, parent.parent.width))
                 textRole: "text"
                 enabled: !SystemProperties.rendererAlwaysFullScreen
                 hoverEnabled: true

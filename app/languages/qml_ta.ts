@@ -510,8 +510,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>ஃபுல்ச்கிரீன் பொதுவாக சிறந்த செயல்திறனை வழங்குகிறது, ஆனால் எல்லையற்ற சாளரங்கள் மேகோச் இடைவெளிகள், ஆல்ட்+தாவல், திரைக்காட்சி கருவிகள், திரையில் மேலடுக்குகள் போன்ற அம்சங்களுடன் சிறப்பாக செயல்படக்கூடும்.</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>ஃபுல்ச்கிரீன் பொதுவாக சிறந்த செயல்திறனை வழங்குகிறது, ஆனால் எல்லையற்ற சாளரங்கள் மேகோச் இடைவெளிகள், %1, திரைக்காட்சி கருவிகள், திரையில் மேலடுக்குகள் போன்ற அம்சங்களுடன் சிறப்பாக செயல்படக்கூடும்.</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -852,9 +852,8 @@
         <translation>முழுமையான சுட்டி முறை</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="414"/>
-        <source>Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.</source>
-        <translation>சுட்டியின் இயக்கத்திற்குப் பதிலாக அதன் இடத்தை அனுப்புகிறது. தொலைநிலைப் பணிமேடைக்கு ஏற்றது; பெரும்பாலான விளையாட்டுகளுக்குச் சார்பு முறை சிறந்தது.</translation>
+        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+        <translation>முழுமையான மவுஸ் டெஸ்க்டாப்புக்கு ஏற்றது; விளையாட்டுகளில் கேமராவுக்கு அதை மூடவும். ஸ்ட்ரீமிங்கின் போது %1 மூலம் மாறவும்.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
@@ -878,8 +877,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>Ctrl+Alt+Shift+L ஐப் பயன்படுத்தி ச்ட்ரீமிங் செய்யும் போது இதை மாற்றலாம்.</translation>
+        <source>Use %1 to toggle pointer region lock while streaming.</source>
+        <translation>%1 ஐப் பயன்படுத்தி ச்ட்ரீமிங் செய்யும் போது இதை மாற்றலாம்.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -938,8 +937,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>நீங்கள் ச்ட்ரீமில் இருந்து+தாவல் அல்லது வேறு சாளரத்தில் சொடுக்கு செய்யும் போது மூன்லைட் ஆடியோவை முடக்குகிறது.</translation>
+        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
+        <translation>நீங்கள் ச்ட்ரீமில் இருந்து %1 அல்லது வேறு சாளரத்தில் சொடுக்கு செய்யும் போது மூன்லைட் ஆடியோவை முடக்குகிறது.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
@@ -1102,11 +1101,6 @@
         <translation>இது வாடிக்கையாளரின் மவுச் கர்சரைக் கைப்பற்றாமல் தடையற்ற சுட்டி கட்டுப்பாட்டை செயல்படுத்துகிறது. தொலைநிலை டெச்க்டாப் பயன்பாட்டிற்கு இது ஏற்றது, ஆனால் பெரும்பாலான விளையாட்டுகளில் வேலை செய்யாது.</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>Ctrl+Alt+Shift+M ஐப் பயன்படுத்தி ச்ட்ரீமிங் செய்யும் போது இதை மாற்றலாம்.</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>குறிப்பு: சியிபோர்ச் அனுபவத்தில் ஒரு பிழை காரணமாக, உங்கள் புரவலன் கணினியில் பல மானிட்டர்கள் இருந்தால் இந்த விருப்பம் சரியாக வேலை செய்யாது.</translation>
@@ -1123,7 +1117,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
+        <source>You can toggle this while streaming using %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1133,8 +1127,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>இது ச்ட்ரீமிங் செய்யும் போது கிளையன்ட் OS ஆல் கையாளப்படும் Alt+TAB போன்ற கணினி அளவிலான விசைப்பலகை குறுக்குவழிகளைக் கைப்பற்ற உதவுகிறது.</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>இது ச்ட்ரீமிங் செய்யும் போது கிளையன்ட் OS ஆல் கையாளப்படும் %1 போன்ற கணினி அளவிலான விசைப்பலகை குறுக்குவழிகளைக் கைப்பற்ற உதவுகிறது.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
@@ -1185,6 +1179,18 @@
         <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
         <source>Simulated DualSense (analyzed vibration)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth haptics strength</source>
+        <translation>புளூடூத் ஹாப்டிக்ஸ் வலிமை</translation>
+    </message>
+    <message>
+        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+        <translation>புளூடூத் மூலம் இணைக்கப்பட்ட DualSense-க்கான மூல ஹாப்டிக்ஸை பெருக்குகிறது, அங்கு அவை 8-பிட் மாதிரிகளாக அனுப்பப்படும். USB வழியாக ஹாப்டிக்ஸ் மாற்றமின்றி இயங்கும். மாற்றங்கள் அடுத்த ஸ்ட்ரீமிங்கில் பயன்படும்.</translation>
+    </message>
+    <message>
+        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+        <translation>உருவாக்கப்பட்ட அசல் PCM ஐ DualSense-க்கு அனுப்புகிறது: USB வழியாக அதன் ஆடியோ எண்பாயிண்ட்டுக்கு, கன்ட்ரோலர் ஸ்பீக்கர் ஒலி உட்பட; புளூடூத் வழியாக HID ஹாப்டிக்ஸ் அறிக்கைகளாக (லோ-பாஸ் வடிகட்டியது, சுமார் 2 kHz, 8-பிட்), ஹாப்டிக்ஸ் மட்டும். இணைக்கும் முன் கன்ட்ரோலர் சரிபார்க்கப்படும். மாற்றங்கள் அடுத்த ஸ்ட்ரீமிங்கில் பயன்படும்.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
@@ -1453,6 +1459,30 @@
 </context>
 <context>
     <name>OverlayMenuPanel</name>
+    <message>
+        <source>Reading system volume…</source>
+        <translation>கணினி ஒலியளவு படிக்கப்படுகிறது…</translation>
+    </message>
+    <message>
+        <source>System volume control unavailable</source>
+        <translation>கணினி ஒலியளவை மாற்ற முடியவில்லை</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>கிடைக்கவில்லை</translation>
+    </message>
+    <message>
+        <source>Stream volume</source>
+        <translation>ஸ்ட்ரீம் ஒலியளவு</translation>
+    </message>
+    <message>
+        <source>System volume</source>
+        <translation>கணினி ஒலியளவு</translation>
+    </message>
+    <message>
+        <source>Playback volume</source>
+        <translation>இயக்க ஒலியளவு</translation>
+    </message>
     <message>
         <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
         <source>Overlay Menu</source>
@@ -2637,7 +2667,10 @@
         <source>Reconnected</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+        <message>
+        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+        <translation>உடல் DualSense ஹாப்டிக்ஸ் தேர்ந்தெடுக்கப்பட்டது, ஆனால் USB அல்லது புளூடூத் வழியாக இன்னும் DualSense கிடைக்கவில்லை. Moonlight இந்த ஸ்ட்ரீமிங்கின் போது தொடர்ந்து கண்டறியும்.</translation>
+    </message><message>
         <location filename="../streaming/session.cpp" line="3345"/>
         <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
         <translation type="unfinished"></translation>
@@ -2651,10 +2684,6 @@
         <location filename="../streaming/session.cpp" line="4143"/>
         <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
         <translation>வீடியோ டிகோடரை துவக்க முடியவில்லை. உங்கள் ச்ட்ரீமிங் அமைப்புகளை சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode may cause problems in games.</source>
-        <translation>முழுமையான மவுஸ் பயன்முறை கேம்களில் சிக்கல்களை ஏற்படுத்தலாம்.</translation>
     </message>
 </context>
 <context>
@@ -2943,6 +2972,14 @@
         <translation>மவுஸ் பயன்முறை: ஒப்பீட்டு</translation>
     </message>
     <message>
+        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+        <translation>முழுமையான மவுஸ் பயன்முறை இயக்கப்பட்டுள்ளது. ஒப்பீட்டு பயன்முறைக்கு மாற %1 ஐ அழுத்தவும்.</translation>
+    </message>
+    <message>
+        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+        <translation>ஒப்பீட்டு மவுஸ் பயன்முறை இயக்கப்பட்டுள்ளது. முழுமையான பயன்முறைக்கு மாற %1 ஐ அழுத்தவும்.</translation>
+    </message>
+    <message>
         <source>Cursor: Local</source>
         <translation>கர்சர்: உள்ளூர்</translation>
     </message>
@@ -2983,12 +3020,13 @@
         <translation>இந்த ஹோஸ்ட் கர்சர் வடிவ ஒத்திசைவை ஆதரிக்காது.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>டெஸ்க்டாப் கர்சர் காணப்படாவிட்டால், Sunshine வீடியோ கர்சரை மாற்ற, Ctrl+Alt+Shift+N ஐ அழுத்தவும்.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>டெஸ்க்டாப் கர்சர் காணப்படாவிட்டால், Sunshine வீடியோ கர்சரை மாற்ற, %1 ஐ அழுத்தவும்.</translation>
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>மேலடுக்கு பட்டியலைத் திறக்க Ctrl+Alt+Shift+O அழுத்தவும்.</translation>
+        <translation type="vanished">மேலடுக்கு பட்டியலைத் திறக்க Ctrl+Alt+Shift+O அழுத்தவும்.</translation>
+
     </message>
 </context>
 </TS>
