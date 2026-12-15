@@ -5311,7 +5311,8 @@ void Session::exec()
     const OverlayWindowMode overlayWindowMode = m_WaylandStreamWindow != nullptr
                                                     ? OverlayWindowMode::WaylandSubsurface
                                                     : OverlayWindowMode::Detached;
-    m_MenuPanel = new OverlayMenuPanel(m_WaylandStreamWindow, overlayWindowMode);
+    m_MenuPanel = new OverlayMenuPanel(m_WaylandStreamWindow, overlayWindowMode,
+                                       WMUtils::isRunningDesktopEnvironment());
     SystemVolume::attach(m_MenuPanel);
     m_MenuPanel->setPlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
     connect(m_MenuPanel, &OverlayMenuPanel::playbackVolumeChanged, this,
