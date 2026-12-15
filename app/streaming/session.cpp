@@ -2139,10 +2139,11 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         !m_App.isAppCollectorGame && !m_Preferences->mouseModeShortcutHintShown) {
         // The launch toast teaches the toggle shortcut once per installation;
         // after that, later sessions skip it and in-stream notices only name
-        // the active mode.
-        m_MouseModeLaunchHintShown = emitLaunchWarning(MouseModeStatus::mouseModeToast(true));
-        if (m_MouseModeLaunchHintShown) {
-            m_Preferences->setMouseModeShortcutHintShown(true);
+        // the active mode. Only remember that the warning was queued here;
+        // persistence waits for validation so a failed launch can still show
+        // the first explanation once the problem is fixed.
+        if (emitLaunchWarning(MouseModeStatus::mouseModeToast(true))) {
+            m_MouseModeLaunchHintShown = true;
         }
     }
 
@@ -2439,6 +2440,13 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         }
     }
 #endif
+
+    // The queued warnings are displayed by the stream segue right after
+    // validation passes, so this is the point where the shortcut explanation
+    // is guaranteed to be shown.
+    if (m_MouseModeLaunchHintShown) {
+        m_Preferences->setMouseModeShortcutHintShown(true);
+    }
 
     return true;
 }
