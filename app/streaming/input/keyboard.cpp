@@ -210,7 +210,11 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
     const bool local = m_MouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL;
     QString message = MouseModeStatus::cursorMode(local);
     if (includeMouseMode) {
-        message = MouseModeStatus::mouseModeToast(absolute) + QStringLiteral("\n") + message;
+        // The condensed notice is a single line naming the mode; the cursor
+        // line only accompanies the full notice and cursor toggles.
+        const bool condensed = m_MouseModeShortcutHintShown;
+        message = MouseModeStatus::mouseModeNotice(absolute, m_MouseModeShortcutHintShown) +
+                  (condensed ? QString() : QStringLiteral("\n") + message);
     }
     const bool showOverlayHint = appendRelativeOverlayHint(message);
     int duration = showOverlayHint ? 5000 : 2000;
@@ -265,6 +269,8 @@ void SdlInputHandler::showRelativeOverlayHintIfNeeded()
     }
     QString message = MouseModeStatus::mouseModeToast(false);
     if (appendRelativeOverlayHint(message)) {
+        // This once-per-session toast already teaches the toggle shortcut.
+        m_MouseModeShortcutHintShown = true;
         session->showStreamingToast(message, 5000);
     }
 }

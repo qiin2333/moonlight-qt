@@ -220,7 +220,8 @@ private:
 
     bool validateLaunch(SDL_Window* testWindow);
 
-    void emitLaunchWarning(QString text);
+    // Returns false when configuration warnings are disabled and nothing was queued.
+    bool emitLaunchWarning(QString text);
 
     bool populateDecoderProperties(SDL_Window* window);
 
@@ -414,6 +415,7 @@ private:
     int m_MouseEmulationRefCount;
     int m_FlushingWindowEventsRef;
     QStringList m_LaunchWarnings;
+    bool m_MouseModeLaunchHintShown = false;
     std::atomic_bool m_ShouldExit;
 
     // Graceful reconnect state
