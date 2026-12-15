@@ -3024,8 +3024,9 @@
         <translation>Kui töölaua kursor puudub, vajutage Sunshine'i videokursori sisse- ja väljalülitamiseks klahvikombinatsiooni %1.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Ülekattemenüü avamiseks vajuta %1.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Ülekattemenüü avamiseks vajuta Ctrl+Alt+Shift+O.</translation>
+
     </message>
 </context>
 </TS>

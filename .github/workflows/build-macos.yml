@@ -39,9 +39,13 @@ jobs:
       matrix:
         arch: ${{ fromJSON(inputs.arm64_only && '["arm64"]' || '["arm64","x86_64"]') }}
     runs-on: ${{ matrix.arch == 'arm64' && inputs.arm_runner || 'macos-15-intel' }}
+    # 构建曾在 Intel runner 上挂到 6 小时默认超时，把整条流水线拖死；75 分钟足以
+    # 覆盖冷缓存全量构建，超时即失败并释放 runner。
+    timeout-minutes: 75
     env:
       MOONLIGHT_ARCH: ${{ matrix.arch }}
-      CCACHE_MAXSIZE: 300M
+      # 300M 时两个架构的缓存都打到 97-99%，每轮有 46-60 个编译单元被挤出重编。
+      CCACHE_MAXSIZE: 1G
       CCACHE_COMPILERCHECK: content
     steps:
     - name: Checkout code
@@ -73,10 +77,24 @@ jobs:
         git submodule update --init --recursive --depth 1 --jobs 6 -- . ':(exclude)third-party/AMF'
 
     - name: Set up ccache
-      env:
-        HOMEBREW_NO_AUTO_UPDATE: 1
+      timeout-minutes: 10
       run: |
-        command -v ccache >/dev/null || brew install ccache
+        # Homebrew no longer builds bottles for Intel macOS. `brew install ccache` on the
+        # macos-*-intel image now compiles python, z3 and llvm from source for hours and
+        # the job dies at the timeout. conda-forge ships the same ccache for both hosts.
+        mamba="$RUNNER_TEMP/micromamba"
+        mkdir -p "$mamba"
+        case "$(uname -m)" in
+          arm64) mamba_arch=osx-arm64 ;;
+          x86_64) mamba_arch=osx-64 ;;
+          *) echo "Unsupported macOS host architecture: $(uname -m)" >&2; exit 1 ;;
+        esac
+        curl --fail --silent --show-error --location --retry 3 \
+          "https://micro.mamba.pm/api/micromamba/$mamba_arch/latest" | tar -xj -C "$mamba" bin/micromamba
+        "$mamba/bin/micromamba" create --yes --root-prefix "$mamba/root" \
+          --prefix "$mamba/env" --channel conda-forge ccache
+        echo "$mamba/env/bin" >> "$GITHUB_PATH"
+        "$mamba/env/bin/ccache" --version
         echo "CCACHE_DIR=$RUNNER_TEMP/moonlight-ccache" >> "$GITHUB_ENV"
 
     - name: Install Qt
@@ -224,6 +242,7 @@ jobs:
     if: ${{ !inputs.arm64_only }}
     needs: native
     runs-on: macos-15-intel
+    timeout-minutes: 30
     env:
       CREATE_DMG_VERSION: 8.1.0
     steps:

@@ -3024,8 +3024,9 @@
         <translation>Jei darbalaukio žymeklio nėra, paspauskite %1, kad perjungtumėte „Sunshine“ vaizdo žymeklį.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Paspauskite %1, kad atvertumėte perdangos meniu.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Paspauskite Ctrl+Alt+Shift+O, kad atvertumėte perdangos meniu.</translation>
+
     </message>
 </context>
 </TS>

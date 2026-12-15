@@ -3024,8 +3024,9 @@
         <translation>Wenn der Desktop-Cursor fehlt, drücken Sie %1, um den Sunshine-Videocursor ein- oder auszuschalten.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Drücke %1, um das Overlay-Menü zu öffnen.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Drücke Ctrl+Alt+Shift+O, um das Overlay-Menü zu öffnen.</translation>
+
     </message>
 </context>
 </TS>

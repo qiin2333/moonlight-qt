@@ -3024,8 +3024,9 @@
         <translation>หากไม่มีเคอร์เซอร์บนเดสก์ท็อป ให้กด %1 เพื่อสลับเคอร์เซอร์วิดีโอของ Sunshine</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>กด %1 เพื่อเปิดเมนูโอเวอร์เลย์</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">กด Ctrl+Alt+Shift+O เพื่อเปิดเมนูโอเวอร์เลย์</translation>
+
     </message>
 </context>
 </TS>

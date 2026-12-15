@@ -3024,8 +3024,9 @@
         <translation>Se o cursor da área de trabalho não estiver aparecendo, pressione %1 para alternar o cursor de vídeo do Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Pressione %1 para abrir o menu sobreposto.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Pressione Ctrl+Alt+Shift+O para abrir o menu sobreposto.</translation>
+
     </message>
 </context>
 </TS>

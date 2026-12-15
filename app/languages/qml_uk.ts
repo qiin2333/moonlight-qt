@@ -3024,8 +3024,9 @@
         <translation>Якщо курсор на робочому столі не видно, натисніть %1, щоб перемкнути відеокурсор Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Натисніть %1, щоб відкрити меню накладання.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Натисніть Ctrl+Alt+Shift+O, щоб відкрити меню накладання.</translation>
+
     </message>
 </context>
 </TS>

@@ -3024,8 +3024,9 @@
         <translation>Als de bureaubladcursor ontbreekt, druk je op %1 om de Sunshine-videocursor in of uit te schakelen.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Druk op %1 om het overlaymenu te openen.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Druk op Ctrl+Alt+Shift+O om het overlaymenu te openen.</translation>
+
     </message>
 </context>
 </TS>

@@ -96,15 +96,17 @@ constexpr int kBitrateCommitDelayMs = 450;
 constexpr int kGamepadHintBarHeight = 30;
 }
 
-OverlayMenuPanel::OverlayMenuPanel(QWindow* parent, OverlayWindowMode windowMode)
+OverlayMenuPanel::OverlayMenuPanel(QWindow* parent, OverlayWindowMode windowMode,
+                                   bool fullscreenShortcutEnabled)
     : OverlayRasterWindow(parent, windowMode), m_CurrentLevel(0), m_HoveredIndex(-1),
-      m_Visible(false), m_HasGamepads(false), m_GamepadUiStyle(GamepadUiStyleXbox),
-      m_SwapFaceButtons(false), m_FileMappingState(FileMappingState::Unknown),
-      m_FileMappingDetail(tr("Checking")), m_RemoteUsbAvailable(false),
-      m_RemoteUsbState(RemoteUsbState::Unavailable), m_RemoteUsbDetail(tr("Unavailable")),
-      m_ParentX(0), m_ParentY(0), m_ParentW(0), m_ParentH(0), m_WindowMode(windowMode),
-      m_CloseWhenPointerOutside(false), m_ContentOffset(0), m_Closing(false), m_TargetPosition(),
-      m_AnchorMode(AnchorMode::RightEdge), m_TriggerPosition(std::nullopt)
+      m_Visible(false), m_FullscreenShortcutEnabled(fullscreenShortcutEnabled),
+      m_HasGamepads(false), m_GamepadUiStyle(GamepadUiStyleXbox), m_SwapFaceButtons(false),
+      m_FileMappingState(FileMappingState::Unknown), m_FileMappingDetail(tr("Checking")),
+      m_RemoteUsbAvailable(false), m_RemoteUsbState(RemoteUsbState::Unavailable),
+      m_RemoteUsbDetail(tr("Unavailable")), m_ParentX(0), m_ParentY(0), m_ParentW(0), m_ParentH(0),
+      m_WindowMode(windowMode), m_CloseWhenPointerOutside(false), m_ContentOffset(0),
+      m_Closing(false), m_TargetPosition(), m_AnchorMode(AnchorMode::RightEdge),
+      m_TriggerPosition(std::nullopt)
 {
     Q_ASSERT(m_WindowMode != OverlayWindowMode::WaylandSubsurface || parent != nullptr);
     setFlags(OverlayWindowPolicy::flags(m_WindowMode));
@@ -264,8 +266,10 @@ void OverlayMenuPanel::buildMenuLevels()
 #endif
     top.items.push_back({ tr("Mouse"), QString(), MenuItemType::SubMenu, MenuAction::MenuActionMax,
                           4, true, false, false });
-    top.items.push_back({tr("Toggle Fullscreen"), QString(), MenuItemType::Action,
-                         MenuAction::ToggleFullScreen, 0, true, false, false});
+    top.items.push_back(
+        { tr("Toggle Fullscreen"),
+          m_FullscreenShortcutEnabled ? QStringLiteral("Ctrl+Alt+Shift+X") : QString(),
+          MenuItemType::Action, MenuAction::ToggleFullScreen, 0, true, false, false });
     top.items.push_back({ tr("Playback volume"),
                           {},
                           MenuItemType::SubMenu,

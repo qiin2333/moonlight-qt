@@ -3392,8 +3392,9 @@
         <translation>如果遠端桌面沒有游標，可按 %1 切換 Sunshine 影片游標。</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>按 %1 開啟懸浮選單。</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">按 Ctrl+Alt+Shift+O 開啟懸浮選單。</translation>
+
     </message>
 </context>
 </TS>

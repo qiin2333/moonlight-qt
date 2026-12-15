@@ -3024,8 +3024,9 @@
         <translation>ئەگەر نیشاندەری دێسکتۆپ نەبوو، %1 پەس بکە بۆ گۆڕینی نیشاندەری ڤیدیۆی Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>بۆ کردنەوەی لیستی سەرشاشە، %1 دابگرە.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">بۆ کردنەوەی لیستی سەرشاشە، Ctrl+Alt+Shift+O دابگرە.</translation>
+
     </message>
 </context>
 </TS>

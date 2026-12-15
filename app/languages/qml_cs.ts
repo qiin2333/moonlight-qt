@@ -3024,8 +3024,9 @@
         <translation>Pokud kurzor na ploše chybí, stisknutím kombinace kláves %1 přepněte kurzor videa Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Stisknutím %1 otevřete nabídku překrytí.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Stisknutím Ctrl+Alt+Shift+O otevřete nabídku překrytí.</translation>
+
     </message>
 </context>
 </TS>

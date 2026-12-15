@@ -3024,8 +3024,9 @@
         <translation>Ако курсорът на работния плот липсва, натиснете %1, за да превключите видеокурсора на Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Натиснете %1, за да отворите менюто на наслагването.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Натиснете Ctrl+Alt+Shift+O, за да отворите менюто на наслагването.</translation>
+
     </message>
 </context>
 </TS>

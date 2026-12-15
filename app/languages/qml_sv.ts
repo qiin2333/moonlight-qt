@@ -3024,8 +3024,9 @@
         <translation>Om skrivbordsmarkören saknas trycker du på %1 för att växla Sunshine-videomarkören.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Tryck på %1 för att öppna överläggsmenyn.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Tryck på Ctrl+Alt+Shift+O för att öppna överläggsmenyn.</translation>
+
     </message>
 </context>
 </TS>

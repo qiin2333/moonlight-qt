@@ -3024,8 +3024,9 @@
         <translation>Si le curseur du bureau est absent, appuyez sur %1 pour activer ou désactiver le curseur vidéo Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Appuyez sur %1 pour ouvrir le menu superposé.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Appuyez sur Ctrl+Alt+Shift+O pour ouvrir le menu superposé.</translation>
+
     </message>
 </context>
 </TS>

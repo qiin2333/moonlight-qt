@@ -3024,8 +3024,9 @@
         <translation>デスクトップカーソルが表示されない場合は、%1を押してSunshineビデオカーソルを切り替えてください。</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>%1 でオーバーレイメニューを開きます。</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Ctrl+Alt+Shift+O でオーバーレイメニューを開きます。</translation>
+
     </message>
 </context>
 </TS>

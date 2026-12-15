@@ -3024,8 +3024,9 @@
         <translation>अगर डेस्कटॉप कर्सर मौजूद नहीं है, तो Sunshine वीडियो कर्सर को टॉगल करने के लिए %1 दबाएँ।</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>ओवरले मेनू खोलने के लिए %1 दबाएँ।</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">ओवरले मेनू खोलने के लिए Ctrl+Alt+Shift+O दबाएँ।</translation>
+
     </message>
 </context>
 </TS>

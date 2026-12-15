@@ -1,6 +1,7 @@
 #include "overlaytoast.h"
 #include "uifont.h"
 
+#include <QCoreApplication>
 #include <QGuiApplication>
 #include <QScreen>
 #include <QFontMetrics>
@@ -130,9 +131,28 @@ void OverlayToast::showToast(int parentX, int parentY, int parentW, int parentH,
     int y = qpY + qpH - m_ToastHeight - 60;
 
     setGeometry(x, y, toastWidth + kShadowOffset, m_ToastHeight + kShadowOffset);
-    show();
-    raise();
-    requestUpdate();
+    if (!isVisible()) {
+        show();
+        raise();
+    }
+    repaintNow();
+}
+
+void OverlayToast::repaintNow()
+{
+    // requestUpdate() only flushes the existing dirty region. Replacing the
+    // message while the toast keeps the same geometry leaves that region
+    // empty on Windows, so QPaintDeviceWindow drops the update and the
+    // previous message stays on screen. Mark the whole window dirty and
+    // deliver the UpdateRequest synchronously, like OverlayMenuPanel does.
+    // Right after the first show() the window may not be exposed yet; the
+    // pending event state then keeps the session's Qt event pump running
+    // until the compositor delivers the expose.
+    update(QRect(0, 0, width(), height()));
+    if (isExposed()) {
+        QEvent updateRequest(QEvent::UpdateRequest);
+        QCoreApplication::sendEvent(this, &updateRequest);
+    }
 }
 
 void OverlayToast::startFadeOut()

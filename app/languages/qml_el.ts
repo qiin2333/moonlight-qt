@@ -3024,8 +3024,9 @@
         <translation>Εάν λείπει ο δείκτης της επιφάνειας εργασίας, πατήστε %1 για να ενεργοποιήσετε/απενεργοποιήσετε τον δείκτη βίντεο του Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Πατήστε %1 για να ανοίξετε το μενού επικάλυψης.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Πατήστε Ctrl+Alt+Shift+O για να ανοίξετε το μενού επικάλυψης.</translation>
+
     </message>
 </context>
 </TS>

@@ -3024,8 +3024,9 @@
         <translation>אם סמן שולחן העבודה חסר, יש ללחוץ על %1 כדי להפעיל או להשבית את סמן הווידאו של Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>לחץ על %1 כדי לפתוח את תפריט שכבת העל.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">לחץ על Ctrl+Alt+Shift+O כדי לפתוח את תפריט שכבת העל.</translation>
+
     </message>
 </context>
 </TS>

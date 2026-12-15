@@ -3024,8 +3024,9 @@
         <translation>Jeśli kursor na pulpicie jest niewidoczny, naciśnij %1, aby przełączyć kursor wideo Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Naciśnij %1, aby otworzyć menu nakładki.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Naciśnij Ctrl+Alt+Shift+O, aby otworzyć menu nakładki.</translation>
+
     </message>
 </context>
 </TS>

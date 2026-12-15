@@ -3024,8 +3024,9 @@
         <translation>Nếu không thấy con trỏ trên màn hình nền, hãy nhấn %1 để chuyển đổi con trỏ video Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Nhấn %1 để mở menu lớp phủ.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Nhấn Ctrl+Alt+Shift+O để mở menu lớp phủ.</translation>
+
     </message>
 </context>
 </TS>

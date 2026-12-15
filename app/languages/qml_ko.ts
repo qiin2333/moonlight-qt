@@ -4925,8 +4925,9 @@
         <translation>데스크톱 커서가 없는 경우, %1 키를 눌러 Sunshine 비디오 커서를 전환하세요.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>%1를 눌러 오버레이 메뉴를 여세요.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Ctrl+Alt+Shift+O를 눌러 오버레이 메뉴를 여세요.</translation>
+
     </message>
 </context>
 </TS>

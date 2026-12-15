@@ -3024,8 +3024,9 @@
         <translation>Masaüstü imleci görünmüyorsa Sunshine video imlecini değiştirmek için %1 tuşlarına basın.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Kaplama menüsünü açmak için %1 tuşlarına basın.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Kaplama menüsünü açmak için Ctrl+Alt+Shift+O tuşlarına basın.</translation>
+
     </message>
 </context>
 </TS>

@@ -3024,8 +3024,9 @@
         <translation>Hvis skrivebordsmarkøren mangler, trykker du på %1 for å slå Sunshine-videomarkøren på eller av.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Trykk %1 for å åpne overleggsmenyen.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Trykk Ctrl+Alt+Shift+O for å åpne overleggsmenyen.</translation>
+
     </message>
 </context>
 </TS>

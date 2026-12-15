@@ -3024,8 +3024,9 @@
         <translation>Se la labortabla kursoro mankas, premu %1 por ŝanĝi la Sunshine-videokursoron.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Premu %1 por malfermi la surmetan menuon.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Premu Ctrl+Alt+Shift+O por malfermi la surmetan menuon.</translation>
+
     </message>
 </context>
 </TS>

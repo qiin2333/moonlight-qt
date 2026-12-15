@@ -3024,8 +3024,9 @@
         <translation>டெஸ்க்டாப் கர்சர் காணப்படாவிட்டால், Sunshine வீடியோ கர்சரை மாற்ற, %1 ஐ அழுத்தவும்.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>மேலடுக்கு பட்டியலைத் திறக்க %1 அழுத்தவும்.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">மேலடுக்கு பட்டியலைத் திறக்க Ctrl+Alt+Shift+O அழுத்தவும்.</translation>
+
     </message>
 </context>
 </TS>

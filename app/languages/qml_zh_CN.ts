@@ -4512,8 +4512,9 @@
         <translation>如果远程桌面没有光标，可按 %1 切换 Sunshine 视频光标。</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>按 %1 打开悬浮菜单。</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">按 Ctrl+Alt+Shift+O 打开悬浮菜单。</translation>
+
     </message>
 </context>
 </TS>

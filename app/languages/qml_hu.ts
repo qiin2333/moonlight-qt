@@ -3024,8 +3024,9 @@
         <translation>Ha az asztali kurzor hiányzik, nyomja meg a %1 billentyűkombinációt a Sunshine videokurzor be- vagy kikapcsolásához.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>A fedvénymenü megnyitásához nyomd meg a %1 billentyűket.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">A fedvénymenü megnyitásához nyomd meg a Ctrl+Alt+Shift+O billentyűket.</translation>
+
     </message>
 </context>
 </TS>

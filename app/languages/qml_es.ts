@@ -3024,8 +3024,9 @@
         <translation>Si falta el cursor del escritorio, pulsa %1 para activar o desactivar el cursor de vídeo de Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Pulsa %1 para abrir el menú superpuesto.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Pulsa Ctrl+Alt+Shift+O para abrir el menú superpuesto.</translation>
+
     </message>
 </context>
 </TS>

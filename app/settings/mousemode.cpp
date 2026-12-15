@@ -4,6 +4,7 @@
 
 namespace {
 constexpr auto mouseModeKey = "mouseMode";
+constexpr auto mouseModeShortcutHintKey = "mouseModeShortcutHintShown";
 constexpr auto legacyAbsoluteKey = "mouseacceleration";
 constexpr auto legacyLocalCursorKey = "showLocalCursor";
 }
@@ -36,6 +37,26 @@ void StreamingPreferences::saveMouseMode(QSettings& settings, MouseMode mode)
     // Keep the legacy values in sync for users who return to an older build.
     settings.setValue(legacyAbsoluteKey, isAbsoluteMouseMode(mode));
     settings.setValue(legacyLocalCursorKey, mode == MM_ABSOLUTE_LOCAL);
+}
+
+bool StreamingPreferences::loadMouseModeShortcutHintShown(const QSettings& settings)
+{
+    return settings.value(mouseModeShortcutHintKey, false).toBool();
+}
+
+void StreamingPreferences::saveMouseModeShortcutHintShown(QSettings& settings, bool shown)
+{
+    settings.setValue(mouseModeShortcutHintKey, shown);
+}
+
+void StreamingPreferences::setMouseModeShortcutHintShown(bool shown)
+{
+    if (mouseModeShortcutHintShown == shown) {
+        return;
+    }
+    mouseModeShortcutHintShown = shown;
+    // A stream may persist this from its input thread; write only this key.
+    QSettings().setValue(mouseModeShortcutHintKey, shown);
 }
 
 StreamingPreferences::MouseMode

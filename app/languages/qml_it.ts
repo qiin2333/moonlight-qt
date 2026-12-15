@@ -3024,8 +3024,9 @@
         <translation>Se il cursore del desktop non è presente, premi %1 per attivare/disattivare il cursore video di Sunshine.</translation>
     </message>
     <message>
-        <source>Press %1 to open the overlay menu.</source>
-        <translation>Premi %1 per aprire il menu in sovrimpressione.</translation>
+        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+        <translation type="vanished">Premi Ctrl+Alt+Shift+O per aprire il menu in sovrimpressione.</translation>
+
     </message>
 </context>
 </TS>

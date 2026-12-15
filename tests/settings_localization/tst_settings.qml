@@ -55,9 +55,7 @@ TestCase {
         compare(qsTranslate("LegacySettingsPage", "Display remote cursor locally"), "在本地显示远程光标")
         compare(qsTranslate("LegacySettingsPage", "Pointer region lock"), "指针区域锁定")
         var prefix = Qt.platform.os === "osx" ? "⌃⌥⇧" : "Ctrl+Alt+Shift+"
-        var overlay = prefix + "O"
         var mouseMode = prefix + "M"
-        compare(qsTranslate("MouseModeStatus", "Press %1 to open the overlay menu.").arg(overlay), "按 " + overlay + " 打开悬浮菜单。")
         compare(qsTranslate("OverlayMenuPanel", "Toggle Sunshine cursor"), "切换 Sunshine 光标")
         compare(qsTranslate("MouseModeStatus", "Absolute mouse mode is on. Press %1 to switch to relative mouse.").arg(mouseMode), "已开启绝对鼠标模式，按 " + mouseMode + " 切换为相对鼠标")
         compare(qsTranslate("MouseModeStatus", "Relative mouse mode is on. Press %1 to switch to absolute mouse.").arg(mouseMode), "已开启相对鼠标模式，按 " + mouseMode + " 切换为绝对鼠标")
