@@ -2558,6 +2558,10 @@
             <translation>Bouton flottant (par défaut)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Raccourci uniquement</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Paramètres de l'interface utilisateur</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Bouton flottant</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Raccourci uniquement</translation>
         </message>
         <message>
             <location line="+2"></location>

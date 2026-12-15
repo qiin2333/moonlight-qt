@@ -32,7 +32,7 @@
  *                        Playback volume >, Microphone [toggle], Disconnect
  *   Level 1 (Actions):  Quit, Performance Stats, Minimize, ...
  *   Level 2 (Bitrate):  piecewise-linear scrubber row + 1/2/5/10/20/30/50/100 Mbps presets
- *   Level 3 (Position): Top, Right, Left, Floating button, Disabled
+ *   Level 3 (Position): Top, Right, Left, Floating button, Shortcut only, Disabled
  *   Level 4 (Mouse):    Mouse mode, cursor source, host cursor, capture
  *   Level 5 (Volume):   Local playback volume, 0–100%
  *   Level 6 (USB):      Remote USB devices when supported
@@ -73,6 +73,7 @@ public:
         SetMenuPlacementRight,
         SetMenuPlacementLeft,
         SetMenuPlacementButton,
+        SetMenuPlacementHotkey,
         SetMenuPlacementDisabled,
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
         OpenStylusReplayPanel,
@@ -161,6 +162,10 @@ public:
     // Position the panel at a specific point in the parent rect's coordinate space.
     void showAtCursor(int parentX, int parentY, int parentW, int parentH,
                       const QPoint& cursorPosition, bool pointerTriggered = true);
+
+    // Center the panel in the given Qt logical parent rect. Used by the
+    // hotkey-only placement, which has no persistent anchor of its own.
+    void showAtCenter(int parentX, int parentY, int parentW, int parentH);
 
     void closeMenu();
     void dismissOnOutsideClick(const QPoint& parentPosition);
@@ -264,7 +269,14 @@ private:
         std::vector<MenuItem> items;
     };
 
-    enum class AnchorMode { RightEdge, LeftEdge, TopEdge, AtCursor };
+    enum class AnchorMode
+    {
+        RightEdge,
+        LeftEdge,
+        TopEdge,
+        AtCursor,
+        Center
+    };
 
     // Hit zones inside the slider row (local coordinates).
     enum class SliderZone { None, Minus, Track, Plus };

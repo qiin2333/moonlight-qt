@@ -2553,6 +2553,10 @@
             <translation>Αιωρούμενο κουμπί (προεπιλογή)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Μόνο συντόμευση</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Ρυθμίσεις διεπαφής χρήστη</translation>
@@ -2750,6 +2754,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Πλωτό κουμπί</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Μόνο συντόμευση</translation>
         </message>
         <message>
             <location line="+2"></location>

@@ -2558,6 +2558,10 @@
             <translation>Schwebende Schaltfläche (Standard)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Nur Tastenkürzel</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Oberflächen Einstellungen</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Schwebender Knopf</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Nur Tastenkürzel</translation>
         </message>
         <message>
             <location line="+2"></location>

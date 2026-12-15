@@ -2558,6 +2558,10 @@
             <translation>Zwevende knop (standaard)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Alleen sneltoets</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Interface­instellingen</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Zwevende knop</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Alleen sneltoets</translation>
         </message>
         <message>
             <location line="+2"></location>

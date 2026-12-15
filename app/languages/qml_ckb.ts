@@ -2547,6 +2547,10 @@
             <translation>دوگمەی هەڵواسراو (بنەڕەت)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>تەنها کورتەڕێگە</translation>
+        </message>
+        <message>
             <location line="-111"></location>
             <location line="+15"></location>
             <source>Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.</source>
@@ -2710,6 +2714,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>دوگمەی هەڵدەفڕێت</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>تەنها کورتەڕێگە</translation>
         </message>
         <message>
             <location line="+2"></location>

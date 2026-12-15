@@ -111,6 +111,7 @@ static StreamingPreferences::OverlayMenuPosition decodeOverlayMenuPlacement(int 
     case StreamingPreferences::OMP_RIGHT_EDGE:
     case StreamingPreferences::OMP_LEFT_EDGE:
     case StreamingPreferences::OMP_BUTTON:
+    case StreamingPreferences::OMP_HOTKEY:
     case StreamingPreferences::OMP_DISABLED:
         return static_cast<StreamingPreferences::OverlayMenuPosition>(value);
     default:

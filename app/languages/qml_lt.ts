@@ -2552,6 +2552,10 @@
             <source>Floating button (default)</source>
             <translation>Slankusis mygtukas (numatyta)</translation>
         </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Tik spartusis klavišas</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2715,6 +2719,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Plaukiojantis mygtukas</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Tik spartusis klavišas</translation>
         </message>
         <message>
             <location line="+2"></location>

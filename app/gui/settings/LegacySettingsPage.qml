@@ -940,6 +940,7 @@ Column {
                 ListElement { text: qsTr("Right edge"); val: StreamingPreferences.OMP_RIGHT_EDGE }
                 ListElement { text: qsTr("Left edge"); val: StreamingPreferences.OMP_LEFT_EDGE }
                 ListElement { text: qsTr("Floating button (default)"); val: StreamingPreferences.OMP_BUTTON }
+                ListElement { text: qsTr("Shortcut only"); val: StreamingPreferences.OMP_HOTKEY }
                 ListElement { text: qsTr("Disabled"); val: StreamingPreferences.OMP_DISABLED }
             }
         }

@@ -2552,6 +2552,10 @@
             <source>Floating button (default)</source>
             <translation>ปุ่มลอย (ค่าเริ่มต้น)</translation>
         </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>คีย์ลัดเท่านั้น</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2715,6 +2719,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>ปุ่มลอย</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>คีย์ลัดเท่านั้น</translation>
         </message>
         <message>
             <location line="+2"></location>

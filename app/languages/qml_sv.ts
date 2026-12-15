@@ -2558,6 +2558,10 @@
             <translation>Flytande knapp (standard)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Endast genväg</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Inställningar för användargränssnitt</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Flytande knapp</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Endast genväg</translation>
         </message>
         <message>
             <location line="+2"></location>

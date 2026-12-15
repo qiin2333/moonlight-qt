@@ -2558,6 +2558,10 @@
             <translation>மிதக்கும் பொத்தான் (இயல்புநிலை)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>குறுக்குவழி மட்டும்</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>இடைமுகம் அமைப்புகள்</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>மிதக்கும் பொத்தான்</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>குறுக்குவழி மட்டும்</translation>
         </message>
         <message>
             <location line="+2"></location>

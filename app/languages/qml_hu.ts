@@ -2558,6 +2558,10 @@
             <translation>Lebegő gomb (alapértelmezett)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Csak billentyűparancs</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>UI beállítások</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Lebegő gomb</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Csak billentyűparancs</translation>
         </message>
         <message>
             <location line="+2"></location>

@@ -344,6 +344,8 @@ void OverlayMenuPanel::buildMenuLevels()
                                MenuAction::SetMenuPlacementLeft, 0, true, false, false});
     placement.items.push_back({tr("Floating button"), QString(), MenuItemType::Action,
                                MenuAction::SetMenuPlacementButton, 0, true, false, false});
+    placement.items.push_back({ tr("Shortcut only"), QString(), MenuItemType::Action,
+                                MenuAction::SetMenuPlacementHotkey, 0, true, false, false });
     placement.items.push_back({tr("Disabled"), QString(), MenuItemType::Action,
                                MenuAction::SetMenuPlacementDisabled, 0, true, false, false});
     m_MenuLevels.push_back(placement);
@@ -893,6 +895,20 @@ void OverlayMenuPanel::showAtCursor(int parentX, int parentY, int parentW, int p
     showInternal();
 }
 
+void OverlayMenuPanel::showAtCenter(int parentX, int parentY, int parentW, int parentH)
+{
+    m_AnchorMode = AnchorMode::Center;
+    m_ParentX = parentX;
+    m_ParentY = parentY;
+    m_ParentW = parentW;
+    m_ParentH = parentH;
+    // Hotkey-only placement: the menu never hovers on a pointer or edge,
+    // so there is nothing to dismiss on pointer-outside checks.
+    m_TriggerPosition = std::nullopt;
+    m_CloseWhenPointerOutside = false;
+    showInternal();
+}
+
 void OverlayMenuPanel::showInternal()
 {
     m_LeaveTimer.stop();
@@ -1024,6 +1040,12 @@ void OverlayMenuPanel::repositionWindow()
         cy = triggerPosition.y();
         break;
     }
+
+    case AnchorMode::Center:
+        // Hotkey-only placement: always centered in the streaming window.
+        cx = qpX + (qpW - m_MenuWidth) / 2;
+        cy = qpY + (qpH - menuHeight) / 2;
+        break;
 
     case AnchorMode::RightEdge:
     default:

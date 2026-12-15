@@ -2558,6 +2558,10 @@
             <translation>Плаващ бутон (по подразбиране)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Само клавишна комбинация</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Настройки на интерфейса</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Плаващ бутон</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Само клавишна комбинация</translation>
         </message>
         <message>
             <location line="+2"></location>

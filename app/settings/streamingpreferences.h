@@ -193,6 +193,7 @@ public:
         OMP_TOP_EDGE = 2,   // Show from the top edge of the streaming window
         OMP_RIGHT_EDGE = 3, // Show on right edge
         OMP_LEFT_EDGE = 4,  // Show on left edge
+        OMP_HOTKEY = 5,     // Open only via hotkey; always shown centered
     };
     Q_ENUM(OverlayMenuPosition);
 
@@ -566,4 +567,3 @@ private:
     bool m_HasMouseModeLaunchOverride = false;
     MouseMode m_PersistedMouseMode = MM_RELATIVE;
 };
-

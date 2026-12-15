@@ -2558,6 +2558,10 @@
             <translation>Przycisk pływający (domyślnie)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Tylko skrót</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Ustawienia interfejsu</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Pływający przycisk</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Tylko skrót</translation>
         </message>
         <message>
             <location line="+2"></location>

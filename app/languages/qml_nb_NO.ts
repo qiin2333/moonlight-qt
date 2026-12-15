@@ -2558,6 +2558,10 @@
             <translation>Flytende knapp (standard)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Bare snarvei</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Grensesnittinnstillinger</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Flytende knapp</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Bare snarvei</translation>
         </message>
         <message>
             <location line="+2"></location>

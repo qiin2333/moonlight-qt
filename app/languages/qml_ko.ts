@@ -2278,6 +2278,10 @@
             <translation>플로팅 버튼(기본값)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>단축키만</translation>
+        </message>
+        <message>
             <location line="+1"></location>
             <source>Disabled</source>
             <translation>사용 안 함</translation>
@@ -2772,6 +2776,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>플로팅 버튼</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>단축키만</translation>
         </message>
         <message>
             <location line="+2"></location>

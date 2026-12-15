@@ -2553,6 +2553,10 @@
             <translation>Pulsante mobile (predefinito)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Solo scorciatoia</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Impostazioni interfaccia</translation>
@@ -2760,6 +2764,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Pulsante mobile</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Solo scorciatoia</translation>
         </message>
         <message>
             <location line="+2"></location>

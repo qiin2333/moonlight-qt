@@ -2558,6 +2558,10 @@
             <translation>フローティングボタン（デフォルト）</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>ショートカットのみ</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>UI設定</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>フローティングボタン</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>ショートカットのみ</translation>
         </message>
         <message>
             <location line="+2"></location>

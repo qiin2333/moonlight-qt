@@ -2552,6 +2552,10 @@
             <source>Floating button (default)</source>
             <translation>Hõljuv nupp (vaikimisi)</translation>
         </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Ainult otsetee</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2715,6 +2719,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Ujuv nupp</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Ainult otsetee</translation>
         </message>
         <message>
             <location line="+2"></location>

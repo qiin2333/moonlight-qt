@@ -308,6 +308,8 @@ OverlayMenuPanel::MenuAction menuPlacementActionForPreference(
         return OverlayMenuPanel::MenuAction::SetMenuPlacementLeft;
     case StreamingPreferences::OMP_BUTTON:
         return OverlayMenuPanel::MenuAction::SetMenuPlacementButton;
+    case StreamingPreferences::OMP_HOTKEY:
+        return OverlayMenuPanel::MenuAction::SetMenuPlacementHotkey;
     case StreamingPreferences::OMP_DISABLED:
     default:
         return OverlayMenuPanel::MenuAction::SetMenuPlacementDisabled;
@@ -326,6 +328,8 @@ std::optional<StreamingPreferences::OverlayMenuPosition> menuPlacementForAction(
         return StreamingPreferences::OMP_LEFT_EDGE;
     case OverlayMenuPanel::MenuAction::SetMenuPlacementButton:
         return StreamingPreferences::OMP_BUTTON;
+    case OverlayMenuPanel::MenuAction::SetMenuPlacementHotkey:
+        return StreamingPreferences::OMP_HOTKEY;
     case OverlayMenuPanel::MenuAction::SetMenuPlacementDisabled:
         return StreamingPreferences::OMP_DISABLED;
     default:
@@ -3059,6 +3063,12 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
         }
         break;
     }
+    case StreamingPreferences::OMP_HOTKEY:
+        // Hotkey-only placement: no persistent anchor, so the menu is
+        // always shown centered in the streaming window.
+        m_MenuPanel->showAtCenter(parentRect.x(), parentRect.y(), parentRect.width(),
+                                  parentRect.height());
+        break;
     case StreamingPreferences::OMP_RIGHT_EDGE:
     default:
         m_MenuPanel->showAtRightEdge(parentRect.x(), parentRect.y(),
@@ -6099,7 +6109,8 @@ void Session::exec()
             if (m_MenuPanel && (!qtWaylandOverlay || !SDL_GetRelativeMouseMode()) &&
                 !m_MenuPanel->isMenuVisible() && !m_MenuPanel->isClosing() &&
                 m_Preferences->overlayMenuPosition != StreamingPreferences::OMP_DISABLED &&
-                m_Preferences->overlayMenuPosition != StreamingPreferences::OMP_BUTTON) {
+                m_Preferences->overlayMenuPosition != StreamingPreferences::OMP_BUTTON &&
+                m_Preferences->overlayMenuPosition != StreamingPreferences::OMP_HOTKEY) {
                 Uint32 elapsed = SDL_GetTicks() - m_MenuCloseTicks;
                 if (elapsed > 500) {
                     bool atEdge = false;
@@ -6114,6 +6125,7 @@ void Session::exec()
                             break;
                         case StreamingPreferences::OMP_DISABLED:
                         case StreamingPreferences::OMP_BUTTON:
+                        case StreamingPreferences::OMP_HOTKEY:
                             break;
                         case StreamingPreferences::OMP_RIGHT_EDGE:
                         default:
@@ -6132,6 +6144,7 @@ void Session::exec()
                             break;
                         case StreamingPreferences::OMP_DISABLED:
                         case StreamingPreferences::OMP_BUTTON:
+                        case StreamingPreferences::OMP_HOTKEY:
                             break;
                         case StreamingPreferences::OMP_RIGHT_EDGE:
                         default:

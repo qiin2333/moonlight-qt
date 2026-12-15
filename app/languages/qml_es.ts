@@ -2558,6 +2558,10 @@
             <translation>Botón flotante (predeterminado)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Solo atajo</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="553"></location>
             <source>Disabled (default)</source>
             <translation>Desactivado (predeterminado)</translation>
@@ -2770,6 +2774,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Botón flotante</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Solo atajo</translation>
         </message>
         <message>
             <location line="+2"></location>

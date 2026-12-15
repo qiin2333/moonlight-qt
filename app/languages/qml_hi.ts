@@ -2552,6 +2552,10 @@
             <source>Floating button (default)</source>
             <translation>फ्लोटिंग बटन (डिफ़ॉल्ट)</translation>
         </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>केवल शॉर्टकट</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2715,6 +2719,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>फ्लोटिंग बटन</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>केवल शॉर्टकट</translation>
         </message>
         <message>
             <location line="+2"></location>

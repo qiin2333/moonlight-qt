@@ -2558,6 +2558,10 @@
             <translation>Kayan düğme (varsayılan)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Yalnızca kısayol</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Kullanıcı Arayüzü Ayarları</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Kayan düğme</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Yalnızca kısayol</translation>
         </message>
         <message>
             <location line="+2"></location>

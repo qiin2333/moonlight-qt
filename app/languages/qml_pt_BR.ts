@@ -2558,6 +2558,10 @@
             <translation>Botão flutuante (padrão)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Apenas atalho</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Configurações da interface do usuário</translation>
@@ -2765,6 +2769,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Botão flutuante</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Apenas atalho</translation>
         </message>
         <message>
             <location line="+2"></location>

@@ -2553,6 +2553,10 @@
             <translation>Ŝveba butono (defaŭlta)</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>Nur ŝparvojo</translation>
+        </message>
+        <message>
             <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
             <source>UI Settings</source>
             <translation>Fasadaj agordoj</translation>
@@ -2720,6 +2724,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>Flosanta butono</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>Nur ŝparvojo</translation>
         </message>
         <message>
             <location line="+2"></location>

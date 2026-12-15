@@ -2552,6 +2552,10 @@
             <source>Floating button (default)</source>
             <translation>לחצן צף (ברירת מחדל)</translation>
         </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>קיצור מקש בלבד</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2715,6 +2719,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>כפתור צף</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>קיצור מקש בלבד</translation>
         </message>
         <message>
             <location line="+2"></location>

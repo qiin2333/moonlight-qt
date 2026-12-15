@@ -2639,6 +2639,10 @@
             <translation>悬浮按钮（默认）</translation>
         </message>
         <message>
+            <source>Shortcut only</source>
+            <translation>仅快捷键</translation>
+        </message>
+        <message>
             <location line="-111"></location>
             <location line="+15"></location>
             <source>Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.</source>
@@ -2938,6 +2942,10 @@
             <location line="+2"></location>
             <source>Floating button</source>
             <translation>悬浮按钮</translation>
+        </message>
+        <message>
+            <source>Shortcut only</source>
+            <translation>仅快捷键</translation>
         </message>
         <message>
             <location line="+2"></location>
