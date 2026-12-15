@@ -123,6 +123,17 @@ int main(int argc, char** argv)
     require(condensedNotice == MouseModeStatus::mouseMode(false) &&
                 !condensedNotice.contains(QStringLiteral("Ctrl+Alt+Shift+M")),
             "later mouse mode notices must only name the active mode");
+    bool relativeHintShown = false;
+    require(MouseModeStatus::mouseModeNotice(false, relativeHintShown)
+                    .contains(QStringLiteral("Ctrl+Alt+Shift+M")) &&
+                relativeHintShown,
+            "the first relative notice must teach the toggle shortcut");
+    const QString condensedAbsoluteNotice =
+        MouseModeStatus::mouseModeNotice(true, relativeHintShown);
+    require(condensedAbsoluteNotice == MouseModeStatus::mouseMode(true) &&
+                !condensedAbsoluteNotice.contains(QStringLiteral("Ctrl+Alt+Shift+M")),
+            "the full notice must be shared across modes: a relative notice "
+            "must condense the following absolute notice");
 
     RemoteCursorUpdate shape;
     shape.hasShape = true;

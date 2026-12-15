@@ -217,7 +217,7 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
                   (condensed ? QString() : QStringLiteral("\n") + message);
     }
     const bool showOverlayHint = appendRelativeOverlayHint(message);
-    int duration = showOverlayHint ? 5000 : 2000;
+    int duration = showOverlayHint ? 5000 : 1500;
     if (cursorResult != LI_CURSOR_MODE_OK && cursorResult != LI_CURSOR_MODE_ERR_UNSUPPORTED) {
         message +=
             QStringLiteral("\n") +
@@ -267,12 +267,14 @@ void SdlInputHandler::showRelativeOverlayHintIfNeeded()
         !isCaptureActive()) {
         return;
     }
-    QString message = MouseModeStatus::mouseModeToast(false);
-    if (appendRelativeOverlayHint(message)) {
-        // This once-per-session toast already teaches the toggle shortcut.
-        m_MouseModeShortcutHintShown = true;
-        session->showStreamingToast(message, 5000);
+    QString message;
+    if (!appendRelativeOverlayHint(message)) {
+        return;
     }
+    // The full sentence that teaches the toggle shortcut is shown once per
+    // session, whichever mode comes first; later notices only name the mode.
+    message.prepend(MouseModeStatus::mouseModeNotice(false, m_MouseModeShortcutHintShown));
+    session->showStreamingToast(message, 5000);
 }
 
 void SdlInputHandler::requestHostCursorToggle()
