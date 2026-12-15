@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Trykk Ctrl+Alt+Shift+O for å åpne overleggsmenyen.</translation>
+        <translation type="vanished">Trykk Ctrl+Alt+Shift+O for å åpne overleggsmenyen.</translation>
     </message>
 </context>
 </TS>

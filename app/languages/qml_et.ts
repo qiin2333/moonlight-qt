@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Ülekattemenüü avamiseks vajuta Ctrl+Alt+Shift+O.</translation>
+        <translation type="vanished">Ülekattemenüü avamiseks vajuta Ctrl+Alt+Shift+O.</translation>
     </message>
 </context>
 </TS>

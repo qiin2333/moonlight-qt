@@ -4926,7 +4926,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Ctrl+Alt+Shift+O를 눌러 오버레이 메뉴를 여세요.</translation>
+        <translation type="vanished">Ctrl+Alt+Shift+O를 눌러 오버레이 메뉴를 여세요.</translation>
     </message>
 </context>
 </TS>

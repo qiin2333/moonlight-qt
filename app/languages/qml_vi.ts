@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Nhấn Ctrl+Alt+Shift+O để mở menu lớp phủ.</translation>
+        <translation type="vanished">Nhấn Ctrl+Alt+Shift+O để mở menu lớp phủ.</translation>
     </message>
 </context>
 </TS>

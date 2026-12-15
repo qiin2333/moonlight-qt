@@ -51,6 +51,8 @@ private slots:
     void onFadeFinished();
 
 private:
+    void repaintNow();
+
     QString m_Message;
     QFont   m_Font;
     QElapsedTimer m_Clock;

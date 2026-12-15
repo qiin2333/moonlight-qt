@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>לחץ על Ctrl+Alt+Shift+O כדי לפתוח את תפריט שכבת העל.</translation>
+        <translation type="vanished">לחץ על Ctrl+Alt+Shift+O כדי לפתוח את תפריט שכבת העל.</translation>
     </message>
 </context>
 </TS>

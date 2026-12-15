@@ -222,6 +222,7 @@ private:
 
     // Returns false when configuration warnings are disabled and nothing was queued.
     bool emitLaunchWarning(QString text);
+    void markMouseModeShortcutHintShown();
 
     bool populateDecoderProperties(SDL_Window* window);
 

@@ -3025,7 +3025,7 @@
     </message>
     <message>
         <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>بۆ کردنەوەی لیستی سەرشاشە، Ctrl+Alt+Shift+O دابگرە.</translation>
+        <translation type="vanished">بۆ کردنەوەی لیستی سەرشاشە، Ctrl+Alt+Shift+O دابگرە.</translation>
     </message>
 </context>
 </TS>

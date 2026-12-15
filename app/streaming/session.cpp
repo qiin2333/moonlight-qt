@@ -2123,6 +2123,11 @@ bool Session::emitLaunchWarning(QString text)
     return true;
 }
 
+void Session::markMouseModeShortcutHintShown()
+{
+    m_Preferences->setMouseModeShortcutHintShown(true);
+}
+
 bool Session::validateLaunch(SDL_Window* testWindow)
 {
     if (!m_Computer->isSupportedServerVersion) {
@@ -2131,10 +2136,15 @@ bool Session::validateLaunch(SDL_Window* testWindow)
     }
 
     if (StreamingPreferences::isAbsoluteMouseMode(m_Preferences->mouseMode) &&
-        !m_App.isAppCollectorGame) {
-        // The launch toast already teaches the toggle shortcut; later in-stream
-        // notices only name the active mode.
-        m_MouseModeLaunchHintShown = emitLaunchWarning(MouseModeStatus::mouseModeToast(true));
+        !m_App.isAppCollectorGame && !m_Preferences->mouseModeShortcutHintShown) {
+        // The launch toast teaches the toggle shortcut once per installation;
+        // after that, later sessions skip it and in-stream notices only name
+        // the active mode. Only remember that the warning was queued here;
+        // persistence waits for validation so a failed launch can still show
+        // the first explanation once the problem is fixed.
+        if (emitLaunchWarning(MouseModeStatus::mouseModeToast(true))) {
+            m_MouseModeLaunchHintShown = true;
+        }
     }
 
     if (!(m_SupportedVideoFormats & VIDEO_FORMAT_PYROWAVE) &&
@@ -2430,6 +2440,13 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         }
     }
 #endif
+
+    // The queued warnings are displayed by the stream segue right after
+    // validation passes, so this is the point where the shortcut explanation
+    // is guaranteed to be shown.
+    if (m_MouseModeLaunchHintShown) {
+        m_Preferences->setMouseModeShortcutHintShown(true);
+    }
 
     return true;
 }
@@ -4793,7 +4810,8 @@ void Session::start()
     // NB: m_InputHandler must be initialized before starting the connection.
     m_InputHandler = new SdlInputHandler(*m_Preferences, m_StreamConfig.width,
                                          m_StreamConfig.height, enablePhysicalDualSenseHaptics);
-    m_InputHandler->setMouseModeShortcutHintShown(m_MouseModeLaunchHintShown);
+    m_InputHandler->setMouseModeShortcutHintShown(m_MouseModeLaunchHintShown ||
+                                                  m_Preferences->mouseModeShortcutHintShown);
     updateDualSenseHapticsControllerTarget();
 
     // Kick off the async connection thread then return to the caller to pump the event loop
@@ -5644,7 +5662,6 @@ void Session::exec()
                 }
                 m_InputHandler->notifyFocusGained();
                 syncQtOverlayWindowsWithSdlWindowState();
-                m_InputHandler->showRelativeOverlayHintIfNeeded();
                 break;
             case SDL_WINDOWEVENT_LEAVE:
                 m_InputHandler->notifyMouseLeave();
@@ -5671,7 +5688,6 @@ void Session::exec()
             // Capture the mouse on SDL_WINDOWEVENT_ENTER if needed
             if (needsFirstEnterCapture && event.window.event == SDL_WINDOWEVENT_ENTER) {
                 m_InputHandler->setCaptureActive(true);
-                m_InputHandler->showRelativeOverlayHintIfNeeded();
                 needsFirstEnterCapture = false;
             }
 
@@ -5852,7 +5868,6 @@ void Session::exec()
                 // is set up, this ensures the window re-creation is already done.
                 if (needsPostDecoderCreationCapture) {
                     m_InputHandler->setCaptureActive(true);
-                    m_InputHandler->showRelativeOverlayHintIfNeeded();
                     needsPostDecoderCreationCapture = false;
                 }
             }
