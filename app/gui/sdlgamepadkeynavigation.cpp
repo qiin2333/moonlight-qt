@@ -5,6 +5,7 @@
 #include <QWindow>
 
 #include "settings/mappingmanager.h"
+#include "streaming/input/input.h"
 
 // 摇杆导航：越过激活阈值才响应，回落到更低阈值才算松开（滞回防抖）
 #define AXIS_NAV_ACTIVATE_THRESHOLD 20000
@@ -437,6 +438,12 @@ bool SdlGamepadKeyNavigation::gamepadQuitComboEnabled() const
 {
     // 与 gamepad.cpp 的 m_GamepadQuitEnabled 同一开关
     return qgetenv("NO_GAMEPAD_QUIT") != "1";
+}
+
+QString SdlGamepadKeyNavigation::quitComboText(StreamingPreferences::GamepadQuitCombo combo,
+                                               bool swapFaceButtons) const
+{
+    return SdlInputHandler::gamepadQuitComboText(detectUiStyle(), combo, swapFaceButtons);
 }
 
 QString SdlGamepadKeyNavigation::faceButtonGlyph(int logicalButton)

@@ -46,6 +46,7 @@
         <file>gui/settings/qmldir</file>
         <file>gui/settings/SettingsCard.qml</file>
         <file>gui/settings/SettingsRow.qml</file>
+        <file>gui/settings/ShortcutReference.qml</file>
         <file>gui/settings/ToggleRow.qml</file>
         <file>gui/settings/ChoiceRow.qml</file>
         <file>gui/settings/CategoryRail.qml</file>
