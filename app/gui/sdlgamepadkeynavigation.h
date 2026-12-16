@@ -43,9 +43,11 @@ public:
     Q_INVOKABLE QString quitComboText(StreamingPreferences::GamepadQuitCombo combo,
                                       bool swapFaceButtons) const;
 
-    // 手柄 UI 风格（按键提示文案用）：按当前连接的第一只手柄自动识别，
-    // 未连接或识别不出时按 Xbox 布局处理。枚举与 glyph 函数定义见
+    // 当前手柄 UI 风格（按键提示文案用）：按当前连接的第一只手柄自动识别，
+    // 未连接或识别不出时按 Xbox 布局处理。连接变化时发出通知，设置页的
+    // 按键文案绑定据此刷新。枚举与 glyph 函数定义见
     // streaming/input/gamepadglyphs.h（串流侧悬浮菜单/toast 共用）。
+    Q_PROPERTY(int gamepadUiStyle READ gamepadUiStyle NOTIFY gamepadUiStyleChanged)
     Q_INVOKABLE int gamepadUiStyle();
 
     // 面键在当前风格下的显示名。logicalButton 为 SDL 位置语义：0=下(A)
@@ -59,6 +61,9 @@ public:
     Q_INVOKABLE QString leftShoulderName();
 
     Q_INVOKABLE QString rightShoulderName();
+
+Q_SIGNALS:
+    void gamepadUiStyleChanged();
 
 private:
     // 实际生效的模式：页面要求开启，且当前没有被挂起
@@ -79,6 +84,9 @@ private:
 
     GamepadUiStyle detectUiStyle() const;
 
+    // 刷新缓存的手柄 UI 风格；风格变化时发 gamepadUiStyleChanged
+    void updateGamepadUiStyle();
+
 private slots:
     void onPollingTimerFired();
 
@@ -86,6 +94,7 @@ private:
     StreamingPreferences* m_Prefs;
     QTimer* m_PollingTimer;
     QList<SDL_GameController*> m_Gamepads;
+    int m_GamepadUiStyle = static_cast<int>(GamepadUiStyleXbox);
     bool m_Enabled;
     bool m_UiNavMode;
     int m_UiNavSuspendCount;

@@ -80,6 +80,7 @@ void SdlGamepadKeyNavigation::enable()
             }
         }
     }
+    updateGamepadUiStyle();
 
     m_Enabled = true;
 
@@ -102,6 +103,7 @@ void SdlGamepadKeyNavigation::disable()
         SDL_GameControllerClose(m_Gamepads[0]);
         m_Gamepads.removeAt(0);
     }
+    updateGamepadUiStyle();
 
     SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);
 }
@@ -348,6 +350,10 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
             m_DpadNav[dir].lastFire = now;
         }
     }
+
+    // 连接集合在本轮轮询里可能变化（新握手柄、重复添加被丢弃），
+    // 统一在收尾时刷新风格并通知
+    updateGamepadUiStyle();
 }
 
 void SdlGamepadKeyNavigation::sendKey(QEvent::Type type, Qt::Key key, Qt::KeyboardModifiers modifiers)
@@ -431,7 +437,17 @@ GamepadUiStyle SdlGamepadKeyNavigation::detectUiStyle() const
 
 int SdlGamepadKeyNavigation::gamepadUiStyle()
 {
-    return detectUiStyle();
+    updateGamepadUiStyle();
+    return m_GamepadUiStyle;
+}
+
+void SdlGamepadKeyNavigation::updateGamepadUiStyle()
+{
+    GamepadUiStyle style = detectUiStyle();
+    if (style != static_cast<GamepadUiStyle>(m_GamepadUiStyle)) {
+        m_GamepadUiStyle = static_cast<int>(style);
+        emit gamepadUiStyleChanged();
+    }
 }
 
 bool SdlGamepadKeyNavigation::gamepadQuitComboEnabled() const

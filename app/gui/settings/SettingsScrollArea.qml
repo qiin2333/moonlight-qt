@@ -50,6 +50,12 @@ Flickable {
         autoScrollAnimation.start()
     }
 
+    // 只读页（快捷键页）的键盘滚动：方向键按固定步长移动，范围钳制在内容内。
+    function scrollByPixels(delta) {
+        autoScrollAnimation.stop()
+        contentY = Math.max(0, Math.min(contentHeight - height, contentY + delta))
+    }
+
     function scrollToItem(item) {
         if (!item) {
             return

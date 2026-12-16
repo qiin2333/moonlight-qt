@@ -217,6 +217,16 @@ FocusScope {
         }
     }
 
+    Connections {
+        target: SdlGamepadKeyNavigation
+
+        // 手柄连接变化会改变按键名（LB/L1 之类），设置搜索的关键词
+        // 快照需要跟着重建，否则新风格的按键名搜不到对应行。
+        function onGamepadUiStyleChanged() {
+            settingsPage.rebuildSearchIndex()
+        }
+    }
+
     // 焦点在内容区时，B / Esc 先退回分类栏；已经在分类栏了才放行给 main.qml
     // 去弹出整个设置页。之前不分级，手柄用户在内容区随手一个 B 就整页退出了。
     Keys.onEscapePressed: function(event) {
@@ -344,9 +354,13 @@ FocusScope {
                     settingsPage.category = category
                     scrollArea.contentY = 0
                 }
-                // 快捷键页只有只读列表，内容区没有可聚焦的控件，焦点留在分类栏。
+                // 快捷键页只有只读列表：确认分类时把焦点交到卡片上，
+                // 上下键滚动内容（Esc 回到分类栏）；其余分类维持原行为。
                 onContentRequested: {
-                    if (settingsPage.category !== "shortcuts") {
+                    if (settingsPage.category === "shortcuts") {
+                        shortcutPage.forceActiveFocus(Qt.TabFocusReason)
+                    }
+                    else {
                         settingsPage.focusContent()
                     }
                 }
@@ -412,6 +426,7 @@ FocusScope {
                 visible: settingsPage.category === "shortcuts" && hasVisibleContent
                 mainWindowShortcuts: settingsPage.ApplicationWindow.window
                                      ? settingsPage.ApplicationWindow.window.mainWindowShortcuts || [] : []
+                onScrollByRequested: (pixels) => scrollArea.scrollByPixels(pixels)
             }
 
             EcosystemSettingsPage {

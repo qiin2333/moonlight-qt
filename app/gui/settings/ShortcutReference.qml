@@ -22,9 +22,19 @@ SettingsCard {
           description: qsTr("Requires a compatible Sunshine host.") }
     ]
 
-    // Refresh controller labels when entering the category, keeping the rows
-    // alive so settings search can still scroll to them.
-    readonly property string startButton: visible ? SdlGamepadKeyNavigation.startButtonName() : ""
+    // 手柄文案的刷新锚点：gamepadUiStyle 是带 NOTIFY 的属性（恒 >= 0），
+    // 绑定里引用它后，插拔手柄或风格变化时按键名会重新求值。未连接时按
+    // Xbox 名称回落，保证隐藏分类时设置搜索的关键词快照也有值。
+    readonly property int gamepadUiStyle: SdlGamepadKeyNavigation.gamepadUiStyle
+    readonly property string startButton: gamepadUiStyle >= 0
+                                          ? SdlGamepadKeyNavigation.startButtonName() : ""
+
+    // 只读列表没有行内可聚焦控件：整卡作为键盘/手柄的滚动焦点目标，
+    // 进入分类时由 SettingsView 把焦点交到卡上（Esc 回到分类栏）。
+    activeFocusOnTab: true
+    signal scrollByRequested(int pixels)
+    Keys.onUpPressed: scrollByRequested(-140)
+    Keys.onDownPressed: scrollByRequested(140)
 
     // 分组标题。字号和字重与卡片标题同档，否则会淹没在下面一排同是亮色的行标题里；
     // 用正文亮色而不是强调色，避免和卡片标题「快捷键」看起来是同一级。
@@ -126,7 +136,7 @@ SettingsCard {
 
     ShortcutRow {
         title: qsTr("Disconnect stream")
-        keys: SdlGamepadKeyNavigation.gamepadQuitComboEnabled() && card.visible
+        keys: gamepadUiStyle >= 0 && SdlGamepadKeyNavigation.gamepadQuitComboEnabled()
               ? SdlGamepadKeyNavigation.quitComboText(StreamingPreferences.gamepadQuitCombo,
                                                      StreamingPreferences.swapFaceButtons) : ""
         applicable: SdlGamepadKeyNavigation.gamepadQuitComboEnabled()
@@ -134,7 +144,7 @@ SettingsCard {
 
     ShortcutRow {
         title: qsTr("Toggle performance stats")
-        keys: card.visible ? [SdlGamepadKeyNavigation.selectButtonName(),
+        keys: gamepadUiStyle >= 0 ? [SdlGamepadKeyNavigation.selectButtonName(),
                               SdlGamepadKeyNavigation.leftShoulderName(),
                               SdlGamepadKeyNavigation.rightShoulderName(),
                               SdlGamepadKeyNavigation.faceButtonGlyph(StreamingPreferences.swapFaceButtons ? 3 : 2)].join(" + ") : ""
