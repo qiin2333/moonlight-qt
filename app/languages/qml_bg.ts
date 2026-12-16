@@ -1,3032 +1,5242 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="bg" sourcelanguage="en_GB">
-<context>
-    <name>AppModel</name>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="15"/>
-        <source>Local network</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="18"/>
-        <source>Remote network</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="21"/>
-        <source>Manual</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="24"/>
-        <source>IPv6 network</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="27"/>
-        <source>Other network</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="294"/>
-        <source>Auto (default)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="295"/>
-        <source>Automatic selection with fallback</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>AppView</name>
-    <message>
-        <location filename="../gui/AppView.qml" line="156"/>
-        <source>Display Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="194"/>
-        <source>Select Display:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="234"/>
-        <source>VDD Display</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="258"/>
-        <source>Screen Combination Mode:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="570"/>
-        <location filename="../gui/AppView.qml" line="751"/>
-        <source>Resume Game</source>
-        <translation>Продължаване на играта</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="591"/>
-        <location filename="../gui/AppView.qml" line="755"/>
-        <source>Quit Game</source>
-        <translation>Изход от играта</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="630"/>
-        <source>Live</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="652"/>
-        <source>Hidden</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="751"/>
-        <source>Launch Game</source>
-        <translation>Пускане на играта</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="524"/>
-        <location filename="../gui/AppView.qml" line="762"/>
-        <source>Direct Launch</source>
-        <translation>Директно пускане</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="205"/>
-        <source>Default</source>
-        <comment>display selection</comment>
-        <extracomment>Display option that lets the host choose the display.</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="766"/>
-        <source>Launch this app immediately when the host is selected, bypassing the app selection grid.</source>
-        <translation>Пускане на това приложение веднага щом бъде избран отдалечения компютър. Така ще се пропусне списъка за избор на приложение.</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="774"/>
-        <source>Hide Game</source>
-        <translation>Скриване на играта</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="778"/>
-        <source>Hide this game from the app grid. To access hidden games, right-click on the host and choose %1.</source>
-        <translation>Скриване на играта от списъка с приложения. За да видите скритите игри, натиснете с десния бутон на мишката върху отдалечения компютър и изберете %1.</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="778"/>
-        <source>View All Apps</source>
-        <translation>Преглед на всички приложения</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="796"/>
-        <source>No Apps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="814"/>
-        <source>This computer doesn&apos;t seem to have any applications or some applications are hidden</source>
-        <translation>На този компютър изглежда няма никакви приложения, или може някои от тях да са скрити</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="828"/>
-        <source>Select the IP address to connect to this PC:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="848"/>
-        <source>Are you sure you want to quit %1? Any unsaved progress will be lost.</source>
-        <translation>Наистина ли искате да затворите %1? Ако имате незапазен напредък, той ще бъде загубен.</translation>
-    </message>
-</context>
-<context>
-    <name>BasicSettingsPage</name>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="27"/>
-        <source>Video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="28"/>
-        <source>Setting values too high for your PC or network connection may cause lag, stuttering, or errors.</source>
-        <translation>Задаването на стойности, които са прекалено високи за компютъра или мрежовата връзка може да предизвика забавяния, накъсвания и грешки.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="31"/>
-        <source>Resolution and FPS</source>
-        <translation>Резолюция и кадри/сек</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="90"/>
-        <source>Native</source>
-        <translation>Локална</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="91"/>
-        <source>Native (Excluding Notch)</source>
-        <translation>Локална (без вдлъбнатина)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="127"/>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="136"/>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="265"/>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="536"/>
-        <source>Custom</source>
-        <translation>Персонализирано</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="155"/>
-        <source>720p</source>
-        <translation>720p</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="161"/>
-        <source>1080p</source>
-        <translation>1080p</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="167"/>
-        <source>1440p</source>
-        <translation>1440p</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="173"/>
-        <source>4K</source>
-        <translation>4K</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="280"/>
-        <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
-        <translation>Персонализирани резолюции не се поддържат официално от GeForce Experience, така че програмата няма да настрои екранната резолюция на отдалечения компютър. Ще трябва да я зададете ръчно в играта.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="281"/>
-        <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
-        <translation>Резолюции, които не се поддържат от клиентския компютър или отдалечения такъв, може да предизвикат грешки.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="287"/>
-        <source>Enter a custom resolution:</source>
-        <translation>Въведете персонализирана резолюция:</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="423"/>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="533"/>
-        <source>Custom (%1 FPS)</source>
-        <translation>Персонализирано (%1 кадри/сек)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="438"/>
-        <source>Enter a custom frame rate:</source>
-        <translation>Въведете персонализирана честота на кадрите:</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="515"/>
-        <source>%1 FPS</source>
-        <translation>%1 кадъра/сек</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="554"/>
-        <source>30 FPS</source>
-        <translation>30 кадъра/сек</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="559"/>
-        <source>60 FPS</source>
-        <translation>60 кадъра/сек</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="580"/>
-        <source>Video bitrate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="581"/>
-        <source>Lower the bitrate on slower connections. Raise the bitrate to increase image quality.</source>
-        <translation>Намалете побитовата скорост, ако мрежовата връзка е по-бавна. Увеличете я, за да подобрите качеството на картината.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="655"/>
-        <source>Use Default (%1 Mbps)</source>
-        <translation>По подразбиране (%1 Мбит/сек)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="697"/>
-        <source>Smart bitrate with Sunshine</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="698"/>
-        <source>Allows Sunshine to automatically adjust stream bitrate up to the selected video bitrate when the host supports ABR.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="706"/>
-        <source>Enhancements</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="710"/>
-        <source>Enhance video quality by utilizing the GPU&apos;s AI-Enhancement capabilities.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="711"/>
-        <source>This feature effectively upscales, reduces compression artifacts and enhances the clarity of streamed content.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="712"/>
-        <source>Note:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="713"/>
-        <source>If available, ensure that appropriate settings (i.e. RTX Video enhancement) are enabled in your GPU driver configuration.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="714"/>
-        <source>HDR rendering has diverse issues depending on the GPU used, we are working on it but we advise to currently use Non-HDR.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="715"/>
-        <source>Be advised that using this feature on laptops running on battery power may lead to significant battery drain.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="722"/>
-        <source>Video AI-Enhancement</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="734"/>
-        <source>Video AI-Enhancement (Not supported by the GPU)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="739"/>
-        <source>Video AI-Enhancement (Experimental)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="746"/>
-        <source>Stream Resolution Scale</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="747"/>
-        <source>Renders the stream below the selected resolution and upscales it on the client.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="790"/>
-        <source>Remote overrides</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="791"/>
-        <source>Used instead of the values above when streaming over the internet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="794"/>
-        <source>Remote Resolution</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="854"/>
-        <source>Remote Frame Rate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="888"/>
-        <source>FPS</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>CliPair</name>
-    <message>
-        <location filename="../gui/CliPair.qml" line="10"/>
-        <source>Establishing connection to PC...</source>
-        <translation>Установяване на връзка с компютъра…</translation>
-    </message>
-    <message>
-        <location filename="../gui/CliPair.qml" line="14"/>
-        <source>Pairing... Please enter &apos;%1&apos; on %2.</source>
-        <translation>Сдвояване… Моля, въведете „%1“ на %2.</translation>
-    </message>
-    <message>
-        <location filename="../gui/CliPair.qml" line="91"/>
-        <source>Pairing completed successfully</source>
-        <translation>Сдвояването завърши успешно</translation>
-    </message>
-</context>
-<context>
-    <name>CliQuitStreamSegue</name>
-    <message>
-        <location filename="../gui/CliQuitStreamSegue.qml" line="11"/>
-        <source>Establishing connection to PC...</source>
-        <translation>Установяване на връзка с компютъра…</translation>
-    </message>
-    <message>
-        <location filename="../gui/CliQuitStreamSegue.qml" line="15"/>
-        <source>Quitting app...</source>
-        <translation>Затваряне на приложението…</translation>
-    </message>
-</context>
-<context>
-    <name>CliStartStreamSegue</name>
-    <message>
-        <location filename="../gui/CliStartStreamSegue.qml" line="10"/>
-        <source>Establishing connection to PC...</source>
-        <translation>Установяване на връзка с компютъра…</translation>
-    </message>
-    <message>
-        <location filename="../gui/CliStartStreamSegue.qml" line="14"/>
-        <source>Loading app list...</source>
-        <translation>Зареждане на списъка с приложения…</translation>
-    </message>
-    <message>
-        <location filename="../gui/CliStartStreamSegue.qml" line="88"/>
-        <source>Are you sure you want to quit %1? Any unsaved progress will be lost.</source>
-        <translation>Наистина ли искате да затворите %1! Ако имате незапазен напредък, той ще бъде загубен.</translation>
-    </message>
-</context>
-<context>
-    <name>ComputerModel</name>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="56"/>
-        <source>Online</source>
-        <translation>На линия</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="59"/>
-        <source>Offline</source>
-        <translation>Извън линия</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="62"/>
-        <location filename="../gui/computermodel.cpp" line="74"/>
-        <location filename="../gui/computermodel.cpp" line="79"/>
-        <location filename="../gui/computermodel.cpp" line="90"/>
-        <location filename="../gui/computermodel.cpp" line="92"/>
-        <location filename="../gui/computermodel.cpp" line="93"/>
-        <source>Unknown</source>
-        <translation>Неизвестно</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="68"/>
-        <source>Paired</source>
-        <translation>Сдвоен</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="71"/>
-        <source>Unpaired</source>
-        <translation>Несдвоен</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="81"/>
-        <source>Name: %1</source>
-        <translation>Име: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="82"/>
-        <source>Status: %1</source>
-        <translation>Състояние: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="83"/>
-        <source>Active Address: %1</source>
-        <translation>Активен адрес: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="84"/>
-        <source>UUID: %1</source>
-        <translation>UUID: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="85"/>
-        <source>Pair Name: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="86"/>
-        <source>Local Address: %1</source>
-        <translation>Локален адрес: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="87"/>
-        <source>Remote Address: %1</source>
-        <translation>Отдалечен адрес: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="88"/>
-        <source>IPv6 Address: %1</source>
-        <translation>IPv6 адрес: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="89"/>
-        <source>Manual Address: %1</source>
-        <translation>Ръчен адрес: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="90"/>
-        <source>MAC Address: %1</source>
-        <translation>MAC адрес: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="91"/>
-        <source>Pair State: %1</source>
-        <translation>Състояние на сдвояване: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="92"/>
-        <source>Running Game ID: %1</source>
-        <translation>Идентификатор на пуснатата игра: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="93"/>
-        <source>HTTPS Port: %1</source>
-        <translation>HTTPS порт: %1</translation>
-    </message>
-</context>
-<context>
-    <name>DisplaySettingsPage</name>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="28"/>
-        <source>Display</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="32"/>
-        <source>Display mode</source>
-        <translation>Екранен режим</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
-        <translation>Режимът на цял екран обикновено дава най-добра производителност, но безрамковият прозорец може да работи по-добре с функционалности като Пространствата на MacOS, използването на %1, инструменти за екранни снимки, наслагване на допълнителни слоеве по време на игра и т.н.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
-        <source>Fullscreen</source>
-        <translation>Цял екран</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="51"/>
-        <source>Borderless windowed</source>
-        <translation>Безрамков прозорец</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="56"/>
-        <source>Windowed</source>
-        <translation>Прозорец</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="64"/>
-        <source>(Recommended)</source>
-        <translation>(Препоръчително)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="108"/>
-        <source>Stretch presentation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="109"/>
-        <source>Ignores both client and host PC aspect ratios, which is required for displaying Half-SBS (Side-By-Side) 3D signals to AR/XR devices that only support Full-SBS (usually 1920x1080 per eye, meaning a total resolution of 3840x1080)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="116"/>
-        <source>V-Sync</source>
-        <translation>Вертикална синхронизация</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="117"/>
-        <source>Disabling V-Sync allows sub-frame rendering latency, but it can display visible tearing</source>
-        <translation>Изключването на вертикалната синхронизация позволява изчертаване на кадрите дори при забавяне под продължителността на един кадър, но може да предизвика накъсване на картината</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="123"/>
-        <source>Frame pacing</source>
-        <translation>Темпо на кадрите</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="124"/>
-        <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
-        <translation>Темпото на кадрите намалява малките засичания като задържа малко кадрите, които идват твърде рано</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="133"/>
-        <source>HDR</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="136"/>
-        <source>Enable HDR</source>
-        <translation>Включване на HDR</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="138"/>
-        <source>The stream will be HDR-capable, but some games may require an HDR monitor on your host PC to enable HDR mode.</source>
-        <translation>Излъчването ще е съвместимо с HDR, но някои игри може да изискват мониторът на отдалечения компютър да поддържа HDR, за да се включи този режим.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="140"/>
-        <source>HDR streaming is not supported on this PC.</source>
-        <translation>Излъчването с HDR не се поддържа на този компютър.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="148"/>
-        <source>HDR format</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="149"/>
-        <source>HDR10 (PQ) is the standard HDR format. HLG offers better compatibility with SDR displays when HDR is not active on the host.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>FileMappingClient</name>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="61"/>
-        <source>Missing host address, HTTPS port, certificate, or UUID</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="83"/>
-        <source>Timed out while fetching file mapping capability</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="92"/>
-        <source>Capability request failed with HTTP %1: %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="95"/>
-        <source> body=%1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="106"/>
-        <source>Capability response was not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="128"/>
-        <source>File mapping capability is unavailable: ok=%1 enabled=%2 listening=%3 port=%4 error=%5</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="141"/>
-        <source>File mapping session URL is invalid</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="158"/>
-        <source>Timed out while opening file mapping TLS connection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="194"/>
-        <source>Failed to write file mapping WebSocket upgrade request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="204"/>
-        <source>File mapping WebSocket upgrade response is too large</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="211"/>
-        <source>Timed out waiting for file mapping WebSocket upgrade</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="228"/>
-        <source>File mapping WebSocket upgrade was rejected: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="254"/>
-        <source>File mapping WebSocket accept header is invalid</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="355"/>
-        <source>Unexpected file mapping smoke response: hello=%1 list=%2 read=%3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="368"/>
-        <location filename="../streaming/filemappingclient.cpp" line="393"/>
-        <source>File mapping WebSocket session is not connected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="374"/>
-        <source>Failed to write file mapping WebSocket message</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="407"/>
-        <source>Unexpected file mapping RPC response: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>GamepadMapper</name>
-    <message>
-        <location filename="../gui/GamepadMapper.qml" line="4"/>
-        <source>Gamepad Mapping</source>
-        <translation>Настройка на контролера</translation>
-    </message>
-</context>
-<context>
-    <name>HdrBrightnessCard</name>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="205"/>
-        <source>HDR brightness profile</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="216"/>
-        <source>Controls the display metadata used by Foundation Sunshine&apos;s virtual display.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="237"/>
-        <source>HDR active</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="237"/>
-        <source>Enable HDR to use</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="249"/>
-        <source>Use host defaults</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="250"/>
-        <source>Detect client display automatically</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="251"/>
-        <source>Set brightness manually</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="267"/>
-        <source>No brightness values are sent. Foundation Sunshine will use its configured defaults.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="269"/>
-        <source>The HDR display is detected when streaming starts. Automatic detection is currently available on Windows.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="271"/>
-        <source>Use calibrated values when display detection is unavailable or reports inaccurate metadata.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="286"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="591"/>
-        <source>Peak brightness</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="331"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="379"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="427"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="553"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="573"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="592"/>
-        <source>nits</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="335"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="552"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="624"/>
-        <source>Minimum brightness</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="383"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="572"/>
-        <source>Full-frame brightness</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="437"/>
-        <source>HDR luminance range</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="443"/>
-        <source>Perceptual PQ scale · drag the markers to adjust. Positions show HDR signal levels, not actual screen brightness.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="457"/>
-        <source>SDR white</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="459"/>
-        <source>PQ limit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="645"/>
-        <source>Full frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="666"/>
-        <source>Peak</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="677"/>
-        <source>Enter values in this order: minimum ≤ full-frame ≤ peak brightness.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>ImageUtils</name>
-    <message>
-        <source>The background image is no longer available. Please refresh it and try again.</source>
-        <translation>Фоновото изображение вече не е налично. Обновете го и опитайте отново.</translation>
-    </message>
-    <message>
-        <source>Unable to create the background export directory</source>
-        <translation>Не може да се създаде папката за запазване на фонови изображения</translation>
-    </message>
-    <message>
-        <source>Unable to load the background image. Please try another image.</source>
-        <translation>Фоновото изображение не може да се зареди. Опитайте с друго изображение.</translation>
-    </message>
-    <message>
-        <location filename="../imageutils.cpp" line="48"/>
-        <location filename="../imageutils.cpp" line="52"/>
-        <source>Unable to write file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../imageutils.cpp" line="73"/>
-        <source>Invalid background image URL</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../imageutils.cpp" line="118"/>
-        <source>Background server returned an empty response</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../imageutils.cpp" line="128"/>
-        <source>Unable to decode background image</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>LegacySettingsPage</name>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="412"/>
-        <source>Absolute mouse mode</source>
-        <translation>Абсолютен режим на мишката</translation>
-    </message>
-    <message>
-        <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
-        <translation>Абсолютната мишка е по-точна и подходяща за работния плот; изключете я за камерата в игрите. Превключване с %1 по време на потока.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="432"/>
-        <source>Display remote cursor locally</source>
-        <translation>Показване на отдалечения курсор локално</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="434"/>
-        <source>Use the local pointer to show the remote cursor. Cursor shape depends on host support. Requires absolute mouse mode.</source>
-        <translation>Използва локалния показалец за показване на отдалечения курсор. Формата на курсора зависи от поддръжката на хоста. Изисква абсолютен режим на мишката.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
-        <source>Pointer region lock</source>
-        <translation>Заключване на областта на показалеца</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="450"/>
-        <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-        <translation>Ограничава курсора на мишката до видео областта на стрийма в абсолютен режим на мишката. Автоматичният режим заключва при цял екран с един монитор или истински цял екран.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>Use %1 to toggle pointer region lock while streaming.</source>
-        <translation>Можете да превключите това по време на стрийминг чрез %1.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
-        <source>Off</source>
-        <translation>Изключено</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="461"/>
-        <source>Always</source>
-        <translation>Винаги</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
-        <source>Audio Settings</source>
-        <translation>Звукови настройки</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="47"/>
-        <source>Audio configuration</source>
-        <translation>Режим на звука</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="72"/>
-        <source>Stereo</source>
-        <translation>Стерео</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="76"/>
-        <source>5.1 surround sound</source>
-        <translation>5.1 обемен звук</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="80"/>
-        <source>7.1 surround sound</source>
-        <translation>7.1 обемен звук</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="84"/>
-        <source>7.1.4 surround sound</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="98"/>
-        <source>Mute host PC speakers while streaming</source>
-        <translation>Заглушаване на говорителите на отдалечения компютър по време на излъчване</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="108"/>
-        <source>You must restart any game currently in progress for this setting to take effect</source>
-        <translation>Трябва да рестартирате пуснатата в момента игра (ако има такава), за да влезе в сила тази настройка</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="114"/>
-        <source>Mute audio stream when Moonlight is not the active window</source>
-        <translation>Заглушаване на звука, когато прозорецът на Moonlight не е на фокус</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you switch out of the stream with %1 or click on a different window.</source>
-        <translation>Заглушава звука от Moonlight, когато превключите към друг прозорец чрез %1 или по друг начин.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
-        <source>Enable microphone streaming (test)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="145"/>
-        <source>Host Settings</source>
-        <translation>Настройки на отдалечения компютър</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="553"/>
-        <source>Disabled (default)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="153"/>
-        <source>Screen Combination Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="160"/>
-        <source>Sunshine Foundation display control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="174"/>
-        <source>Optimize game settings for streaming</source>
-        <translation>Оптимизиране на игралните настройки за поточно предаване</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="185"/>
-        <source>Quit app on host PC after ending stream</source>
-        <translation>Затваряне на приложението на отдалечения компютър при приключване на излъчването</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="195"/>
-        <source>This will close the app or game you are streaming when you end your stream. You will lose any unsaved progress!</source>
-        <translation>Това ще затвори приложението или играта, която работи, когато прекратите излъчването. Всички незапазени данни ще бъдат загубени!</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="205"/>
-        <source>UI Settings</source>
-        <translation>Настройки на интерфейса</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="214"/>
-        <source>Language</source>
-        <translation>Език</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="240"/>
-        <source>Automatic</source>
-        <translation>Автоматично</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="375"/>
-        <source>You must restart Moonlight for this change to take effect</source>
-        <translation>Трябва да рестартирате Moonlight, за да влезе в сила тази промяна</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="392"/>
-        <source>GUI display mode</source>
-        <translation>Режим на показване на интерфейса</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="427"/>
-        <source>Windowed</source>
-        <translation>Прозорец</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="431"/>
-        <source>Maximized</source>
-        <translation>Увеличено</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="435"/>
-        <source>Fullscreen</source>
-        <translation>Цял екран</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
-        <source>Show connection quality warnings</source>
-        <translation>Показване на предупредителни съобщения относно качеството на връзката</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="459"/>
-        <source>Show configuration warnings</source>
-        <translation>Показване на предупреждения относно настройките</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="471"/>
-        <source>Discord Rich Presence integration</source>
-        <translation>Интеграция с Discord</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="481"/>
-        <source>Updates your Discord status to display the name of the game you&apos;re streaming.</source>
-        <translation>Задава състоянието в Discord, така че да показва името на пуснатата игра.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="487"/>
-        <source>Keep the display awake while streaming</source>
-        <translation>Поддържане на екрана включен по време на излъчване</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="497"/>
-        <source>Prevents the screensaver from starting or the display from going to sleep while streaming.</source>
-        <translation>Предотвратява стартирането на предпазителя на екрана, както и изключването на му, докато трае поточното предаване.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="503"/>
-        <source>Automatically check for updates</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="513"/>
-        <source>Check for new versions of Moonlight when the app starts.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="518"/>
-        <source>Overlay menu position</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="505"/>
-        <source>Top edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="541"/>
-        <source>Right edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="545"/>
-        <source>Left edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="549"/>
-        <source>Floating button</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="569"/>
-        <source>Input Settings</source>
-        <translation>Настройки за въвеждане</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="579"/>
-        <source>Optimize mouse for remote desktop instead of games</source>
-        <translation>Оптимизиране на мишката за работен плот, вместо за игри</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="589"/>
-        <source>This enables seamless mouse control without capturing the client&apos;s mouse cursor. It is ideal for remote desktop usage but will not work in most games.</source>
-        <translation>Това включва естественото управление на мишката без прихващане на клиентския курсор в рамките на програмата. Подходящо е за ползване на отдалечен работен плот, но може да не работи в много игри.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
-        <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
-        <translation>ЗАБЕЛЕЖКА: Поради проблем в GeForce Experience, тази настройка може да не работи добре, ако отдалеченият компютър има повече от един монитор.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="598"/>
-        <source>Show local cursor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="608"/>
-        <source>This makes the client&apos;s mouse cursor visible in the stream.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="619"/>
-        <source>Capture system keyboard shortcuts</source>
-        <translation>Прихващане на системните клавишни комбинации</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
-        <translation>Това позволява да се прихващат системните клавишни комбинации, като %1, които иначе биха били хванати от клиентската операционна система.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
-        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
-        <translation>ЗАБЕЛЕЖКА: Някои клавишни комбинации, като например Ctrl+Alt+Del под Уиндоус, не могат да бъдат прихващани от никое приложение, включително Moonlight.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="658"/>
-        <source>in fullscreen</source>
-        <translation>на цял екран</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="662"/>
-        <source>always</source>
-        <translation>винаги</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="692"/>
-        <source>Use touchscreen as a virtual trackpad</source>
-        <translation>Използване на сензорния екран като сензорен панел</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="702"/>
-        <source>When checked, the touchscreen acts like a trackpad. When unchecked, the touchscreen will directly control the mouse pointer.</source>
-        <translation>Ако е включено, сензорният екран ще работи като сензорен панел. Ако е изключено, сензорният екран ще управлява директно курсора на мишката.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="709"/>
-        <source>Use precision touchpad input when available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="719"/>
-        <source>Sends native multi-touch trackpad contacts to compatible Sunshine hosts. Unsupported devices and hosts fall back to pointer input. Changes apply to the next stream.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="727"/>
-        <source>DualSense haptics</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="739"/>
-        <source>Physical DualSense (native HD haptics)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
-        <source>Simulated DualSense (analyzed vibration)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Bluetooth haptics strength</source>
-        <translation>Сила на хаптиката по Bluetooth</translation>
-    </message>
-    <message>
-        <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
-        <translation>Усилива собствената хаптика на DualSense, свързан по Bluetooth, където тя се изпраща като 8-битови семпла. По USB хаптиката се възпроизвежда без промяна. Промените важат от следващия поток.</translation>
-    </message>
-    <message>
-        <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
-        <translation>Изпраща оригиналния PCM към DualSense: по USB към неговата аудио крайна точка, включително звука от високоговорителя на контролера; по Bluetooth като HID доклади за хаптика (с нискочестотен филтър, около 2 kHz, 8 бита), само хаптика. Контролерът се проверява преди свързване. Промените важат от следващия поток.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
-        <source>Sends the original authored PCM to channels 3 and 4 of a USB-connected DualSense. The endpoint is checked before connecting. Changes apply to the next stream.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="768"/>
-        <source>Receives a compact analyzed haptics signal and renders it through the connected controller&apos;s vibration motors. Changes apply to the next stream.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="776"/>
-        <source>Swap left and right mouse buttons</source>
-        <translation>Размяна на левия и десния бутон на мишката</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="788"/>
-        <source>Swap Alt and Win keys</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="800"/>
-        <source>Reverse mouse scrolling direction</source>
-        <translation>Обръщане на посоката на превъртане с колелцето на мишката</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="815"/>
-        <source>Gamepad Settings</source>
-        <translation>Настройки на контролера</translation>
-    </message>
-    <message>
-        <source>Use gamepad to navigate Moonlight UI</source>
-        <translation>Използване на геймпад за навигация в интерфейса на Moonlight</translation>
-    </message>
-    <message>
-        <source>When disabled, gamepads do not control the Moonlight desktop interface. Gamepad input during streaming is unaffected.</source>
-        <translation>Когато е изключено, геймпадите не управляват интерфейса на Moonlight. Входът от геймпада по време на поточно предаване не се засяга.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="824"/>
-        <source>Swap A/B and X/Y gamepad buttons</source>
-        <translation>Размяна на бутоните A/B и X/Y на контролера</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="834"/>
-        <source>This switches gamepads into a Nintendo-style button layout</source>
-        <translation>Това разменя бутоните на контролера, така че да наподобяват разположението им при Нинтендо</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="840"/>
-        <source>Force gamepad #1 always connected</source>
-        <translation>Контролер №1 винаги да изглежда включен</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="850"/>
-        <source>Forces a single gamepad to always stay connected to the host, even if no gamepads are actually connected to this PC.</source>
-        <translation>Един контролер принудително ще изглежда, че е свързан към отдалечения компютър, дори ако на този компютър всъщност няма свързани контролери.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="851"/>
-        <source>Only enable this option when streaming a game that doesn&apos;t support gamepads being connected after startup.</source>
-        <translation>Това е необходимо, само ако конкретна игра не поддържа включването на контролери след стартирането си.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="858"/>
-        <source>Enable mouse control with gamepads by holding the &apos;Start&apos; button</source>
-        <translation>Управление на курсора на мишката с контролер, чрез задържане на бутона „Start“ в натиснато положение</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="869"/>
-        <source>Process gamepad input when Moonlight is in the background</source>
-        <translation>Прихващане на командите от контролера дори когато Moonlight е на заден план</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="880"/>
-        <source>Allows Moonlight to capture gamepad inputs even if it&apos;s not the current window in focus</source>
-        <translation>Позволява на Moonlight да получава и предава команди от контролера, дори когато прозорецът не е на фокус</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="885"/>
-        <source>Gamepad quit combo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="908"/>
-        <source>Start + Select + L1 + R1 (Default)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="912"/>
-        <source>Select + L1 + R1 + X</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="916"/>
-        <source>Select + L1 + R1 + Y</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="920"/>
-        <source>Start + L1 + R1 + A</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="924"/>
-        <source>Start + L1 + R1 + B</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="928"/>
-        <source>L1 + R1 + X + Y</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="932"/>
-        <source>L1 + R1 + A + B</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="944"/>
-        <source>Choose which button combination exits streaming. Use alternatives if the default doesn&apos;t work on your device.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="954"/>
-        <source>Advanced Settings</source>
-        <translation>Разширени настройки</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="963"/>
-        <source>Video decoder</source>
-        <translation>Видео декодер</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="988"/>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1055"/>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1113"/>
-        <source>Automatic (Recommended)</source>
-        <translation>Автоматично (препоръчително)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="992"/>
-        <source>Force software decoding</source>
-        <translation>Принудително софтуерно декодиране</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="996"/>
-        <source>Force hardware decoding</source>
-        <translation>Принудително хардуерно декодиране</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1025"/>
-        <source>Video codec</source>
-        <translation>Метод на кодиране на видеото</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1059"/>
-        <source>H.264</source>
-        <translation>H.264</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1063"/>
-        <source>HEVC (H.265)</source>
-        <translation>HEVC (H.265)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1067"/>
-        <source>AV1</source>
-        <translation>AV1</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1082"/>
-        <source>Renderer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1138"/>
-        <source>Enable YUV 4:4:4</source>
-        <translation>Включване на YUV 4:4:4</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1162"/>
-        <source>Good for streaming desktop and text-heavy games, but not recommended for fast-paced games.</source>
-        <translation>Подходящо за работен плот и игри богати на текст, но не се препоръчва за динамични игри.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1164"/>
-        <source>YUV 4:4:4 is not supported on this PC.</source>
-        <translation>YUV 4:4:4 не се поддържа на този компютър.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1170"/>
-        <source>Automatically find PCs on the local network (Recommended)</source>
-        <translation>Автоматично откриване на компютри в локалната мрежа (препоръчително)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1191"/>
-        <source>Automatically detect blocked connections (Recommended)</source>
-        <translation>Автоматично разпознаване на блокирани връзки (препоръчително)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1202"/>
-        <source>Show performance stats while streaming</source>
-        <translation>Показване на статистика за производителността</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1212"/>
-        <source>Display real-time stream performance information while streaming.</source>
-        <translation>Показване на информация относно производителността на поточното предаване в реално време.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1213"/>
-        <source>You can toggle it at any time while streaming using Ctrl+Alt+Shift+S or Select+L1+R1+X.</source>
-        <translation>Можете да превключите това по всяко време чрез Ctrl+Alt+Shift+S или Select+L1+R1+X.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1214"/>
-        <source>The performance overlay is not supported on Steam Link or Raspberry Pi.</source>
-        <translation>Слоят за следене на производителността не се поддържа на Steam Link и Raspberry Pi.</translation>
-    </message>
-    <message>
-        <source>(Default)</source>
-        <translation>По подразбиране</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Деактивирано</translation>
-    </message>
-    <message>
-        <source>Joystick deadzone</source>
-        <translation>Мъртва зона на джойстика</translation>
-    </message>
-    <message>
-        <source>Ignores stick deflections below this percentage, e.g. to compensate for a drifting stick. 0% sends stick input unmodified.</source>
-        <translation>Игнорира отклоненията на стика под този процент, например за компенсиране на дрейф. При 0% входът от стика се изпраща без промяна.</translation>
-    </message>
-    <message>
-        <source>Enable mouse control with gamepads by holding the &apos;%1&apos; button</source>
-        <translation>Задръжте бутона „%1“, за да управлявате мишката с геймпад</translation>
-    </message>
-    <message>
-        <source>While this is off, holding %1 opens the in-stream overlay menu instead.</source>
-        <translation>Когато това е изключено, задържането на %1 вместо това отваря менюто за наслагване по време на потока.</translation>
-    </message>
-    <message>
-        <source>With a gamepad connected, holding %1 also opens the menu while this is not Disabled (requires Gamepad Mouse to be off).</source>
-        <translation>При свързан геймпад задържането на %1 също отваря менюто, когато тази настройка не е „Деактивирано“ (изисква „Мишка с геймпад“ да е изключено).</translation>
-    </message>
-    <message>
-        <source>You can toggle it at any time while streaming using %1 or %2.</source>
-        <translation>Можете да го превключвате по всяко време по време на потока чрез %1 или %2.</translation>
-    </message>
-    <message>
-        <source>Floating button (default)</source>
-        <translation>Плаващ бутон (по подразбиране)</translation>
-    </message>
-</context>
-<context>
-    <name>NvHTTP</name>
-    <message>
-        <location filename="../backend/nvhttp.cpp" line="497"/>
-        <source>Missing audio capture device. Reinstalling GeForce Experience should resolve this error.</source>
-        <translation>Липсва устройство за запис на звук. Преинсталирането на GeForce Experience би трябвало да разреши този проблем.</translation>
-    </message>
-</context>
-<context>
-    <name>OverlayMenuPanel</name>
-    <message>
-        <source>Reading system volume…</source>
-        <translation>Четене на системната сила на звука…</translation>
-    </message>
-    <message>
-        <source>System volume control unavailable</source>
-        <translation>Системната сила на звука не може да се регулира</translation>
-    </message>
-    <message>
-        <source>Unavailable</source>
-        <translation>Недостъпно</translation>
-    </message>
-    <message>
-        <source>Stream volume</source>
-        <translation>Сила на звука на потока</translation>
-    </message>
-    <message>
-        <source>System volume</source>
-        <translation>Системна сила на звука</translation>
-    </message>
-    <message>
-        <source>Playback volume</source>
-        <translation>Сила на звука при възпроизвеждане</translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
-        <source>Overlay Menu</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="162"/>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="227"/>
-        <source>Menu Position</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="228"/>
-        <source>Top edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="230"/>
-        <source>Right edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="232"/>
-        <source>Left edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="234"/>
-        <source>Floating button</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="236"/>
-        <source>Disabled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="19"/>
-        <source>Checking</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="146"/>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="169"/>
-        <source>Quick Actions</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="148"/>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="190"/>
-        <source>Bitrate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="150"/>
-        <source>Host Files</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="154"/>
-        <source>Toggle Fullscreen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="156"/>
-        <source>Microphone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="160"/>
-        <source>Gamepad Mouse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="163"/>
-        <source>Disconnect</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="170"/>
-        <source>Quit Moonlight</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="172"/>
-        <source>Performance Stats</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="174"/>
-        <source>Mouse Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="176"/>
-        <source>Show/Hide Cursor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="178"/>
-        <source>Minimize</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="180"/>
-        <source>Ungrab Mouse</source>
-        <translation>Освобождаване на мишката</translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="182"/>
-        <source>Paste Clipboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="184"/>
-        <source>Pointer Region Lock</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="191"/>
-        <source>1 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="193"/>
-        <source>2 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="195"/>
-        <source>5 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="197"/>
-        <source>10 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="199"/>
-        <source>20 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="201"/>
-        <source>30 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="203"/>
-        <source>50 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="205"/>
-        <source>100 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Toggle Sunshine cursor</source>
-        <translation>Превключване на курсора на Sunshine</translation>
-    </message>
-    <message>
-        <source>Capture Mouse</source>
-        <translation>Заснемане на мишката</translation>
-    </message>
-    <message>
-        <source>Mouse</source>
-        <translation>Мишка</translation>
-    </message>
-</context>
-<context>
-    <name>PcView</name>
-    <message>
-        <source>Pipw images (*.avif *.gif *.bmp)</source>
-        <translation>Изображения от Pipw (*.avif *.gif *.bmp)</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="39"/>
-        <source>Computers</source>
-        <translation>Компютри</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="81"/>
-        <source>Unable to connect to the specified PC.</source>
-        <translation>Не може да се установи връзка с избрания компютър.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="84"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Връзката с Интернет на този компютър блокира Moonlight. Излъчването по Интернет може да не работи, докато компютърът е свързан към тази мрежа.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="87"/>
-        <source>Click the Help button for possible solutions.</source>
-        <translation>Натиснете бутона за Помощ, за да разгледате възможните решения.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="202"/>
-        <source>Automatic PC discovery is disabled. Add your PC manually.</source>
-        <translation>Автоматичното откриване на компютри е изключено. Добавете компютъра си ръчно.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="201"/>
-        <source>Searching for compatible hosts on your local network...</source>
-        <translation>Търсене на съвместими компютри в локалната мрежа…</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="111"/>
-        <source>Unable to open the app list for %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="149"/>
-        <source>No connection IP addresses are available for %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="181"/>
-        <source>Searching</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="181"/>
-        <source>No Computers</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="387"/>
-        <source>Select Connection IP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="392"/>
-        <source>Wake PC</source>
-        <translation>Събуждане на компютъра</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="397"/>
-        <source>Test Network</source>
-        <translation>Тест на мрежата</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="405"/>
-        <source>Rename PC</source>
-        <translation>Преименуване на компютъра</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="413"/>
-        <source>Delete PC</source>
-        <translation>Изтриване на компютъра</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="421"/>
-        <source>View Details</source>
-        <translation>Преглед на подробностите</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="433"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>Версията на GeForce Experience на %1 не се поддържа от тази версия на Moonlight. Трябва да обновите Moonlight, ако искате да имате достъп до %1.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="524"/>
-        <source>This may take a few seconds…</source>
-        <translation>Това може да отнеме няколко секунди…</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="535"/>
-        <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
-        <translation>Тази мрежа изглежда не блокира Moonlight. Ако все още имате проблеми с връзката, проверете настройките на защитната стена на компютъра си.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="535"/>
-        <source>If you are trying to stream over the Internet, install the Moonlight Internet Hosting Tool on your gaming PC and run the included Internet Streaming Tester to check your gaming PC&apos;s Internet connection.</source>
-        <translation>Ако се опитвате да осъществите достъп през Интернет, инсталирайте „Moonlight Internet Hosting Tool“ на компютъра си и стартирайте включения тестер за достъп през Интернет, за да проверите връзката на компютъра си с Интернет.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="539"/>
-        <source>Your PC&apos;s current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Текущата мрежова връзка на компютъра блокира Moonlight. Достъпът през Интернет може да не работи, докато компютърът е свързан към тази мрежа.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="539"/>
-        <source>The following network ports were blocked:</source>
-        <translation>Следните мрежови портове са блокирани:</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="611"/>
-        <source>Unable to switch the connection IP for %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="167"/>
-        <source>Choose the IP address to connect to %1:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="747"/>
-        <source>Unsupported image format</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="774"/>
-        <source>Drop To Set Wallpaper</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="813"/>
-        <source>Save wallpaper</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="822"/>
-        <source>Refresh wallpaper</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="826"/>
-        <source>Please wait at least 10 seconds between refreshes.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="851"/>
-        <source>Choose where to save</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="852"/>
-        <source>Image files (*.jpg *.jpeg *.png *.webp)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="927"/>
-        <source>Image saved to: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="931"/>
-        <source>Save failed: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="939"/>
-        <source>Save result</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="531"/>
-        <source>The network test could not be performed because none of Moonlight&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
-        <translation>Тестът на мрежата не може да бъде извършен, тъй като нито един от сървърите за тестване на връзката на Moonlight не е достъпен от този компютър. Проверете връзката си с Интернет или опитайте отново по-късно.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="375"/>
-        <source>PC Status: %1</source>
-        <translation>Състояние на компютъра: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="375"/>
-        <source>Online</source>
-        <translation>На линия</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="375"/>
-        <source>Offline</source>
-        <translation>Извън линия</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="380"/>
-        <source>View All Apps</source>
-        <translation>Преглед на всички приложения</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="497"/>
-        <source>Please enter %1 on your host PC. This dialog will close when pairing is completed.</source>
-        <translation>Моля, въведете %1 на отдалечения компютър. Този прозорец ще се затвори след като сдвояването завърши.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="498"/>
-        <source>If your host PC is running Sunshine, navigate to the Sunshine web UI to enter the PIN.</source>
-        <translation>Ако на отдалечения компютър работи Sunshine, отворете уеб интерфейса на Sunshine и въведете ПИН кода.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="510"/>
-        <source>Are you sure you want to remove &apos;%1&apos;?</source>
-        <translation>Наистина ли искате да премахнете „%1“?</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="524"/>
-        <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
-        <translation>Moonlight тества мрежовата връзка, за да определи дали някой от необходимите портове не е блокиран.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="551"/>
-        <source>Enter the new name for this PC:</source>
-        <translation>Въведете новото име за този компютър:</translation>
-    </message>
-</context>
-<context>
-    <name>PendingPairingTask</name>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="609"/>
-        <source>The PIN from the PC didn&apos;t match. Please try again.</source>
-        <translation>ПИН кодът от компютъра не съвпада. Опитайте отново.</translation>
-    </message>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="613"/>
-        <source>You cannot pair while a previous session is still running on the host PC. Quit any running games or reboot the host PC, then try pairing again.</source>
-        <translation>Не може да извършва сдвояване, докато на отдалечения компютър все още има работеща друга сесия. Затворете всички работещи игри или рестартирайте отдалечения компютър, а след това опитайте сдвояването отново.</translation>
-    </message>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="616"/>
-        <source>Pairing failed. Please try again.</source>
-        <translation>Неуспешно сдвояване. Опитайте отново.</translation>
-    </message>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="620"/>
-        <source>Another pairing attempt is already in progress.</source>
-        <translation>В момента е в ход друг опит за сдвояване.</translation>
-    </message>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="630"/>
-        <source>GeForce Experience returned error: %1</source>
-        <translation>GeForce Experience върна грешка: %1</translation>
-    </message>
-</context>
-<context>
-    <name>PendingQuitTask</name>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="680"/>
-        <source>The running game wasn&apos;t started by this PC. You must quit the game on the host PC manually or use the device that originally started the game.</source>
-        <translation>Работещата игра не е стартирана от този компютър. Трябва да затворите играта на отдалечения компютър, или да използвате устройството, от което е била стартирана.</translation>
-    </message>
-</context>
-<context>
-    <name>PortableUpdateInstaller</name>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="61"/>
-        <source>The update URL is invalid.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="50"/>
-        <source>In-app update is not supported for this installation.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="55"/>
-        <source>An update is already in progress.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="66"/>
-        <source>The update package was not found for this release.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="78"/>
-        <source>The update package has no valid integrity information. Please install the update manually.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="83"/>
-        <source>The update package has invalid integrity information.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="96"/>
-        <location filename="../backend/portableupdateinstaller.cpp" line="447"/>
-        <source>Unable to create a temporary folder for the update.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="115"/>
-        <source>Unable to create the update package on disk.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="142"/>
-        <source>Downloading update...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="236"/>
-        <source>The current Moonlight folder is not writable. Move Moonlight to a writable location, run it with sufficient permissions, or download and install the update manually.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="245"/>
-        <source>In-app update requires running Moonlight from an app bundle.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="257"/>
-        <source>Moonlight is installed in a folder you can&apos;t write to. Move it to your Applications folder, or download and install the update manually.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="329"/>
-        <source>Unable to determine free disk space for the update.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="334"/>
-        <source>Not enough free disk space for the update. Need about %1 MB free.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="364"/>
-        <location filename="../backend/portableupdateinstaller.cpp" line="372"/>
-        <source>Unable to verify the downloaded update package.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="379"/>
-        <source>The downloaded update package failed its integrity check.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="459"/>
-        <source>Unable to open the downloaded disk image.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="468"/>
-        <source>The downloaded disk image does not contain Moonlight.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="473"/>
-        <source>Unable to extract the update.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="579"/>
-        <source>Downloading update... %1%</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="583"/>
-        <source>Downloading update... %1 MB</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="613"/>
-        <source>Verifying update...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="635"/>
-        <source>Unable to prepare the update installer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="671"/>
-        <source>Unable to launch the updater.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="570"/>
-        <source>Failed while writing the update package to disk.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="595"/>
-        <source>Failed to download the update: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="675"/>
-        <source>Installing update and restarting Moonlight...</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>QObject</name>
-    <message>
-        <location filename="../cli/pair.cpp" line="80"/>
-        <source>%1 is already paired</source>
-        <translation>Сдвояването с %1 вече е направено</translation>
-    </message>
-    <message>
-        <location filename="../cli/pair.cpp" line="109"/>
-        <location filename="../cli/quitstream.cpp" line="76"/>
-        <location filename="../cli/startstream.cpp" line="133"/>
-        <source>Failed to connect to %1</source>
-        <translation>Неуспешно свързване с %1</translation>
-    </message>
-    <message>
-        <location filename="../cli/quitstream.cpp" line="88"/>
-        <location filename="../cli/startstream.cpp" line="89"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
-        <translation>Компютърът „%1“ не е сдвоен. Отворете Moonlight, за да извършите сдвояването, преди да започнете излъчването.</translation>
-    </message>
-    <message>
-        <location filename="../cli/quitstream.cpp" line="102"/>
-        <location filename="../cli/startstream.cpp" line="126"/>
-        <source>Quitting app failed, reason: %1</source>
-        <translation>Затварянето на приложението беше неуспешно. Причина: %1</translation>
-    </message>
-    <message>
-        <location filename="../cli/startstream.cpp" line="137"/>
-        <source>Failed to find application %1</source>
-        <translation>Приложението „%1“ не може да бъде намерено</translation>
-    </message>
-    <message>
-        <location filename="../cli/listapps.cpp" line="108"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
-        <translation>Компютърът „%1“ не е сдвоен. Отворете Moonlight, за да извършите сдвояването, преди да може да получите списъка с приложения.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="31"/>
-        <source>File mapping RPC returned an error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="34"/>
-        <source> (%1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="59"/>
-        <location filename="../streaming/filemappingux.cpp" line="133"/>
-        <source>Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="59"/>
-        <location filename="../streaming/filemappingux.cpp" line="65"/>
-        <location filename="../streaming/filemappingux.cpp" line="159"/>
-        <source>Not shared</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="61"/>
-        <location filename="../streaming/filemappingux.cpp" line="66"/>
-        <location filename="../streaming/filemappingux.cpp" line="160"/>
-        <source>No host folders are shared. On the host PC, right-click a folder and share it with Moonlight.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="62"/>
-        <location filename="../streaming/filemappingux.cpp" line="156"/>
-        <source>Host file sharing could not be checked: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="70"/>
-        <location filename="../streaming/filemappingux.cpp" line="163"/>
-        <source>Starting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="72"/>
-        <location filename="../streaming/filemappingux.cpp" line="164"/>
-        <source>Host file sharing is enabled but not ready yet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="77"/>
-        <location filename="../streaming/filemappingux.cpp" line="167"/>
-        <source>Retry</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="79"/>
-        <location filename="../streaming/filemappingux.cpp" line="168"/>
-        <source>Host file sharing is waiting for a session token. Try again in a moment.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="84"/>
-        <source>Ready</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="85"/>
-        <source>Host files are ready. Shared folders are read-only in this session.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="134"/>
-        <source>Host files could not be opened.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="180"/>
-        <source>Host files could not be connected: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="193"/>
-        <source>Host files root could not be listed: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="218"/>
-        <source>Open</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="222"/>
-        <source>Host files are ready.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="225"/>
-        <source>Host files are ready as a Finder folder.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="230"/>
-        <source>Host files could not be prepared.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="74"/>
-        <source>Unsupported WebSocket frame flags</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="100"/>
-        <source>WebSocket frame is too large</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="144"/>
-        <source>WebSocket message is too large</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="148"/>
-        <source>WebSocket closed by host</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="152"/>
-        <source>Invalid WebSocket control frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="161"/>
-        <source>Unexpected WebSocket text frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="168"/>
-        <source>Unexpected WebSocket continuation frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="173"/>
-        <source>Unexpected WebSocket opcode %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="200"/>
-        <source>Failed to write WebSocket pong</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="208"/>
-        <source>Timed out waiting for WebSocket frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="215"/>
-        <source>WebSocket reply was not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>QPlatformTheme</name>
-    <message>
-        <location filename="../main.cpp" line="928"/>
-        <source>&amp;Yes</source>
-        <translation>&amp;Да</translation>
-    </message>
-    <message>
-        <location filename="../main.cpp" line="929"/>
-        <source>&amp;No</source>
-        <translation>&amp;Не</translation>
-    </message>
-    <message>
-        <location filename="../main.cpp" line="930"/>
-        <source>OK</source>
-        <translation>Добре</translation>
-    </message>
-    <message>
-        <location filename="../main.cpp" line="931"/>
-        <source>Help</source>
-        <translation>Помощ</translation>
-    </message>
-    <message>
-        <location filename="../main.cpp" line="932"/>
-        <source>Cancel</source>
-        <translation>Отказ</translation>
-    </message>
-</context>
-<context>
-    <name>QuitSegue</name>
-    <message>
-        <location filename="../gui/QuitSegue.qml" line="17"/>
-        <source>Quitting %1...</source>
-        <translation>Затваряне на %1…</translation>
-    </message>
-</context>
-<context>
-    <name>ScreenCombinationModeSelector</name>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="21"/>
-        <source>Follow host</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="22"/>
-        <source>Use the Sunshine host setting without overriding it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="26"/>
-        <source>No operation mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="27"/>
-        <source>Send no-operation mode and keep the current display layout.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="31"/>
-        <source>Activate mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="32"/>
-        <source>Activate the selected display for streaming.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="36"/>
-        <source>Primary streaming mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="37"/>
-        <source>Activate the selected display and set it as primary.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="41"/>
-        <source>Secondary streaming mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="42"/>
-        <source>Keep the current primary display and use the selected display as secondary.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="46"/>
-        <source>Exclusive display streaming mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="47"/>
-        <source>Use only the selected display and disable other displays.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="166"/>
-        <source>Selected</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>SelectAddressDialog</name>
-    <message>
-        <location filename="../gui/SelectAddressDialog.qml" line="51"/>
-        <source>Select Connection IP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/SelectAddressDialog.qml" line="107"/>
-        <source>Type: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/SelectAddressDialog.qml" line="121"/>
-        <source>Warning: This address has not been verified by polling yet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/SelectAddressDialog.qml" line="131"/>
-        <source>&quot;Auto&quot; uses the default address selection with automatic fallback. Selecting a specific IP will pin the connection to that address.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>Session</name>
-    <message>
-        <location filename="../streaming/session.cpp" line="363"/>
-        <source>No video received from host.</source>
-        <translation>От отдалечения компютър не се получава видео.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="364"/>
-        <source>Check your firewall and port forwarding rules for port(s): %1</source>
-        <translation>Проверете защитната стена и правилата за препращане на портове за следния порт или портове: %1</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="370"/>
-        <source>Your network connection isn&apos;t performing well. Reduce your video bitrate setting or try a faster connection.</source>
-        <translation>Мрежовата връзка не работи добре. Намалете настройката за побитова скорост на видеото или опитайте с по-бърза връзка.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="376"/>
-        <source>Something went wrong on your host PC when starting the stream.</source>
-        <translation>Нещо на отдалечения компютър се обърка при стартирането на потока.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="377"/>
-        <source>Make sure you don&apos;t have any DRM-protected content open on your host PC. You can also try restarting your host PC.</source>
-        <translation>Уверете се, че на отдалечения компютър няма отворено съдържание, защитено чрез DRM. Може да опитате и да рестартирате отдалечения компютър.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="382"/>
-        <source>The host PC reported a fatal video encoding error.</source>
-        <translation>Отдалеченият компютър докладва критична грешка при кодиране на видеото.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="383"/>
-        <source>Try disabling HDR mode, changing the streaming resolution, or changing your host PC&apos;s display resolution.</source>
-        <translation>Опитайте да изключите режима HDR, да промените резолюцията на потока или резолюцията на екрана на отдалечения компютър.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="391"/>
-        <source>Connection terminated</source>
-        <translation>Връзката е прекратена</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="392"/>
-        <source>Error code: %1</source>
-        <translation>Код на грешката: %1</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1399"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>Версията на GeForce Experience на %1 не се поддържа от тази версия на Moonlight. Трябва да обновите Moonlight, ако искате да имате достъп до %1.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1404"/>
-        <source>Your selection to enable remote desktop mouse mode may cause problems in games.</source>
-        <translation>Изборът да включите режима на мишката за отдалечен работен плот може да предизвика проблеми в някои игри.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1408"/>
-        <source>Your settings selection to force software decoding may cause poor streaming performance.</source>
-        <translation>Избраната настройка за принудително софтуерно декодиране може да доведе до влошена производителност на излъчването.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1444"/>
-        <source>Your host PC doesn&apos;t support encoding HEVC.</source>
-        <translation>Отдалеченият компютър не поддържа кодиране чрез HEVC.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1462"/>
-        <source>Using software decoding due to your selection to force HEVC without GPU support. This may cause poor streaming performance.</source>
-        <translation>Поради избраното принудително декодиране чрез HEVC, което видео картата не поддържа, ще се използва софтуерно декодиране. Това може да доведе до влошена производителност на излъчването.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1414"/>
-        <source>Your host software or GPU doesn&apos;t support encoding AV1.</source>
-        <translation>Софтуерът или видео картата на отдалечения компютър не поддържа кодиране чрез AV1.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1432"/>
-        <source>Using software decoding due to your selection to force AV1 without GPU support. This may cause poor streaming performance.</source>
-        <translation>Поради избраното принудително декодиране чрез AV1, което видео картата не поддържа, ще се използва софтуерно декодиране. Това може да доведе до влошена производителност на излъчването.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1509"/>
-        <source>Your host PC doesn&apos;t support HDR streaming.</source>
-        <translation>Отдалеченият компютър не поддържа излъчването на HDR.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1501"/>
-        <source>HDR is not supported using the H.264 codec.</source>
-        <translation>HDR не се поддържа при използване на кодиране H.264.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1524"/>
-        <source>This PC&apos;s GPU doesn&apos;t support AV1 Main10 decoding for HDR streaming.</source>
-        <translation>Видео картата на този компютър не поддържа декодиране чрез AV1 Main10 за потоци с HDR.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1505"/>
-        <source>This PC&apos;s GPU doesn&apos;t support 10-bit HEVC or AV1 decoding for HDR streaming.</source>
-        <translation>Видео картата на този компютър не поддържа декодиране чрез 10-битов HEVC или AV1 за потоци с HDR.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1557"/>
-        <source>Your host PC and client PC don&apos;t support the same HDR video codecs.</source>
-        <translation>Отдалеченият компютър и клиентският такъв не поддържат едни и същи методи на кодиране на HDR.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1650"/>
-        <source>Video resolutions over 4K are not supported by the H.264 codec.</source>
-        <translation>Резолюции на видеото над 4К не се поддържат при кодиране H.264.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="3189"/>
-        <source>Host returned error: %1</source>
-        <translation>Отдалеченият компютър върна грешка: %1</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1481"/>
-        <source>Using software decoding due to your selection to force H.264 without GPU support. This may cause poor streaming performance.</source>
-        <translation>Поради избраното принудително декодиране на H.264, което видео картата не поддържа, ще се използва софтуерно декодиране. Това може да доведе до влошена производителност на излъчването.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="966"/>
-        <location filename="../streaming/session.cpp" line="2487"/>
-        <source>Checking</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1491"/>
-        <source>Your host PC and client PC don&apos;t support the same video codecs. This may cause poor streaming performance.</source>
-        <translation>Отдалеченият компютър и клиентският такъв не поддържат едни и същи методи на кодиране на видеото. Това може да доведе до влошена производителност на излъчването.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1494"/>
-        <source>Your client GPU doesn&apos;t support H.264 decoding. This may cause poor streaming performance.</source>
-        <translation>Видео картата на клиента не поддържа декодиране на H.264. Това може да доведе до влошена производителност на излъчването.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1530"/>
-        <location filename="../streaming/session.cpp" line="1548"/>
-        <source>Using software decoding due to your selection to force HDR without GPU support. This may cause poor streaming performance.</source>
-        <translation>Поради избраното принудително ползване на HDR, което видео картата не поддържа, ще се използва софтуерно декодиране. Това може да доведе до влошена производителност на излъчването.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1542"/>
-        <source>This PC&apos;s GPU doesn&apos;t support HEVC Main10 decoding for HDR streaming.</source>
-        <translation>Видео картата на този компютър не поддържа декодиране чрез HEVC Main10 за потоци с HDR.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1564"/>
-        <source>Your host PC doesn&apos;t support YUV 4:4:4 streaming.</source>
-        <translation>Отдалеченият компютър на поддържа излъчването на YUV 4:4:4.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1572"/>
-        <source>Your host PC doesn&apos;t support YUV 4:4:4 streaming for selected video codec.</source>
-        <translation>Отдалеченият компютър на поддържа излъчването на YUV 4:4:4 за избрания вид кодиране на видеото.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1587"/>
-        <source>Using software decoding due to your selection to force YUV 4:4:4 without GPU support. This may cause poor streaming performance.</source>
-        <translation>Поради избраното принудително ползване на YUV 4:4:4, което видео картата не поддържа, ще се използва софтуерно декодиране. Това може да доведе до влошена производителност на излъчването.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1593"/>
-        <source>This PC&apos;s GPU doesn&apos;t support YUV 4:4:4 decoding for selected video codec.</source>
-        <translation>Този компютър на поддържа декодиране на YUV 4:4:4 за избрания вид кодиране на видеото.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1602"/>
-        <source>GeForce Experience 3.0 or higher is required for 4K streaming.</source>
-        <translation>За излъчване в резолюция 4К е необходим GeForce Experience 3.0 или по-нова версия.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1617"/>
-        <source>Your selected surround sound setting is not supported by the current audio device.</source>
-        <translation>Избраната настройка за обемен звук не се поддържа от текущото звуково устройство.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1623"/>
-        <source>Failed to open audio device. Audio will be unavailable during this session.</source>
-        <translation>Неуспешна връзка със звуковото устройство. По време на тази сесия няма да има звук.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1628"/>
-        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonlight help to resolve this.</source>
-        <translation>Включеният контролер няма настройка на бутоните и няма да може да се ползва. Прегледайте помощта на Moonlight, за да разрешите този проблем.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1646"/>
-        <source>Your host PC&apos;s GPU doesn&apos;t support streaming video resolutions over 4K.</source>
-        <translation>Видео картата на отдалечения компютър не позволява поточно предаване на видео с резолюция по-голяма от 4К.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1664"/>
-        <source>Your selection to force hardware decoding cannot be satisfied due to missing hardware decoding support on this PC&apos;s GPU.</source>
-        <translation>Избраното принудително хардуерно декодиране не е възможно, тъй като видео картата на този компютър не го поддържа.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1667"/>
-        <source>Your codec selection and force hardware decoding setting are not compatible. This PC&apos;s GPU lacks support for decoding your chosen codec.</source>
-        <translation>Избраният вид кодиране и настройката за принудително хардуерно декодиране не са съвместими, тъй като видео картата на този компютър не поддържа декодиране на избрания вид кодиране.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2143"/>
-        <location filename="../streaming/session.cpp" line="2488"/>
-        <source>Checking host file sharing...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2146"/>
-        <location filename="../streaming/session.cpp" line="2574"/>
-        <location filename="../streaming/session.cpp" line="2586"/>
-        <source>Preparing host files...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2151"/>
-        <location filename="../streaming/session.cpp" line="2580"/>
-        <source>Opening host files...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2159"/>
-        <source>Host file sharing is not available. Retrying...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2160"/>
-        <source> Retrying...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2165"/>
-        <location filename="../streaming/session.cpp" line="2495"/>
-        <location filename="../streaming/session.cpp" line="2594"/>
-        <source>Host file sharing is not available.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2494"/>
-        <location filename="../streaming/session.cpp" line="2593"/>
-        <source>Unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2585"/>
-        <source>Preparing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2656"/>
-        <source>Open</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2657"/>
-        <source>Host files are ready.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2662"/>
-        <source>Host files are ready, but the folder did not open. Check %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2668"/>
-        <source>Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2669"/>
-        <source>Host files could not be opened.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2880"/>
-        <source>Connection interrupted. Reconnecting... (%1s)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2963"/>
-        <source>Reconnected</source>
-        <translation type="unfinished"></translation>
-    </message>
+    <context>
+        <name>AboutSettingsPage</name>
         <message>
-        <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
-        <translation>Избрана е физическа хаптика на DualSense, но все още не е открит DualSense нито по USB, нито по Bluetooth. Moonlight ще продължи да търси по време на потока.</translation>
-    </message><message>
-        <location filename="../streaming/session.cpp" line="3345"/>
-        <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="3348"/>
-        <source>Physical DualSense haptics is only available on Windows in this build.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="4143"/>
-        <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
-        <translation>Декодерът на видео не може да бъде инициализиран. Проверете настройките за поточно предаване и опитайте отново.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsView</name>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="24"/>
-        <source>Settings</source>
-        <translation>Настройки</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="36"/>
-        <source>Basic Settings</source>
-        <translation>Основни настройки</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="37"/>
-        <source>Display Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="38"/>
-        <source>Audio Settings</source>
-        <translation>Звукови настройки</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="40"/>
-        <source>UI Settings</source>
-        <translation>Настройки на интерфейса</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="41"/>
-        <source>Input Settings</source>
-        <translation>Настройки за въвеждане</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="42"/>
-        <source>Gamepad Settings</source>
-        <translation>Настройки на контролера</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="39"/>
-        <source>Host Settings</source>
-        <translation>Настройки на отдалечения компютър</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="43"/>
-        <source>Advanced Settings</source>
-        <translation>Разширени настройки</translation>
-    </message>
-</context>
-<context>
-    <name>StreamSegue</name>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="22"/>
-        <source>Resuming %1...</source>
-        <translation>Продължаване на %1…</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="23"/>
-        <location filename="../gui/StreamSegue.qml" line="30"/>
-        <source>Starting %1...</source>
-        <translation>Стартиране на %1…</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="36"/>
-        <source>Starting %1 failed: Error %2</source>
-        <translation>Стартирането на %1 беше неуспешно: Грешка %2</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="39"/>
-        <source>Check your firewall and port forwarding rules for port(s): %1</source>
-        <translation>Проверете защитната стена и правилата за препращане на портове за следния порт или портове: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="84"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>Връзката с Интернет на този компютър блокира Moonlight. Излъчването по Интернет може да не работи, докато компютърът е свързан към тази мрежа.</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="320"/>
-        <source>Tip:</source>
-        <translation>Съвет:</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="320"/>
-        <source>Press %1 to disconnect your session</source>
-        <translation>Натиснете %1, за да излезете от сесията</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="321"/>
-        <source>Start+Select+L1+R1</source>
-        <translation>Start+Select+L1+R1</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="321"/>
-        <source>Ctrl+Alt+Shift+Q</source>
-        <translation>Ctrl+Alt+Shift+Q</translation>
-    </message>
-</context>
-<context>
-    <name>main</name>
-    <message>
-        <location filename="../gui/main.qml" line="734"/>
-        <source>Settings</source>
-        <translation>Настройки</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="505"/>
-        <source>Version %1</source>
-        <translation>Версия %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="528"/>
-        <source>Join our QQ group</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="547"/>
-        <source>Add PC manually</source>
-        <translation>Ръчно добавяне на компютър</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="592"/>
-        <source>Update available for Moonlight: Version %1</source>
-        <translation>Има нова версия на Moonlight: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="658"/>
-        <source>Gamepad Mapper</source>
-        <translation>Настройка на бутоните на контролера</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="800"/>
-        <source>Hardware acceleration doesn&apos;t work on XWayland. Continuing on XWayland may result in poor streaming performance. Try running with QT_QPA_PLATFORM=wayland or switch to X11.</source>
-        <translation>Хардуерното ускорение не работи на XWayland. Ако продължите с XWayland, е възможно да имате проблеми с производителността. Опитайте да пуснете с QT_QPA_PLATFORM=wayland или превключете на X11.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="809"/>
-        <source>This version of Moonlight isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonlight for the best streaming performance.</source>
-        <translation>Тази версия на Moonlight не е оптимизирана за този компютър. Моля, свалете версията на Moonlight за „%1“ за по-добра производителност на поточното предаване.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="818"/>
-        <source>Moonlight detected gamepads without a mapping:</source>
-        <translation>Moonlight засече контролери без настройка на бутоните:</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="635"/>
-        <source>Help</source>
-        <translation>Помощ</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="679"/>
-        <source>Connection IP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="581"/>
-        <location filename="../gui/main.qml" line="790"/>
-        <source>Preparing update...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="701"/>
-        <source>Display Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="748"/>
-        <source>Minimize</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="756"/>
-        <source>Restore</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="756"/>
-        <source>Maximize</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="770"/>
-        <source>Close</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="779"/>
-        <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
-        <translation>Moonlight установи, че не разполагате с работещ хардуерно ускорен декодер за видеото. Производителността на поточното предаване може да бъде значително намалена в тази конфигурация.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="781"/>
-        <source>Click the Help button for more information on solving this problem.</source>
-        <translation>Натиснете бутона Помощ за повече информация как да решите този проблем.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="802"/>
-        <source>Click the Help button for more information.</source>
-        <translation>Натиснете бутона Помощ за повече информация.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="820"/>
-        <source>Click the Help button for information on how to map your gamepads.</source>
-        <translation>Натиснете бутона за Помощ, за да разберете как да настроите контролерите си.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="828"/>
-        <source>Are you sure you want to quit?</source>
-        <translation>Наистина ли искате да излезете?</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="858"/>
-        <source>Enter the IP address of your host PC:</source>
-        <translation>Въведете IP адреса на отдалечения компютър:</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="933"/>
-        <source>No host PC of your own?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="942"/>
-        <source>Procriva Cloud rents out cloud hosts that are ready to stream.</source>
-        <extracomment>Procriva Cloud is a product name and must not be translated.</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="950"/>
-        <source>Learn more</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>PipwBackgroundDownloader</name>
-    <message>
-        <source>Background download timed out</source>
-        <translation>Времето за изтегляне на фоновото изображение изтече</translation>
-    </message>
-    <message>
-        <source>Unable to retrieve a background image. Please try again later.</source>
-        <translation>Не може да се получи фоново изображение. Опитайте отново по-късно.</translation>
-    </message>
-    <message>
-        <source>Invalid Pipw redirect chain</source>
-        <translation>Невалидна верига от пренасочвания на Pipw</translation>
-    </message>
-    <message>
-        <source>Invalid or oversized Pipw image</source>
-        <translation>Невалидно или твърде голямо изображение от Pipw</translation>
-    </message>
-    <message>
-        <source>Pipw image exceeds the 20 MiB limit</source>
-        <translation>Изображението от Pipw надвишава ограничението от 20 MiB</translation>
-    </message>
-    <message>
-        <source>Invalid Pipw redirect</source>
-        <translation>Невалидно пренасочване на Pipw</translation>
-    </message>
-    <message>
-        <source>Pipw API did not return an image redirect</source>
-        <translation>API на Pipw не върна пренасочване към изображение</translation>
-    </message>
-    <message>
-        <source>Pipw image is unavailable</source>
-        <translation>Изображението от Pipw не е налично</translation>
-    </message>
-    <message>
-        <source>This background image is unavailable. Please try another image.</source>
-        <translation>Това фоново изображение не е налично. Опитайте с друго изображение.</translation>
-    </message>
-    <message>
-        <source>Unable to load the background image. Please try another image.</source>
-        <translation>Фоновото изображение не може да се зареди. Опитайте с друго изображение.</translation>
-    </message>
-</context>
-<context>
-    <name>MouseModeStatus</name>
-    <message>
-        <source>Mouse mode: Absolute</source>
-        <translation>Режим на мишката: абсолютен</translation>
-    </message>
-    <message>
-        <source>Mouse mode: Relative</source>
-        <translation>Режим на мишката: относителен</translation>
-    </message>
-    <message>
-        <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
-        <translation>Абсолютният режим на мишката е включен. Натиснете %1, за да превключите към относителния режим.</translation>
-    </message>
-    <message>
-        <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
-        <translation>Относителният режим на мишката е включен. Натиснете %1, за да превключите към абсолютния режим.</translation>
-    </message>
-    <message>
-        <source>Cursor: Local</source>
-        <translation>Курсор: локален</translation>
-    </message>
-    <message>
-        <source>Cursor: Host video</source>
-        <translation>Курсор: видео на хоста</translation>
-    </message>
-    <message>
-        <source>Mouse captured.</source>
-        <translation>Мишката е заловена.</translation>
-    </message>
-    <message>
-        <source>Mouse released. Click the stream to resume control.</source>
-        <translation>Мишката е освободена. Щракнете върху потока, за да възобновите управлението.</translation>
-    </message>
-    <message>
-        <source>Switch to absolute mouse mode to use a local cursor.</source>
-        <translation>Превключете към абсолютен режим на мишката, за да използвате локален курсор.</translation>
-    </message>
-    <message>
-        <source>Requested Sunshine video cursor toggle.</source>
-        <translation>Заявено превключване на видеокурсора на Sunshine.</translation>
-    </message>
-    <message>
-        <source>Failed to send cursor toggle request.</source>
-        <translation>Неуспешно изпращане на заявка за превключване на курсора.</translation>
-    </message>
-    <message>
-        <source>Release modifier keys before using this action.</source>
-        <translation>Освободете модифициращите клавиши, преди да използвате това действие.</translation>
-    </message>
-    <message>
-        <source>Failed to send cursor mode request.</source>
-        <translation>Неуспешно изпращане на заявка за режим на курсора.</translation>
-    </message>
-    <message>
-        <source>This host does not support cursor shape synchronization.</source>
-        <translation>Този хост не поддържа синхронизиране на формата на курсора.</translation>
-    </message>
-    <message>
-        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
-        <translation>Ако курсорът на работния плот липсва, натиснете %1, за да превключите видеокурсора на Sunshine.</translation>
-    </message>
-    <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation type="vanished">Натиснете Ctrl+Alt+Shift+O, за да отворите менюто на наслагването.</translation>
-
-    </message>
-</context>
+            <location filename="../gui/settings/AboutSettingsPage.qml" line="+53"></location>
+            <source>Unable to connect to the update service. You can download the latest version from the release page.</source>
+            <translation>Не може да се свърже с услугата за актуализиране. Можете да изтеглите най-новата версия от страницата за издаване.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The update check timed out. You can download the latest version from the release page.</source>
+            <translation>Времето за изчакване на проверката на актуализацията изтече. Можете да изтеглите най-новата версия от страницата за издаване.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The update service refused the request for now. Please try again later.</source>
+            <translation>Услугата за актуализация засега отказа заявката. Моля, опитайте отново по-късно.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The update service is temporarily unavailable. Please try again later.</source>
+            <translation>Услугата за актуализиране временно не е достъпна. Моля, опитайте отново по-късно.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The update information failed verification. Please download the latest version from the release page.</source>
+            <translation>Проверката на информацията за актуализацията не бе успешна. Моля, изтеглете най-новата версия от страницата за издаване.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <location line="+29"></location>
+            <source>Unable to check for updates.</source>
+            <translation>Не може да се провери за актуализации.</translation>
+        </message>
+        <message>
+            <location line="-24"></location>
+            <location filename="../gui/settings/EcosystemSettingsPage.qml" line="+48"></location>
+            <source>No external browser is available.</source>
+            <translation>Няма наличен външен браузър.</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <location line="+13"></location>
+            <source>Checking for updates...</source>
+            <translation>Проверка за актуализации...</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Update available: Version %1</source>
+            <translation>Налична актуализация: Версия %1</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Up to date as of %1.</source>
+            <translation>Актуално към %1.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>You are using the latest version.</source>
+            <translation>Вие използвате най-новата версия.</translation>
+        </message>
+        <message>
+            <location line="+41"></location>
+            <source>About</source>
+            <translation>За</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>AlkaidLab Open Source Community</source>
+            <translation>AlkaidLab Общност с отворен код</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Founded in 2024, AlkaidLab has brought together tens of thousands of users and maintained in-depth dialogue with thousands of them. Guided by extensive real-world feedback, we have developed a systematic understanding of networking and streaming as a whole and built a complete solution spanning video, audio, touch, controllers, networking, and multi-device experiences, with continuous improvements ahead. The ecosystem covers desktop PCs, Android handhelds, Windows handhelds, TVs and set-top boxes, projectors, VR devices, and more, aiming to deliver a more elegant and uncompromising streaming experience for gaming, media, creation, and remote collaboration.</source>
+            <translation>Основана през 2024 г., AlkaidLab събра десетки хиляди потребители и поддържа задълбочен диалог с хиляди от тях. Водени от широка обратна връзка от реалния свят, ние разработихме систематично разбиране на работата в мрежа и стрийминга като цяло и изградихме цялостно решение, обхващащо видео, аудио, докосване, контролери, работа в мрежа и изживявания с множество устройства, с непрекъснати подобрения напред. Екосистемата обхваща настолни компютри, джобни компютри Android, джобни компютри Windows, телевизори и декодери, проектори, VR устройства и други, с цел да предостави по-елегантно и безкомпромисно стрийминг изживяване за игри, медии, създаване и отдалечено сътрудничество.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Version %1</source>
+            <translation>Версия %1</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Check for updates</source>
+            <translation>Проверете за актуализации</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Checking...</source>
+            <translation>Проверка...</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Check now</source>
+            <translation>Проверете сега</translation>
+        </message>
+        <message>
+            <location line="+24"></location>
+            <source>Release page</source>
+            <translation>Страница за освобождаване</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Website</source>
+            <translation>уебсайт</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Bilibili</source>
+            <translation>Bilibili</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>QQ Group</source>
+            <translation>QQ група</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Submit Issue</source>
+            <translation>Изпратете проблем</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <location line="+9"></location>
+            <source>Legal notice</source>
+            <translation>Правна информация</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>This software is released under GNU GPLv3. The full license and third-party component information are provided below.</source>
+            <translation>Този софтуер е издаден под GNU GPLv3. Пълният лиценз и информация за компонентите на трети страни са предоставени по-долу.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>License agreement</source>
+            <translation>Лицензионно споразумение</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Third-party notice</source>
+            <translation>Известие на трета страна</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>usbipdcpp (LGPL-3.0)</source>
+            <translation>usbipdcpp (LGPL-3.0)</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>This product uses usbipdcpp (https://github.com/yunsmall/usbipdcpp), licensed under LGPLv3.</source>
+            <translation>Този продукт използва usbipdcpp (https://github.com/yunsmall/usbipdcpp), лицензиран под LGPLv3.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Project</source>
+            <translation>Проект</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/EcosystemSettingsPage.qml" line="+13"></location>
+            <source>Server</source>
+            <translation>сървър</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Foundation Sunshine is the core streaming server of the AlkaidLab ecosystem and is installed on the controlled device. It connects AlkaidLab clients with a wide range of devices to deliver stronger streaming capabilities for gaming, creation, media, remote control, and more.</source>
+            <translation>Foundation Sunshine е основният стрийминг сървър на екосистемата AlkaidLab и е инсталиран на контролираното устройство. Той свързва AlkaidLab клиенти с широк набор от устройства, за да предостави по-силни възможности за стрийминг за игри, създаване, медии, дистанционно управление и др.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <location line="+96"></location>
+            <location line="+11"></location>
+            <location line="+11"></location>
+            <source>Visit Now</source>
+            <translation>Посетете сега</translation>
+        </message>
+        <message>
+            <location line="-113"></location>
+            <source>Download</source>
+            <translation>Изтегляне</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Picture and Streaming</source>
+            <translation>Картина и поточно предаване</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>In-house Capture Technology</source>
+            <translation>Вътрешна технология за улавяне</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Enhanced WGC</source>
+            <translation>Подобрен WGC</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Enhanced AMD Encoding</source>
+            <translation>Подобрено AMD кодиране</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Sliced Encoding</source>
+            <translation>Нарязано кодиране</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Low-latency Mode</source>
+            <translation>Режим с ниска латентност</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HDR10</source>
+            <translation>HDR10</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HDR10+</source>
+            <translation>HDR10+</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HLG</source>
+            <translation>HLG</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HDR Vivid</source>
+            <translation>HDR Vivid</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Input and Interaction</source>
+            <translation>Въвеждане и взаимодействие</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Native Touch</source>
+            <translation>Native Touch</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Native Pen</source>
+            <translation>Нативна писалка</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Precision Touchpad</source>
+            <translation>Прецизен тъчпад</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Virtual Mouse</source>
+            <translation>Виртуална мишка</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>DualSense Controller</source>
+            <translation>Контролер DualSense</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HD Haptics</source>
+            <translation>HD Haptics</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Super Menu</source>
+            <translation>Супер Меню</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Audio and Collaboration</source>
+            <translation>Аудио и сътрудничество</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Immersive Audio</source>
+            <translation>Потапящо аудио</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Audio Haptics</source>
+            <translation>Аудио хаптика</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Remote Microphone</source>
+            <translation>Дистанционен микрофон</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Clipboard Sync</source>
+            <translation>Синхронизиране на клипборда</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Folder Sharing</source>
+            <translation>Споделяне на папки</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Clients</source>
+            <translation>клиенти</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Client applications act as the controller for the streaming server.</source>
+            <translation>Клиентските приложения действат като контролер за стрийминг сървъра.</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>Friendly links</source>
+            <translation>Приятелски връзки</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Moonlight Android Crown</source>
+            <translation>Moonlight Android Корона</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>A community-enhanced Android client with an alternative take on mobile input, controller support, and interface features.</source>
+            <translation>Подобрен от общността Android клиент с алтернативен поглед върху мобилното въвеждане, поддръжка на контролер и функции на интерфейса.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>The first Moonlight client built for HarmonyOS NEXT, pioneering Moonlight on HarmonyOS and compatible with the AlkaidLab ecosystem.</source>
+            <translation>Първият Moonlight клиент, създаден за HarmonyOS NEXT, пионер в Moonlight на HarmonyOS и съвместим с екосистемата AlkaidLab.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Natpierce</source>
+            <translation>Natpierce</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
+            <translation>Виртуален мрежов инструмент, който свързва Moonlight клиенти към Sunshine сървъри през публичния интернет, когато не са в една и съща LAN.</translation>
+        </message>
+    </context>
+    <context>
+        <name>AppModel</name>
+        <message>
+            <location filename="../gui/appmodel.cpp" line="+15"></location>
+            <source>Local network</source>
+            <translation>Локална мрежа</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Remote network</source>
+            <translation>Отдалечена мрежа</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Manual</source>
+            <translation>Наръчник</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>IPv6 network</source>
+            <translation>IPv6 мрежа</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Other network</source>
+            <translation>Друга мрежа</translation>
+        </message>
+        <message>
+            <location line="+276"></location>
+            <source>Auto (default)</source>
+            <translation>Автоматично (по подразбиране)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Automatic selection with fallback</source>
+            <translation>Автоматичен избор с резервен вариант</translation>
+        </message>
+    </context>
+    <context>
+        <name>AppView</name>
+        <message>
+            <location filename="../gui/AppView.qml" line="+167"></location>
+            <source>Display Settings</source>
+            <translation>Настройки на дисплея</translation>
+        </message>
+        <message>
+            <location line="+66"></location>
+            <source>Select Display:</source>
+            <translation>Изберете дисплей:</translation>
+        </message>
+        <message>
+            <location line="+41"></location>
+            <source>VDD Display</source>
+            <translation>VDD дисплей</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Screen Combination Mode:</source>
+            <translation>Режим на комбиниране на екрана:</translation>
+        </message>
+        <message>
+            <location line="+313"></location>
+            <location line="+181"></location>
+            <source>Resume Game</source>
+            <translation>Продължаване на играта</translation>
+        </message>
+        <message>
+            <location line="-160"></location>
+            <location line="+164"></location>
+            <source>Quit Game</source>
+            <translation>Изход от играта</translation>
+        </message>
+        <message>
+            <location line="-125"></location>
+            <source>Live</source>
+            <translation>На живо</translation>
+        </message>
+        <message>
+            <location line="+22"></location>
+            <source>Hidden</source>
+            <translation>Скрити</translation>
+        </message>
+        <message>
+            <location line="+99"></location>
+            <source>Launch Game</source>
+            <translation>Пускане на играта</translation>
+        </message>
+        <message>
+            <location line="-227"></location>
+            <location line="+238"></location>
+            <source>Direct Launch</source>
+            <translation>Директно пускане</translation>
+        </message>
+        <message>
+            <location line="-592"></location>
+            <source>This connection requests the virtual display (VDD) with physical displays turned off.</source>
+            <translation>Тази връзка изисква виртуален дисплей (VDD) с изключени физически дисплеи.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>This connection requests the virtual display (VDD) with the privacy image on physical displays.</source>
+            <translation>Тази връзка изисква виртуален дисплей (VDD) с изображението за поверителност на физически дисплеи.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>To change this, open Host physical display on the host card.</source>
+            <translation>За да промените това, отворете физическия дисплей на хоста на картата на хоста.</translation>
+        </message>
+        <message>
+            <location line="+22"></location>
+            <source>Default</source>
+            <comment>display selection</comment>
+            <extracomment>Display option that lets the host choose the display.</extracomment>
+            <translation>По подразбиране</translation>
+        </message>
+        <message>
+            <location line="+563"></location>
+            <source>Launch this app immediately when the host is selected, bypassing the app selection grid.</source>
+            <translation>Пускане на това приложение веднага щом бъде избран отдалечения компютър. Така ще се пропусне списъка за избор на приложение.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Hide Game</source>
+            <translation>Скриване на играта</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Hide this game from the app grid. To access hidden games, right-click on the host and choose %1.</source>
+            <translation>Скриване на играта от списъка с приложения. За да видите скритите игри, натиснете с десния бутон на мишката върху отдалечения компютър и изберете %1.</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>View All Apps</source>
+            <translation>Преглед на всички приложения</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>No Apps</source>
+            <translation>Няма приложения</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>This computer doesn't seem to have any applications or some applications are hidden</source>
+            <translation>На този компютър изглежда няма никакви приложения, или може някои от тях да са скрити</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Select the IP address to connect to this PC:</source>
+            <translation>Изберете IP адреса за свързване към този компютър:</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>Are you sure you want to quit %1? Any unsaved progress will be lost.</source>
+            <translation>Наистина ли искате да затворите %1? Ако имате незапазен напредък, той ще бъде загубен.</translation>
+        </message>
+    </context>
+    <context>
+        <name>BackgroundSourceDialog</name>
+        <message>
+            <location filename="../gui/BackgroundSourceDialog.qml" line="+17"></location>
+            <source>Choose a background style</source>
+            <translation>Изберете стил на фона</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Photography</source>
+            <translation>Фотография</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Anime</source>
+            <translation>Аниме</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>No background</source>
+            <translation>Без фон</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>Choose the style of random backgrounds shown on the computer list. You can change this at any time in Software Settings.</source>
+            <translation>Изберете стила на произволните фонове, показани в списъка с компютри. Можете да промените това по всяко време в настройките на софтуера.</translation>
+        </message>
+        <message>
+            <location line="+30"></location>
+            <source>Decide later</source>
+            <translation>Решете по-късно</translation>
+        </message>
+    </context>
+    <context>
+        <name>BasicSettingsPage</name>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml" line="+74"></location>
+            <source>Setting values too high for your PC or network connection may cause lag, stuttering, or errors.</source>
+            <translation>Задаването на стойности, които са прекалено високи за компютъра или мрежовата връзка може да предизвика забавяния, накъсвания и грешки.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Resolution and FPS</source>
+            <translation>Резолюция и кадри/сек</translation>
+        </message>
+        <message>
+            <location line="+60"></location>
+            <source>Native</source>
+            <translation>Локална</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Native (Excluding Notch)</source>
+            <translation>Локална (без вдлъбнатина)</translation>
+        </message>
+        <message>
+            <location line="+36"></location>
+            <location line="+9"></location>
+            <location line="+122"></location>
+            <location line="+264"></location>
+            <source>Custom</source>
+            <translation>Персонализирано</translation>
+        </message>
+        <message>
+            <location line="-367"></location>
+            <source>720p</source>
+            <translation>720p</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>1080p</source>
+            <translation>1080p</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>1440p</source>
+            <translation>1440p</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>4K</source>
+            <translation>4K</translation>
+        </message>
+        <message>
+            <location line="+100"></location>
+            <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
+            <translation>Персонализирани резолюции не се поддържат официално от GeForce Experience, така че програмата няма да настрои екранната резолюция на отдалечения компютър. Ще трябва да я зададете ръчно в играта.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
+            <translation>Резолюции, които не се поддържат от клиентския компютър или отдалечения такъв, може да предизвикат грешки.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Enter a custom resolution:</source>
+            <translation>Въведете персонализирана резолюция:</translation>
+        </message>
+        <message>
+            <location line="+129"></location>
+            <location line="+110"></location>
+            <source>Custom (%1 FPS)</source>
+            <translation>Персонализирано (%1 кадри/сек)</translation>
+        </message>
+        <message>
+            <location line="-95"></location>
+            <source>Enter a custom frame rate:</source>
+            <translation>Въведете персонализирана честота на кадрите:</translation>
+        </message>
+        <message>
+            <location line="+77"></location>
+            <source>%1 FPS</source>
+            <translation>%1 кадъра/сек</translation>
+        </message>
+        <message>
+            <location line="+39"></location>
+            <source>30 FPS</source>
+            <translation>30 кадъра/сек</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>60 FPS</source>
+            <translation>60 кадъра/сек</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>PyroWave is experimental and designed for high-bandwidth local networks.</source>
+            <translation>PyroWave е експериментален и предназначен за локални мрежи с висока честотна лента.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>The decoder and renderer are selected automatically for PyroWave.</source>
+            <translation>Декодерът и рендерерът се избират автоматично за PyroWave.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>PyroWave requires compatible 4:2:0 color settings. Otherwise, the stream uses another codec.</source>
+            <translation>PyroWave изисква съвместими цветови настройки 4:2:0. В противен случай потокът използва друг кодек.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>PyroWave is enabled by the launch environment in Automatic mode.</source>
+            <translation>PyroWave се активира от средата за стартиране в автоматичен режим.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>PyroWave (Experimental)</source>
+            <translation>PyroWave (Експериментално)</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Video bitrate</source>
+            <translation>Видео битрейт</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Video bitrate limit</source>
+            <translation>Ограничение за битрейт на видео</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Recommended PyroWave bitrate scales with resolution and frame rate. Actual encoder bitrate may be limited by the host.</source>
+            <translation>Препоръчителни мащаби на битрейт PyroWave с разделителна способност и кадрова честота. Действителният битрейт на енкодера може да бъде ограничен от хоста.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Estimated video bandwidth: %1 Mbps with PyroWave FEC, before packet headers and audio.</source>
+            <translation>Очаквана видео честотна лента: %1 Mbps с PyroWave FEC, преди заглавките на пакетите и аудиото.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Below the recommended bitrate, fine detail may be lost.</source>
+            <translation>Под препоръчителния битрейт може да се загубят фини детайли.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The highest video bitrate ABR may select. FEC adds extra bandwidth.</source>
+            <translation>Най-високият видео битрейт ABR може да избере. FEC добавя допълнителна честотна лента.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Lower the bitrate on slower connections. Raise the bitrate to increase image quality.</source>
+            <translation>Намалете побитовата скорост, ако мрежовата връзка е по-бавна. Увеличете я, за да подобрите качеството на картината.</translation>
+        </message>
+        <message>
+            <location line="+154"></location>
+            <source>Enhancements</source>
+            <translation>Подобрения</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Enhance video quality by utilizing the GPU's AI-Enhancement capabilities.</source>
+            <translation>Подобрете качеството на видеото, като използвате възможностите на GPU за AI-Enhancement.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>This feature effectively upscales, reduces compression artifacts and enhances the clarity of streamed content.</source>
+            <translation>Тази функция ефективно повишава мащаба, намалява артефактите на компресия и подобрява яснотата на поточно съдържание.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Note:</source>
+            <translation>Забележка:</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>If available, ensure that appropriate settings (i.e. RTX Video enhancement) are enabled in your GPU driver configuration.</source>
+            <translation>Ако е налично, уверете се, че подходящите настройки (т.е. подобрение на RTX Video) са активирани в конфигурацията на драйвера на GPU.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HDR rendering has diverse issues depending on the GPU used, we are working on it but we advise to currently use Non-HDR.</source>
+            <translation>Изобразяването на HDR има различни проблеми в зависимост от използвания GPU, ние работим върху това, но препоръчваме в момента да използвате Non-HDR.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Be advised that using this feature on laptops running on battery power may lead to significant battery drain.</source>
+            <translation>Имайте предвид, че използването на тази функция на лаптопи, работещи на батерия, може да доведе до значително изтощаване на батерията.</translation>
+        </message>
+        <message>
+            <location line="-7"></location>
+            <source>Video AI-Enhancement</source>
+            <translation>Видео AI-Подобряване</translation>
+        </message>
+        <message>
+            <location line="-735"></location>
+            <source>Streaming quality</source>
+            <translation>Качество на стрийминг</translation>
+        </message>
+        <message>
+            <location line="+572"></location>
+            <source>Recommended bitrate follows resolution and frame rate. Entering a value keeps it fixed.</source>
+            <translation>Препоръчителният битрейт следва разделителната способност и кадровата честота. Въвеждането на стойност я поддържа фиксирана.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Your selected value is kept when resolution or frame rate changes.</source>
+            <translation>Избраната от вас стойност се запазва при промяна на разделителната способност или честотата на кадрите.</translation>
+        </message>
+        <message>
+            <location line="+64"></location>
+            <source>Use recommended bitrate (%1 Mbps)</source>
+            <translation>Използвайте препоръчания битрейт (%1 Mbps)</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Network and stability</source>
+            <translation>Мрежа и стабилност</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>These settings apply to the next stream. Bitrate adjustment and packet loss protection can be used independently.</source>
+            <translation>Тези настройки се прилагат за следващия поток. Корекцията на битрейта и защитата от загуба на пакети могат да се използват независимо.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Automatically adjust bitrate (ABR)</source>
+            <translation>Автоматично регулиране на битрейта (ABR)</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Allows a compatible Sunshine host to lower the video bitrate when the network is congested, up to the selected bitrate.</source>
+            <translation>Позволява на съвместим Sunshine хост да намали битрейта на видео, когато мрежата е претоварена, до избрания битрейт.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Lowering PyroWave bitrate may noticeably reduce image quality.</source>
+            <translation>Намаляването на битрейта на PyroWave може значително да намали качеството на изображението.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <location line="+7"></location>
+            <source>Packet loss protection (FEC)</source>
+            <translation>Защита от загуба на пакети (FEC)</translation>
+        </message>
+        <message>
+            <location line="-6"></location>
+            <source>PyroWave uses built-in block-level FEC. Existing FEC settings are retained for fallback codecs.</source>
+            <translation>PyroWave използва вграден FEC на ниво блок. Съществуващите настройки на FEC се запазват за резервни кодеци.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Use the host's FEC settings. Requires a compatible host; otherwise its default behavior is used.</source>
+            <translation>Използвайте FEC настройките на хоста. Изисква съвместим хост; в противен случай се използва поведението му по подразбиране.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Ask a compatible host to choose redundancy from network feedback. Otherwise its default behavior is used.</source>
+            <translation>Помолете съвместим хост да избере резервиране от мрежовата обратна връзка. В противен случай се използва поведението му по подразбиране.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Your fixed percentage takes priority over the host's FEC settings. 0% disables FEC; higher values add more bandwidth relative to video data. Requires a compatible host.</source>
+            <translation>Вашият фиксиран процент има приоритет пред настройките FEC на хоста. 0% забранява FEC; по-високите стойности добавят повече честотна лента спрямо видео данните. Изисква съвместим хост.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Host default</source>
+            <translation>Хост по подразбиране</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Automatic</source>
+            <translation>Автоматично</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Fixed</source>
+            <translation>Фиксирана</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Fixed FEC percentage</source>
+            <translation>Фиксиран процент FEC</translation>
+        </message>
+        <message>
+            <location line="+28"></location>
+            <source>Video AI-Enhancement (Not supported by the GPU)</source>
+            <translation>Видео AI-Подобряване (не се поддържа от GPU)</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Video AI-Enhancement (Experimental)</source>
+            <translation>Видео AI-Подобрение (Експериментално)</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>Stream Resolution Scale</source>
+            <translation>Скала на резолюцията на потока</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Renders the stream below the selected resolution and upscales it on the client.</source>
+            <translation>Изобразява потока под избраната разделителна способност и го увеличава на клиента.</translation>
+        </message>
+        <message>
+            <location line="+44"></location>
+            <source>Remote overrides</source>
+            <translation>Дистанционни замени</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Used instead of the values above when streaming over the internet.</source>
+            <translation>Използва се вместо стойностите по-горе при поточно предаване през интернет.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Remote Resolution</source>
+            <translation>Дистанционна резолюция</translation>
+        </message>
+        <message>
+            <location line="+61"></location>
+            <source>Remote Frame Rate</source>
+            <translation>Дистанционна честота на кадрите</translation>
+        </message>
+        <message>
+            <location line="+35"></location>
+            <source>FPS</source>
+            <translation>FPS</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml" line="655"></location>
+            <source>Use Default (%1 Mbps)</source>
+            <translation>По подразбиране (%1 Мбит/сек)</translation>
+        </message>
+    </context>
+    <context>
+        <name>CliPair</name>
+        <message>
+            <location filename="../gui/CliPair.qml" line="+10"></location>
+            <source>Establishing connection to PC...</source>
+            <translation>Установяване на връзка с компютъра…</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Pairing... Please enter '%1' on %2.</source>
+            <translation>Сдвояване… Моля, въведете „%1“ на %2.</translation>
+        </message>
+        <message>
+            <location line="+77"></location>
+            <source>Pairing completed successfully</source>
+            <translation>Сдвояването завърши успешно</translation>
+        </message>
+    </context>
+    <context>
+        <name>CliQuitStreamSegue</name>
+        <message>
+            <location filename="../gui/CliQuitStreamSegue.qml" line="+11"></location>
+            <source>Establishing connection to PC...</source>
+            <translation>Установяване на връзка с компютъра…</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Quitting app...</source>
+            <translation>Затваряне на приложението…</translation>
+        </message>
+    </context>
+    <context>
+        <name>CliStartStreamSegue</name>
+        <message>
+            <location filename="../gui/CliStartStreamSegue.qml" line="+10"></location>
+            <source>Establishing connection to PC...</source>
+            <translation>Установяване на връзка с компютъра…</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Loading app list...</source>
+            <translation>Зареждане на списъка с приложения…</translation>
+        </message>
+        <message>
+            <location line="+74"></location>
+            <source>Are you sure you want to quit %1? Any unsaved progress will be lost.</source>
+            <translation>Наистина ли искате да затворите %1! Ако имате незапазен напредък, той ще бъде загубен.</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommunityLicenseNotice</name>
+        <message>
+            <location filename="../gui/settings/CommunityLicenseNotice.qml" line="+77"></location>
+            <source>Open Source and Compatibility Notice</source>
+            <translation>Бележка за отворен код и съвместимост</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>We know open source is not easy. Every feature, test, answer, and maintenance update represents real time and effort from real people. AlkaidLab follows GPLv3 so that every user can access the source, understand the software, modify it freely, and pass those freedoms on.</source>
+            <translation>Знаем, че отвореният код не е лесен. Всяка функция, тест, отговор и актуализация на поддръжката представлява реално време и усилия от реални хора. AlkaidLab следва GPLv3, така че всеки потребител да има достъп до източника, да разбира софтуера, да го променя свободно и да предава тези свободи.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Freedom and Responsibility</source>
+            <translation>Свобода и Отговорност</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>GPLv3 gives everyone the freedom to run this software. When you copy, modify, or distribute it, please help preserve that freedom:</source>
+            <translation>GPLv3 дава на всеки свободата да стартира този софтуер. Когато го копирате, модифицирате или разпространявате, моля, помогнете да запазите тази свобода:</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Keep the original copyright and license notices.</source>
+            <translation>Запазете оригиналните бележки за авторски права и лиценз.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Clearly state what you changed.</source>
+            <translation>Посочете ясно какво сте променили.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>When distributing modified or binary versions, provide the corresponding source as required by GPLv3.</source>
+            <translation>Когато разпространявате модифицирани или двоични версии, осигурете съответния източник, както се изисква от GPLv3.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Do not impose additional terms that restrict downstream use, study, modification, or redistribution.</source>
+            <translation>Не налагайте допълнителни условия, които ограничават употребата, проучването, модификацията или преразпределението надолу по веригата.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>We Will Not Endorse Violations</source>
+            <translation>Ние няма да подкрепяме нарушения</translation>
+        </message>
+        <message>
+            <location line="+36"></location>
+            <source>For software confirmed to violate the GPL and whose distributors refuse to correct the violation, AlkaidLab will not provide dedicated compatibility work, recommendations, promotion, or bundling.</source>
+            <translation>За софтуер, за който е потвърдено, че нарушава GPL и чиито дистрибутори отказват да коригират нарушението, AlkaidLab няма да предостави специална работа за съвместимост, препоръки, промоция или пакетиране.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>This is not about creating conflict. It protects the work of contributors and each user's right to obtain, inspect, and modify the source.</source>
+            <translation>Тук не става дума за създаване на конфликт. Той защитава работата на сътрудниците и правото на всеки потребител да получава, проверява и променя източника.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>If a project's authorization, source availability, or license status cannot yet be verified, the community will remain cautious and welcomes clarification from its developers. We will not label a project as infringing without evidence.</source>
+            <translation>Ако разрешението, наличността на източника или статусът на лиценза на даден проект все още не могат да бъдат проверени, общността ще остане предпазлива и приветства разясненията от неговите разработчици. Няма да обозначаваме проект като нарушаващ без доказателства.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Community Agreement</source>
+            <translation>Общностно споразумение</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Within AlkaidLab community spaces, using this software for illegal activities, game cheating, the development or distribution of cheats, or conduct that infringes the rights of others is prohibited and will not receive community support.</source>
+            <translation>В рамките на пространствата на общността на AlkaidLab използването на този софтуер за незаконни дейности, измама в игри, разработване или разпространение на мами или поведение, което нарушава правата на други, е забранено и няма да получи подкрепа от общността.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Respect open-source licenses and the copyrights of original authors.</source>
+            <translation>Уважавайте лицензите за отворен код и авторските права на оригиналните автори.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Do not promote software confirmed to have unresolved license violations in the community.</source>
+            <translation>Не рекламирайте софтуер, за който е потвърдено, че има неразрешени нарушения на лиценза в общността.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>When sharing software, include its project source and license information whenever possible.</source>
+            <translation>Когато споделяте софтуер, включете неговия източник на проект и информация за лиценза, когато е възможно.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Use, improve, and contribute to genuinely free and open-source alternatives.</source>
+            <translation>Използвайте, подобрявайте и допринасяйте за истински безплатни алтернативи с отворен код.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>If a program's license status is unclear, ask the community before promoting it.</source>
+            <translation>Ако статусът на лиценза на дадена програма е неясен, попитайте общността, преди да я рекламирате.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>A Final Note</source>
+            <translation>Последна бележка</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Software freedom does not sustain itself. It depends on every developer's persistence and every user's choice to respect and protect it. Thank you for helping us keep the open-source community free, transparent, and welcoming, and for giving the people who build it the respect they deserve.</source>
+            <translation>Свободата на софтуера не се поддържа сама. Зависи от постоянството на всеки разработчик и избора на всеки потребител да го уважава и защитава. Благодарим ви, че ни помагате да запазим общността с отворен код свободна, прозрачна и гостоприемна и че отдавате на хората, които я изграждат, уважението, което заслужават.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>— AlkaidLab Open Source Community Maintainers</source>
+            <translation>— AlkaidLab Поддържащи общността с отворен код</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>This notice describes AlkaidLab's maintenance and compatibility policy and is not legal advice. Specific rights and obligations are governed by the GNU GPLv3 license text.</source>
+            <translation>Това известие описва политиката за поддръжка и съвместимост на AlkaidLab и не е правен съвет. Конкретни права и задължения се уреждат от текста на лиценза GNU GPLv3.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ComputerModel</name>
+        <message>
+            <location filename="../gui/computermodel.cpp" line="+62"></location>
+            <source>Online</source>
+            <translation>На линия</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Offline</source>
+            <translation>Извън линия</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <location line="+12"></location>
+            <location line="+5"></location>
+            <location line="+11"></location>
+            <location line="+2"></location>
+            <location line="+1"></location>
+            <source>Unknown</source>
+            <translation>Неизвестно</translation>
+        </message>
+        <message>
+            <location line="-25"></location>
+            <source>Paired</source>
+            <translation>Сдвоен</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Unpaired</source>
+            <translation>Несдвоен</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Name: %1</source>
+            <translation>Име: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Status: %1</source>
+            <translation>Състояние: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Active Address: %1</source>
+            <translation>Активен адрес: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>UUID: %1</source>
+            <translation>UUID: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Pair Name: %1</source>
+            <translation>Име на двойката: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Local Address: %1</source>
+            <translation>Локален адрес: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Remote Address: %1</source>
+            <translation>Отдалечен адрес: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>IPv6 Address: %1</source>
+            <translation>IPv6 адрес: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Manual Address: %1</source>
+            <translation>Ръчен адрес: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>MAC Address: %1</source>
+            <translation>MAC адрес: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Pair State: %1</source>
+            <translation>Състояние на сдвояване: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Running Game ID: %1</source>
+            <translation>Идентификатор на пуснатата игра: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HTTPS Port: %1</source>
+            <translation>HTTPS порт: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DisplaySettingsPage</name>
+        <message>
+            <location filename="../gui/settings/DisplaySettingsPage.qml" line="+27"></location>
+            <source>Display</source>
+            <translation>Дисплей</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Display mode</source>
+            <translation>Екранен режим</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+            <translation>Режимът на цял екран обикновено дава най-добра производителност, но безрамковият прозорец може да работи по-добре с функционалности като Пространствата на MacOS, използването на %1, инструменти за екранни снимки, наслагване на допълнителни слоеве по време на игра и т.н.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>Fullscreen</source>
+            <translation>Цял екран</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Borderless windowed</source>
+            <translation>Безрамков прозорец</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Windowed</source>
+            <translation>Прозорец</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>(Recommended)</source>
+            <translation>(Препоръчително)</translation>
+        </message>
+        <message>
+            <location line="+43"></location>
+            <source>Stretch presentation</source>
+            <translation>Разтеглена презентация</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Ignores both client and host PC aspect ratios, which is required for displaying Half-SBS (Side-By-Side) 3D signals to AR/XR devices that only support Full-SBS (usually 1920x1080 per eye, meaning a total resolution of 3840x1080)</source>
+            <translation>Игнорира съотношенията както на клиента, така и на хост компютъра, което е необходимо за показване на Half-SBS (Side-By-Side) 3D сигнали към AR/XR устройства, които поддържат само Full-SBS (обикновено 1920x1080 на око, което означава обща разделителна способност 3840x1080)</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>V-Sync</source>
+            <translation>Вертикална синхронизация</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Disabling V-Sync allows sub-frame rendering latency, but it can display visible tearing</source>
+            <translation>Изключването на вертикалната синхронизация позволява изчертаване на кадрите дори при забавяне под продължителността на един кадър, но може да предизвика накъсване на картината</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Frame pacing</source>
+            <translation>Темпо на кадрите</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
+            <translation>Темпото на кадрите намалява малките засичания като задържа малко кадрите, които идват твърде рано</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Enable V-Sync to use frame pacing.</source>
+            <translation>Разрешете V-Sync, за да използвате темпото на кадрите.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>HDR</source>
+            <translation>HDR</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Enable HDR</source>
+            <translation>Включване на HDR</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The stream will be HDR-capable, but some games may require an HDR monitor on your host PC to enable HDR mode.</source>
+            <translation>Излъчването ще е съвместимо с HDR, но някои игри може да изискват мониторът на отдалечения компютър да поддържа HDR, за да се включи този режим.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>HDR streaming is not supported on this PC.</source>
+            <translation>Излъчването с HDR не се поддържа на този компютър.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>HDR format</source>
+            <translation>HDR формат</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>HDR10 (PQ) is the standard HDR format. HLG offers better compatibility with SDR displays when HDR is not active on the host.</source>
+            <translation>HDR10 (PQ) е стандартният формат HDR. HLG предлага по-добра съвместимост със SDR дисплеи, когато HDR не е активен на хоста.</translation>
+        </message>
+    </context>
+    <context>
+        <name>EcosystemPlatformCatalog</name>
+        <message>
+            <location filename="../gui/settings/EcosystemPlatformCatalog.qml" line="+41"></location>
+            <source>PC</source>
+            <translation>PC</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Android</source>
+            <translation>Android</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HarmonyOS</source>
+            <translation>HarmonyOS</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>iOS</source>
+            <translation>iOS</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>macOS Enhanced</source>
+            <translation>macOS Подобрено</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Moonlight V+ for HarmonyOS</source>
+            <translation>Moonlight V+ за HarmonyOS</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>AlkaidLab's cross-platform desktop client for Windows, Linux, macOS, and Steam Link</source>
+            <translation>Кросплатформен настолен клиент на AlkaidLab за Windows, Linux, macOS и Steam Link</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>AlkaidLab's Android client for phones, tablets, TVs, head units, and Meta Quest devices</source>
+            <translation>Клиент Android на AlkaidLab за телефони, таблети, телевизори, главни устройства и устройства Meta Quest</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>AlkaidLab's native HarmonyOS NEXT client for phones, tablets, and 2-in-1 devices</source>
+            <translation>Нативният HarmonyOS NEXT клиент на AlkaidLab за телефони, таблети и устройства 2 в 1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Touch-oriented and controller-friendly VoidLink client for iPhone and iPad</source>
+            <translation>Ориентиран към докосване и лесен за управление VoidLink клиент за iPhone и iPad</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>AlkaidLab's native macOS client with enhanced HDR, audio, clipboard, and input paths</source>
+            <translation>Нативният macOS клиент на AlkaidLab с подобрен HDR, аудио, клипборд и пътища за въвеждане</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Windows x64 / ARM64</source>
+            <translation>Windows x64 / ARM64</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Android Phone</source>
+            <translation>Android Телефон</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Android Tablet</source>
+            <translation>Таблет Android</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Android TV / TV Box</source>
+            <translation>Android TV / TV Box</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Android Head Unit</source>
+            <translation>Главно устройство Android</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>HarmonyOS Phone</source>
+            <translation>HarmonyOS Телефон</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HarmonyOS Tablet</source>
+            <translation>Таблет HarmonyOS</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HarmonyOS 2-in-1</source>
+            <translation>HarmonyOS 2-в-1</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <location line="+25"></location>
+            <source>Advanced HDR</source>
+            <translation>Разширен HDR</translation>
+        </message>
+        <message>
+            <location line="-24"></location>
+            <location line="+13"></location>
+            <source>Smart Bitrate</source>
+            <translation>Интелигентен битрейт</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <source>Desktop Collaboration</source>
+            <translation>Сътрудничество на работния плот</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>DualSense Haptics</source>
+            <translation>DualSense Хаптика</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Precise Frame Sync</source>
+            <translation>Прецизна кадрова синхронизация</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <location line="+8"></location>
+            <source>Audio Haptics</source>
+            <translation>Аудио хаптика</translation>
+        </message>
+        <message>
+            <location line="-7"></location>
+            <source>Super Menu</source>
+            <translation>Супер Меню</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Native Touch</source>
+            <translation>Native Touch</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Native Pen</source>
+            <translation>Нативна писалка</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>HDR Vivid</source>
+            <translation>HDR Vivid</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Remote Microphone</source>
+            <translation>Дистанционен микрофон</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Gyro Aim</source>
+            <translation>Жироскоп Aim</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Touch-oriented Interface</source>
+            <translation>Сензорен интерфейс</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Controller Friendly</source>
+            <translation>Удобен за управление</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>In-stream Widgets</source>
+            <translation>Приспособления в поток</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Image Enhancement</source>
+            <translation>Подобряване на изображението</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Immersive Audio</source>
+            <translation>Потапящо аудио</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Clipboard Sync</source>
+            <translation>Синхронизиране на клипборда</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Low-latency Input</source>
+            <translation>Вход с ниска латентност</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <location line="+4"></location>
+            <location line="+4"></location>
+            <location line="+5"></location>
+            <source>Visit Now</source>
+            <translation>Посетете сега</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <location line="+4"></location>
+            <location line="+4"></location>
+            <location line="+2"></location>
+            <location line="+3"></location>
+            <source>Download</source>
+            <translation>Изтегляне</translation>
+        </message>
+        <message>
+            <location line="+135"></location>
+            <source>Supported platforms</source>
+            <translation>Поддържани платформи</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Featured capabilities</source>
+            <translation>Представени възможности</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Official links</source>
+            <translation>Официални връзки</translation>
+        </message>
+    </context>
+    <context>
+        <name>EcosystemSettingsPage</name>
+        <message>
+            <location filename="../gui/settings/EcosystemSettingsPage.qml" line="-136"></location>
+            <source>About AlkaidLab Open Source Community</source>
+            <translation>Относно общността на AlkaidLab с отворен код</translation>
+        </message>
+        <message>
+            <location line="+41"></location>
+            <source>Built around</source>
+            <translation>Построен около</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>to combine low-latency streaming, precise synchronization, and comprehensive HDR presentation.</source>
+            <translation>за комбиниране на поточно предаване с ниска латентност, прецизна синхронизация и цялостно HDR представяне.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Connect</source>
+            <translation>Свържете се</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>into one input path for gaming, creation, and remote control.</source>
+            <translation>в един входен път за игри, създаване и дистанционно управление.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Bring together</source>
+            <translation>Съберете заедно</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>to extend streaming from entertainment to creation and collaboration.</source>
+            <translation>за разширяване на стрийминг от забавление до създаване и сътрудничество.</translation>
+        </message>
+    </context>
+    <context>
+        <name>FileMappingClient</name>
+        <message>
+            <location filename="../streaming/filemappingclient.cpp" line="+63"></location>
+            <source>Missing host address, HTTPS port, certificate, or UUID</source>
+            <translation>Липсващ хост адрес, HTTPS порт, сертификат или UUID</translation>
+        </message>
+        <message>
+            <location line="+24"></location>
+            <source>Timed out while fetching file mapping capability</source>
+            <translation>Изтече времето за изчакване при извличане на възможност за съпоставяне на файлове</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>File mapping capability redirects are not allowed</source>
+            <translation>Не са разрешени пренасочвания с възможност за картографиране на файлове</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Capability request failed with HTTP %1: %2</source>
+            <translation>Неуспешна заявка за възможност с HTTP %1: %2</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source> body=%1</source>
+            <translation>тяло=%1</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <location line="+75"></location>
+            <source>File mapping host certificate mismatch</source>
+            <translation>Несъответствие на сертификата на хоста за съпоставяне на файл</translation>
+        </message>
+        <message>
+            <location line="-66"></location>
+            <source>Capability response was not valid JSON: %1</source>
+            <translation>Отговорът на възможността не е валиден JSON: %1</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <source>File mapping capability is unavailable: ok=%1 enabled=%2 listening=%3 port=%4 error=%5</source>
+            <translation>Възможността за съпоставяне на файлове не е налична: ok=%1 активирано=%2 слушане=%3 порт=%4 грешка=%5</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>File mapping session URL is invalid</source>
+            <translation>URL адресът на сесията за съпоставяне на файл е невалиден</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>Timed out while opening file mapping TLS connection</source>
+            <translation>Времето за изчакване изтече при отваряне на TLS връзката за съпоставяне на файл</translation>
+        </message>
+        <message>
+            <location line="+51"></location>
+            <source>Failed to write file mapping WebSocket upgrade request</source>
+            <translation>Неуспешно записване на заявка за надстройка WebSocket за съпоставяне на файлове</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <location line="+20"></location>
+            <source>File mapping WebSocket upgrade response is too large</source>
+            <translation>Отговорът за надграждане на съпоставяне на файл WebSocket е твърде голям</translation>
+        </message>
+        <message>
+            <location line="-11"></location>
+            <source>Timed out waiting for file mapping WebSocket upgrade</source>
+            <translation>Изтече времето за изчакване за надграждане на съпоставяне на файлове WebSocket</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <source>File mapping WebSocket upgrade was rejected: %1</source>
+            <translation>Надграждането на съпоставяне на файлове WebSocket беше отхвърлено: %1</translation>
+        </message>
+        <message>
+            <location line="+35"></location>
+            <source>File mapping WebSocket accept header is invalid</source>
+            <translation>Съпоставянето на файла WebSocket приема заглавка е невалидна</translation>
+        </message>
+        <message>
+            <location line="+101"></location>
+            <source>Unexpected file mapping smoke response: hello=%1 list=%2 read=%3</source>
+            <translation>Неочакван димен отговор за картографиране на файлове: здравей=%1 списък=%2 прочетено=%3</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <location line="+30"></location>
+            <source>File mapping WebSocket session is not connected</source>
+            <translation>Сесията WebSocket за съпоставяне на файлове не е свързана</translation>
+        </message>
+        <message>
+            <location line="-23"></location>
+            <source>Failed to write file mapping WebSocket message</source>
+            <translation>Неуспешно записване на съобщение WebSocket за съпоставяне на файл</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>A file mapping RPC is already in progress</source>
+            <translation>Файловото съпоставяне RPC вече е в ход</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>File mapping RPC response ID does not match the request</source>
+            <translation>Идентификаторът на отговора на съпоставяне на файл RPC не съответства на заявката</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Unexpected file mapping RPC response: %1</source>
+            <translation>Неочаквано съпоставяне на файл RPC отговор: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>GamepadKeyboard</name>
+        <message>
+            <location filename="../gui/GamepadKeyboard.qml" line="+27"></location>
+            <source>On-Screen Keyboard</source>
+            <translation>Екранна клавиатура</translation>
+        </message>
+        <message>
+            <location line="+140"></location>
+            <source>Space</source>
+            <translation>Пространство</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>Backspace</source>
+            <translation>Backspace</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>OK</source>
+            <translation>Добре</translation>
+        </message>
+    </context>
+    <context>
+        <name>HdrBrightnessCard</name>
+        <message>
+            <location filename="../gui/settings/HdrBrightnessCard.qml" line="+206"></location>
+            <source>HDR brightness profile</source>
+            <translation>HDR профил на яркост</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Controls the display metadata used by Foundation Sunshine's virtual display.</source>
+            <translation>Управлява метаданните на дисплея, използвани от виртуалния дисплей на Foundation Sunshine.</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>HDR active</source>
+            <translation>HDR активен</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Enable HDR to use</source>
+            <translation>Активирайте HDR за използване</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Use host defaults</source>
+            <translation>Използвайте настройките по подразбиране на хоста</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Detect client display automatically</source>
+            <translation>Автоматично откриване на клиентски дисплей</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Set brightness manually</source>
+            <translation>Задайте яркостта ръчно</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>No brightness values are sent. Foundation Sunshine will use its configured defaults.</source>
+            <translation>Не се изпращат стойности за яркост. Foundation Sunshine ще използва конфигурираните си настройки по подразбиране.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The HDR display is detected when streaming starts. Automatic detection is currently available on Windows.</source>
+            <translation>Дисплеят HDR се открива при стартиране на поточно предаване. Автоматичното откриване в момента е налично на Windows.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Use calibrated values when display detection is unavailable or reports inaccurate metadata.</source>
+            <translation>Използвайте калибрирани стойности, когато откриването на дисплея не е налично или съобщава за неточни метаданни.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <location line="+305"></location>
+            <source>Peak brightness</source>
+            <translation>Пикова яркост</translation>
+        </message>
+        <message>
+            <location line="-260"></location>
+            <location line="+48"></location>
+            <location line="+48"></location>
+            <location line="+126"></location>
+            <location line="+20"></location>
+            <location line="+19"></location>
+            <source>nits</source>
+            <translation>nits</translation>
+        </message>
+        <message>
+            <location line="-257"></location>
+            <location line="+217"></location>
+            <location line="+72"></location>
+            <source>Minimum brightness</source>
+            <translation>Минимална яркост</translation>
+        </message>
+        <message>
+            <location line="-241"></location>
+            <location line="+189"></location>
+            <source>Full-frame brightness</source>
+            <translation>Пълнокадрова яркост</translation>
+        </message>
+        <message>
+            <location line="-135"></location>
+            <source>HDR luminance range</source>
+            <translation>HDR диапазон на яркост</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Perceptual PQ scale · drag the markers to adjust. Positions show HDR signal levels, not actual screen brightness.</source>
+            <translation>Перцептуална скала PQ · плъзнете маркерите, за да коригирате. Позициите показват нивата на сигнала HDR, а не действителната яркост на екрана.</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>SDR white</source>
+            <translation>SDR бяло</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>PQ limit</source>
+            <translation>Ограничение PQ</translation>
+        </message>
+        <message>
+            <location line="+186"></location>
+            <source>Full frame</source>
+            <translation>Пълна рамка</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>Peak</source>
+            <translation>Пик</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Enter values in this order: minimum ≤ full-frame ≤ peak brightness.</source>
+            <translation>Въведете стойности в този ред: минимум ≤ цял кадър ≤ пикова яркост.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageUtils</name>
+        <message>
+            <location filename="../imageutils.cpp" line="+138"></location>
+            <location line="+7"></location>
+            <location line="+24"></location>
+            <location line="+42"></location>
+            <location line="+10"></location>
+            <location line="+10"></location>
+            <source>The background image is no longer available. Please refresh it and try again.</source>
+            <translation>Фоновото изображение вече не е налично. Обновете го и опитайте отново.</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>Unable to create the background export directory</source>
+            <translation>Не може да се създаде папката за запазване на фонови изображения</translation>
+        </message>
+        <message>
+            <location line="+261"></location>
+            <location line="+23"></location>
+            <source>Unable to load the background image. Please try another image.</source>
+            <translation>Фоновото изображение не може да се зареди. Опитайте с друго изображение.</translation>
+        </message>
+        <message>
+            <location line="-406"></location>
+            <location line="+47"></location>
+            <source>Unable to write file</source>
+            <translation>Не може да се запише файл</translation>
+        </message>
+        <message>
+            <location line="+193"></location>
+            <source>Invalid background image URL</source>
+            <translation>Невалиден URL адрес на фоново изображение</translation>
+        </message>
+        <message>
+            <location line="+61"></location>
+            <source>Background server returned an empty response</source>
+            <translation>Фоновият сървър върна празен отговор</translation>
+        </message>
+        <message>
+            <location line="+85"></location>
+            <source>Unable to decode background image</source>
+            <translation>Не може да се декодира фоновото изображение</translation>
+        </message>
+        <message>
+            <location line="+196"></location>
+            <source>Only local image files can be used as backgrounds</source>
+            <translation>Само локални файлове с изображения могат да се използват като фонове</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>The selected image file is unavailable</source>
+            <translation>Избраният файл с изображение не е наличен</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Unsupported image format</source>
+            <translation>Неподдържан формат на изображението</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Unable to decode the selected image</source>
+            <translation>Не може да се декодира избраното изображение</translation>
+        </message>
+    </context>
+    <context>
+        <name>LegacySettingsPage</name>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="+465"></location>
+            <source>Absolute mouse mode</source>
+            <translation>Абсолютен режим на мишката</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+            <translation>Абсолютната мишка е по-точна и подходяща за работния плот; изключете я за камерата в игрите. Превключване с %1 по време на потока.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Display remote cursor locally</source>
+            <translation>Показване на отдалечения курсор локално</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Use the local pointer to show the remote cursor. Cursor shape depends on host support. Requires absolute mouse mode.</source>
+            <translation>Използва локалния показалец за показване на отдалечения курсор. Формата на курсора зависи от поддръжката на хоста. Изисква абсолютен режим на мишката.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>Pointer region lock</source>
+            <translation>Заключване на областта на показалеца</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+            <translation>Ограничава курсора на мишката до видео областта на стрийма в абсолютен режим на мишката. Автоматичният режим заключва при цял екран с един монитор или истински цял екран.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Use %1 to toggle pointer region lock while streaming.</source>
+            <translation>Можете да превключите това по време на стрийминг чрез %1.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Off</source>
+            <translation>Изключено</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Always</source>
+            <translation>Винаги</translation>
+        </message>
+        <message>
+            <location line="-467"></location>
+            <source>Audio Settings</source>
+            <translation>Звукови настройки</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Audio configuration</source>
+            <translation>Режим на звука</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Stereo</source>
+            <translation>Стерео</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>5.1 surround sound</source>
+            <translation>5.1 обемен звук</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>7.1 surround sound</source>
+            <translation>7.1 обемен звук</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>7.1.4 surround sound</source>
+            <translation>7.1.4 съраунд звук</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Mute host PC speakers while streaming</source>
+            <translation>Заглушаване на говорителите на отдалечения компютър по време на излъчване</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>You must restart any game currently in progress for this setting to take effect</source>
+            <translation>Трябва да рестартирате пуснатата в момента игра (ако има такава), за да влезе в сила тази настройка</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Mute audio stream when Moonlight is not the active window</source>
+            <translation>Заглушаване на звука, когато прозорецът на Moonlight не е на фокус</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Mutes Moonlight's audio when you switch out of the stream with %1 or click on a different window.</source>
+            <translation>Заглушава звука от Moonlight, когато превключите към друг прозорец чрез %1 или по друг начин.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Enable microphone streaming (test)</source>
+            <translation>Активиране на поточно предаване от микрофон (тест)</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Host Settings</source>
+            <translation>Настройки на отдалечения компютър</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <source>Screen Combination Mode</source>
+            <translation>Режим на комбиниране на екрана</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Sunshine Foundation display control</source>
+            <translation>Sunshine Управление на дисплея на Foundation</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Optimize game settings for streaming</source>
+            <translation>Оптимизиране на игралните настройки за поточно предаване</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Quit app on host PC after ending stream</source>
+            <translation>Затваряне на приложението на отдалечения компютър при приключване на излъчването</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>This will close the app or game you are streaming when you end your stream. You will lose any unsaved progress!</source>
+            <translation>Това ще затвори приложението или играта, която работи, когато прекратите излъчването. Всички незапазени данни ще бъдат загубени!</translation>
+        </message>
+        <message>
+            <location line="+26"></location>
+            <source>Language</source>
+            <translation>Език</translation>
+        </message>
+        <message>
+            <location line="+40"></location>
+            <location line="+327"></location>
+            <source>Automatic</source>
+            <translation>Автоматично</translation>
+        </message>
+        <message>
+            <location line="-337"></location>
+            <source>You must restart Moonlight for this change to take effect</source>
+            <translation>Трябва да рестартирате Moonlight, за да влезе в сила тази промяна</translation>
+        </message>
+        <message>
+            <location line="+49"></location>
+            <source>Windowed</source>
+            <translation>Прозорец</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Maximized</source>
+            <translation>Увеличено</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Fullscreen</source>
+            <translation>Цял екран</translation>
+        </message>
+        <message>
+            <location line="+192"></location>
+            <source>Show connection quality warnings</source>
+            <translation>Показване на предупредителни съобщения относно качеството на връзката</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Show configuration warnings</source>
+            <translation>Показване на предупреждения относно настройките</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Discord Rich Presence integration</source>
+            <translation>Интеграция с Discord</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Updates your Discord status to display the name of the game you're streaming.</source>
+            <translation>Задава състоянието в Discord, така че да показва името на пуснатата игра.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Keep the display awake while streaming</source>
+            <translation>Поддържане на екрана включен по време на излъчване</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Prevents the screensaver from starting or the display from going to sleep while streaming.</source>
+            <translation>Предотвратява стартирането на предпазителя на екрана, както и изключването на му, докато трае поточното предаване.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Automatically check for updates</source>
+            <translation>Автоматично проверявайте за актуализации</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Check for new versions of Moonlight when the app starts.</source>
+            <translation>Проверете за нови версии на Moonlight, когато приложението стартира.</translation>
+        </message>
+        <message>
+            <location line="+374"></location>
+            <source>Video pipeline</source>
+            <translation>Видеопровод</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <location line="+15"></location>
+            <source>Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.</source>
+            <translation>Отнася се за резервни кодеци. PyroWave избира своя декодер и рендер автоматично.</translation>
+        </message>
+        <message>
+            <location line="+31"></location>
+            <source>Network</source>
+            <translation>мрежа</translation>
+        </message>
+        <message>
+            <location line="+30"></location>
+            <source>Diagnostics</source>
+            <translation>Диагностика</translation>
+        </message>
+        <message>
+            <location line="+22"></location>
+            <location line="+3"></location>
+            <source>Overlay menu position</source>
+            <translation>Позиция на менюто за наслагване</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Top edge</source>
+            <translation>Горен ръб</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Right edge</source>
+            <translation>Десен ръб</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Left edge</source>
+            <translation>Ляв ръб</translation>
+        </message>
+        <message>
+            <location line="-472"></location>
+            <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
+            <translation>ЗАБЕЛЕЖКА: Поради проблем в GeForce Experience, тази настройка може да не работи добре, ако отдалеченият компютър има повече от един монитор.</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>You can toggle this while streaming using %1.</source>
+            <translation>Можете да превключите това, докато стриймвате, като използвате %1.</translation>
+        </message>
+        <message>
+            <location line="+61"></location>
+            <source>Capture system keyboard shortcuts</source>
+            <translation>Прихващане на системните клавишни комбинации</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+            <translation>Това позволява да се прихващат системните клавишни комбинации, като %1, които иначе биха били хванати от клиентската операционна система.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
+            <translation>ЗАБЕЛЕЖКА: Някои клавишни комбинации, като например Ctrl+Alt+Del под Уиндоус, не могат да бъдат прихващани от никое приложение, включително Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+24"></location>
+            <source>in fullscreen</source>
+            <translation>на цял екран</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>always</source>
+            <translation>винаги</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Use touchscreen as a virtual trackpad</source>
+            <translation>Използване на сензорния екран като сензорен панел</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>When checked, the touchscreen acts like a trackpad. When unchecked, the touchscreen will directly control the mouse pointer.</source>
+            <translation>Ако е включено, сензорният екран ще работи като сензорен панел. Ако е изключено, сензорният екран ще управлява директно курсора на мишката.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Use precision touchpad input when available</source>
+            <translation>Използвайте прецизно въвеждане на тъчпад, когато е налично</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Sends native multi-touch trackpad contacts to compatible Sunshine hosts. Unsupported devices and hosts fall back to pointer input. Changes apply to the next stream.</source>
+            <translation>Изпраща собствени контакти с мултитъч тракпад до съвместими Sunshine хостове. Неподдържаните устройства и хостове се връщат към въвеждане на указател. Промените се прилагат към следващия поток.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <location line="+4"></location>
+            <source>DualSense haptics</source>
+            <translation>DualSense хаптика</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Physical DualSense (native HD haptics)</source>
+            <translation>Физически DualSense (родна HD хаптика)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Simulated DualSense (analyzed vibration)</source>
+            <translation>Симулирана DualSense (анализирана вибрация)</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Bluetooth haptics strength</source>
+            <translation>Сила на хаптиката по Bluetooth</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+            <translation>Усилива собствената хаптика на DualSense, свързан по Bluetooth, където тя се изпраща като 8-битови семпла. По USB хаптиката се възпроизвежда без промяна. Промените важат от следващия поток.</translation>
+        </message>
+        <message>
+            <location line="-21"></location>
+            <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+            <translation>Изпраща оригиналния PCM към DualSense: по USB към неговата аудио крайна точка, включително звука от високоговорителя на контролера; по Bluetooth като HID доклади за хаптика (с нискочестотен филтър, около 2 kHz, 8 бита), само хаптика. Контролерът се проверява преди свързване. Промените важат от следващия поток.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Sends the original authored PCM to channels 3 and 4 of a USB-connected DualSense. The endpoint is checked before connecting. Changes apply to the next stream.</source>
+            <translation>Изпраща оригиналния авторски PCM към канали 3 и 4 на USB свързан DualSense. Крайната точка се проверява преди свързване. Промените се прилагат към следващия поток.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Receives a compact analyzed haptics signal and renders it through the connected controller's vibration motors. Changes apply to the next stream.</source>
+            <translation>Получава компактен анализиран хаптичен сигнал и го изобразява чрез вибрационните двигатели на свързания контролер. Промените се прилагат към следващия поток.</translation>
+        </message>
+        <message>
+            <location line="-99"></location>
+            <source>Swap left and right mouse buttons</source>
+            <translation>Размяна на левия и десния бутон на мишката</translation>
+        </message>
+        <message>
+            <location line="-390"></location>
+            <source>Download files copied on the host</source>
+            <translation>Изтегляне на файлове, копирани на хоста</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>When a file is copied on the host PC, download it to this Mac right away so it can be pasted. Turn this off to skip those downloads; text and image clipboard sync keep working. Takes effect from the next streaming session.</source>
+            <translation>Когато файл се копира на хост компютъра, изтеглете го веднага на този Mac, за да може да бъде поставен. Изключете това, за да пропуснете тези изтегляния; синхронизирането на клипборда с текст и изображения продължава да работи. Влиза в сила от следващата стрийминг сесия.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Software Settings</source>
+            <translation>Настройки на софтуера</translation>
+        </message>
+        <message>
+            <location line="+74"></location>
+            <source>Window display mode</source>
+            <translation>Режим на показване на прозорец</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose how Moonlight opens when the application starts.</source>
+            <translation>Изберете как Moonlight да се отваря при стартиране на приложението.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>When closing the window</source>
+            <translation>При затваряне на прозореца</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose whether the close button asks what to do, minimizes Moonlight to the system tray, or exits.</source>
+            <translation>Изберете дали бутонът за затваряне да пита какво да направите, минимизира Moonlight в системната област или излиза.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Ask each time</source>
+            <translation>Питай всеки път</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Minimize to tray</source>
+            <translation>Минимизиране в тава</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Exit</source>
+            <translation>Изход</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Remember window position and size</source>
+            <translation>Запомнете позицията и размера на прозореца</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Restore the previous window position and size the next time Moonlight starts.</source>
+            <translation>Възстановете предишната позиция и размер на прозореца при следващото стартиране на Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Background image</source>
+            <translation>Фоново изображение</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Choose the background shown on the computer list and shared application pages.</source>
+            <translation>Изберете фона, показан в списъка с компютри и страниците на споделените приложения.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Background source</source>
+            <translation>Фонов източник</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose photography, Anime, a custom API, a local image, or no background.</source>
+            <translation>Изберете фотография, аниме, персонализирано API, локално изображение или без фон.</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <source>Photography (Lorem Picsum)</source>
+            <translation>Фотография (Lorem Picsum)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Anime (Pipw)</source>
+            <translation>Аниме (Pipw)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Custom API</source>
+            <translation>Персонализиран API</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Local image</source>
+            <translation>Локален образ</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>No background</source>
+            <translation>Без фон</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Background overlay opacity</source>
+            <translation>Непрозрачност на фоновото наслагване</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Adjust the opacity of the dark overlay on background images. 0% keeps the image clear; 100% makes it fully dark.</source>
+            <translation>Регулирайте непрозрачността на тъмното наслагване върху фонови изображения. 0% запазва изображението ясно; 100% го прави напълно тъмен.</translation>
+        </message>
+        <message>
+            <location line="+37"></location>
+            <source>Background image API</source>
+            <translation>Фоново изображение API</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Enter an image API or a direct image URL. Leaving it empty restores Photography.</source>
+            <translation>Въведете изображение API или директен URL адрес на изображение. Оставянето му празно възстановява Photography.</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Local background image</source>
+            <translation>Локално фоново изображение</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose a JPG, PNG, WebP, or BMP image. You can also drag one image onto the computer list to replace the background.</source>
+            <translation>Изберете JPG, PNG, WebP или BMP изображение. Можете също да плъзнете едно изображение в списъка на компютъра, за да замените фона.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Choose image</source>
+            <translation>Изберете изображение</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Restore default background</source>
+            <translation>Възстановяване на фона по подразбиране</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Clear the custom API and local image, then return to Photography.</source>
+            <translation>Изчистете персонализираното API и локалното изображение, след което се върнете към Фотография.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Restore default</source>
+            <translation>Възстановяване по подразбиране</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Choose a background image</source>
+            <translation>Изберете фоново изображение</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Image files (*.jpg *.jpeg *.png *.webp *.bmp)</source>
+            <translation>Файлове с изображения (*.jpg *.jpeg *.png *.webp *.bmp)</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Notifications and integrations</source>
+            <translation>Известия и интеграции</translation>
+        </message>
+        <message>
+            <location line="+46"></location>
+            <source>Mouse</source>
+            <translation>Мишка</translation>
+        </message>
+        <message>
+            <location line="+65"></location>
+            <source>Swap Alt and Win keys</source>
+            <translation>Разменете клавишите Alt и Win</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Reverse mouse scrolling direction</source>
+            <translation>Обръщане на посоката на превъртане с колелцето на мишката</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Keyboard</source>
+            <translation>Клавиатура</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>Capture mode</source>
+            <translation>Режим на заснемане</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose when system keyboard shortcuts are captured.</source>
+            <translation>Изберете кога системните клавишни комбинации да се заснемат.</translation>
+        </message>
+        <message>
+            <location line="+20"></location>
+            <source>Touch input</source>
+            <translation>Сензорно въвеждане</translation>
+        </message>
+        <message>
+            <location line="+91"></location>
+            <source>Gamepad Settings</source>
+            <translation>Настройки на контролера</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Use gamepad to navigate Moonlight UI</source>
+            <translation>Използване на геймпад за навигация в интерфейса на Moonlight</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>When disabled, gamepads do not control the Moonlight desktop interface. Gamepad input during streaming is unaffected.</source>
+            <translation>Когато е изключено, геймпадите не управляват интерфейса на Moonlight. Входът от геймпада по време на поточно предаване не се засяга.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Swap A/B and X/Y gamepad buttons</source>
+            <translation>Размяна на бутоните A/B и X/Y на контролера</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>This switches gamepads into a Nintendo-style button layout</source>
+            <translation>Това разменя бутоните на контролера, така че да наподобяват разположението им при Нинтендо</translation>
+        </message>
+        <message>
+            <location line="+46"></location>
+            <source>Force gamepad #1 always connected</source>
+            <translation>Контролер №1 винаги да изглежда включен</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Forces a single gamepad to always stay connected to the host, even if no gamepads are actually connected to this PC.</source>
+            <translation>Един контролер принудително ще изглежда, че е свързан към отдалечения компютър, дори ако на този компютър всъщност няма свързани контролери.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Only enable this option when streaming a game that doesn't support gamepads being connected after startup.</source>
+            <translation>Това е необходимо, само ако конкретна игра не поддържа включването на контролери след стартирането си.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>Process gamepad input when Moonlight is in the background</source>
+            <translation>Прихващане на командите от контролера дори когато Moonlight е на заден план</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Allows Moonlight to capture gamepad inputs even if it's not the current window in focus</source>
+            <translation>Позволява на Moonlight да получава и предава команди от контролера, дори когато прозорецът не е на фокус</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <location line="+44"></location>
+            <source>Gamepad quit combo</source>
+            <translation>Комбинация за излизане от геймпад</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose which button combination exits streaming. Use alternatives if the default doesn't work on your device.</source>
+            <translation>Изберете коя комбинация от бутони излиза от стрийминг. Използвайте алтернативи, ако настройката по подразбиране не работи на вашето устройство.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>Video decoder</source>
+            <translation>Видео декодер</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml" line="-344"></location>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="+7"></location>
+            <location line="+15"></location>
+            <source>Automatic (Recommended)</source>
+            <translation>Автоматично (препоръчително)</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="-14"></location>
+            <source>Force software decoding</source>
+            <translation>Принудително софтуерно декодиране</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Force hardware decoding</source>
+            <translation>Принудително хардуерно декодиране</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml" line="-13"></location>
+            <source>Video codec</source>
+            <translation>Метод на кодиране на видеото</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>PyroWave support is not included in this build.</source>
+            <translation>Поддръжката на PyroWave не е включена в тази компилация.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>H.264</source>
+            <translation>H.264</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HEVC (H.265)</source>
+            <translation>HEVC (H.265)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>AV1</source>
+            <translation>AV1</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="+6"></location>
+            <source>Renderer</source>
+            <translation>Renderer</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>Enable YUV 4:4:4</source>
+            <translation>Включване на YUV 4:4:4</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Good for streaming desktop and text-heavy games, but not recommended for fast-paced games.</source>
+            <translation>Подходящо за работен плот и игри богати на текст, но не се препоръчва за динамични игри.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Automatically find PCs on the local network (Recommended)</source>
+            <translation>Автоматично откриване на компютри в локалната мрежа (препоръчително)</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>Automatically detect blocked connections (Recommended)</source>
+            <translation>Автоматично разпознаване на блокирани връзки (препоръчително)</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Show performance stats while streaming</source>
+            <translation>Показване на статистика за производителността</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Display real-time stream performance information while streaming.</source>
+            <translation>Показване на информация относно производителността на поточното предаване в реално време.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>The performance overlay is not supported on Steam Link or Raspberry Pi.</source>
+            <translation>Слоят за следене на производителността не се поддържа на Steam Link и Raspberry Pi.</translation>
+        </message>
+        <message>
+            <location line="-141"></location>
+            <source>(Default)</source>
+            <translation>По подразбиране</translation>
+        </message>
+        <message>
+            <location line="+164"></location>
+            <source>Disabled</source>
+            <translation>Деактивирано</translation>
+        </message>
+        <message>
+            <location line="-245"></location>
+            <source>Joystick deadzone</source>
+            <translation>Мъртва зона на джойстика</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Ignores stick deflections below this percentage, e.g. to compensate for a drifting stick. 0% sends stick input unmodified.</source>
+            <translation>Игнорира отклоненията на стика под този процент, например за компенсиране на дрейф. При 0% входът от стика се изпраща без промяна.</translation>
+        </message>
+        <message>
+            <location line="+45"></location>
+            <source>Enable mouse control with gamepads by holding the '%1' button</source>
+            <translation>Задръжте бутона „%1“, за да управлявате мишката с геймпад</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>While this is off, holding %1 opens the in-stream overlay menu instead.</source>
+            <translation>Когато това е изключено, задържането на %1 вместо това отваря менюто за наслагване по време на потока.</translation>
+        </message>
+        <message>
+            <location line="+186"></location>
+            <source>With a gamepad connected, holding %1 also opens the menu while this is not Disabled (requires Gamepad Mouse to be off).</source>
+            <translation>При свързан геймпад задържането на %1 също отваря менюто, когато тази настройка не е „Деактивирано“ (изисква „Мишка с геймпад“ да е изключено).</translation>
+        </message>
+        <message>
+            <location line="-21"></location>
+            <source>You can toggle it at any time while streaming using %1 or %2.</source>
+            <translation>Можете да го превключвате по всяко време по време на потока чрез %1 или %2.</translation>
+        </message>
+        <message>
+            <location line="+29"></location>
+            <source>Floating button (default)</source>
+            <translation>Плаващ бутон (по подразбиране)</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
+            <source>UI Settings</source>
+            <translation>Настройки на интерфейса</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="392"></location>
+            <source>GUI display mode</source>
+            <translation>Режим на показване на интерфейса</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="569"></location>
+            <source>Input Settings</source>
+            <translation>Настройки за въвеждане</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="579"></location>
+            <source>Optimize mouse for remote desktop instead of games</source>
+            <translation>Оптимизиране на мишката за работен плот, вместо за игри</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="589"></location>
+            <source>This enables seamless mouse control without capturing the client's mouse cursor. It is ideal for remote desktop usage but will not work in most games.</source>
+            <translation>Това включва естественото управление на мишката без прихващане на клиентския курсор в рамките на програмата. Подходящо е за ползване на отдалечен работен плот, но може да не работи в много игри.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="858"></location>
+            <source>Enable mouse control with gamepads by holding the 'Start' button</source>
+            <translation>Управление на курсора на мишката с контролер, чрез задържане на бутона „Start“ в натиснато положение</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="954"></location>
+            <source>Advanced Settings</source>
+            <translation>Разширени настройки</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="1164"></location>
+            <source>YUV 4:4:4 is not supported on this PC.</source>
+            <translation>YUV 4:4:4 не се поддържа на този компютър.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="1213"></location>
+            <source>You can toggle it at any time while streaming using Ctrl+Alt+Shift+S or Select+L1+R1+X.</source>
+            <translation>Можете да превключите това по всяко време чрез Ctrl+Alt+Shift+S или Select+L1+R1+X.</translation>
+        </message>
+    </context>
+    <context>
+        <name>MouseModeStatus</name>
+        <message>
+            <location filename="../streaming/input/mousemodestatus.h" line="+13"></location>
+            <source>Mouse mode: Absolute</source>
+            <translation>Режим на мишката: абсолютен</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Mouse mode: Relative</source>
+            <translation>Режим на мишката: относителен</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+            <translation>Абсолютният режим на мишката е включен. Натиснете %1, за да превключите към относителния режим.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+            <translation>Относителният режим на мишката е включен. Натиснете %1, за да превключите към абсолютния режим.</translation>
+        </message>
+        <message>
+            <location line="+20"></location>
+            <source>Cursor: Local</source>
+            <translation>Курсор: локален</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Cursor: Host video</source>
+            <translation>Курсор: видео на хоста</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/keyboard.cpp" line="+46"></location>
+            <source>Mouse captured.</source>
+            <translation>Мишката е заловена.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <location filename="../streaming/session.cpp" line="+3248"></location>
+            <source>Mouse released. Click the stream to resume control.</source>
+            <translation>Мишката е освободена. Щракнете върху потока, за да възобновите управлението.</translation>
+        </message>
+        <message>
+            <location line="+60"></location>
+            <source>Switch to absolute mouse mode to use a local cursor.</source>
+            <translation>Превключете към абсолютен режим на мишката, за да използвате локален курсор.</translation>
+        </message>
+        <message>
+            <location line="+154"></location>
+            <location line="+391"></location>
+            <source>Requested Sunshine video cursor toggle.</source>
+            <translation>Заявено превключване на видеокурсора на Sunshine.</translation>
+        </message>
+        <message>
+            <location line="-386"></location>
+            <location line="+388"></location>
+            <source>Failed to send cursor toggle request.</source>
+            <translation>Неуспешно изпращане на заявка за превключване на курсора.</translation>
+        </message>
+        <message>
+            <location line="-390"></location>
+            <source>Release modifier keys before using this action.</source>
+            <translation>Освободете модифициращите клавиши, преди да използвате това действие.</translation>
+        </message>
+        <message>
+            <location line="-39"></location>
+            <source>Failed to send cursor mode request.</source>
+            <translation>Неуспешно изпращане на заявка за режим на курсора.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>This host does not support cursor shape synchronization.</source>
+            <translation>Този хост не поддържа синхронизиране на формата на курсора.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="-453"></location>
+            <location filename="../streaming/input/keyboard.cpp" line="+7"></location>
+            <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+            <translation>Ако курсорът на работния плот липсва, натиснете %1, за да превключите видеокурсора на Sunshine.</translation>
+        </message>
+        <message>
+            <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+            <translation>Натиснете Ctrl+Alt+Shift+O, за да отворите менюто на наслагването.</translation>
+        </message>
+    </context>
+    <context>
+        <name>NvHTTP</name>
+        <message>
+            <location filename="../backend/nvhttp.cpp" line="+300"></location>
+            <source>This host does not support the selected physical display mode. To stream using the host settings, open Host physical display on the host card and select Use host setting.</source>
+            <translation>Този хост не поддържа избрания режим на физически дисплей. За да предавате поточно с помощта на настройките на хоста, отворете физическия дисплей на хоста на картата на хоста и изберете Използване на настройката на хоста.</translation>
+        </message>
+        <message>
+            <location line="+227"></location>
+            <source>Missing audio capture device. Reinstalling GeForce Experience should resolve this error.</source>
+            <translation>Липсва устройство за запис на звук. Преинсталирането на GeForce Experience би трябвало да разреши този проблем.</translation>
+        </message>
+    </context>
+    <context>
+        <name>OverlayMenuPanel</name>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp" line="+1406"></location>
+            <source>Reading system volume…</source>
+            <translation>Четене на системната сила на звука…</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>System volume control unavailable</source>
+            <translation>Системната сила на звука не може да се регулира</translation>
+        </message>
+        <message>
+            <location line="-1301"></location>
+            <source>Unavailable</source>
+            <translation>Недостъпно</translation>
+        </message>
+        <message>
+            <location line="+264"></location>
+            <source>Stream volume</source>
+            <translation>Сила на звука на потока</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>System volume</source>
+            <translation>Системна сила на звука</translation>
+        </message>
+        <message>
+            <location line="-105"></location>
+            <location line="+96"></location>
+            <source>Playback volume</source>
+            <translation>Сила на звука при възпроизвеждане</translation>
+        </message>
+        <message>
+            <location line="-137"></location>
+            <source>Overlay Menu</source>
+            <translation>Меню за наслагване</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <location line="+103"></location>
+            <source>Menu Position</source>
+            <translation>Позиция на менюто</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Top edge</source>
+            <translation>Горен ръб</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Right edge</source>
+            <translation>Десен ръб</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Left edge</source>
+            <translation>Ляв ръб</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Floating button</source>
+            <translation>Плаващ бутон</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Disabled</source>
+            <translation>Деактивирано</translation>
+        </message>
+        <message>
+            <location line="-243"></location>
+            <source>Checking</source>
+            <translation>Проверка</translation>
+        </message>
+        <message>
+            <location line="+129"></location>
+            <location line="+61"></location>
+            <source>Quick Actions</source>
+            <translation>Бързи действия</translation>
+        </message>
+        <message>
+            <location line="-57"></location>
+            <location line="+86"></location>
+            <source>Bitrate</source>
+            <translation>Скорост на предаване</translation>
+        </message>
+        <message>
+            <location line="-78"></location>
+            <source>Host Files</source>
+            <translation>Хост файлове</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <location line="+139"></location>
+            <location line="+5"></location>
+            <source>USB Devices</source>
+            <translation>USB устройства</translation>
+        </message>
+        <message>
+            <location line="-143"></location>
+            <source>Activate device</source>
+            <translation>Активирайте устройството</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Function Tests</source>
+            <translation>Функционални тестове</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Developer</source>
+            <translation>Разработчик</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Toggle Fullscreen</source>
+            <translation>Превключване на цял екран</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Microphone</source>
+            <translation>Микрофон</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Gamepad Mouse</source>
+            <translation>Геймпад мишка</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Disconnect</source>
+            <translation>Прекъснете връзката</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Quit Moonlight</source>
+            <translation>Излезте от Moonlight</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Performance Stats</source>
+            <translation>Статистика на ефективността</translation>
+        </message>
+        <message>
+            <location line="+87"></location>
+            <source>Scanning</source>
+            <translation>Сканиране</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>No devices found</source>
+            <translation>Няма намерени устройства</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Connecting — select to cancel</source>
+            <translation>Свързване — изберете за отмяна</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Connected — select to release</source>
+            <translation>Свързан — изберете за освобождаване</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Releasing</source>
+            <translation>Освобождаване</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Select to activate</source>
+            <translation>Изберете за активиране</translation>
+        </message>
+        <message>
+            <location line="+1105"></location>
+            <source>Move</source>
+            <translation>Движи се</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Select</source>
+            <translation>Изберете</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Back</source>
+            <translation>Назад</translation>
+        </message>
+        <message>
+            <location line="-1227"></location>
+            <source>Minimize</source>
+            <translation>Минимизиране</translation>
+        </message>
+        <message>
+            <location line="+53"></location>
+            <source>Ungrab Mouse</source>
+            <translation>Освобождаване на мишката</translation>
+        </message>
+        <message>
+            <location line="-50"></location>
+            <source>Paste Clipboard</source>
+            <translation>Поставяне на клипборда</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Pointer Region Lock</source>
+            <translation>Заключване на област на показалеца</translation>
+        </message>
+        <message>
+            <location line="+44"></location>
+            <source>Toggle Sunshine cursor</source>
+            <translation>Превключване на курсора на Sunshine</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Capture Mouse</source>
+            <translation>Заснемане на мишката</translation>
+        </message>
+        <message>
+            <location line="-96"></location>
+            <location line="+86"></location>
+            <source>Mouse</source>
+            <translation>Мишка</translation>
+        </message>
+    </context>
+    <context>
+        <name>PcView</name>
+        <message>
+            <location filename="../gui/PcView.qml" line="+1087"></location>
+            <source>Pipw images (*.avif *.gif *.bmp)</source>
+            <translation>Изображения от Pipw (*.avif *.gif *.bmp)</translation>
+        </message>
+        <message>
+            <location line="-1029"></location>
+            <source>Computers</source>
+            <translation>Компютри</translation>
+        </message>
+        <message>
+            <location line="+52"></location>
+            <source>Unable to connect to the specified PC.</source>
+            <translation>Не може да се установи връзка с избрания компютър.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+            <translation>Връзката с Интернет на този компютър блокира Moonlight. Излъчването по Интернет може да не работи, докато компютърът е свързан към тази мрежа.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Click the Help button for possible solutions.</source>
+            <translation>Натиснете бутона за Помощ, за да разгледате възможните решения.</translation>
+        </message>
+        <message>
+            <location line="+115"></location>
+            <source>Automatic PC discovery is disabled. Add your PC manually.</source>
+            <translation>Автоматичното откриване на компютри е изключено. Добавете компютъра си ръчно.</translation>
+        </message>
+        <message>
+            <location line="-1"></location>
+            <source>Searching for compatible hosts on your local network...</source>
+            <translation>Търсене на съвместими компютри в локалната мрежа…</translation>
+        </message>
+        <message>
+            <location line="-90"></location>
+            <source>Unable to open the app list for %1.</source>
+            <translation>Не може да се отвори списъкът с приложения за %1.</translation>
+        </message>
+        <message>
+            <location line="+38"></location>
+            <source>No connection IP addresses are available for %1.</source>
+            <translation>Няма налични IP адреси за връзка за %1.</translation>
+        </message>
+        <message>
+            <location line="+32"></location>
+            <source>Searching</source>
+            <translation>Търсене</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>No Computers</source>
+            <translation>Без компютри</translation>
+        </message>
+        <message>
+            <location line="+206"></location>
+            <source>Select Connection IP</source>
+            <translation>Изберете IP връзка</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <location line="+175"></location>
+            <source>Host physical display</source>
+            <translation>Хост физически дисплей</translation>
+        </message>
+        <message>
+            <location line="-164"></location>
+            <source>Wake PC</source>
+            <translation>Събуждане на компютъра</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Test Network</source>
+            <translation>Тест на мрежата</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Rename PC</source>
+            <translation>Преименуване на компютъра</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Delete PC</source>
+            <translation>Изтриване на компютъра</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>View Details</source>
+            <translation>Преглед на подробностите</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
+            <translation>Версията на GeForce Experience на %1 не се поддържа от тази версия на Moonlight. Трябва да обновите Moonlight, ако искате да имате достъп до %1.</translation>
+        </message>
+        <message>
+            <location line="+91"></location>
+            <source>This may take a few seconds…</source>
+            <translation>Това може да отнеме няколко секунди…</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC's firewall settings.</source>
+            <translation>Тази мрежа изглежда не блокира Moonlight. Ако все още имате проблеми с връзката, проверете настройките на защитната стена на компютъра си.</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>If you are trying to stream over the Internet, install the Moonlight Internet Hosting Tool on your gaming PC and run the included Internet Streaming Tester to check your gaming PC's Internet connection.</source>
+            <translation>Ако се опитвате да осъществите достъп през Интернет, инсталирайте „Moonlight Internet Hosting Tool“ на компютъра си и стартирайте включения тестер за достъп през Интернет, за да проверите връзката на компютъра си с Интернет.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Your PC's current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+            <translation>Текущата мрежова връзка на компютъра блокира Moonlight. Достъпът през Интернет може да не работи, докато компютърът е свързан към тази мрежа.</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>The following network ports were blocked:</source>
+            <translation>Следните мрежови портове са блокирани:</translation>
+        </message>
+        <message>
+            <location line="+28"></location>
+            <source>Unable to save the display setting for %1. Check the host connection and try again.</source>
+            <translation>Не може да се запази настройката на дисплея за %1. Проверете връзката с хоста и опитайте отново.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Choose what the physical displays on %1 show during your next stream. The privacy image is set on the host.</source>
+            <translation>Изберете какво да показват физическите дисплеи на %1 по време на следващия ви поток. Изображението за поверителност е зададено на хоста.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Display control is unavailable on %1. Choose OK to clear your saved preference.</source>
+            <translation>Контролът на дисплея не е наличен на %1. Изберете OK, за да изчистите вашите запазени предпочитания.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <location line="+1"></location>
+            <source>Use host setting</source>
+            <translation>Използвайте настройката на хоста</translation>
+        </message>
+        <message>
+            <location line="-1"></location>
+            <source>Turn off physical displays</source>
+            <translation>Изключете физическите дисплеи</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Show privacy image</source>
+            <translation>Показване на изображение за поверителност</translation>
+        </message>
+        <message>
+            <location line="+59"></location>
+            <source>No keyboard? Press %1 to open the on-screen keyboard.</source>
+            <translation>Няма клавиатура? Натиснете %1, за да отворите екранната клавиатура.</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <source>Unable to switch the connection IP for %1.</source>
+            <translation>Не може да се превключи IP връзката за %1.</translation>
+        </message>
+        <message>
+            <location line="+56"></location>
+            <source>The local background could not be loaded. Photography has been restored.</source>
+            <translation>Локалният фон не можа да бъде зареден. Фотографията е възстановена.</translation>
+        </message>
+        <message>
+            <location line="+106"></location>
+            <source>Photography has been restored.</source>
+            <translation>Фотографията е възстановена.</translation>
+        </message>
+        <message>
+            <location line="+98"></location>
+            <source>Drop one local image at a time.</source>
+            <translation>Пускайте едно по едно локално изображение.</translation>
+        </message>
+        <message>
+            <location line="-783"></location>
+            <source>Choose the IP address to connect to %1:</source>
+            <translation>Изберете IP адреса за свързване към %1:</translation>
+        </message>
+        <message>
+            <location line="+812"></location>
+            <source>Drop To Set Wallpaper</source>
+            <translation>Пуснете, за да зададете тапет</translation>
+        </message>
+        <message>
+            <location line="+39"></location>
+            <source>Save wallpaper</source>
+            <translation>Запазване на тапет</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Refresh wallpaper</source>
+            <translation>Опресняване на тапета</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Please wait at least 10 seconds between refreshes.</source>
+            <translation>Моля, изчакайте поне 10 секунди между опресняванията.</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Choose where to save</source>
+            <translation>Изберете къде да запазите</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Image files (*.jpg *.jpeg *.png *.webp)</source>
+            <translation>Файлове с изображения (*.jpg *.jpeg *.png *.webp)</translation>
+        </message>
+        <message>
+            <location line="+87"></location>
+            <source>Image saved to: %1</source>
+            <translation>Изображението е запазено в: %1</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Save failed: %1</source>
+            <translation>Неуспешно записване: %1</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Save result</source>
+            <translation>Запазете резултата</translation>
+        </message>
+        <message>
+            <location line="-613"></location>
+            <source>The network test could not be performed because none of Moonlight's connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
+            <translation>Тестът на мрежата не може да бъде извършен, тъй като нито един от сървърите за тестване на връзката на Moonlight не е достъпен от този компютър. Проверете връзката си с Интернет или опитайте отново по-късно.</translation>
+        </message>
+        <message>
+            <location line="-168"></location>
+            <source>PC Status: %1</source>
+            <translation>Състояние на компютъра: %1</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Online</source>
+            <translation>На линия</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Offline</source>
+            <translation>Извън линия</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>View All Apps</source>
+            <translation>Преглед на всички приложения</translation>
+        </message>
+        <message>
+            <location line="+129"></location>
+            <source>Please enter %1 on your host PC. This dialog will close when pairing is completed.</source>
+            <translation>Моля, въведете %1 на отдалечения компютър. Този прозорец ще се затвори след като сдвояването завърши.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>If your host PC is running Sunshine, navigate to the Sunshine web UI to enter the PIN.</source>
+            <translation>Ако на отдалечения компютър работи Sunshine, отворете уеб интерфейса на Sunshine и въведете ПИН кода.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Are you sure you want to remove '%1'?</source>
+            <translation>Наистина ли искате да премахнете „%1“?</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
+            <translation>Moonlight тества мрежовата връзка, за да определи дали някой от необходимите портове не е блокиран.</translation>
+        </message>
+        <message>
+            <location line="+80"></location>
+            <source>Enter the new name for this PC:</source>
+            <translation>Въведете новото име за този компютър:</translation>
+        </message>
+    </context>
+    <context>
+        <name>PendingPairingTask</name>
+        <message>
+            <location filename="../backend/computermanager.cpp" line="+609"></location>
+            <source>The PIN from the PC didn't match. Please try again.</source>
+            <translation>ПИН кодът от компютъра не съвпада. Опитайте отново.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>You cannot pair while a previous session is still running on the host PC. Quit any running games or reboot the host PC, then try pairing again.</source>
+            <translation>Не може да извършва сдвояване, докато на отдалечения компютър все още има работеща друга сесия. Затворете всички работещи игри или рестартирайте отдалечения компютър, а след това опитайте сдвояването отново.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Pairing failed. Please try again.</source>
+            <translation>Неуспешно сдвояване. Опитайте отново.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Another pairing attempt is already in progress.</source>
+            <translation>В момента е в ход друг опит за сдвояване.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>GeForce Experience returned error: %1</source>
+            <translation>GeForce Experience върна грешка: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>PendingQuitTask</name>
+        <message>
+            <location line="+50"></location>
+            <source>The running game wasn't started by this PC. You must quit the game on the host PC manually or use the device that originally started the game.</source>
+            <translation>Работещата игра не е стартирана от този компютър. Трябва да затворите играта на отдалечения компютър, или да използвате устройството, от което е била стартирана.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PeripheralsSettingsPage</name>
+        <message>
+            <location filename="../gui/settings/PeripheralsSettingsPage.qml" line="+28"></location>
+            <source>USB Device Forwarding</source>
+            <translation>USB Препращане на устройство</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Share local gamepads and other peripherals with the streaming host. Forwarding is confirmed per device during a stream and can be stopped at any time.</source>
+            <translation>Споделяйте локални геймпадове и други периферни устройства с хоста за стрийминг. Препращането се потвърждава за всяко устройство по време на поток и може да бъде спряно по всяко време.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Enable USB device forwarding</source>
+            <translation>Активиране на USB пренасочване на устройство</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>When off, streaming will not discover or start any USB forwarding service.</source>
+            <translation>Когато е изключено, стриймингът няма да открие или стартира услуга за пренасочване на USB.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>USB sharing service</source>
+            <translation>USB услуга за споделяне</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <location line="+4"></location>
+            <source>Checking environment…</source>
+            <translation>Проверка на средата…</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The USB/IP kernel module is not loaded. Moonlight loads it automatically when you share a device.</source>
+            <translation>Модулът на ядрото USB/IP не е зареден. Moonlight го зарежда автоматично, когато споделяте устройство.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>USB driver not running. Start VBoxUSBMon as administrator, or restart Windows.</source>
+            <translation>Драйверът USB не работи. Стартирайте VBoxUSBMon като администратор или рестартирайте Windows.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Could not verify the bundled USB sharing service. Reinstall Moonlight.</source>
+            <translation>Не можах да проверя пакетната услуга за споделяне на USB. Преинсталирайте Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Could not verify the USB sharing environment. Check the usbip installation.</source>
+            <translation>Не може да се провери средата за споделяне на USB. Проверете инсталацията на usbip.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Could not verify the USB service and driver. Check the usbipd-win installation.</source>
+            <translation>Не можах да проверя USB услугата и драйвера. Проверете инсталацията usbipd-win.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>%1 · Ready</source>
+            <translation>%1 · Готов</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>v%1 · Service running</source>
+            <translation>v%1 · Услугата работи</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Installed (v%1). The usbipd daemon is not running; Moonlight starts it when you share a device.</source>
+            <translation>Инсталиран (v%1). Демонът usbipd не работи; Moonlight го стартира, когато споделяте устройство.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Installed (v%1). The usbipd service is not running.</source>
+            <translation>Инсталиран (v%1). Услугата usbipd не работи.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>The bundled USB sharing service is missing. Reinstall Moonlight.</source>
+            <translation>Липсва пакетната услуга за споделяне USB. Преинсталирайте Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Not installed. The usbip tool is required to share USB devices. Install the USB/IP package of your distribution (usbip-utils or linux-tools).</source>
+            <translation>Не е инсталиран. Инструментът usbip е необходим за споделяне на устройства USB. Инсталирайте пакета USB/IP на вашата дистрибуция (usbip-utils или linux-tools).</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Not installed. usbipd-win is required to share USB devices.</source>
+            <translation>Не е инсталиран. usbipd-win е необходим за споделяне на устройства USB.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Refresh</source>
+            <translation>Опресняване</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Install / Repair</source>
+            <translation>Инсталиране / ремонт</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Shared devices</source>
+            <translation>Споделени устройства</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose which devices can be forwarded to the streaming host. Sharing takes over the device on this computer.</source>
+            <translation>Изберете кои устройства могат да бъдат пренасочени към хоста за поточно предаване. Споделянето поема устройството на този компютър.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Manage devices…</source>
+            <translation>Управление на устройства...</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <location line="+8"></location>
+            <source>Device availability</source>
+            <translation>Наличност на устройството</translation>
+        </message>
+        <message>
+            <location line="-6"></location>
+            <source>Devices managed by macOS itself — keyboards, mice, storage, and cameras — are shown as "In use by macOS" and cannot be shared without administrator access.</source>
+            <translation>Устройствата, управлявани от самия macOS — клавиатури, мишки, съхранение и камери — се показват като „Използвани от macOS“ и не могат да се споделят без администраторски достъп.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>While a device is shared, it is taken over by the USB/IP driver and stops working on this computer until you release it. The first share asks for administrator confirmation; the authorization is remembered for a few minutes.</source>
+            <translation>Докато дадено устройство е споделено, то се поема от драйвера USB/IP и спира да работи на този компютър, докато не го освободите. Първото споделяне изисква потвърждение от администратор; оторизацията се запомня за няколко минути.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Voice input</source>
+            <translation>Гласово въвеждане</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Microphone audio does not travel through USB forwarding. Use the in-stream microphone feature for voice.</source>
+            <translation>Звукът от микрофона не преминава през USB препращане. Използвайте функцията за микрофон в поток за глас.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>No external browser is available.</source>
+            <translation>Няма наличен външен браузър.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PipwBackgroundDownloader</name>
+        <message>
+            <location filename="../pipwbackground.cpp" line="+139"></location>
+            <location line="+6"></location>
+            <location line="+46"></location>
+            <source>Background download timed out</source>
+            <translation>Времето за изтегляне на фоновото изображение изтече</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <source>Unable to retrieve a background image. Please try again later.</source>
+            <translation>Не може да се получи фоново изображение. Опитайте отново по-късно.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>Invalid Pipw redirect chain</source>
+            <translation>Невалидна верига от пренасочвания на Pipw</translation>
+        </message>
+        <message>
+            <location line="+54"></location>
+            <source>Invalid or oversized Pipw image</source>
+            <translation>Невалидно или твърде голямо изображение от Pipw</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Pipw image exceeds the 20 MiB limit</source>
+            <translation>Изображението от Pipw надвишава ограничението от 20 MiB</translation>
+        </message>
+        <message>
+            <location line="+37"></location>
+            <location line="+2"></location>
+            <source>Invalid Pipw redirect</source>
+            <translation>Невалидно пренасочване на Pipw</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Pipw API did not return an image redirect</source>
+            <translation>API на Pipw не върна пренасочване към изображение</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Pipw image is unavailable</source>
+            <translation>Изображението от Pipw не е налично</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>This background image is unavailable. Please try another image.</source>
+            <translation>Това фоново изображение не е налично. Опитайте с друго изображение.</translation>
+        </message>
+        <message>
+            <location line="+38"></location>
+            <source>Unable to load the background image. Please try another image.</source>
+            <translation>Фоновото изображение не може да се зареди. Опитайте с друго изображение.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PortableUpdateInstaller</name>
+        <message>
+            <location filename="../backend/portableupdateinstaller.cpp" line="+74"></location>
+            <source>The update URL is invalid.</source>
+            <translation>URL адресът за актуализация е невалиден.</translation>
+        </message>
+        <message>
+            <location line="-11"></location>
+            <source>In-app update is not supported for this installation.</source>
+            <translation>Актуализацията в приложението не се поддържа за тази инсталация.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>An update is already in progress.</source>
+            <translation>Актуализацията вече е в ход.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>The update package was not found for this release.</source>
+            <translation>Пакетът за актуализация не беше намерен за тази версия.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <location line="+353"></location>
+            <source>The update package has no valid integrity information. Please install the update manually.</source>
+            <translation>Пакетът за актуализация няма валидна информация за целостта. Моля, инсталирайте актуализацията ръчно.</translation>
+        </message>
+        <message>
+            <location line="-340"></location>
+            <location line="+428"></location>
+            <source>Unable to create a temporary folder for the update.</source>
+            <translation>Не може да се създаде временна папка за актуализацията.</translation>
+        </message>
+        <message>
+            <location line="-409"></location>
+            <source>Unable to create the update package on disk.</source>
+            <translation>Не може да се създаде пакет за актуализация на диск.</translation>
+        </message>
+        <message>
+            <location line="+26"></location>
+            <source>Downloading update...</source>
+            <translation>Актуализацията се изтегля...</translation>
+        </message>
+        <message>
+            <location line="+95"></location>
+            <source>The current Moonlight folder is not writable. Move Moonlight to a writable location, run it with sufficient permissions, or download and install the update manually.</source>
+            <translation>Текущата папка Moonlight не може да се записва. Преместете Moonlight на място с възможност за запис, стартирайте го с достатъчно разрешения или изтеглете и инсталирайте актуализацията ръчно.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>In-app update requires running Moonlight from an app bundle.</source>
+            <translation>Актуализацията в приложението изисква стартиране на Moonlight от пакет с приложения.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Moonlight is installed in a folder you can't write to. Move it to your Applications folder, or download and install the update manually.</source>
+            <translation>Moonlight е инсталиран в папка, в която не можете да пишете. Преместете го в папката си с приложения или изтеглете и инсталирайте актуализацията ръчно.</translation>
+        </message>
+        <message>
+            <location line="+146"></location>
+            <source>Unable to determine free disk space for the update.</source>
+            <translation>Не може да се определи свободно дисково пространство за актуализацията.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Not enough free disk space for the update. Need about %1 MB free.</source>
+            <translation>Няма достатъчно свободно дисково пространство за актуализацията. Необходими са около %1 свободни MB.</translation>
+        </message>
+        <message>
+            <location line="+33"></location>
+            <location line="+8"></location>
+            <source>Unable to verify the downloaded update package.</source>
+            <translation>Не може да се провери изтегления пакет за актуализация.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>The downloaded update package failed its integrity check.</source>
+            <translation>Изтегленият пакет за актуализация не успя да провери целостта си.</translation>
+        </message>
+        <message>
+            <location line="+77"></location>
+            <source>Unable to open the downloaded disk image.</source>
+            <translation>Не може да се отвори изтегленото изображение на диска.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>The downloaded disk image does not contain Moonlight.</source>
+            <translation>Изтегленото дисково изображение не съдържа Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Unable to extract the update.</source>
+            <translation>Не може да се извлече актуализацията.</translation>
+        </message>
+        <message>
+            <location line="+108"></location>
+            <source>Downloading update... %1%</source>
+            <translation>Актуализацията се изтегля... %1%</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Downloading update... %1 MB</source>
+            <translation>Актуализацията се изтегля... %1 MB</translation>
+        </message>
+        <message>
+            <location line="+31"></location>
+            <source>Verifying update...</source>
+            <translation>Актуализацията се проверява...</translation>
+        </message>
+        <message>
+            <location line="+22"></location>
+            <source>Unable to prepare the update installer.</source>
+            <translation>Не може да се подготви инсталационната програма за актуализация.</translation>
+        </message>
+        <message>
+            <location line="+32"></location>
+            <source>Unable to launch the updater.</source>
+            <translation>Не може да се стартира програмата за актуализиране.</translation>
+        </message>
+        <message>
+            <location line="-98"></location>
+            <source>Failed while writing the update package to disk.</source>
+            <translation>Неуспешно записване на пакета за актуализация на диск.</translation>
+        </message>
+        <message>
+            <location line="+26"></location>
+            <source>Failed to download the update: %1</source>
+            <translation>Неуспешно изтегляне на актуализацията: %1</translation>
+        </message>
+        <message>
+            <location line="+76"></location>
+            <source>Installing update and restarting Moonlight...</source>
+            <translation>Инсталиране на актуализация и рестартиране на Moonlight...</translation>
+        </message>
+    </context>
+    <context>
+        <name>QObject</name>
+        <message>
+            <location filename="../cli/pair.cpp" line="+80"></location>
+            <source>%1 is already paired</source>
+            <translation>Сдвояването с %1 вече е направено</translation>
+        </message>
+        <message>
+            <location line="+29"></location>
+            <location filename="../cli/quitstream.cpp" line="+76"></location>
+            <location filename="../cli/startstream.cpp" line="+133"></location>
+            <source>Failed to connect to %1</source>
+            <translation>Неуспешно свързване с %1</translation>
+        </message>
+        <message>
+            <location filename="../cli/quitstream.cpp" line="+12"></location>
+            <location filename="../cli/startstream.cpp" line="-44"></location>
+            <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
+            <translation>Компютърът „%1“ не е сдвоен. Отворете Moonlight, за да извършите сдвояването, преди да започнете излъчването.</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <location filename="../cli/startstream.cpp" line="+37"></location>
+            <source>Quitting app failed, reason: %1</source>
+            <translation>Затварянето на приложението беше неуспешно. Причина: %1</translation>
+        </message>
+        <message>
+            <location filename="../cli/startstream.cpp" line="+11"></location>
+            <source>Failed to find application %1</source>
+            <translation>Приложението „%1“ не може да бъде намерено</translation>
+        </message>
+        <message>
+            <location filename="../cli/listapps.cpp" line="+108"></location>
+            <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
+            <translation>Компютърът „%1“ не е сдвоен. Отворете Moonlight, за да извършите сдвояването, преди да може да получите списъка с приложения.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/filemappingclient.cpp" line="-442"></location>
+            <source>File mapping RPC returned an error</source>
+            <translation>Файловото съпоставяне RPC върна грешка</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source> (%1)</source>
+            <translation>(%1)</translation>
+        </message>
+        <message>
+            <location filename="../streaming/filemappingux.cpp" line="+59"></location>
+            <location line="+74"></location>
+            <source>Error</source>
+            <translation>Грешка</translation>
+        </message>
+        <message>
+            <location line="-74"></location>
+            <location line="+6"></location>
+            <location line="+94"></location>
+            <source>Not shared</source>
+            <translation>Не е споделено</translation>
+        </message>
+        <message>
+            <location line="-98"></location>
+            <location line="+5"></location>
+            <location line="+94"></location>
+            <source>No host folders are shared. On the host PC, right-click a folder and share it with Moonlight.</source>
+            <translation>Не се споделят хост папки. На хост компютъра щракнете с десния бутон върху папка и я споделете с Moonlight.</translation>
+        </message>
+        <message>
+            <location line="-98"></location>
+            <location line="+94"></location>
+            <source>Host file sharing could not be checked: %1</source>
+            <translation>Споделянето на хост файлове не може да бъде проверено: %1</translation>
+        </message>
+        <message>
+            <location line="-86"></location>
+            <location line="+93"></location>
+            <source>Starting</source>
+            <translation>Стартиране</translation>
+        </message>
+        <message>
+            <location line="-91"></location>
+            <location line="+92"></location>
+            <source>Host file sharing is enabled but not ready yet.</source>
+            <translation>Споделянето на хост файлове е активирано, но все още не е готово.</translation>
+        </message>
+        <message>
+            <location line="-87"></location>
+            <location line="+90"></location>
+            <source>Retry</source>
+            <translation>Опитайте отново</translation>
+        </message>
+        <message>
+            <location line="-88"></location>
+            <location line="+89"></location>
+            <source>Host file sharing is waiting for a session token. Try again in a moment.</source>
+            <translation>Хост споделянето на файлове чака токен за сесия. Опитайте отново след малко.</translation>
+        </message>
+        <message>
+            <location line="-84"></location>
+            <source>Ready</source>
+            <translation>Готови</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Host files are ready. Shared folders are read-only in this session.</source>
+            <translation>Хост файловете са готови. Споделените папки са само за четене в тази сесия.</translation>
+        </message>
+        <message>
+            <location line="+49"></location>
+            <source>Host files could not be opened.</source>
+            <translation>Хост файловете не можаха да бъдат отворени.</translation>
+        </message>
+        <message>
+            <location line="+46"></location>
+            <source>Host files could not be connected: %1</source>
+            <translation>Хост файловете не могат да бъдат свързани: %1</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Host files root could not be listed: %1</source>
+            <translation>Коренът на хост файловете не може да бъде изброен: %1</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Open</source>
+            <translation>Отворете</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Host files are ready.</source>
+            <translation>Хост файловете са готови.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Host files are ready as a Finder folder.</source>
+            <translation>Хост файловете са готови като папка Finder.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Host files could not be prepared.</source>
+            <translation>Хост файловете не можаха да бъдат подготвени.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/filemappingwebsocket.cpp" line="+90"></location>
+            <source>Unsupported WebSocket frame flags</source>
+            <translation>Неподдържани флагове за рамка WebSocket</translation>
+        </message>
+        <message>
+            <location line="+39"></location>
+            <source>WebSocket frame is too large</source>
+            <translation>WebSocket рамката е твърде голяма</translation>
+        </message>
+        <message>
+            <location line="+43"></location>
+            <source>WebSocket message is too large</source>
+            <translation>Съобщението WebSocket е твърде голямо</translation>
+        </message>
+        <message>
+            <location line="-10"></location>
+            <source>WebSocket closed by host</source>
+            <translation>WebSocket затворено от хоста</translation>
+        </message>
+        <message>
+            <location line="-69"></location>
+            <source>Masked WebSocket frame received from host</source>
+            <translation>Маскиран WebSocket кадър, получен от хоста</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <location line="+14"></location>
+            <source>Invalid WebSocket frame length</source>
+            <translation>Невалидна дължина на рамката WebSocket</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Invalid WebSocket control frame</source>
+            <translation>Невалидна контролна рамка WebSocket</translation>
+        </message>
+        <message>
+            <location line="+42"></location>
+            <source>Unexpected WebSocket text frame</source>
+            <translation>Неочаквана текстова рамка WebSocket</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Unexpected WebSocket continuation frame</source>
+            <translation>Неочакван WebSocket продължаващ кадър</translation>
+        </message>
+        <message>
+            <location line="-86"></location>
+            <location line="+91"></location>
+            <source>Unexpected WebSocket opcode %1</source>
+            <translation>Неочакван WebSocket код на операция %1</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>WebSocket text was not valid UTF-8</source>
+            <translation>WebSocket текстът не беше валиден UTF-8</translation>
+        </message>
+        <message>
+            <location line="+29"></location>
+            <source>Failed to write WebSocket pong</source>
+            <translation>Неуспешно записване на WebSocket pong</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <location line="+20"></location>
+            <source>Timed out waiting for WebSocket frame</source>
+            <translation>Времето за изчакване за WebSocket рамка изтече</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>WebSocket reply was not valid JSON: %1</source>
+            <translation>WebSocket отговорът не беше валиден JSON: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>QPlatformTheme</name>
+        <message>
+            <location filename="../main.cpp" line="+1273"></location>
+            <source>&amp;Yes</source>
+            <translation>&amp;Да</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>&amp;No</source>
+            <translation>&amp;Не</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>OK</source>
+            <translation>Добре</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Help</source>
+            <translation>Помощ</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Cancel</source>
+            <translation>Отказ</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Close</source>
+            <translation>затвори</translation>
+        </message>
+    </context>
+    <context>
+        <name>QuitSegue</name>
+        <message>
+            <location filename="../gui/QuitSegue.qml" line="+17"></location>
+            <source>Quitting %1...</source>
+            <translation>Затваряне на %1…</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScreenCombinationModeSelector</name>
+        <message>
+            <location filename="../gui/ScreenCombinationModeSelector.qml" line="+22"></location>
+            <source>Follow host</source>
+            <translation>Следвайте домакина</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Use the Sunshine host setting without overriding it.</source>
+            <translation>Използвайте настройката на хост Sunshine, без да я отменяте.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>No operation mode</source>
+            <translation>Без режим на работа</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Send no-operation mode and keep the current display layout.</source>
+            <translation>Изпратете режим без работа и запазете текущото оформление на дисплея.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Activate mode</source>
+            <translation>Активирайте режима</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Activate the selected display for streaming.</source>
+            <translation>Активирайте избрания дисплей за поточно предаване.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Primary streaming mode</source>
+            <translation>Основен режим на поточно предаване</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Activate the selected display and set it as primary.</source>
+            <translation>Активирайте избрания дисплей и го задайте като основен.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Secondary streaming mode</source>
+            <translation>Вторичен режим на поточно предаване</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Keep the current primary display and use the selected display as secondary.</source>
+            <translation>Запазване на текущия основен дисплей и използване на избрания дисплей като вторичен.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Exclusive display streaming mode</source>
+            <translation>Изключителен режим на стрийминг на дисплея</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Use only the selected display and disable other displays.</source>
+            <translation>Използвайте само избрания дисплей и деактивирайте другите дисплеи.</translation>
+        </message>
+        <message>
+            <location line="+119"></location>
+            <source>Selected</source>
+            <translation>Избрано</translation>
+        </message>
+    </context>
+    <context>
+        <name>SelectAddressDialog</name>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml" line="+51"></location>
+            <source>Select Connection IP</source>
+            <translation>Изберете IP връзка</translation>
+        </message>
+        <message>
+            <location line="+56"></location>
+            <source>Type: %1</source>
+            <translation>Тип: %1</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Warning: This address has not been verified by polling yet.</source>
+            <translation>Предупреждение: Този адрес все още не е потвърден чрез анкета.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>"Auto" uses the default address selection with automatic fallback. Selecting a specific IP will pin the connection to that address.</source>
+            <translation>„Автоматично“ използва избора на адрес по подразбиране с автоматичен резерв. Избирането на конкретен IP ще закачи връзката към този адрес.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Session</name>
+        <message>
+            <location filename="../streaming/session.cpp" line="-2569"></location>
+            <source>No video received from host.</source>
+            <translation>От отдалечения компютър не се получава видео.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Check your firewall and port forwarding rules for port(s): %1</source>
+            <translation>Проверете защитната стена и правилата за препращане на портове за следния порт или портове: %1</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Your network connection isn't performing well. Reduce your video bitrate setting or try a faster connection.</source>
+            <translation>Мрежовата връзка не работи добре. Намалете настройката за побитова скорост на видеото или опитайте с по-бърза връзка.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Something went wrong on your host PC when starting the stream.</source>
+            <translation>Нещо на отдалечения компютър се обърка при стартирането на потока.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Make sure you don't have any DRM-protected content open on your host PC. You can also try restarting your host PC.</source>
+            <translation>Уверете се, че на отдалечения компютър няма отворено съдържание, защитено чрез DRM. Може да опитате и да рестартирате отдалечения компютър.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>The host PC reported a fatal video encoding error.</source>
+            <translation>Отдалеченият компютър докладва критична грешка при кодиране на видеото.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Try disabling HDR mode, changing the streaming resolution, or changing your host PC's display resolution.</source>
+            <translation>Опитайте да изключите режима HDR, да промените резолюцията на потока или резолюцията на екрана на отдалечения компютър.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Connection terminated</source>
+            <translation>Връзката е прекратена</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Error code: %1</source>
+            <translation>Код на грешката: %1</translation>
+        </message>
+        <message>
+            <location line="+1426"></location>
+            <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
+            <translation>Версията на GeForce Experience на %1 не се поддържа от тази версия на Moonlight. Трябва да обновите Moonlight, ако искате да имате достъп до %1.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Your settings selection to force software decoding may cause poor streaming performance.</source>
+            <translation>Избраната настройка за принудително софтуерно декодиране може да доведе до влошена производителност на излъчването.</translation>
+        </message>
+        <message>
+            <location line="+36"></location>
+            <source>Your host PC doesn't support encoding HEVC.</source>
+            <translation>Отдалеченият компютър не поддържа кодиране чрез HEVC.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Using software decoding due to your selection to force HEVC without GPU support. This may cause poor streaming performance.</source>
+            <translation>Поради избраното принудително декодиране чрез HEVC, което видео картата не поддържа, ще се използва софтуерно декодиране. Това може да доведе до влошена производителност на излъчването.</translation>
+        </message>
+        <message>
+            <location line="-48"></location>
+            <source>Your host software or GPU doesn't support encoding AV1.</source>
+            <translation>Софтуерът или видео картата на отдалечения компютър не поддържа кодиране чрез AV1.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Using software decoding due to your selection to force AV1 without GPU support. This may cause poor streaming performance.</source>
+            <translation>Поради избраното принудително декодиране чрез AV1, което видео картата не поддържа, ще се използва софтуерно декодиране. Това може да доведе до влошена производителност на излъчването.</translation>
+        </message>
+        <message>
+            <location line="+84"></location>
+            <source>Your host PC doesn't support HDR streaming.</source>
+            <translation>Отдалеченият компютър не поддържа излъчването на HDR.</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <source>HDR is not supported using the H.264 codec.</source>
+            <translation>HDR не се поддържа при използване на кодиране H.264.</translation>
+        </message>
+        <message>
+            <location line="+28"></location>
+            <source>This PC's GPU doesn't support AV1 Main10 decoding for HDR streaming.</source>
+            <translation>Видео картата на този компютър не поддържа декодиране чрез AV1 Main10 за потоци с HDR.</translation>
+        </message>
+        <message>
+            <location line="-24"></location>
+            <source>This PC's GPU doesn't support 10-bit HEVC or AV1 decoding for HDR streaming.</source>
+            <translation>Видео картата на този компютър не поддържа декодиране чрез 10-битов HEVC или AV1 за потоци с HDR.</translation>
+        </message>
+        <message>
+            <location line="+59"></location>
+            <source>Your host PC and client PC don't support the same HDR video codecs.</source>
+            <translation>Отдалеченият компютър и клиентският такъв не поддържат едни и същи методи на кодиране на HDR.</translation>
+        </message>
+        <message>
+            <location line="+94"></location>
+            <source>Video resolutions over 4K are not supported by the H.264 codec.</source>
+            <translation>Резолюции на видеото над 4К не се поддържат при кодиране H.264.</translation>
+        </message>
+        <message>
+            <location line="+2206"></location>
+            <source>Host returned error: %1</source>
+            <translation>Отдалеченият компютър върна грешка: %1</translation>
+        </message>
+        <message>
+            <location line="-2386"></location>
+            <source>Using software decoding due to your selection to force H.264 without GPU support. This may cause poor streaming performance.</source>
+            <translation>Поради избраното принудително декодиране на H.264, което видео картата не поддържа, ще се използва софтуерно декодиране. Това може да доведе до влошена производителност на излъчването.</translation>
+        </message>
+        <message>
+            <location line="-862"></location>
+            <location line="+2369"></location>
+            <source>Checking</source>
+            <translation>Проверка</translation>
+        </message>
+        <message>
+            <location line="-2295"></location>
+            <source>USB device</source>
+            <translation>USB устройство</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>No shared devices</source>
+            <translation>Няма споделени устройства</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>%1 available</source>
+            <translation>%1 наличен</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Scanning</source>
+            <translation>Сканиране</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>Another USB device is already being forwarded.</source>
+            <translation>Друго USB устройство вече се препраща.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>This USB device cannot be forwarded.</source>
+            <translation>Това USB устройство не може да бъде препратено.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>USB forwarding is unavailable for this host.</source>
+            <translation>Пренасочването на USB не е налично за този хост.</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>Checking host USB forwarding support</source>
+            <translation>Проверява се поддръжката за пренасочване на хост USB</translation>
+        </message>
+        <message>
+            <location line="+36"></location>
+            <source>Update Sunshine to use automatic USB forwarding setup.</source>
+            <translation>Актуализирайте Sunshine, за да използвате автоматична настройка за пренасочване на USB.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Could not check host USB forwarding. Try again.</source>
+            <translation>Не може да се провери хост USB пренасочване. Опитайте отново.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Enable USB forwarding in Sunshine settings and restart the host.</source>
+            <translation>Активирайте препращането на USB в настройките на Sunshine и рестартирайте хоста.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Host USB forwarding is unavailable. Check its driver and settings.</source>
+            <translation>Препращането на хост USB не е налично. Проверете драйвера и настройките му.</translation>
+        </message>
+        <message>
+            <location line="+31"></location>
+            <source>This USB device is in use by macOS and cannot be forwarded.</source>
+            <translation>Това USB устройство се използва от macOS и не може да бъде препратено.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The USB device was unplugged. Refresh the list and try again.</source>
+            <translation>Устройството USB беше изключено. Обновете списъка и опитайте отново.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Could not start the local USB sharing service.</source>
+            <translation>Не можа да се стартира локалната услуга за споделяне на USB.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Connecting</source>
+            <translation>Свързване</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Connected</source>
+            <translation>Свързан</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>USB tunnel connected. Check device availability on the host.</source>
+            <translation>Свързан тунел USB. Проверете наличността на устройството на хоста.</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Releasing</source>
+            <translation>Освобождаване</translation>
+        </message>
+        <message>
+            <location line="+357"></location>
+            <source>PyroWave requires full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session.</source>
+            <translation>PyroWave изисква пълнообхватно 4:2:0 видео с BT.709 SDR или BT.2020 HDR10/HLG. Използване на друг кодек за тази сесия.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>PyroWave could not initialize on this device. Using another codec for this session.</source>
+            <translation>PyroWave не можа да се инициализира на това устройство. Използване на друг кодек за тази сесия.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>PyroWave support is not included in this build. Using another codec for this session.</source>
+            <translation>Поддръжката на PyroWave не е включена в тази компилация. Използване на друг кодек за тази сесия.</translation>
+        </message>
+        <message>
+            <location line="+203"></location>
+            <source>Your host PC and client PC don't support the same video codecs. This may cause poor streaming performance.</source>
+            <translation>Отдалеченият компютър и клиентският такъв не поддържат едни и същи методи на кодиране на видеото. Това може да доведе до влошена производителност на излъчването.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Your client GPU doesn't support H.264 decoding. This may cause poor streaming performance.</source>
+            <translation>Видео картата на клиента не поддържа декодиране на H.264. Това може да доведе до влошена производителност на излъчването.</translation>
+        </message>
+        <message>
+            <location line="+45"></location>
+            <location line="+18"></location>
+            <source>Using software decoding due to your selection to force HDR without GPU support. This may cause poor streaming performance.</source>
+            <translation>Поради избраното принудително ползване на HDR, което видео картата не поддържа, ще се използва софтуерно декодиране. Това може да доведе до влошена производителност на излъчването.</translation>
+        </message>
+        <message>
+            <location line="-6"></location>
+            <source>This PC's GPU doesn't support HEVC Main10 decoding for HDR streaming.</source>
+            <translation>Видео картата на този компютър не поддържа декодиране чрез HEVC Main10 за потоци с HDR.</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Your host PC doesn't support YUV 4:4:4 streaming.</source>
+            <translation>Отдалеченият компютър на поддържа излъчването на YUV 4:4:4.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Your host PC doesn't support YUV 4:4:4 streaming for selected video codec.</source>
+            <translation>Отдалеченият компютър на поддържа излъчването на YUV 4:4:4 за избрания вид кодиране на видеото.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>Using software decoding due to your selection to force YUV 4:4:4 without GPU support. This may cause poor streaming performance.</source>
+            <translation>Поради избраното принудително ползване на YUV 4:4:4, което видео картата не поддържа, ще се използва софтуерно декодиране. Това може да доведе до влошена производителност на излъчването.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>This PC's GPU doesn't support YUV 4:4:4 decoding for selected video codec.</source>
+            <translation>Този компютър на поддържа декодиране на YUV 4:4:4 за избрания вид кодиране на видеото.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>GeForce Experience 3.0 or higher is required for 4K streaming.</source>
+            <translation>За излъчване в резолюция 4К е необходим GeForce Experience 3.0 или по-нова версия.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>Your selected surround sound setting is not supported by the current audio device.</source>
+            <translation>Избраната настройка за обемен звук не се поддържа от текущото звуково устройство.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Failed to open audio device. Audio will be unavailable during this session.</source>
+            <translation>Неуспешна връзка със звуковото устройство. По време на тази сесия няма да има звук.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>An attached gamepad has no mapping and won't be usable. Visit the Moonlight help to resolve this.</source>
+            <translation>Включеният контролер няма настройка на бутоните и няма да може да се ползва. Прегледайте помощта на Moonlight, за да разрешите този проблем.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Your host PC's GPU doesn't support streaming video resolutions over 4K.</source>
+            <translation>Видео картата на отдалечения компютър не позволява поточно предаване на видео с резолюция по-голяма от 4К.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Your selection to force hardware decoding cannot be satisfied due to missing hardware decoding support on this PC's GPU.</source>
+            <translation>Избраното принудително хардуерно декодиране не е възможно, тъй като видео картата на този компютър не го поддържа.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Your codec selection and force hardware decoding setting are not compatible. This PC's GPU lacks support for decoding your chosen codec.</source>
+            <translation>Избраният вид кодиране и настройката за принудително хардуерно декодиране не са съвместими, тъй като видео картата на този компютър не поддържа декодиране на избрания вид кодиране.</translation>
+        </message>
+        <message>
+            <location line="+851"></location>
+            <location line="+461"></location>
+            <source>Checking host file sharing...</source>
+            <translation>Проверява се споделянето на файлове на хоста...</translation>
+        </message>
+        <message>
+            <location line="-458"></location>
+            <location line="+544"></location>
+            <location line="+12"></location>
+            <source>Preparing host files...</source>
+            <translation>Подготвят се хост файлове...</translation>
+        </message>
+        <message>
+            <location line="-551"></location>
+            <location line="+545"></location>
+            <source>Opening host files...</source>
+            <translation>Отваряне на хост файлове...</translation>
+        </message>
+        <message>
+            <location line="-537"></location>
+            <source>Host file sharing is not available. Retrying...</source>
+            <translation>Споделянето на хост файлове не е налично. Повторен опит...</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source> Retrying...</source>
+            <translation>Повторен опит...</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <location line="+446"></location>
+            <location line="+99"></location>
+            <source>Host file sharing is not available.</source>
+            <translation>Споделянето на хост файлове не е налично.</translation>
+        </message>
+        <message>
+            <location line="+2056"></location>
+            <source>Using PyroWave video</source>
+            <translation>Използване на PyroWave видео</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>PyroWave negotiation failed. Using %1 video.</source>
+            <translation>PyroWave преговорите са неуспешни. Използване на %1 видео.</translation>
+        </message>
+        <message>
+            <location line="-4452"></location>
+            <location line="+2289"></location>
+            <location line="+99"></location>
+            <source>Unavailable</source>
+            <translation>Недостъпно</translation>
+        </message>
+        <message>
+            <location line="-221"></location>
+            <source>Bitrate: %1</source>
+            <translation>Скорост на предаване: %1</translation>
+        </message>
+        <message>
+            <location line="+213"></location>
+            <source>Preparing</source>
+            <translation>Подготовка</translation>
+        </message>
+        <message>
+            <location line="+71"></location>
+            <source>Open</source>
+            <translation>Отворете</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Host files are ready.</source>
+            <translation>Хост файловете са готови.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Host files are ready, but the folder did not open. Check %1.</source>
+            <translation>Хост файловете са готови, но папката не се отваря. Проверете %1.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Error</source>
+            <translation>Грешка</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Host files could not be opened.</source>
+            <translation>Хост файловете не можаха да бъдат отворени.</translation>
+        </message>
+        <message>
+            <location line="+361"></location>
+            <source>Connection interrupted. Reconnecting... (%1s)</source>
+            <translation>Връзката е прекъсната. Повторно свързване... (%1s)</translation>
+        </message>
+        <message>
+            <location line="+93"></location>
+            <source>Reconnected</source>
+            <translation>Свързан отново</translation>
+        </message>
+        <message>
+            <location line="-1936"></location>
+            <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+            <translation>Избрана е физическа хаптика на DualSense, но все още не е открит DualSense нито по USB, нито по Bluetooth. Moonlight ще продължи да търси по време на потока.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
+            <translation>Избрана е физическа DualSense хаптика, но все още не е намерена активна USB DualSense крайна точка за четириканално аудио. Moonlight ще продължи да проверява по време на този поток.</translation>
+        </message>
+        <message>
+            <location line="+2360"></location>
+            <source>Physical DualSense haptics is only available on Windows in this build.</source>
+            <translation>Физическата DualSense хаптика е налична само на Windows в тази компилация.</translation>
+        </message>
+        <message>
+            <location line="+1057"></location>
+            <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
+            <translation>Декодерът на видео не може да бъде инициализиран. Проверете настройките за поточно предаване и опитайте отново.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp" line="1404"></location>
+            <source>Your selection to enable remote desktop mouse mode may cause problems in games.</source>
+            <translation>Изборът да включите режима на мишката за отдалечен работен плот може да предизвика проблеми в някои игри.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsView</name>
+        <message>
+            <location filename="../gui/SettingsView.qml" line="+23"></location>
+            <source>Settings</source>
+            <translation>Настройки</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>Streaming</source>
+            <translation>Поточно предаване</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Display Settings</source>
+            <translation>Настройки на дисплея</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Audio Settings</source>
+            <translation>Звукови настройки</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Peripherals Settings</source>
+            <translation>Настройки на периферните устройства</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Compatibility and diagnostics</source>
+            <translation>Съвместимост и диагностика</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Interface</source>
+            <translation>Интерфейс</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>AlkaidLab Ecosystem</source>
+            <translation>AlkaidLab Екосистема</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>About</source>
+            <translation>За</translation>
+        </message>
+        <message>
+            <location line="-6"></location>
+            <source>Input Settings</source>
+            <translation>Настройки за въвеждане</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Gamepad Settings</source>
+            <translation>Настройки на контролера</translation>
+        </message>
+        <message>
+            <location line="-2"></location>
+            <source>Host Settings</source>
+            <translation>Настройки на отдалечения компютър</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsSearchControl.qml" line="+39"></location>
+            <location line="+29"></location>
+            <source>Search</source>
+            <translation>Търсене</translation>
+        </message>
+        <message>
+            <location line="-27"></location>
+            <location line="+89"></location>
+            <location line="+1"></location>
+            <source>Search settings...</source>
+            <translation>Настройки за търсене...</translation>
+        </message>
+        <message>
+            <location line="+55"></location>
+            <source>Clear</source>
+            <translation>Изчистване</translation>
+        </message>
+        <message>
+            <location line="+114"></location>
+            <source>No matching settings</source>
+            <translation>Няма съответстващи настройки</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml" line="36"></location>
+            <source>Basic Settings</source>
+            <translation>Основни настройки</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml" line="40"></location>
+            <source>UI Settings</source>
+            <translation>Настройки на интерфейса</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml" line="43"></location>
+            <source>Advanced Settings</source>
+            <translation>Разширени настройки</translation>
+        </message>
+    </context>
+    <context>
+        <name>StreamSegue</name>
+        <message>
+            <location filename="../gui/StreamSegue.qml" line="+23"></location>
+            <source>Resuming %1...</source>
+            <translation>Продължаване на %1…</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <location line="+34"></location>
+            <source>Starting %1...</source>
+            <translation>Стартиране на %1…</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Starting %1 failed: Error %2</source>
+            <translation>Стартирането на %1 беше неуспешно: Грешка %2</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Check your firewall and port forwarding rules for port(s): %1</source>
+            <translation>Проверете защитната стена и правилата за препращане на портове за следния порт или портове: %1</translation>
+        </message>
+        <message>
+            <location line="+45"></location>
+            <source>This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+            <translation>Връзката с Интернет на този компютър блокира Moonlight. Излъчването по Интернет може да не работи, докато компютърът е свързан към тази мрежа.</translation>
+        </message>
+        <message>
+            <location line="+224"></location>
+            <source>Tip:</source>
+            <translation>Съвет:</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Press %1 to disconnect your session</source>
+            <translation>Натиснете %1, за да излезете от сесията</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamSegue.qml" line="321"></location>
+            <source>Start+Select+L1+R1</source>
+            <translation>Start+Select+L1+R1</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamSegue.qml" line="321"></location>
+            <source>Ctrl+Alt+Shift+Q</source>
+            <translation>Ctrl+Alt+Shift+Q</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayPanel</name>
+        <message>
+            <location filename="../streaming/video/stylusreplaypanel.cpp" line="+35"></location>
+            <source>No recording</source>
+            <translation>Без запис</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <location line="+223"></location>
+            <source>Function Tests</source>
+            <translation>Функционални тестове</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Stylus Test</source>
+            <translation>Тест със стилус</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The connected host does not support stylus input.</source>
+            <translation>Свързаният хост не поддържа въвеждане със стилус.</translation>
+        </message>
+        <message>
+            <location line="+31"></location>
+            <source>Choose Recording</source>
+            <translation>Изберете Запис</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Start Replay</source>
+            <translation>Стартиране на повторение</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Stop Replay</source>
+            <translation>Спрете повторението</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Playback Speed</source>
+            <translation>Скорост на възпроизвеждане</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>1x</source>
+            <translation>1x</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>2x</source>
+            <translation>2x</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>4x</source>
+            <translation>4x</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Filter Local Mouse Input During Replay</source>
+            <translation>Филтриране на въвеждане от локална мишка по време на повторение</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Press Esc to close</source>
+            <translation>Натиснете Esc, за да затворите</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayTest</name>
+        <message>
+            <location filename="../streaming/input/stylusreplaytest.cpp" line="+223"></location>
+            <source>Stylus replay stopped.</source>
+            <translation>Повторното възпроизвеждане със стилус е спряно.</translation>
+        </message>
+        <message>
+            <location line="+32"></location>
+            <source>Stop stylus replay before importing another recording.</source>
+            <translation>Спрете повторението със стилус, преди да импортирате друг запис.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <location line="+97"></location>
+            <source>The connected host does not support stylus input.</source>
+            <translation>Свързаният хост не поддържа въвеждане със стилус.</translation>
+        </message>
+        <message>
+            <location line="-44"></location>
+            <source>Stylus recording files (*.dat)</source>
+            <translation>Записващи файлове със стилус (*.dat)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>All files (*.*)</source>
+            <translation>Всички файлове (*.*)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Import stylus recording file</source>
+            <translation>Импортиране на файл със запис със стилус</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Stylus recording loaded: %1 samples, %2 seconds</source>
+            <translation>Зареден запис със стилус: %1 проби, %2 секунди</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <location line="+54"></location>
+            <source> (source recording is truncated)</source>
+            <translation>(изходният запис е съкратен)</translation>
+        </message>
+        <message>
+            <location line="-49"></location>
+            <source>Unable to import stylus recording: %1</source>
+            <translation>Не може да се импортира запис със стилус: %1</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Unable to open the recording picker (error %1)</source>
+            <translation>Не може да се отвори инструментът за избор на запис (грешка %1)</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>No recording was selected.</source>
+            <translation>Не е избран запис.</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>Stylus replay is already running.</source>
+            <translation>Повторното възпроизвеждане на стилус вече работи.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>The stylus input queue is not available.</source>
+            <translation>Опашката за въвеждане със стилус не е налична.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Replaying %1 at %2x: %3 samples, %4 seconds</source>
+            <translation>Възпроизвеждане на %1 при %2x: %3 проби, %4 секунди</translation>
+        </message>
+        <message>
+            <location line="+38"></location>
+            <source>Stylus replay completed.</source>
+            <translation>Повторното възпроизвеждане на стилуса е завършено.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Stylus replay stopped because the input queue rejected an event.</source>
+            <translation>Повторното възпроизвеждане със стилус спря, защото опашката за въвеждане отхвърли събитие.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>No recording</source>
+            <translation>Без запис</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>%1 samples · %2 s</source>
+            <translation>%1 проби · %2 s</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>%1% · %2 s left</source>
+            <translation>%1% · остават %2 сек</translation>
+        </message>
+    </context>
+    <context>
+        <name>UsbForwarding::Tunnel</name>
+        <message>
+            <location filename="../backend/usbforwardingtunnel.cpp" line="+93"></location>
+            <source>The USB tunnel connection timed out.</source>
+            <translation>Времето за изчакване на тунелната връзка USB изтече.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <location line="+275"></location>
+            <source>The USB tunnel configuration is incomplete.</source>
+            <translation>Конфигурацията на тунела USB е непълна.</translation>
+        </message>
+        <message>
+            <location line="-269"></location>
+            <location line="+275"></location>
+            <source>The USB tunnel is already running.</source>
+            <translation>Тунелът USB вече работи.</translation>
+        </message>
+        <message>
+            <location line="-266"></location>
+            <location line="+272"></location>
+            <source>Pair with this host before forwarding USB devices.</source>
+            <translation>Сдвоете с този хост, преди да препратите USB устройства.</translation>
+        </message>
+        <message>
+            <location line="-242"></location>
+            <source>The host certificate was rejected: unexpected certificate</source>
+            <translation>Хост сертификатът беше отхвърлен: неочакван сертификат</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <location line="+7"></location>
+            <source>The connection to the host was lost: %1</source>
+            <translation>Връзката с хоста беше загубена: %1</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>The host certificate was rejected: %1</source>
+            <translation>Хост сертификатът е отхвърлен: %1</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <location line="+5"></location>
+            <source>The local USB service connection failed: %1</source>
+            <translation>Връзката с локалната услуга USB е неуспешна: %1</translation>
+        </message>
+        <message>
+            <location line="+42"></location>
+            <location line="+7"></location>
+            <source>The host sent an invalid USB tunnel response.</source>
+            <translation>Хостът изпрати невалиден тунелен отговор USB.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>The host could not start USB forwarding.</source>
+            <translation>Хостът не можа да започне USB пренасочване.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>The host could not start USB forwarding: %1</source>
+            <translation>Хостът не можа да започне USB пренасочване: %1</translation>
+        </message>
+        <message>
+            <location line="+73"></location>
+            <source>The USB tunnel closed before the connection was ready.</source>
+            <translation>Тунелът USB се затвори, преди връзката да е готова.</translation>
+        </message>
+    </context>
+    <context>
+        <name>UsbForwardingBackend</name>
+        <message>
+            <location filename="../backend/usbforwardingbackend.cpp" line="+372"></location>
+            <source>Could not parse the USB device list.</source>
+            <translation>Не можа да се анализира списъкът с устройства USB.</translation>
+        </message>
+        <message>
+            <location line="+71"></location>
+            <source>The usbip tool is not installed. Install the USB/IP package of your distribution (usbip-utils or linux-tools).</source>
+            <translation>Инструментът usbip не е инсталиран. Инсталирайте пакета USB/IP на вашата дистрибуция (usbip-utils или linux-tools).</translation>
+        </message>
+        <message>
+            <location line="+26"></location>
+            <location line="+318"></location>
+            <location line="+52"></location>
+            <source>usbipd-win is not installed.</source>
+            <translation>usbipd-win не е инсталиран.</translation>
+        </message>
+        <message>
+            <location line="-352"></location>
+            <source>usbipd could not be started. Requires usbipd-win 2.2.0+.</source>
+            <translation>usbipd не може да бъде стартиран. Изисква usbipd-win 2.2.0+.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>usbipd state failed (exit %1). Requires usbipd-win 2.2.0+.</source>
+            <translation>Неуспешно състояние на usbipd (изход %1). Изисква usbipd-win 2.2.0+.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Could not parse usbipd state output.</source>
+            <translation>Не можа да се анализира изходното състояние на usbipd.</translation>
+        </message>
+        <message>
+            <location line="+50"></location>
+            <source>The bundled USB sharing component is missing. Reinstall Moonlight.</source>
+            <translation>Липсва пакетният компонент за споделяне USB. Преинсталирайте Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>The USB helper could not be started.</source>
+            <translation>Помощникът USB не можа да бъде стартиран.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>The USB device list failed (exit %1).</source>
+            <translation>Списъкът с устройства USB е неуспешен (излезте от %1).</translation>
+        </message>
+        <message>
+            <location line="+39"></location>
+            <source>USB device information is unavailable (sysfs is not mounted).</source>
+            <translation>USB информацията за устройството е недостъпна (sysfs не е монтиран).</translation>
+        </message>
+        <message>
+            <location line="+141"></location>
+            <location line="+31"></location>
+            <source>Requested sharing. Refreshing device list…</source>
+            <translation>Поискано споделяне. Списъкът с устройства се опреснява...</translation>
+        </message>
+        <message>
+            <location line="-27"></location>
+            <source>This USB device cannot be shared.</source>
+            <translation>Това USB устройство не може да бъде споделено.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>The device list is out of date. Refresh it and try again.</source>
+            <translation>Списъкът с устройства е остарял. Обновете го и опитайте отново.</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <location line="+55"></location>
+            <location line="+103"></location>
+            <location line="+23"></location>
+            <location line="+41"></location>
+            <location line="+85"></location>
+            <source>The elevation was cancelled or failed.</source>
+            <translation>Издигането беше отменено или неуспешно.</translation>
+        </message>
+        <message>
+            <location line="-289"></location>
+            <location line="+34"></location>
+            <source>Requested stop sharing. Refreshing device list…</source>
+            <translation>Поискано спиране на споделянето. Списъкът с устройства се опреснява...</translation>
+        </message>
+        <message>
+            <location line="+45"></location>
+            <location line="+11"></location>
+            <source>Could not create a temporary file for the USB helper.</source>
+            <translation>Не може да се създаде временен файл за помощника USB.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>The install tool is not available on this system.</source>
+            <translation>Инструментът за инсталиране не е наличен в тази система.</translation>
+        </message>
+        <message>
+            <location line="+20"></location>
+            <location line="+29"></location>
+            <location line="+31"></location>
+            <location line="+45"></location>
+            <source>pkexec is not available. A polkit authentication agent is required.</source>
+            <translation>pkexec не е наличен. Необходим е агент за удостоверяване на polkit.</translation>
+        </message>
+        <message>
+            <location line="-97"></location>
+            <location line="+64"></location>
+            <source>USB sharing setup could not activate the unplug-cleanup rule. It will be retried on the next share attempt.</source>
+            <translation>Настройката за споделяне на USB не можа да активира правилото за изключване и почистване. Ще бъде изпробван повторно при следващия опит за споделяне.</translation>
+        </message>
+        <message>
+            <location line="-5"></location>
+            <source>USB sharing setup did not finish. Restart the usbipd service and try again.</source>
+            <translation>Настройката за споделяне на USB не завърши. Рестартирайте услугата usbipd и опитайте отново.</translation>
+        </message>
+        <message>
+            <location line="+48"></location>
+            <source>Device shared. Refreshing device list…</source>
+            <translation>Споделено устройство. Списъкът с устройства се опреснява...</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Sharing stopped. Refreshing device list…</source>
+            <translation>Споделянето е спряно. Списъкът с устройства се опреснява...</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Device shared, but its identity could not be recorded. Replacement detection is unavailable for this device.</source>
+            <translation>Устройството е споделено, но самоличността му не може да бъде записана. Откриването на замяна не е налично за това устройство.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>The USB device changed while the authorization was pending. Refresh the device list and share again.</source>
+            <translation>Устройството USB се промени, докато оторизацията беше в очакване. Обновете списъка с устройства и споделете отново.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>The USB sharing operation did not finish. Restart the usbipd service and try again.</source>
+            <translation>Операцията за споделяне на USB не завърши. Рестартирайте услугата usbipd и опитайте отново.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>The previous USB forwarding connection could not be released. Restart the usbipd service and reconnect the USB device before trying again.</source>
+            <translation>Предишната пренасочваща връзка USB не можа да бъде освободена. Рестартирайте услугата usbipd и свържете отново устройството USB, преди да опитате отново.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Device is already shared.</source>
+            <translation>Устройството вече е споделено.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>The USB sharing operation failed (exit %1).</source>
+            <translation>Операцията за споделяне на USB е неуспешна (излезте от %1).</translation>
+        </message>
+    </context>
+    <context>
+        <name>UsbForwardingBindDialog</name>
+        <message>
+            <location filename="../gui/settings/UsbForwardingBindDialog.qml" line="+23"></location>
+            <source>Share USB devices</source>
+            <translation>Споделете USB устройства</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>In a stream, open USB Devices in the overlay and select this device to activate forwarding.</source>
+            <translation>В поток отворете USB устройства в наслагването и изберете това устройство, за да активирате препращането.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>If sharing succeeds, open USB Devices in the overlay and select this device to activate forwarding.</source>
+            <translation>Ако споделянето е успешно, отворете USB устройства в наслагването и изберете това устройство, за да активирате препращането.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Device changed — release and share again</source>
+            <translation>Устройството е променено — освободете и споделете отново</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>In use by macOS</source>
+            <translation>Използва се от macOS</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Not connected</source>
+            <translation>Не е свързан</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Unsupported</source>
+            <translation>Не се поддържа</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>In use</source>
+            <translation>В употреба</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Shared</source>
+            <translation>Споделено</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Not shared</source>
+            <translation>Не е споделено</translation>
+        </message>
+        <message>
+            <location line="+40"></location>
+            <source>A shared device is taken over by the forwarding service and becomes unavailable on this computer.</source>
+            <translation>Споделено устройство се поема от услугата за пренасочване и става недостъпно на този компютър.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>To restore a device during a stream, release it from the USB Devices menu in the stream overlay or end the stream. Sharing is remembered by Moonlight and needs no administrator confirmation.</source>
+            <translation>За да възстановите устройство по време на поток, освободете го от менюто USB Устройства в наслагването на потока или прекратете потока. Споделянето се запомня от Moonlight и не се нуждае от потвърждение от администратор.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Stop sharing to restore it locally. Sharing takes over the device and asks for administrator confirmation; the authorization is remembered for a few minutes.</source>
+            <translation>Спрете споделянето, за да го възстановите локално. Споделянето поема устройството и иска потвърждение от администратор; оторизацията се запомня за няколко минути.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Stop sharing to restore it. Sharing needs administrator confirmation, once per device.</source>
+            <translation>Спрете споделянето, за да го възстановите. Споделянето изисква потвърждение от администратор, веднъж на устройство.</translation>
+        </message>
+        <message>
+            <location line="+36"></location>
+            <source>No USB devices found.</source>
+            <translation>Няма намерени USB устройства.</translation>
+        </message>
+        <message>
+            <location line="+55"></location>
+            <source>USB device</source>
+            <translation>USB устройство</translation>
+        </message>
+        <message>
+            <location line="+29"></location>
+            <source>Stop sharing</source>
+            <translation>Спри споделянето</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Share</source>
+            <translation>Споделете</translation>
+        </message>
+    </context>
+    <context>
+        <name>UsbForwardingEnvironment</name>
+        <message>
+            <location filename="../backend/usbforwardingenvironment.cpp" line="+258"></location>
+            <source>The USB/IP kernel module (usbip_host) is not loaded. Moonlight loads it automatically when you share a device.</source>
+            <translation>Модулът на ядрото USB/IP (usbip_host) не е зареден. Moonlight го зарежда автоматично, когато споделяте устройство.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The USB forwarding driver is not running. Start VBoxUSBMon as administrator, or restart Windows.</source>
+            <translation>Пренасочващият драйвер USB не работи. Стартирайте VBoxUSBMon като администратор или рестартирайте Windows.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>The usbipd daemon is not running. Moonlight starts it automatically when you share a device.</source>
+            <translation>Демонът usbipd не работи. Moonlight го стартира автоматично, когато споделяте устройство.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The usbipd service is not running. Start the service and retry.</source>
+            <translation>Услугата usbipd не работи. Стартирайте услугата и опитайте отново.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>The bundled USB sharing component is missing. Reinstall Moonlight.</source>
+            <translation>Липсва пакетният компонент за споделяне USB. Преинсталирайте Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Could not verify the bundled USB sharing component. Reinstall Moonlight.</source>
+            <translation>Не можах да проверя включения компонент за споделяне на USB. Преинсталирайте Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The usbip tool is not installed. Install the USB/IP package of your distribution (usbip-utils or linux-tools).</source>
+            <translation>Инструментът usbip не е инсталиран. Инсталирайте пакета USB/IP на вашата дистрибуция (usbip-utils или linux-tools).</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Could not verify the USB sharing environment. Check the usbip installation.</source>
+            <translation>Не може да се провери средата за споделяне на USB. Проверете инсталацията на usbip.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Could not verify the local USB service and driver. Check the usbipd-win installation.</source>
+            <translation>Не може да се провери локалната USB услуга и драйвер. Проверете инсталацията usbipd-win.</translation>
+        </message>
+    </context>
+    <context>
+        <name>main</name>
+        <message>
+            <location filename="../gui/main.qml" line="+936"></location>
+            <source>Settings</source>
+            <translation>Настройки</translation>
+        </message>
+        <message>
+            <location line="-216"></location>
+            <source>Version %1</source>
+            <translation>Версия %1</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <source>Join our QQ group</source>
+            <translation>Присъединете се към нашата QQ група</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>Add PC manually</source>
+            <translation>Ръчно добавяне на компютър</translation>
+        </message>
+        <message>
+            <location line="+46"></location>
+            <source>Update available for Moonlight: Version %1</source>
+            <translation>Има нова версия на Moonlight: %1</translation>
+        </message>
+        <message>
+            <location line="+207"></location>
+            <source>Hardware acceleration doesn't work on XWayland. Continuing on XWayland may result in poor streaming performance. Try running with QT_QPA_PLATFORM=wayland or switch to X11.</source>
+            <translation>Хардуерното ускорение не работи на XWayland. Ако продължите с XWayland, е възможно да имате проблеми с производителността. Опитайте да пуснете с QT_QPA_PLATFORM=wayland или превключете на X11.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>This version of Moonlight isn't optimized for your PC. Please download the '%1' version of Moonlight for the best streaming performance.</source>
+            <translation>Тази версия на Moonlight не е оптимизирана за този компютър. Моля, свалете версията на Moonlight за „%1“ за по-добра производителност на поточното предаване.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Moonlight detected gamepads without a mapping:</source>
+            <translation>Moonlight засече контролери без настройка на бутоните:</translation>
+        </message>
+        <message>
+            <location line="-182"></location>
+            <source>Help</source>
+            <translation>Помощ</translation>
+        </message>
+        <message>
+            <location line="+26"></location>
+            <source>Connection IP</source>
+            <translation>IP връзка</translation>
+        </message>
+        <message>
+            <location line="-80"></location>
+            <location line="+188"></location>
+            <source>Preparing update...</source>
+            <translation>Подготвя се актуализация...</translation>
+        </message>
+        <message>
+            <location line="-86"></location>
+            <source>Display Settings</source>
+            <translation>Настройки на дисплея</translation>
+        </message>
+        <message>
+            <location line="+51"></location>
+            <source>Minimize</source>
+            <translation>Минимизиране</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Restore</source>
+            <translation>Възстановяване</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Maximize</source>
+            <translation>Увеличете максимално</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Close</source>
+            <translation>затвори</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
+            <translation>Moonlight установи, че не разполагате с работещ хардуерно ускорен декодер за видеото. Производителността на поточното предаване може да бъде значително намалена в тази конфигурация.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Click the Help button for more information on solving this problem.</source>
+            <translation>Натиснете бутона Помощ за повече информация как да решите този проблем.</translation>
+        </message>
+        <message>
+            <location line="+41"></location>
+            <source>Click the Help button for more information.</source>
+            <translation>Натиснете бутона Помощ за повече информация.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Click the Help button for information on how to map your gamepads.</source>
+            <translation>Натиснете бутона за Помощ, за да разберете как да настроите контролерите си.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Are you sure you want to quit?</source>
+            <translation>Наистина ли искате да излезете?</translation>
+        </message>
+        <message>
+            <location line="+34"></location>
+            <source>Enter the IP address of your host PC:</source>
+            <translation>Въведете IP адреса на отдалечения компютър:</translation>
+        </message>
+        <message>
+            <location line="+53"></location>
+            <source>No keyboard? Press %1 to open the on-screen keyboard.</source>
+            <translation>Няма клавиатура? Натиснете %1, за да отворите екранната клавиатура.</translation>
+        </message>
+        <message>
+            <location line="+35"></location>
+            <source>No host PC of your own?</source>
+            <translation>Нямате собствен компютър за хост?</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Procriva Cloud rents out cloud hosts that are ready to stream.</source>
+            <extracomment>Procriva Cloud is a product name and must not be translated.</extracomment>
+            <translation>Procriva Cloud отдава под наем облачни хостове, които са готови за поточно предаване.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Learn more</source>
+            <translation>Научете повече</translation>
+        </message>
+        <message>
+            <location filename="../gui/CloseActionDialog.qml" line="+20"></location>
+            <source>Close Moonlight</source>
+            <translation>Затворете Moonlight</translation>
+        </message>
+        <message>
+            <location line="+48"></location>
+            <source>Do you want to minimize Moonlight to the system tray or exit the application?</source>
+            <translation>Искате ли да минимизирате Moonlight в системната област или да излезете от приложението?</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Remember my choice</source>
+            <translation>Запомни моя избор</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Cancel</source>
+            <translation>Отказ</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Minimize to tray</source>
+            <translation>Минимизиране в тава</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>Exit</source>
+            <translation>Изход</translation>
+        </message>
+        <message>
+            <location filename="../gui/TrayIcon.qml" line="+23"></location>
+            <source>Show Moonlight</source>
+            <translation>Покажете Moonlight</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Exit Moonlight</source>
+            <translation>Излезте от Moonlight</translation>
+        </message>
+        <message>
+            <location filename="../gui/main.qml" line="658"></location>
+            <source>Gamepad Mapper</source>
+            <translation>Настройка на бутоните на контролера</translation>
+        </message>
+    </context>
+    <context>
+        <name>GamepadMapper</name>
+        <message>
+            <location filename="../gui/GamepadMapper.qml" line="4"></location>
+            <source>Gamepad Mapping</source>
+            <translation>Настройка на контролера</translation>
+        </message>
+    </context>
 </TS>
