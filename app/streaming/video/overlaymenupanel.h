@@ -124,7 +124,8 @@ public:
     using BitrateChangeCallback = std::function<void(int)>;
 
     explicit OverlayMenuPanel(QWindow* parent = nullptr,
-                              OverlayWindowMode windowMode = OverlayWindowMode::Detached);
+                              OverlayWindowMode windowMode = OverlayWindowMode::Detached,
+                              bool fullscreenShortcutEnabled = true);
     ~OverlayMenuPanel() override;
 
     void setActionCallback(ActionCallback cb) { m_ActionCallback = cb; }
@@ -304,6 +305,7 @@ private:
     int  m_CurrentLevel;
     int  m_HoveredIndex;
     bool m_Visible;
+    const bool m_FullscreenShortcutEnabled;
     bool m_AbsoluteMouse = true;
     bool m_LocalCursor = true;
     bool m_SunshineCursorShortcut = false;

@@ -6,12 +6,14 @@
 
 #include <Qt>
 #include <QDir>
+#include <QScreen>
 
 #ifdef Q_OS_DARWIN
 #include <ApplicationServices/ApplicationServices.h>
 #endif
 
 #ifdef Q_OS_WINDOWS
+#include "gui/windowsdisplaygeometry.h"
 #include <Windows.h>
 #endif
 
@@ -320,6 +322,103 @@ QSize StreamUtils::getMacNativeDisplaySize(CGDirectDisplayID displayId, SDL_Rect
     return nativeSize;
 }
 #endif
+
+#if !defined(Q_OS_WINDOWS) && !defined(Q_OS_DARWIN)
+static int sdlDisplayForScreen(QScreen* screen)
+{
+    const QRect geometry = screen->geometry();
+    const bool wayland = qstrcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0;
+    const QRect nativeGeometry(geometry.topLeft(), geometry.size() * screen->devicePixelRatio());
+    int nameIndex = -1;
+    int boundsIndex = -1;
+    int nameMatches = 0;
+    int boundsMatches = 0;
+    const int displayCount = SDL_GetNumVideoDisplays();
+    for (int i = 0; i < displayCount; ++i) {
+        const QString name = QString::fromUtf8(SDL_GetDisplayName(i));
+        if (!name.isEmpty() && name == screen->name()) {
+            nameIndex = i;
+            ++nameMatches;
+        }
+
+        SDL_Rect bounds;
+        if (SDL_GetDisplayBounds(i, &bounds) == 0) {
+            const QRect displayBounds(bounds.x, bounds.y, bounds.w, bounds.h);
+            if (displayBounds == (wayland ? geometry : nativeGeometry)) {
+                boundsIndex = i;
+                ++boundsMatches;
+            }
+        }
+    }
+    if (nameMatches == 1) {
+        return nameIndex;
+    }
+    return boundsMatches == 1 ? boundsIndex : -1;
+}
+#endif
+
+StreamUtils::DisplayMode StreamUtils::displayModeForScreen(QScreen* screen)
+{
+    DisplayMode result;
+    if (!screen) {
+        return result;
+    }
+
+    const qreal refreshRate = screen->refreshRate();
+    if (refreshRate >= 10 && refreshRate <= 9999) {
+        result.fps = qRound(refreshRate);
+    }
+
+#ifdef Q_OS_WINDOWS
+    WindowsDisplayGeometry::Monitor monitor;
+    if (WindowsDisplayGeometry::monitorForScreen(screen, monitor, false)) {
+        result.resolution = monitor.bounds.size();
+    }
+#elif defined(Q_OS_DARWIN)
+    CGDirectDisplayID displays[32];
+    uint32_t count = 0;
+    if (CGGetActiveDisplayList(SDL_arraysize(displays), displays, &count) == kCGErrorSuccess) {
+        for (uint32_t i = 0; i < count; ++i) {
+            const CGRect bounds = CGDisplayBounds(displays[i]);
+            if (QPoint(qRound(bounds.origin.x), qRound(bounds.origin.y)) !=
+                screen->geometry().topLeft()) {
+                continue;
+            }
+            SDL_Rect safeArea = {};
+            result.resolution = getMacNativeDisplaySize(displays[i], &safeArea);
+            result.safeArea = QSize(safeArea.w, safeArea.h);
+            if (qRound(CGDisplayRotation(displays[i])) % 180 != 0) {
+                result.resolution.transpose();
+                result.safeArea.transpose();
+            }
+            break;
+        }
+    }
+#else
+    if (SDL_InitSubSystem(SDL_INIT_VIDEO) == 0) {
+        SDL_PumpEvents();
+        const int displayIndex = sdlDisplayForScreen(screen);
+        SDL_DisplayMode mode;
+        SDL_Rect safeArea;
+        if (displayIndex >= 0 && getNativeDesktopMode(displayIndex, &mode, &safeArea)) {
+            result.resolution = QSize(mode.w, mode.h);
+        }
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    }
+#endif
+
+    if (result.resolution.width() < 256 || result.resolution.height() < 256 ||
+        result.resolution.width() > 8192 || result.resolution.height() > 8192) {
+        result.resolution = {};
+        result.safeArea = {};
+    }
+    if (result.safeArea == result.resolution || result.safeArea.width() < 256 ||
+        result.safeArea.height() < 256 || result.safeArea.width() > result.resolution.width() ||
+        result.safeArea.height() > result.resolution.height()) {
+        result.safeArea = {};
+    }
+    return result;
+}
 
 bool StreamUtils::getNativeDesktopMode(int displayIndex, SDL_DisplayMode* mode, SDL_Rect* safeArea)
 {

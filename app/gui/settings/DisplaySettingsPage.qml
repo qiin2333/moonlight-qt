@@ -31,7 +31,8 @@ Column {
             title: qsTr("Display mode")
             searchKeywords: "Display mode"
             searchFocusTarget: windowModeComboBox
-            description: qsTr("Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.")
+            description: qsTr("Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.")
+                             .arg(SystemProperties.appSwitchShortcutText())
 
             AutoResizingComboBox {
                 id: windowModeComboBox

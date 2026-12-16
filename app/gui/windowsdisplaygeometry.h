@@ -24,7 +24,7 @@ QScreen* screenForName(const QString& name);
 QScreen* screenForMonitor(const Monitor& monitor);
 
 bool monitorForName(const QString& name, Monitor& monitor);
-bool monitorForScreen(QScreen* screen, Monitor& monitor);
+bool monitorForScreen(QScreen* screen, Monitor& monitor, bool allowNearest = true);
 bool monitorForWindow(QWindow* window, Monitor& monitor);
 bool monitorForRect(const QRect& rect, Monitor& monitor);
 
