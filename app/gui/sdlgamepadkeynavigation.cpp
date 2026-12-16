@@ -27,6 +27,10 @@ SdlGamepadKeyNavigation::SdlGamepadKeyNavigation(StreamingPreferences* prefs)
     connect(m_Prefs, &StreamingPreferences::enableGamepadUiNavigationChanged, this, [this] {
         if (!m_Prefs->enableGamepadUiNavigation) {
             resetNavRepeatState();
+        } else {
+            // 重新启用时重建输入边界：关闭期间积压的按键在下一轮先丢弃，
+            // 再按当前物理按住状态重新配对，避免陈旧输入误触界面
+            m_FirstPoll = true;
         }
         updateTimerState();
     });
@@ -135,9 +139,12 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
         }
     }
 
-    if (!uiNavModeActive()) {
+    if (!m_Prefs->enableGamepadUiNavigation) {
+        // 用户关闭了手柄导航：只保留连接发现，不产生任何按键事件。
+        // 丢弃积压按键时一并清掉按住状态，避免配对的 UP 被丢弃后残留连发。
         SDL_FlushEvent(SDL_CONTROLLERBUTTONDOWN);
         SDL_FlushEvent(SDL_CONTROLLERBUTTONUP);
+        resetNavRepeatState();
         updateGamepadUiStyle();
         return;
     }
@@ -269,6 +276,16 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
                 break;
             default:
                 break;
+            }
+            break;
+        }
+        case SDL_CONTROLLERDEVICEREMOVED: {
+            // ADDED 时打开的句柄要在这里配对关闭，避免拔出后泄漏；先从
+            // 列表移除再关闭，让按键风格识别立刻回落到仍在连接的手柄
+            SDL_GameController* gc = SDL_GameControllerFromInstanceID(event.cdevice.which);
+            if (gc != nullptr) {
+                m_Gamepads.removeOne(gc);
+                SDL_GameControllerClose(gc);
             }
             break;
         }
@@ -512,7 +529,7 @@ void SdlGamepadKeyNavigation::updateTimerState()
 {
     // 手柄发现（插拔、UI 风格）与 UI 导航开关解耦：导航被用户关闭时仍保持
     // 轮询，设置里的手柄文案才能跟上插拔刷新；导航事件的处理在
-    // onPollingTimerFired 里按 uiNavModeActive() 跳过。
+    // onPollingTimerFired 里按 enableGamepadUiNavigation 跳过。
     if (m_PollingTimer->isActive() && (!m_HasFocus || !m_Enabled)) {
         m_PollingTimer->stop();
     } else if (!m_PollingTimer->isActive() && m_HasFocus && m_Enabled) {
