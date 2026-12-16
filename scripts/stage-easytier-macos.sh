@@ -1,16 +1,16 @@
 #!/bin/bash
 set -euo pipefail
 
-# Stage the strict r6 macOS C ABI from the same release as the Windows and
+# Stage the strict r8 macOS C ABI from the same release as the Windows and
 # Android runtimes instead of compiling it in the client CI. Mirrors
 # stage-easytier.ps1: download the pinned runtime ZIP unless an archive is
 # supplied, verify its digest, then install and sign it into the app bundle.
 case "${1:?Specify arm64 or x86_64}" in
     arm64)
-        sha256='de400a7c58f03696a5c8ebe5376680e1e1970c3bbcac5c2934a710855f82b369'
+        sha256='02c89ec686d2c99b8e288595f4fb5cd92e5edc61214536da6a770d9f74f3585e'
         ;;
     x86_64)
-        sha256='de8820381ff83485862d3ed0c95d33d6a0d3bfed32982fdad1612d7f87778e62'
+        sha256='6675c14b45eb9ced8cd131b9ce12397e54dec17150d0405417454ab0d6ab0634'
         ;;
     *) echo "Unsupported macOS architecture: $1" >&2; exit 1 ;;
 esac
@@ -29,7 +29,7 @@ trap 'rm -rf "$work"' EXIT
 if [ -z "$archive" ]; then
     archive="$work/strict-easytier-macos-$arch.zip"
     curl --fail --silent --show-error --location --retry 3 --output "$archive" \
-        "https://github.com/AlkaidLab/EasyTier/releases/download/easytier-strict-v1-r6/strict-easytier-macos-$arch.zip"
+        "https://github.com/AlkaidLab/EasyTier/releases/download/easytier-strict-v1-r8/strict-easytier-macos-$arch.zip"
 fi
 if [[ $(shasum -a 256 "$archive" | cut -d' ' -f1) != "$sha256" ]]; then
     fail "EasyTier archive SHA-256 mismatch"
