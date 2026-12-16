@@ -121,6 +121,27 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
     // Update joystick state without pumping other events (see enable() comment)
     SDL_JoystickUpdate();
 
+    // 连接发现与导航解耦：UI 导航被关闭时也要处理手柄接入事件，让设置页
+    // 的手柄文案跟上插拔。导航关闭时不产生任何按键事件，同时丢弃可能
+    // 积压的导航按键，避免重新启用导航后被陈旧输入触发。
+    while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_CONTROLLERDEVICEADDED,
+                          SDL_CONTROLLERDEVICEADDED) == 1) {
+        SDL_GameController* gc = SDL_GameControllerOpen(event.cdevice.which);
+        if (gc != nullptr && !m_Gamepads.contains(gc)) {
+            m_Gamepads.append(gc);
+        } else if (gc != nullptr) {
+            // We already have this game controller open
+            SDL_GameControllerClose(gc);
+        }
+    }
+
+    if (!uiNavModeActive()) {
+        SDL_FlushEvent(SDL_CONTROLLERBUTTONDOWN);
+        SDL_FlushEvent(SDL_CONTROLLERBUTTONUP);
+        updateGamepadUiStyle();
+        return;
+    }
+
     // Discard any pending button events on the first poll to avoid picking up
     // stale input data from the stream session (like the quit combo).
     if (m_FirstPoll) {
@@ -489,11 +510,12 @@ QString SdlGamepadKeyNavigation::rightShoulderName()
 
 void SdlGamepadKeyNavigation::updateTimerState()
 {
-    if (m_PollingTimer->isActive() &&
-        (!m_HasFocus || !m_Enabled || !m_Prefs->enableGamepadUiNavigation)) {
+    // 手柄发现（插拔、UI 风格）与 UI 导航开关解耦：导航被用户关闭时仍保持
+    // 轮询，设置里的手柄文案才能跟上插拔刷新；导航事件的处理在
+    // onPollingTimerFired 里按 uiNavModeActive() 跳过。
+    if (m_PollingTimer->isActive() && (!m_HasFocus || !m_Enabled)) {
         m_PollingTimer->stop();
-    } else if (!m_PollingTimer->isActive() && m_HasFocus && m_Enabled &&
-               m_Prefs->enableGamepadUiNavigation) {
+    } else if (!m_PollingTimer->isActive() && m_HasFocus && m_Enabled) {
         // Flush events on the first poll
         m_FirstPoll = true;
 

@@ -36,6 +36,26 @@ SettingsCard {
     Keys.onUpPressed: scrollByRequested(-140)
     Keys.onDownPressed: scrollByRequested(140)
 
+    // 设置页 UI 导航模式下手柄上下发的是 Tab/Shift+Tab；卡片持有焦点期间
+    // 挂起 UI 导航，让上下键变回真实方向键驱动滚动（resumeUiNavMode 有
+    // 下界钳制，重复恢复也安全）。Esc/B 仍会回到分类栏。
+    onActiveFocusChanged: {
+        if (activeFocus) {
+            SdlGamepadKeyNavigation.suspendUiNavMode()
+        }
+        else {
+            SdlGamepadKeyNavigation.resumeUiNavMode()
+        }
+    }
+
+    // 分类切走后整页会隐藏；主动清掉焦点标记，避免隐藏的卡片继续持有
+    // 焦点（挂着 UI 导航会挡住其他页面的手柄操作）。
+    onVisibleChanged: {
+        if (!visible) {
+            focus = false
+        }
+    }
+
     // 分组标题。字号和字重与卡片标题同档，否则会淹没在下面一排同是亮色的行标题里；
     // 用正文亮色而不是强调色，避免和卡片标题「快捷键」看起来是同一级。
     component SectionTitle: Item {
