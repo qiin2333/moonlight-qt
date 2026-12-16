@@ -4438,12 +4438,12 @@
             <location line="+89"></location>
             <location line="+1"></location>
             <source>Search settings...</source>
-            <translation>Configurações de pesquisa...</translation>
+            <translation>Pesquisar configurações...</translation>
         </message>
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Claro</translation>
+            <translation>Limpar</translation>
         </message>
         <message>
             <location line="+114"></location>

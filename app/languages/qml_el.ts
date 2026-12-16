@@ -545,7 +545,7 @@
         <message>
             <location line="+60"></location>
             <source>Native</source>
-            <translation>Ντόπιος</translation>
+            <translation>Εγγενής</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -558,7 +558,7 @@
             <location line="+122"></location>
             <location line="+264"></location>
             <source>Custom</source>
-            <translation>Εθιμο</translation>
+            <translation>Προσαρμοσμένο</translation>
         </message>
         <message>
             <location line="-367"></location>
@@ -810,7 +810,7 @@
         <message>
             <location line="+18"></location>
             <source>Fixed FEC percentage</source>
-            <translation>Διορθώθηκε το ποσοστό FEC</translation>
+            <translation>Σταθερό ποσοστό FEC</translation>
         </message>
         <message>
             <location line="+28"></location>
@@ -3815,7 +3815,7 @@
         <message>
             <location line="+1"></location>
             <source>Close</source>
-            <translation>Κοντά</translation>
+            <translation>Κλείσιμο</translation>
         </message>
     </context>
     <context>
@@ -4428,7 +4428,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Σαφής</translation>
+            <translation>Εκκαθάριση</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4985,7 +4985,7 @@
         <message>
             <location line="+1"></location>
             <source>Share</source>
-            <translation>Μερίδιο</translation>
+            <translation>Κοινή χρήση</translation>
         </message>
     </context>
     <context>
@@ -5117,7 +5117,7 @@
         <message>
             <location line="+7"></location>
             <source>Close</source>
-            <translation>Κοντά</translation>
+            <translation>Κλείσιμο</translation>
         </message>
         <message>
             <location line="+9"></location>

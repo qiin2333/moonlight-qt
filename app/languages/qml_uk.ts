@@ -356,7 +356,7 @@
         <message>
             <location line="+3"></location>
             <source>Manual</source>
-            <translation>Інструкція</translation>
+            <translation>Вручну</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -805,12 +805,12 @@
         <message>
             <location line="+0"></location>
             <source>Fixed</source>
-            <translation>Виправлено</translation>
+            <translation>Фіксований</translation>
         </message>
         <message>
             <location line="+18"></location>
             <source>Fixed FEC percentage</source>
-            <translation>Виправлений відсоток FEC</translation>
+            <translation>Фіксований відсоток FEC</translation>
         </message>
         <message>
             <location line="+28"></location>
@@ -1618,7 +1618,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>космос</translation>
+            <translation>Пробіл</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -2978,7 +2978,7 @@
             <location line="+6"></location>
             <location line="+175"></location>
             <source>Host physical display</source>
-            <translation>Розмістити фізичний дисплей</translation>
+            <translation>Фізичний дисплей хоста</translation>
         </message>
         <message>
             <location line="-164"></location>
@@ -4423,12 +4423,12 @@
             <location line="+89"></location>
             <location line="+1"></location>
             <source>Search settings...</source>
-            <translation>Налаштування пошуку...</translation>
+            <translation>Пошук налаштувань...</translation>
         </message>
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>ясно</translation>
+            <translation>Очистити</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4666,7 +4666,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 зліва</translation>
+            <translation>%1% · залишилося %2 с</translation>
         </message>
     </context>
     <context>

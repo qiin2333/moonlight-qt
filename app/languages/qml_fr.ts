@@ -1725,7 +1725,7 @@
         <message>
             <location line="+14"></location>
             <source>SDR white</source>
-            <translation>DTS blanc</translation>
+            <translation>Blanc SDR</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -2888,7 +2888,7 @@
         <message>
             <location line="+2"></location>
             <source>Back</source>
-            <translation>Dos</translation>
+            <translation>Retour</translation>
         </message>
         <message>
             <location line="-1227"></location>
@@ -4443,7 +4443,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Clair</translation>
+            <translation>Effacer</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4681,7 +4681,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 à gauche</translation>
+            <translation>%1% · %2 s restantes</translation>
         </message>
     </context>
     <context>

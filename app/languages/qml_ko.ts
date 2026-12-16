@@ -2008,7 +2008,7 @@
         <message>
             <location line="+1"></location>
             <source>Exit</source>
-            <translation>출구</translation>
+            <translation>종료</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -4470,7 +4470,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>분명한</translation>
+            <translation>지우기</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -5236,7 +5236,7 @@
         <message>
             <location line="+16"></location>
             <source>Exit</source>
-            <translation>출구</translation>
+            <translation>종료</translation>
         </message>
         <message>
             <location filename="../gui/TrayIcon.qml" line="+23"></location>

@@ -356,7 +356,7 @@
         <message>
             <location line="+3"></location>
             <source>Manual</source>
-            <translation>Руководство</translation>
+            <translation>Вручную</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -416,7 +416,7 @@
         <message>
             <location line="-125"></location>
             <source>Live</source>
-            <translation>Жить</translation>
+            <translation>В эфире</translation>
         </message>
         <message>
             <location line="+22"></location>
@@ -810,7 +810,7 @@
         <message>
             <location line="+18"></location>
             <source>Fixed FEC percentage</source>
-            <translation>Исправлен процент FEC</translation>
+            <translation>Фиксированный процент FEC</translation>
         </message>
         <message>
             <location line="+28"></location>
@@ -1618,7 +1618,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Космос</translation>
+            <translation>Пробел</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -2352,7 +2352,7 @@
         <message>
             <location line="+21"></location>
             <source>Capture mode</source>
-            <translation>Режим съемки</translation>
+            <translation>Режим захвата</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -3464,7 +3464,7 @@
         <message>
             <location line="+5"></location>
             <source>An update is already in progress.</source>
-            <translation>Обновление уже находится в стадии разработки.</translation>
+            <translation>Обновление уже выполняется.</translation>
         </message>
         <message>
             <location line="+11"></location>
@@ -4443,7 +4443,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Прозрачный</translation>
+            <translation>Очистить</translation>
         </message>
         <message>
             <location line="+114"></location>

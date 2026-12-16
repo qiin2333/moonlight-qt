@@ -558,7 +558,7 @@
             <location line="+122"></location>
             <location line="+264"></location>
             <source>Custom</source>
-            <translation>Phong tục</translation>
+            <translation>Tùy chỉnh</translation>
         </message>
         <message>
             <location line="-367"></location>
@@ -805,12 +805,12 @@
         <message>
             <location line="+0"></location>
             <source>Fixed</source>
-            <translation>Đã sửa</translation>
+            <translation>Cố định</translation>
         </message>
         <message>
             <location line="+18"></location>
             <source>Fixed FEC percentage</source>
-            <translation>Đã sửa lỗi phần trăm FEC</translation>
+            <translation>Tỷ lệ FEC cố định</translation>
         </message>
         <message>
             <location line="+28"></location>
@@ -1613,7 +1613,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Không gian</translation>
+            <translation>Dấu cách</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -2813,7 +2813,7 @@
         <message>
             <location line="+4"></location>
             <source>Gamepad Mouse</source>
-            <translation>Chuột chơi game</translation>
+            <translation>Chuột tay cầm</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -3324,7 +3324,7 @@
         <message>
             <location line="+10"></location>
             <source>Refresh</source>
-            <translation>Làm cho khỏe lại</translation>
+            <translation>Làm mới</translation>
         </message>
         <message>
             <location line="+6"></location>
@@ -4428,7 +4428,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Thông thoáng</translation>
+            <translation>Xóa</translation>
         </message>
         <message>
             <location line="+114"></location>

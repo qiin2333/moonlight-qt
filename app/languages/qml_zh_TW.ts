@@ -409,7 +409,7 @@
         <message>
             <location line="+41"></location>
             <source>VDD Display</source>
-            <translation>電壓顯示</translation>
+            <translation>虛擬螢幕（VDD）</translation>
         </message>
         <message>
             <location line="+25"></location>
@@ -1626,7 +1626,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>空間</translation>
+            <translation>空白鍵</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -3874,7 +3874,7 @@
         <message>
             <location filename="../gui/ScreenCombinationModeSelector.qml" line="+22"></location>
             <source>Follow host</source>
-            <translation>關注主持人</translation>
+            <translation>依照主機設定</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -4548,7 +4548,7 @@
         <message>
             <location filename="../streaming/video/stylusreplaypanel.cpp" line="+35"></location>
             <source>No recording</source>
-            <translation>無錄音</translation>
+            <translation>無記錄</translation>
         </message>
         <message>
             <location line="+11"></location>
@@ -4569,7 +4569,7 @@
         <message>
             <location line="+31"></location>
             <source>Choose Recording</source>
-            <translation>選擇錄音</translation>
+            <translation>選擇記錄</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -4622,7 +4622,7 @@
         <message>
             <location line="+32"></location>
             <source>Stop stylus replay before importing another recording.</source>
-            <translation>在匯入另一個錄音之前停止手寫筆重播。</translation>
+            <translation>在匯入另一個記錄之前停止手寫筆重播。</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -4633,7 +4633,7 @@
         <message>
             <location line="-44"></location>
             <source>Stylus recording files (*.dat)</source>
-            <translation>手寫筆錄音檔 (*.dat)</translation>
+            <translation>手寫筆記錄檔 (*.dat)</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -4643,33 +4643,33 @@
         <message>
             <location line="+1"></location>
             <source>Import stylus recording file</source>
-            <translation>匯入手寫筆錄音文件</translation>
+            <translation>匯入手寫筆記錄文件</translation>
         </message>
         <message>
             <location line="+11"></location>
             <source>Stylus recording loaded: %1 samples, %2 seconds</source>
-            <translation>已載入手寫筆錄音：%1 樣本，%2 秒</translation>
+            <translation>已載入手寫筆記錄：%1 樣本，%2 秒</translation>
         </message>
         <message>
             <location line="+4"></location>
             <location line="+54"></location>
             <source> (source recording is truncated)</source>
-            <translation>（源錄音已被截斷）</translation>
+            <translation>（源記錄已被截斷）</translation>
         </message>
         <message>
             <location line="-49"></location>
             <source>Unable to import stylus recording: %1</source>
-            <translation>無法匯入手寫筆錄音：%1</translation>
+            <translation>無法匯入手寫筆記錄：%1</translation>
         </message>
         <message>
             <location line="+6"></location>
             <source>Unable to open the recording picker (error %1)</source>
-            <translation>無法開啟錄音選擇器（錯誤 %1）</translation>
+            <translation>無法開啟記錄選擇器（錯誤 %1）</translation>
         </message>
         <message>
             <location line="+4"></location>
             <source>No recording was selected.</source>
-            <translation>未選擇任何錄音。</translation>
+            <translation>未選擇任何記錄。</translation>
         </message>
         <message>
             <location line="+16"></location>
@@ -4699,17 +4699,17 @@
         <message>
             <location line="+17"></location>
             <source>No recording</source>
-            <translation>無錄音</translation>
+            <translation>無記錄</translation>
         </message>
         <message>
             <location line="+4"></location>
             <source>%1 samples · %2 s</source>
-            <translation>%1 樣品·%2</translation>
+            <translation>%1 個樣本 · %2 秒</translation>
         </message>
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 左</translation>
+            <translation>%1% · 剩餘 %2 秒</translation>
         </message>
     </context>
     <context>
@@ -4958,7 +4958,7 @@
         <message>
             <location line="+11"></location>
             <source>Device changed — release and share again</source>
-            <translation>設備發生變化——再次發布並分享</translation>
+            <translation>裝置已變更——請釋放後重新分享</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -5003,12 +5003,12 @@
         <message>
             <location line="+2"></location>
             <source>Stop sharing to restore it locally. Sharing takes over the device and asks for administrator confirmation; the authorization is remembered for a few minutes.</source>
-            <translation>停止共享以在本地恢复。共用接管設備並要求管理員確認；授權會被記住幾分鐘。</translation>
+            <translation>停止共享以在本地恢復。共用接管設備並要求管理員確認；授權會被記住幾分鐘。</translation>
         </message>
         <message>
             <location line="+1"></location>
             <source>Stop sharing to restore it. Sharing needs administrator confirmation, once per device.</source>
-            <translation>停止共享以恢复它。共享需要管理員確認，每台設備一次。</translation>
+            <translation>停止共享以恢復它。共享需要管理員確認，每台設備一次。</translation>
         </message>
         <message>
             <location line="+36"></location>
@@ -5036,7 +5036,7 @@
         <message>
             <location filename="../backend/usbforwardingenvironment.cpp" line="+258"></location>
             <source>The USB/IP kernel module (usbip_host) is not loaded. Moonlight loads it automatically when you share a device.</source>
-            <translation>未加载 USB/IP 内核模块 (usbip_host)。當您共用裝置時，Moonlight 會自動載入它。</translation>
+            <translation>未載入 USB/IP 核心模組 (usbip_host)。當您共用裝置時，Moonlight 會自動載入它。</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -5046,7 +5046,7 @@
         <message>
             <location line="+4"></location>
             <source>The usbipd daemon is not running. Moonlight starts it automatically when you share a device.</source>
-            <translation>usbipd 守护程序未运行。當您共用裝置時，Moonlight 會自動啟動它。</translation>
+            <translation>usbipd 守護程式未執行。當您共用裝置時，Moonlight 會自動啟動它。</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -5061,7 +5061,7 @@
         <message>
             <location line="+2"></location>
             <source>Could not verify the bundled USB sharing component. Reinstall Moonlight.</source>
-            <translation>无法验证捆绑的 USB 共享组件。重新安裝 Moonlight。</translation>
+            <translation>無法驗證捆綁的 USB 共享元件。重新安裝 Moonlight。</translation>
         </message>
         <message>
             <location line="+3"></location>

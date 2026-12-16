@@ -790,7 +790,7 @@
         <message>
             <location line="+1"></location>
             <source>Your fixed percentage takes priority over the host's FEC settings. 0% disables FEC; higher values add more bandwidth relative to video data. Requires a compatible host.</source>
-            <translation>เปอร์เซ็นต์คงที่ของคุณมีลำดับความสำคัญมากกว่าการตั้งค่า FEC ของโฮสต์ 0% ปิดใช้งาน FEC; ค่าที่สูงกว่าจะเพิ่มแบนด์วิธมากขึ้นเมื่อเทียบกับข้อมูลวิดีโอ Requires a compatible host.</translation>
+            <translation>เปอร์เซ็นต์คงที่ของคุณมีลำดับความสำคัญมากกว่าการตั้งค่า FEC ของโฮสต์ 0% ปิดใช้งาน FEC; ค่าที่สูงกว่าจะเพิ่มแบนด์วิธมากขึ้นเมื่อเทียบกับข้อมูลวิดีโอ ต้องใช้โฮสต์ที่เข้ากันได้</translation>
         </message>
         <message>
             <location line="+8"></location>
@@ -1533,7 +1533,7 @@
         <message>
             <location line="+23"></location>
             <source>File mapping capability is unavailable: ok=%1 enabled=%2 listening=%3 port=%4 error=%5</source>
-            <translation>ความสามารถในการแมปไฟล์ไม่พร้อมใช้งาน: ok=เปิดใช้งาน %1=%2 Listen=พอร์ต %3=ข้อผิดพลาด %4=%5</translation>
+            <translation>ความสามารถในการแมปไฟล์ไม่พร้อมใช้งาน: ok=%1 เปิดใช้งาน=%2 กำลังรอรับ=%3 พอร์ต=%4 ข้อผิดพลาด=%5</translation>
         </message>
         <message>
             <location line="+13"></location>
@@ -4393,7 +4393,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>ชัดเจน</translation>
+            <translation>ล้าง</translation>
         </message>
         <message>
             <location line="+114"></location>

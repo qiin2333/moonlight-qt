@@ -2736,7 +2736,7 @@
             <location line="-57"></location>
             <location line="+86"></location>
             <source>Bitrate</source>
-            <translation>گازگرتن</translation>
+            <translation>ڕێژەی بیت</translation>
         </message>
         <message>
             <location line="-78"></location>
@@ -3760,7 +3760,7 @@
         <message>
             <location line="+1"></location>
             <source>&amp;No</source>
-            <translation>&amp;ژمارە</translation>
+            <translation>&amp;نەخێر</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -4333,7 +4333,7 @@
         <message>
             <location line="+118"></location>
             <source>Clear</source>
-            <translation>ڕوون</translation>
+            <translation>پاککردنەوە</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4570,7 +4570,7 @@
         <message>
             <location line="+128"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 s چەپ</translation>
+            <translation>%1% · %2 s ماوە</translation>
         </message>
         <message>
             <location line="-124"></location>

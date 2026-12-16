@@ -89,7 +89,7 @@
         <message>
             <location line="+8"></location>
             <source>Checking...</source>
-            <translation>De cheques...</translation>
+            <translation>Comprobando...</translation>
         </message>
         <message>
             <location line="+0"></location>
@@ -517,7 +517,7 @@
         <message>
             <location line="+1"></location>
             <source>No background</source>
-            <translation>Sin antecedentes</translation>
+            <translation>Sin fondo</translation>
         </message>
         <message>
             <location line="+21"></location>
@@ -1725,7 +1725,7 @@
         <message>
             <location line="+14"></location>
             <source>SDR white</source>
-            <translation>DEG blanco</translation>
+            <translation>Blanco SDR</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -2262,7 +2262,7 @@
         <message>
             <location line="+1"></location>
             <source>No background</source>
-            <translation>Sin antecedentes</translation>
+            <translation>Sin fondo</translation>
         </message>
         <message>
             <location line="+6"></location>
@@ -2779,7 +2779,7 @@
         <message>
             <location line="-243"></location>
             <source>Checking</source>
-            <translation>De cheques</translation>
+            <translation>Comprobando...</translation>
         </message>
         <message>
             <location line="+129"></location>
@@ -3835,7 +3835,7 @@
         <message>
             <location line="+1"></location>
             <source>Close</source>
-            <translation>Cerca</translation>
+            <translation>Cerrar</translation>
         </message>
     </context>
     <context>
@@ -4058,7 +4058,7 @@
             <location line="-862"></location>
             <location line="+2369"></location>
             <source>Checking</source>
-            <translation>De cheques</translation>
+            <translation>Comprobando</translation>
         </message>
         <message>
             <location line="-2295"></location>
@@ -4448,7 +4448,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Claro</translation>
+            <translation>Borrar</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4686,7 +4686,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 queda</translation>
+            <translation>%1% · quedan %2 s</translation>
         </message>
     </context>
     <context>
@@ -5137,7 +5137,7 @@
         <message>
             <location line="+7"></location>
             <source>Close</source>
-            <translation>Cerca</translation>
+            <translation>Cerrar</translation>
         </message>
         <message>
             <location line="+9"></location>

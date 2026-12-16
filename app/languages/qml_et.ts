@@ -64,7 +64,7 @@
         <message>
             <location line="+41"></location>
             <source>About</source>
-            <translation>Umbes</translation>
+            <translation>Teave</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -356,7 +356,7 @@
         <message>
             <location line="+3"></location>
             <source>Manual</source>
-            <translation>Käsiraamat</translation>
+            <translation>Käsitsi</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -805,7 +805,7 @@
         <message>
             <location line="+0"></location>
             <source>Fixed</source>
-            <translation>Parandatud</translation>
+            <translation>Fikseeritud</translation>
         </message>
         <message>
             <location line="+18"></location>
@@ -1613,7 +1613,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Kosmos</translation>
+            <translation>Tühik</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -3760,7 +3760,7 @@
         <message>
             <location line="+1"></location>
             <source>&amp;No</source>
-            <translation>&amp;Nr</translation>
+            <translation>&amp;Ei</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -4355,7 +4355,7 @@
         <message>
             <location line="+1"></location>
             <source>About</source>
-            <translation>Umbes</translation>
+            <translation>Teave</translation>
         </message>
         <message>
             <location line="-6"></location>
@@ -4388,7 +4388,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Selge</translation>
+            <translation>Tühjenda</translation>
         </message>
         <message>
             <location line="+114"></location>

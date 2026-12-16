@@ -99,7 +99,7 @@
         <message>
             <location line="+24"></location>
             <source>Release page</source>
-            <translation>Wydaj stronę</translation>
+            <translation>Strona wydania</translation>
         </message>
         <message>
             <location line="+13"></location>
@@ -356,7 +356,7 @@
         <message>
             <location line="+3"></location>
             <source>Manual</source>
-            <translation>Podręcznik</translation>
+            <translation>Ręczny</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -805,12 +805,12 @@
         <message>
             <location line="+0"></location>
             <source>Fixed</source>
-            <translation>Naprawił</translation>
+            <translation>Stały</translation>
         </message>
         <message>
             <location line="+18"></location>
             <source>Fixed FEC percentage</source>
-            <translation>Naprawiono wartość procentową FEC</translation>
+            <translation>Stały procent FEC</translation>
         </message>
         <message>
             <location line="+28"></location>
@@ -1618,7 +1618,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Przestrzeń</translation>
+            <translation>Spacja</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -2418,7 +2418,7 @@
             <location line="+9"></location>
             <location line="+44"></location>
             <source>Gamepad quit combo</source>
-            <translation>Gamepad opuścił kombinację</translation>
+            <translation>Kombinacja przycisków kończąca strumieniowanie</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -2813,7 +2813,7 @@
         <message>
             <location line="+1"></location>
             <source>Developer</source>
-            <translation>Wywoływacz</translation>
+            <translation>Dla programistów</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -2848,7 +2848,7 @@
         <message>
             <location line="+87"></location>
             <source>Scanning</source>
-            <translation>Łów</translation>
+            <translation>Skanowanie</translation>
         </message>
         <message>
             <location line="+0"></location>
@@ -2977,7 +2977,7 @@
         <message>
             <location line="+32"></location>
             <source>Searching</source>
-            <translation>Badawczy</translation>
+            <translation>Wyszukiwanie</translation>
         </message>
         <message>
             <location line="+0"></location>
@@ -3516,7 +3516,7 @@
         <message>
             <location line="+5"></location>
             <source>Not enough free disk space for the update. Need about %1 MB free.</source>
-            <translation>Za mało wolnego miejsca na dysku dla aktualizacji. Potrzebujesz około %1 MB za darmo.</translation>
+            <translation>Potrzeba około %1 MB wolnego miejsca.</translation>
         </message>
         <message>
             <location line="+33"></location>
@@ -4073,7 +4073,7 @@
         <message>
             <location line="+18"></location>
             <source>Scanning</source>
-            <translation>Łów</translation>
+            <translation>Skanowanie</translation>
         </message>
         <message>
             <location line="+19"></location>
@@ -4133,7 +4133,7 @@
         <message>
             <location line="+13"></location>
             <source>Connecting</source>
-            <translation>Złączony</translation>
+            <translation>Łączenie</translation>
         </message>
         <message>
             <location line="+5"></location>
@@ -4438,12 +4438,12 @@
             <location line="+89"></location>
             <location line="+1"></location>
             <source>Search settings...</source>
-            <translation>Ustawienia wyszukiwania...</translation>
+            <translation>Wyszukaj ustawienia...</translation>
         </message>
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Jasne</translation>
+            <translation>Wyczyść</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4681,7 +4681,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 s w lewo</translation>
+            <translation>%1% · pozostało %2 s</translation>
         </message>
     </context>
     <context>

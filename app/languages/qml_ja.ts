@@ -318,7 +318,7 @@
         <message>
             <location line="+3"></location>
             <source>Moonlight Android Crown</source>
-            <translation>Moonlight Android クラウン</translation>
+            <translation>Moonlight Android Crown</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -805,7 +805,7 @@
         <message>
             <location line="+0"></location>
             <source>Fixed</source>
-            <translation>修理済み</translation>
+            <translation>固定</translation>
         </message>
         <message>
             <location line="+18"></location>
@@ -1522,7 +1522,7 @@
         <message>
             <location line="+3"></location>
             <source> body=%1</source>
-            <translation>本体=%1</translation>
+            <translation> 本体=%1</translation>
         </message>
         <message>
             <location line="+8"></location>
@@ -1618,7 +1618,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>空間</translation>
+            <translation>スペース</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -2207,7 +2207,7 @@
         <message>
             <location line="+1"></location>
             <source>Exit</source>
-            <translation>出口</translation>
+            <translation>終了</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -2858,7 +2858,7 @@
         <message>
             <location line="+14"></location>
             <source>Connecting — select to cancel</source>
-            <translation>接続中 — キャンセルを選択してください</translation>
+            <translation>接続中 — このデバイスを選択してキャンセル</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -2903,7 +2903,7 @@
         <message>
             <location line="-50"></location>
             <source>Paste Clipboard</source>
-            <translation>クリップボードに貼り付け</translation>
+            <translation>クリップボードのテキストをホストに貼り付け</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -3314,7 +3314,7 @@
         <message>
             <location line="+4"></location>
             <source>Installed (v%1). The usbipd daemon is not running; Moonlight starts it when you share a device.</source>
-            <translation>インストール済み (v%1)。 usbipd デーモンが実行されていません。 Moonlightはデバイスを共有すると起動します。</translation>
+            <translation>インストール済み (v%1)。デバイスを共有すると、Moonlight が usbipd デーモンを自動的に起動します。</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -3629,7 +3629,7 @@
         <message>
             <location line="+3"></location>
             <source> (%1)</source>
-            <translation>(%1)</translation>
+            <translation> (%1)</translation>
         </message>
         <message>
             <location filename="../streaming/filemappingux.cpp" line="+59"></location>
@@ -3830,7 +3830,7 @@
         <message>
             <location line="+1"></location>
             <source>Close</source>
-            <translation>近い</translation>
+            <translation>閉じる</translation>
         </message>
     </context>
     <context>
@@ -4268,7 +4268,7 @@
         <message>
             <location line="+1"></location>
             <source> Retrying...</source>
-            <translation>再試行中...</translation>
+            <translation> 再試行中...</translation>
         </message>
         <message>
             <location line="+5"></location>
@@ -4332,7 +4332,7 @@
         <message>
             <location line="+361"></location>
             <source>Connection interrupted. Reconnecting... (%1s)</source>
-            <translation>接続が中断されました。再接続中... (%1)</translation>
+            <translation>接続が中断されました。再接続中...（残り %1 秒）</translation>
         </message>
         <message>
             <location line="+93"></location>
@@ -4520,7 +4520,7 @@
         <message>
             <location filename="../streaming/video/stylusreplaypanel.cpp" line="+35"></location>
             <source>No recording</source>
-            <translation>録音なし</translation>
+            <translation>記録なし</translation>
         </message>
         <message>
             <location line="+11"></location>
@@ -4541,7 +4541,7 @@
         <message>
             <location line="+31"></location>
             <source>Choose Recording</source>
-            <translation>録音を選択</translation>
+            <translation>記録を選択</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -4594,7 +4594,7 @@
         <message>
             <location line="+32"></location>
             <source>Stop stylus replay before importing another recording.</source>
-            <translation>別の録音をインポートする前に、スタイラスの再生を停止してください。</translation>
+            <translation>別の記録をインポートする前に、スタイラスの再生を停止してください。</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -4605,7 +4605,7 @@
         <message>
             <location line="-44"></location>
             <source>Stylus recording files (*.dat)</source>
-            <translation>スタイラス録音ファイル (*.dat)</translation>
+            <translation>スタイラス記録ファイル (*.dat)</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -4620,7 +4620,7 @@
         <message>
             <location line="+11"></location>
             <source>Stylus recording loaded: %1 samples, %2 seconds</source>
-            <translation>ロードされたスタイラス録音: %1 サンプル、%2 秒</translation>
+            <translation>ロードされたスタイラス記録: %1 サンプル、%2 秒</translation>
         </message>
         <message>
             <location line="+4"></location>
@@ -4631,17 +4631,17 @@
         <message>
             <location line="-49"></location>
             <source>Unable to import stylus recording: %1</source>
-            <translation>スタイラス録音をインポートできません: %1</translation>
+            <translation>スタイラス記録をインポートできません: %1</translation>
         </message>
         <message>
             <location line="+6"></location>
             <source>Unable to open the recording picker (error %1)</source>
-            <translation>録音ピッカーを開けません (エラー %1)</translation>
+            <translation>記録ピッカーを開けません (エラー %1)</translation>
         </message>
         <message>
             <location line="+4"></location>
             <source>No recording was selected.</source>
-            <translation>録音が選択されていません。</translation>
+            <translation>記録が選択されていません。</translation>
         </message>
         <message>
             <location line="+16"></location>
@@ -4671,17 +4671,17 @@
         <message>
             <location line="+17"></location>
             <source>No recording</source>
-            <translation>録音なし</translation>
+            <translation>記録なし</translation>
         </message>
         <message>
             <location line="+4"></location>
             <source>%1 samples · %2 s</source>
-            <translation>%1 サンプル · %2</translation>
+            <translation>%1 サンプル · %2 秒</translation>
         </message>
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 残り</translation>
+            <translation>%1% · 残り %2 秒</translation>
         </message>
     </context>
     <context>
@@ -5018,7 +5018,7 @@
         <message>
             <location line="+4"></location>
             <source>The usbipd daemon is not running. Moonlight starts it automatically when you share a device.</source>
-            <translation>usbipd デーモンが実行されていません。 Moonlight はデバイスを共有すると自動的に起動します。</translation>
+            <translation>usbipd デーモンが実行されていません。デバイスを共有すると、Moonlight がそれを自動的に起動します。</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -5132,7 +5132,7 @@
         <message>
             <location line="+7"></location>
             <source>Close</source>
-            <translation>近い</translation>
+            <translation>閉じる</translation>
         </message>
         <message>
             <location line="+9"></location>
@@ -5213,7 +5213,7 @@
         <message>
             <location line="+16"></location>
             <source>Exit</source>
-            <translation>出口</translation>
+            <translation>終了</translation>
         </message>
         <message>
             <location filename="../gui/TrayIcon.qml" line="+23"></location>

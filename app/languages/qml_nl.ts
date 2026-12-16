@@ -99,7 +99,7 @@
         <message>
             <location line="+24"></location>
             <source>Release page</source>
-            <translation>Pagina vrijgeven</translation>
+            <translation>Releasepagina</translation>
         </message>
         <message>
             <location line="+13"></location>
@@ -1618,7 +1618,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Ruimte</translation>
+            <translation>Spatie</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -2888,7 +2888,7 @@
         <message>
             <location line="+2"></location>
             <source>Back</source>
-            <translation>Rug</translation>
+            <translation>Terug</translation>
         </message>
         <message>
             <location line="-1227"></location>
@@ -3830,7 +3830,7 @@
         <message>
             <location line="+1"></location>
             <source>Close</source>
-            <translation>Dichtbij</translation>
+            <translation>Sluiten</translation>
         </message>
     </context>
     <context>
@@ -4438,12 +4438,12 @@
             <location line="+89"></location>
             <location line="+1"></location>
             <source>Search settings...</source>
-            <translation>Zoekinstellingen...</translation>
+            <translation>Instellingen zoeken...</translation>
         </message>
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Duidelijk</translation>
+            <translation>Wissen</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4681,7 +4681,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 links</translation>
+            <translation>%1% · %2 s resterend</translation>
         </message>
     </context>
     <context>
@@ -5132,7 +5132,7 @@
         <message>
             <location line="+7"></location>
             <source>Close</source>
-            <translation>Dichtbij</translation>
+            <translation>Sluiten</translation>
         </message>
         <message>
             <location line="+9"></location>

@@ -356,7 +356,7 @@
         <message>
             <location line="+3"></location>
             <source>Manual</source>
-            <translation>Håndbok</translation>
+            <translation>Manuell</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -416,7 +416,7 @@
         <message>
             <location line="-125"></location>
             <source>Live</source>
-            <translation>Bo</translation>
+            <translation>Direkte</translation>
         </message>
         <message>
             <location line="+22"></location>
@@ -454,7 +454,7 @@
             <source>Default</source>
             <comment>display selection</comment>
             <extracomment>Display option that lets the host choose the display.</extracomment>
-            <translation>Misligholde</translation>
+            <translation>Standard</translation>
         </message>
         <message>
             <location line="+563"></location>
@@ -805,7 +805,7 @@
         <message>
             <location line="+0"></location>
             <source>Fixed</source>
-            <translation>Fikset</translation>
+            <translation>Fast</translation>
         </message>
         <message>
             <location line="+18"></location>
@@ -1618,7 +1618,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Rom</translation>
+            <translation>Mellomrom</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -2207,7 +2207,7 @@
         <message>
             <location line="+1"></location>
             <source>Exit</source>
-            <translation>Gå</translation>
+            <translation>Avslutt</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -5213,7 +5213,7 @@
         <message>
             <location line="+16"></location>
             <source>Exit</source>
-            <translation>Gå</translation>
+            <translation>Avslutt</translation>
         </message>
         <message>
             <location filename="../gui/TrayIcon.qml" line="+23"></location>

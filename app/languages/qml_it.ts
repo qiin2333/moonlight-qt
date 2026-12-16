@@ -64,7 +64,7 @@
         <message>
             <location line="+41"></location>
             <source>About</source>
-            <translation>Di</translation>
+            <translation>Informazioni</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -318,7 +318,7 @@
         <message>
             <location line="+3"></location>
             <source>Moonlight Android Crown</source>
-            <translation>Moonlight Android Corona</translation>
+            <translation>Moonlight Android Crown</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -416,7 +416,7 @@
         <message>
             <location line="-125"></location>
             <source>Live</source>
-            <translation>Vivere</translation>
+            <translation>In esecuzione</translation>
         </message>
         <message>
             <location line="+22"></location>
@@ -447,7 +447,7 @@
         <message>
             <location line="+10"></location>
             <source>To change this, open Host physical display on the host card.</source>
-            <translation>Per modificare questa impostazione, aprire la visualizzazione fisica dell'Host sulla scheda host.</translation>
+            <translation>Per modificare questa impostazione, aprire il Display fisico dell'host sulla scheda host.</translation>
         </message>
         <message>
             <location line="+22"></location>
@@ -1517,7 +1517,7 @@
         <message>
             <location line="+3"></location>
             <source> body=%1</source>
-            <translation>corpo=%1</translation>
+            <translation> corpo=%1</translation>
         </message>
         <message>
             <location line="+8"></location>
@@ -1533,7 +1533,7 @@
         <message>
             <location line="+23"></location>
             <source>File mapping capability is unavailable: ok=%1 enabled=%2 listening=%3 port=%4 error=%5</source>
-            <translation>La funzionalità di mappatura file non è disponibile: ok=%1 abilitato=%2 in ascolto=Porta %3=%4 errore=%5</translation>
+            <translation>La funzionalità di mappatura file non è disponibile: ok=%1 abilitato=%2 in ascolto=%3 porta=%4 errore=%5</translation>
         </message>
         <message>
             <location line="+13"></location>
@@ -2689,7 +2689,7 @@
         <message>
             <location filename="../backend/nvhttp.cpp" line="+300"></location>
             <source>This host does not support the selected physical display mode. To stream using the host settings, open Host physical display on the host card and select Use host setting.</source>
-            <translation>Questo host non supporta la modalità di visualizzazione fisica selezionata. Per eseguire lo streaming utilizzando le impostazioni dell'host, aprire Visualizzazione fisica host sulla scheda host e selezionare Usa impostazione host.</translation>
+            <translation>Questo host non supporta la modalità di visualizzazione fisica selezionata. Per eseguire lo streaming utilizzando le impostazioni dell'host, aprire il Display fisico dell'host sulla scheda host e selezionare Usa impostazione dell'host.</translation>
         </message>
         <message>
             <location line="+227"></location>
@@ -2786,7 +2786,7 @@
         <message>
             <location line="-78"></location>
             <source>Host Files</source>
-            <translation>Ospitare file</translation>
+            <translation>File dell'host</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -2988,7 +2988,7 @@
             <location line="+6"></location>
             <location line="+175"></location>
             <source>Host physical display</source>
-            <translation>Ospitare il display fisico</translation>
+            <translation>Display fisico dell'host</translation>
         </message>
         <message>
             <location line="-164"></location>
@@ -3064,7 +3064,7 @@
             <location line="+15"></location>
             <location line="+1"></location>
             <source>Use host setting</source>
-            <translation>Utilizza l'impostazione dell'host</translation>
+            <translation>Usa impostazione dell'host</translation>
         </message>
         <message>
             <location line="-1"></location>
@@ -3624,7 +3624,7 @@
         <message>
             <location line="+3"></location>
             <source> (%1)</source>
-            <translation>(%1)</translation>
+            <translation> (%1)</translation>
         </message>
         <message>
             <location filename="../streaming/filemappingux.cpp" line="+59"></location>
@@ -3825,7 +3825,7 @@
         <message>
             <location line="+1"></location>
             <source>Close</source>
-            <translation>Vicino</translation>
+            <translation>Chiudi</translation>
         </message>
     </context>
     <context>
@@ -4263,7 +4263,7 @@
         <message>
             <location line="+1"></location>
             <source> Retrying...</source>
-            <translation>Nuovo tentativo...</translation>
+            <translation> Nuovo tentativo...</translation>
         </message>
         <message>
             <location line="+5"></location>
@@ -4405,7 +4405,7 @@
         <message>
             <location line="+1"></location>
             <source>About</source>
-            <translation>Di</translation>
+            <translation>Informazioni</translation>
         </message>
         <message>
             <location line="-6"></location>
@@ -4438,7 +4438,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Chiaro</translation>
+            <translation>Cancella ricerca</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4621,7 +4621,7 @@
             <location line="+4"></location>
             <location line="+54"></location>
             <source> (source recording is truncated)</source>
-            <translation>(la registrazione sorgente viene troncata)</translation>
+            <translation> (la registrazione sorgente viene troncata)</translation>
         </message>
         <message>
             <location line="-49"></location>
@@ -4676,7 +4676,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 è a sinistra</translation>
+            <translation>%1% · %2 s rimanenti</translation>
         </message>
     </context>
     <context>
@@ -5013,7 +5013,7 @@
         <message>
             <location line="+4"></location>
             <source>The usbipd daemon is not running. Moonlight starts it automatically when you share a device.</source>
-            <translation>Il demone usbipd non è in esecuzione. Moonlight si avvia automaticamente quando condividi un dispositivo.</translation>
+            <translation>Il demone usbipd non è in esecuzione. Moonlight lo avvia automaticamente quando condividi un dispositivo.</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -5127,7 +5127,7 @@
         <message>
             <location line="+7"></location>
             <source>Close</source>
-            <translation>Vicino</translation>
+            <translation>Chiudi</translation>
         </message>
         <message>
             <location line="+9"></location>

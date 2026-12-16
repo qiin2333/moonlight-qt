@@ -545,7 +545,7 @@
         <message>
             <location line="+60"></location>
             <source>Native</source>
-            <translation>יָלִיד</translation>
+            <translation>רזולוציה טבעית</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -558,7 +558,7 @@
             <location line="+122"></location>
             <location line="+264"></location>
             <source>Custom</source>
-            <translation>מִנְהָג</translation>
+            <translation>מותאם אישית</translation>
         </message>
         <message>
             <location line="-367"></location>
@@ -4388,7 +4388,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>בָּרוּר</translation>
+            <translation>ניקוי</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4601,7 +4601,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 s שמאל</translation>
+            <translation>%1% · נותרו %2 שניות</translation>
         </message>
     </context>
     <context>

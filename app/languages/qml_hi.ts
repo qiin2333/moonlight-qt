@@ -356,7 +356,7 @@
         <message>
             <location line="+3"></location>
             <source>Manual</source>
-            <translation>नियमावली</translation>
+            <translation>मैन्युअल</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -454,7 +454,7 @@
             <source>Default</source>
             <comment>display selection</comment>
             <extracomment>Display option that lets the host choose the display.</extracomment>
-            <translation>गलती करना</translation>
+            <translation>डिफ़ॉल्ट</translation>
         </message>
         <message>
             <location line="+563"></location>
@@ -558,7 +558,7 @@
             <location line="+122"></location>
             <location line="+264"></location>
             <source>Custom</source>
-            <translation>रिवाज़</translation>
+            <translation>कस्टम</translation>
         </message>
         <message>
             <location line="-367"></location>
@@ -1613,7 +1613,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>अंतरिक्ष</translation>
+            <translation>स्पेस</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -1984,7 +1984,7 @@
         <message>
             <location line="+8"></location>
             <source>Discord Rich Presence integration</source>
-            <translation>कलह समृद्ध उपस्थिति एकीकरण</translation>
+            <translation>Discord Rich Presence एकीकरण</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -4388,7 +4388,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>स्पष्ट</translation>
+            <translation>साफ़ करें</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4427,7 +4427,7 @@
         <message>
             <location line="+224"></location>
             <source>Tip:</source>
-            <translation>बख्शीश:</translation>
+            <translation>सुझाव:</translation>
         </message>
         <message>
             <location line="+0"></location>
@@ -4601,7 +4601,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 शेष है</translation>
+            <translation>%1% · %2 सेकंड शेष</translation>
         </message>
     </context>
     <context>

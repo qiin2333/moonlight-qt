@@ -1618,7 +1618,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>விண்வெளி</translation>
+            <translation>இடைவெளி</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -4443,7 +4443,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>தெளிவு</translation>
+            <translation>அழி</translation>
         </message>
         <message>
             <location line="+114"></location>

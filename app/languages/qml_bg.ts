@@ -4443,7 +4443,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>ясно</translation>
+            <translation>Изчистване</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4681,7 +4681,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 отляво</translation>
+            <translation>%1% · остават %2 сек</translation>
         </message>
     </context>
     <context>

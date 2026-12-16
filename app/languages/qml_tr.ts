@@ -1618,7 +1618,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Uzay</translation>
+            <translation>Boşluk</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -3516,7 +3516,7 @@
         <message>
             <location line="+5"></location>
             <source>Not enough free disk space for the update. Need about %1 MB free.</source>
-            <translation>Güncelleme için yeterli boş disk alanı yok. Yaklaşık %1 MB ücretsiz ihtiyacınız var.</translation>
+            <translation>Güncelleme için yeterli boş disk alanı yok. Yaklaşık %1 MB boş alan gerekiyor.</translation>
         </message>
         <message>
             <location line="+33"></location>
@@ -3830,7 +3830,7 @@
         <message>
             <location line="+1"></location>
             <source>Close</source>
-            <translation>Kapalı</translation>
+            <translation>Kapat</translation>
         </message>
     </context>
     <context>
@@ -4930,7 +4930,7 @@
         <message>
             <location line="+11"></location>
             <source>Device changed — release and share again</source>
-            <translation>Cihaz değişti — yayınlayın ve tekrar paylaşın</translation>
+            <translation>Cihaz değişti — paylaşımı durdurup yeniden paylaşın</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -5132,7 +5132,7 @@
         <message>
             <location line="+7"></location>
             <source>Close</source>
-            <translation>Kapalı</translation>
+            <translation>Kapat</translation>
         </message>
         <message>
             <location line="+9"></location>

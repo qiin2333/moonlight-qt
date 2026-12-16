@@ -416,7 +416,7 @@
         <message>
             <location line="-125"></location>
             <source>Live</source>
-            <translation>Bo</translation>
+            <translation>Direktsändning</translation>
         </message>
         <message>
             <location line="+22"></location>
@@ -2813,7 +2813,7 @@
         <message>
             <location line="+1"></location>
             <source>Developer</source>
-            <translation>Framkallare</translation>
+            <translation>Utvecklare</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -3501,7 +3501,7 @@
         <message>
             <location line="+11"></location>
             <source>In-app update requires running Moonlight from an app bundle.</source>
-            <translation>Uppdatering i appen kräver att Moonlight körs från ett AAB-paket.</translation>
+            <translation>Uppdatering i appen kräver att Moonlight körs från ett programpaket (.app).</translation>
         </message>
         <message>
             <location line="+12"></location>
@@ -3830,7 +3830,7 @@
         <message>
             <location line="+1"></location>
             <source>Close</source>
-            <translation>Nära</translation>
+            <translation>Stäng</translation>
         </message>
     </context>
     <context>
@@ -5112,7 +5112,7 @@
         <message>
             <location line="+7"></location>
             <source>Close</source>
-            <translation>Nära</translation>
+            <translation>Stäng</translation>
         </message>
         <message>
             <location line="+50"></location>

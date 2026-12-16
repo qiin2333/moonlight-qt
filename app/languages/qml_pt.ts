@@ -1538,7 +1538,7 @@
         <message>
             <location line="+23"></location>
             <source>File mapping capability is unavailable: ok=%1 enabled=%2 listening=%3 port=%4 error=%5</source>
-            <translation>A capacidade de mapeamento de arquivo não está disponível: ok=%1 ativado=%2 escutando=porta %3=erro %4=%5</translation>
+            <translation>A capacidade de mapeamento de arquivo não está disponível: ok=%1 ativado=%2 escutando=%3 porta=%4 erro=%5</translation>
         </message>
         <message>
             <location line="+13"></location>
@@ -3516,7 +3516,7 @@
         <message>
             <location line="+5"></location>
             <source>Not enough free disk space for the update. Need about %1 MB free.</source>
-            <translation>Não há espaço livre suficiente em disco para a atualização. Precisa de cerca de %1 MB grátis.</translation>
+            <translation>São necessários cerca de %1 MB de espaço livre.</translation>
         </message>
         <message>
             <location line="+33"></location>
@@ -4438,12 +4438,12 @@
             <location line="+89"></location>
             <location line="+1"></location>
             <source>Search settings...</source>
-            <translation>Configurações de pesquisa...</translation>
+            <translation>Pesquisar configurações...</translation>
         </message>
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Claro</translation>
+            <translation>Limpar</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4681,7 +4681,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 restante</translation>
+            <translation>%1% · %2 s restantes</translation>
         </message>
     </context>
     <context>

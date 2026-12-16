@@ -64,7 +64,7 @@
         <message>
             <location line="+41"></location>
             <source>About</source>
-            <translation>Um</translation>
+            <translation>Über</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -805,12 +805,12 @@
         <message>
             <location line="+0"></location>
             <source>Fixed</source>
-            <translation>Behoben</translation>
+            <translation>Fest</translation>
         </message>
         <message>
             <location line="+18"></location>
             <source>Fixed FEC percentage</source>
-            <translation>FEC-Prozentsatz behoben</translation>
+            <translation>Fester FEC-Prozentsatz</translation>
         </message>
         <message>
             <location line="+28"></location>
@@ -1618,7 +1618,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Raum</translation>
+            <translation>Leertaste</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -2202,12 +2202,12 @@
         <message>
             <location line="+1"></location>
             <source>Minimize to tray</source>
-            <translation>Auf das Fach minimieren</translation>
+            <translation>In den Infobereich minimieren</translation>
         </message>
         <message>
             <location line="+1"></location>
             <source>Exit</source>
-            <translation>Ausfahrt</translation>
+            <translation>Beenden</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -4410,7 +4410,7 @@
         <message>
             <location line="+1"></location>
             <source>About</source>
-            <translation>Um</translation>
+            <translation>Über</translation>
         </message>
         <message>
             <location line="-6"></location>
@@ -4443,7 +4443,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Klar</translation>
+            <translation>Leeren</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -5000,7 +5000,7 @@
         <message>
             <location line="+1"></location>
             <source>Share</source>
-            <translation>Aktie</translation>
+            <translation>Freigeben</translation>
         </message>
     </context>
     <context>
@@ -5208,12 +5208,12 @@
         <message>
             <location line="+12"></location>
             <source>Minimize to tray</source>
-            <translation>Auf das Fach minimieren</translation>
+            <translation>In den Infobereich minimieren</translation>
         </message>
         <message>
             <location line="+16"></location>
             <source>Exit</source>
-            <translation>Ausfahrt</translation>
+            <translation>Beenden</translation>
         </message>
         <message>
             <location filename="../gui/TrayIcon.qml" line="+23"></location>

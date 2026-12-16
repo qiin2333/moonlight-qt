@@ -64,7 +64,7 @@
         <message>
             <location line="+41"></location>
             <source>About</source>
-            <translation>Körülbelül</translation>
+            <translation>Névjegy</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -318,7 +318,7 @@
         <message>
             <location line="+3"></location>
             <source>Moonlight Android Crown</source>
-            <translation>Moonlight Android Korona</translation>
+            <translation>Moonlight Android Crown</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -356,7 +356,7 @@
         <message>
             <location line="+3"></location>
             <source>Manual</source>
-            <translation>Kézikönyv</translation>
+            <translation>Kézi</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -447,7 +447,7 @@
         <message>
             <location line="+10"></location>
             <source>To change this, open Host physical display on the host card.</source>
-            <translation>Ennek megváltoztatásához nyissa meg a Host fizikai megjelenítését a gazdagépkártyán.</translation>
+            <translation>Ennek megváltoztatásához nyissa meg a gazdagépkártyán található A gazdagép fizikai kijelzője menüt.</translation>
         </message>
         <message>
             <location line="+22"></location>
@@ -1522,7 +1522,7 @@
         <message>
             <location line="+3"></location>
             <source> body=%1</source>
-            <translation>body=%1</translation>
+            <translation> body=%1</translation>
         </message>
         <message>
             <location line="+8"></location>
@@ -1618,7 +1618,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Tér</translation>
+            <translation>Szóköz</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -2207,7 +2207,7 @@
         <message>
             <location line="+1"></location>
             <source>Exit</source>
-            <translation>Kijárat</translation>
+            <translation>Kilépés</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -2694,7 +2694,7 @@
         <message>
             <location filename="../backend/nvhttp.cpp" line="+300"></location>
             <source>This host does not support the selected physical display mode. To stream using the host settings, open Host physical display on the host card and select Use host setting.</source>
-            <translation>Ez a gazdagép nem támogatja a kiválasztott fizikai megjelenítési módot. Ha a gazdagép beállításaival szeretne streamelni, nyissa meg a Gazdagép fizikai megjelenítését a gazdagépkártyán, és válassza a Gazdabeállítások használata lehetőséget.</translation>
+            <translation>Ez a gazdagép nem támogatja a kiválasztott fizikai megjelenítési módot. Ha a gazdagép beállításaival szeretne streamelni, nyissa meg a gazdagépkártyán az A gazdagép fizikai kijelzője elemet, és válassza az A gazdagép beállításának használata lehetőséget.</translation>
         </message>
         <message>
             <location line="+227"></location>
@@ -2791,7 +2791,7 @@
         <message>
             <location line="-78"></location>
             <source>Host Files</source>
-            <translation>Host Files</translation>
+            <translation>A gazdagép fájljai</translation>
         </message>
         <message>
             <location line="+7"></location>
@@ -2993,7 +2993,7 @@
             <location line="+6"></location>
             <location line="+175"></location>
             <source>Host physical display</source>
-            <translation>Gazda fizikai megjelenítése</translation>
+            <translation>A gazdagép fizikai kijelzője</translation>
         </message>
         <message>
             <location line="-164"></location>
@@ -3069,7 +3069,7 @@
             <location line="+15"></location>
             <location line="+1"></location>
             <source>Use host setting</source>
-            <translation>Használja a gazdagép beállítását</translation>
+            <translation>A gazdagép beállításának használata</translation>
         </message>
         <message>
             <location line="-1"></location>
@@ -3114,7 +3114,7 @@
         <message>
             <location line="+812"></location>
             <source>Drop To Set Wallpaper</source>
-            <translation>Drop to Set Wallpaper</translation>
+            <translation>A háttér beállításához húzza ide a képet</translation>
         </message>
         <message>
             <location line="+39"></location>
@@ -3629,7 +3629,7 @@
         <message>
             <location line="+3"></location>
             <source> (%1)</source>
-            <translation>(%1)</translation>
+            <translation> (%1)</translation>
         </message>
         <message>
             <location filename="../streaming/filemappingux.cpp" line="+59"></location>
@@ -3830,7 +3830,7 @@
         <message>
             <location line="+1"></location>
             <source>Close</source>
-            <translation>Közeli</translation>
+            <translation>Bezárás</translation>
         </message>
     </context>
     <context>
@@ -4268,7 +4268,7 @@
         <message>
             <location line="+1"></location>
             <source> Retrying...</source>
-            <translation>Újrapróbálkozás...</translation>
+            <translation> Újrapróbálkozás...</translation>
         </message>
         <message>
             <location line="+5"></location>
@@ -4375,7 +4375,7 @@
         <message>
             <location line="+17"></location>
             <source>Streaming</source>
-            <translation>Folyó</translation>
+            <translation>Streamelés</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -4410,7 +4410,7 @@
         <message>
             <location line="+1"></location>
             <source>About</source>
-            <translation>Körülbelül</translation>
+            <translation>Névjegy</translation>
         </message>
         <message>
             <location line="-6"></location>
@@ -4443,7 +4443,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Világos</translation>
+            <translation>Keresés törlése</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4626,7 +4626,7 @@
             <location line="+4"></location>
             <location line="+54"></location>
             <source> (source recording is truncated)</source>
-            <translation>(a forrásfelvétel csonka)</translation>
+            <translation> (a forrásfelvétel csonka)</translation>
         </message>
         <message>
             <location line="-49"></location>
@@ -4920,12 +4920,12 @@
         <message>
             <location line="+18"></location>
             <source>In a stream, open USB Devices in the overlay and select this device to activate forwarding.</source>
-            <translation>Egy adatfolyamban nyissa meg a USB eszközöket a fedvényben, és válassza ki ezt az eszközt a továbbítás aktiválásához.</translation>
+            <translation>Egy adatfolyamban nyissa meg a USB Eszközök elemet a fedvényen, és válassza ki ezt az eszközt a továbbítás aktiválásához.</translation>
         </message>
         <message>
             <location line="+1"></location>
             <source>If sharing succeeds, open USB Devices in the overlay and select this device to activate forwarding.</source>
-            <translation>Ha a megosztás sikeres, nyissa meg a USB Devices elemet a fedvényen, és válassza ki ezt az eszközt a továbbítás aktiválásához.</translation>
+            <translation>Ha a megosztás sikeres, nyissa meg a USB Eszközök elemet a fedvényen, és válassza ki ezt az eszközt a továbbítás aktiválásához.</translation>
         </message>
         <message>
             <location line="+11"></location>
@@ -5000,7 +5000,7 @@
         <message>
             <location line="+1"></location>
             <source>Share</source>
-            <translation>Részesedés</translation>
+            <translation>Megosztás</translation>
         </message>
     </context>
     <context>
@@ -5112,7 +5112,7 @@
         <message>
             <location line="+7"></location>
             <source>Close</source>
-            <translation>Közeli</translation>
+            <translation>Bezárás</translation>
         </message>
         <message>
             <location line="+50"></location>
@@ -5148,7 +5148,7 @@
             <location line="+9"></location>
             <source>Procriva Cloud rents out cloud hosts that are ready to stream.</source>
             <extracomment>Procriva Cloud is a product name and must not be translated.</extracomment>
-            <translation>A Procriva Cloud olyan felhőtárakat bérel, amelyek készen állnak a streamelésre.</translation>
+            <translation>A Procriva Cloud streamelésre kész felhőalapú számítógépeket ad bérbe.</translation>
         </message>
         <message>
             <location line="+8"></location>
@@ -5213,7 +5213,7 @@
         <message>
             <location line="+16"></location>
             <source>Exit</source>
-            <translation>Kijárat</translation>
+            <translation>Kilépés</translation>
         </message>
         <message>
             <location filename="../gui/TrayIcon.qml" line="+23"></location>

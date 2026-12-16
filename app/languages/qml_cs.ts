@@ -545,7 +545,7 @@
         <message>
             <location line="+60"></location>
             <source>Native</source>
-            <translation>Rodák</translation>
+            <translation>Nativní</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -558,7 +558,7 @@
             <location line="+122"></location>
             <location line="+264"></location>
             <source>Custom</source>
-            <translation>Zvyk</translation>
+            <translation>Vlastní</translation>
         </message>
         <message>
             <location line="-367"></location>
@@ -805,7 +805,7 @@
         <message>
             <location line="+0"></location>
             <source>Fixed</source>
-            <translation>Opraveno</translation>
+            <translation>Pevné</translation>
         </message>
         <message>
             <location line="+18"></location>
@@ -1613,7 +1613,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Plocha</translation>
+            <translation>Mezerník</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -3815,7 +3815,7 @@
         <message>
             <location line="+1"></location>
             <source>Close</source>
-            <translation>Blízko</translation>
+            <translation>Zavřít</translation>
         </message>
     </context>
     <context>
@@ -4428,7 +4428,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Jasný</translation>
+            <translation>Vymazat</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4985,7 +4985,7 @@
         <message>
             <location line="+1"></location>
             <source>Share</source>
-            <translation>Podíl</translation>
+            <translation>Sdílet</translation>
         </message>
     </context>
     <context>
@@ -5117,7 +5117,7 @@
         <message>
             <location line="+7"></location>
             <source>Close</source>
-            <translation>Blízko</translation>
+            <translation>Zavřít</translation>
         </message>
         <message>
             <location line="+9"></location>

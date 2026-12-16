@@ -318,7 +318,7 @@
         <message>
             <location line="+3"></location>
             <source>Moonlight Android Crown</source>
-            <translation>Moonlight Android karūnėlė</translation>
+            <translation>Moonlight Android Crown</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -356,7 +356,7 @@
         <message>
             <location line="+3"></location>
             <source>Manual</source>
-            <translation>vadovas</translation>
+            <translation>Įvestas rankiniu būdu</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -749,7 +749,7 @@
         <message>
             <location line="+1"></location>
             <source>These settings apply to the next stream. Bitrate adjustment and packet loss protection can be used independently.</source>
-            <translation>Šie nustatymai taikomi kitam srautui. Biudžeto reguliavimas ir apsauga nuo paketų praradimo gali būti naudojami atskirai.</translation>
+            <translation>Šie nustatymai taikomi kitam srautui. Bitų spartos reguliavimas ir apsauga nuo paketų praradimo gali būti naudojami atskirai.</translation>
         </message>
         <message>
             <location line="+3"></location>
@@ -785,7 +785,7 @@
         <message>
             <location line="+2"></location>
             <source>Ask a compatible host to choose redundancy from network feedback. Otherwise its default behavior is used.</source>
-            <translation>Paprašykite suderinamo pagrindinio kompiuterio pasirinkti atleidimą iš tinklo atsiliepimų. Kitu atveju naudojamas numatytasis elgesys.</translation>
+            <translation>Suderinamas pagrindinis kompiuteris pagal tinklo būklę parenka perteklinių duomenų kiekį. Kitu atveju naudojama numatytoji elgsena.</translation>
         </message>
         <message>
             <location line="+1"></location>
@@ -795,7 +795,7 @@
         <message>
             <location line="+8"></location>
             <source>Host default</source>
-            <translation>Pagrindinis kompiuteris</translation>
+            <translation>Pagrindinio kompiuterio numatytoji reikšmė</translation>
         </message>
         <message>
             <location line="+0"></location>
@@ -805,7 +805,7 @@
         <message>
             <location line="+0"></location>
             <source>Fixed</source>
-            <translation>Pataisyta</translation>
+            <translation>Fiksuotas procentas</translation>
         </message>
         <message>
             <location line="+18"></location>
@@ -1178,7 +1178,7 @@
         <message>
             <location line="+2"></location>
             <source>Disabling V-Sync allows sub-frame rendering latency, but it can display visible tearing</source>
-            <translation>Išjungus V-Sync, atsiranda papildomų kadrų pateikimo delsa, tačiau gali būti matomas plyšimas</translation>
+            <translation>Išjungus V-Sync, kadrų pateikimo delsa gali sumažėti žemiau vieno kadrų intervalo, tačiau gali atsirasti vaizdo plyšimas</translation>
         </message>
         <message>
             <location line="+6"></location>
@@ -1517,7 +1517,7 @@
         <message>
             <location line="+3"></location>
             <source> body=%1</source>
-            <translation>korpusas = %1</translation>
+            <translation> korpusas = %1</translation>
         </message>
         <message>
             <location line="+8"></location>
@@ -1613,7 +1613,7 @@
         <message>
             <location line="+140"></location>
             <source>Space</source>
-            <translation>Erdvė</translation>
+            <translation>Tarpas</translation>
         </message>
         <message>
             <location line="+15"></location>
@@ -1994,7 +1994,7 @@
         <message>
             <location line="+6"></location>
             <source>Keep the display awake while streaming</source>
-            <translation>Srautinio perdavimo metu neleiskite ekranui budėti</translation>
+            <translation>Neleisti ekranui užmigti transliuojant</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -3069,12 +3069,12 @@
         <message>
             <location line="+39"></location>
             <source>Save wallpaper</source>
-            <translation>Išsaugokite ekrano užsklandą</translation>
+            <translation>Išsaugoti fono paveikslėlį</translation>
         </message>
         <message>
             <location line="+9"></location>
             <source>Refresh wallpaper</source>
-            <translation>Atnaujinkite ekrano užsklandą</translation>
+            <translation>Atnaujinti fono paveikslėlį</translation>
         </message>
         <message>
             <location line="+4"></location>
@@ -3579,7 +3579,7 @@
         <message>
             <location line="+3"></location>
             <source> (%1)</source>
-            <translation>(%1)</translation>
+            <translation> (%1)</translation>
         </message>
         <message>
             <location filename="../streaming/filemappingux.cpp" line="+59"></location>
@@ -4018,7 +4018,7 @@
         <message>
             <location line="+3"></location>
             <source>%1 available</source>
-            <translation>Galima įsigyti %1</translation>
+            <translation>Galimų įrenginių: %1</translation>
         </message>
         <message>
             <location line="+18"></location>
@@ -4218,7 +4218,7 @@
         <message>
             <location line="+1"></location>
             <source> Retrying...</source>
-            <translation>Bandoma dar kartą...</translation>
+            <translation> Bandoma dar kartą...</translation>
         </message>
         <message>
             <location line="+5"></location>
@@ -4393,7 +4393,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Aišku</translation>
+            <translation>Išvalyti paiešką</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4551,7 +4551,7 @@
             <location line="+4"></location>
             <location line="+54"></location>
             <source> (source recording is truncated)</source>
-            <translation>(šaltinio įrašas sutrumpintas)</translation>
+            <translation> (šaltinio įrašas sutrumpintas)</translation>
         </message>
         <message>
             <location line="-49"></location>
@@ -4705,7 +4705,7 @@
         <message>
             <location line="+13"></location>
             <source>usbipd state failed (exit %1). Requires usbipd-win 2.2.0+.</source>
-            <translation>usbipd būsena nepavyko (išeiti iš %1). Reikia usbipd-win 2.2.0+.</translation>
+            <translation>usbipd būsena nepavyko (išėjimo kodas: %1). Reikia usbipd-win 2.2.0+.</translation>
         </message>
         <message>
             <location line="+11"></location>
@@ -4725,7 +4725,7 @@
         <message>
             <location line="+11"></location>
             <source>The USB device list failed (exit %1).</source>
-            <translation>USB įrenginių sąrašo nepavyko (išeiti iš %1).</translation>
+            <translation>USB įrenginių sąrašo nepavyko (išėjimo kodas: %1).</translation>
         </message>
         <message>
             <location line="+39"></location>
@@ -4832,7 +4832,7 @@
         <message>
             <location line="+13"></location>
             <source>The USB sharing operation failed (exit %1).</source>
-            <translation>USB bendrinimo operacija nepavyko (išeikite iš %1).</translation>
+            <translation>USB bendrinimo operacija nepavyko (išėjimo kodas: %1).</translation>
         </message>
     </context>
     <context>
@@ -5118,7 +5118,7 @@
         <message>
             <location line="+48"></location>
             <source>Do you want to minimize Moonlight to the system tray or exit the application?</source>
-            <translation>Ar norite sumažinti Moonlight skaičių sistemos dėkle arba išeiti iš programos?</translation>
+            <translation>Ar norite sumažinti „Moonlight“ langą į pranešimų sritį, ar išeiti iš programos?</translation>
         </message>
         <message>
             <location line="+6"></location>

@@ -11,7 +11,7 @@
         <message>
             <location line="+2"></location>
             <source>The update check timed out. You can download the latest version from the release page.</source>
-            <translation>La ĝisdatiga kontrolo finiĝis. Vi povas elŝuti la lastan version de la eldonpaĝo.</translation>
+            <translation>La tempolimo por kontroli ĝisdatigojn eksvalidiĝis. Vi povas elŝuti la lastan version de la eldonpaĝo.</translation>
         </message>
         <message>
             <location line="+2"></location>
@@ -545,12 +545,12 @@
         <message>
             <location line="+60"></location>
             <source>Native</source>
-            <translation>Indiĝeno</translation>
+            <translation>Denaska</translation>
         </message>
         <message>
             <location line="+1"></location>
             <source>Native (Excluding Notch)</source>
-            <translation>Indiĝeno (Krom Noĉo)</translation>
+            <translation>Denaska (sen la noĉo)</translation>
         </message>
         <message>
             <location line="+36"></location>
@@ -558,7 +558,7 @@
             <location line="+122"></location>
             <location line="+264"></location>
             <source>Custom</source>
-            <translation>Kutimo</translation>
+            <translation>Propra</translation>
         </message>
         <message>
             <location line="-367"></location>
@@ -4393,7 +4393,7 @@
         <message>
             <location line="+55"></location>
             <source>Clear</source>
-            <translation>Klara</translation>
+            <translation>Malplenigi</translation>
         </message>
         <message>
             <location line="+114"></location>
@@ -4611,7 +4611,7 @@
         <message>
             <location line="+11"></location>
             <source>%1% · %2 s left</source>
-            <translation>%1% · %2 s maldekstre</translation>
+            <translation>%1% · restas %2 s</translation>
         </message>
     </context>
     <context>
