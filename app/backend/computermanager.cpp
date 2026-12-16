@@ -820,6 +820,12 @@ QVariantMap ComputerManager::directConnectionStatus(QString uuid)
         QString state, code;
         if (credentialStoreError) {
             state = "credentialError";
+        } else if (pending) {
+            // A replacement request keeps the retained grant usable for
+            // connections, but its approval code must stay visible.
+            state = "pending";
+            if (computer->directApprovalDeadline == deadline)
+                code = computer->directApprovalCode;
         } else if (discoveryRefreshError && lan) {
             state = "discoveryError";
         } else if (enrolled) {
@@ -834,10 +840,6 @@ QVariantMap ComputerManager::directConnectionStatus(QString uuid)
                 state = "portConflict";
             else
                 state = computer->directRetryWaiting ? "retrying" : "searching";
-        } else if (pending) {
-            state = "pending";
-            if (computer->directApprovalDeadline == deadline)
-                code = computer->directApprovalCode;
         } else if (record.contains("enrollmentError")) {
             state = record.value("enrollmentError").toInt() == 403 ? "rejected" : "unavailable";
         } else if (deadline && !record.value("freshPairing").toBool())
@@ -880,7 +882,13 @@ bool ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
         computer->directApprovalCode.clear();
         computer->directApprovalDeadline = 0;
         if (!enabled) {
-            const bool success = EasyTier::forget(uuid);
+            const auto record = EasyTier::readRecord({ uuid, computer->serverCert });
+            // Cancelling a replacement request keeps the retained grant usable.
+            const bool replacing =
+                !record.value("config").toObject().isEmpty() && record.contains("until");
+            const bool success = replacing
+                                     ? EasyTier::cancelEnrollment({ uuid, computer->serverCert })
+                                     : EasyTier::forget(uuid);
             if (success) {
                 ++computer->directEnrollmentGeneration;
                 computer->directCredentialStoreError = false;

@@ -222,6 +222,17 @@ bool beginEnrollment(const Host& host, bool freshPairing)
     return save(host, record);
 }
 
+bool cancelEnrollment(const Host& host)
+{
+    QMutexLocker lock(&recordMutex);
+    auto record = readRecordUnlocked(host);
+    if (!record.contains("until"))
+        return true;
+    record.remove("until");
+    record.remove("enrollmentId");
+    return save(host, record);
+}
+
 bool canRefreshDiscovery(const QJsonObject& record)
 {
     return !record.contains("until") && !record.contains("enrollmentError") &&
