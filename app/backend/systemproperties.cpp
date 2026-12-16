@@ -209,10 +209,15 @@ void SystemProperties::observeDisplayWindow(QWindow* window)
 void SystemProperties::refreshCurrentDisplayMode()
 {
     // While a stream is active the session thread owns the SDL video
-    // subsystem and pumps its events. Probing displays here would init/quit
-    // the subsystem and pump events on the Qt thread, racing with the stream,
-    // so keep the last known mode until the stream ends.
-    if (Session::get() != nullptr) {
+    // subsystem and pumps its events, and the decoder probe thread calls SDL
+    // from the worker during startup. Probing displays here would race with
+    // either owner, so defer and retry shortly after it finishes instead of
+    // leaving a stale cached mode until the next display event.
+    const bool sessionActive = Session::get() != nullptr;
+    const bool probeRunning =
+        systemPropertyQueryThread != nullptr && systemPropertyQueryThread->isRunning();
+    if (sessionActive || probeRunning) {
+        m_DisplayRefreshTimer.start(1000);
         return;
     }
     QScreen* screen = m_DisplayWindow ? m_DisplayWindow->screen() : nullptr;
