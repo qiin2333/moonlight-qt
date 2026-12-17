@@ -383,6 +383,55 @@ CenteredGridView {
             }
         }
 
+        // 直连尝试期间卡片不再只是一个「离线」警告：打洞可能要几十秒，
+        // 得让用户知道客户端还在努力，而不是主机真的没了。
+        Rectangle {
+            id: directConnectingBadge
+            // 放在头像顶部：右下角是离线警告图标的位置，别叠在一起。
+            anchors.horizontalCenter: pcIcon.horizontalCenter
+            anchors.top: pcIcon.top
+            anchors.topMargin: 6
+            visible: !model.online && model.directConnecting
+            width: directConnectingRow.implicitWidth + 20
+            height: directConnectingRow.implicitHeight + 8
+            color: Theme.surface
+            border.width: 2
+            border.color: Theme.accent
+
+            Row {
+                id: directConnectingRow
+                anchors.centerIn: parent
+                spacing: 6
+
+                Image {
+                    id: directConnectingSpinner
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 14
+                    height: 14
+                    source: "qrc:/res/loading.svg"
+                    sourceSize.width: 28
+                    sourceSize.height: 28
+
+                    RotationAnimation {
+                        target: directConnectingSpinner
+                        property: "rotation"
+                        from: 0
+                        to: 360
+                        duration: 1500
+                        loops: Animation.Infinite
+                        running: directConnectingBadge.visible
+                    }
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Trying remote direct connection…")
+                    font.pointSize: Theme.fontCaption
+                    color: Theme.accent
+                }
+            }
+        }
+
         Label {
             id: pcNameText
             text: model.name
@@ -434,6 +483,13 @@ CenteredGridView {
                     visible: pcContextMenu.directState !== ""
                     text: qsTr("Remote direct connection")
                     onTriggered: directDialog.showHost(model.hostUuid)
+                }
+                // 离线且已授权的主机：从卡片直接重试，不用先打开面板再点一次。
+                NavigableMenuItem {
+                    visible: !model.online && ["searching", "retrying", "portConflict"].indexOf(
+                                                          pcContextMenu.directState) >= 0
+                    text: qsTr("Retry direct connection")
+                    onTriggered: ComputerManager.retryDirectConnection(model.hostUuid)
                 }
                 NavigableMenuItem {
                     text: qsTr("Select Connection IP")

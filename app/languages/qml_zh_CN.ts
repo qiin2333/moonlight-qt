@@ -3436,7 +3436,15 @@
         <source>Remote direct connection</source>
         <translation>异地直连</translation>
     </message>
-</context>
+        <message>
+            <source>Trying remote direct connection…</source>
+            <translation>正在尝试异地直连…</translation>
+        </message>
+        <message>
+            <source>Retry direct connection</source>
+            <translation>立即重试直连</translation>
+        </message>
+    </context>
     <context>
         <name>PendingPairingTask</name>
         <message>
@@ -4612,6 +4620,10 @@
         <message>
             <source>This host does not support USB forwarding yet.</source>
             <translation>此主机尚不支持 USB 设备转发。</translation>
+        </message>
+        <message>
+            <source>Streaming over the remote direct connection.</source>
+            <translation>正在通过异地直连串流。</translation>
         </message>
     </context>
     <context>
@@ -5801,5 +5813,9 @@
         <source>Disable remote direct connection</source>
         <translation>关闭异地直连</translation>
     </message>
-</context>
+        <message>
+            <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
+            <translation>两端可能都处于严格 NAT 之后，这可能无法建立直连。</translation>
+        </message>
+    </context>
 </TS>

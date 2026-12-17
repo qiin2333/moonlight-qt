@@ -3245,7 +3245,15 @@
         <source>Remote direct connection</source>
         <translation>異地直連</translation>
     </message>
-</context>
+        <message>
+            <source>Trying remote direct connection…</source>
+            <translation>正在嘗試異地直連…</translation>
+        </message>
+        <message>
+            <source>Retry direct connection</source>
+            <translation>立即重試直連</translation>
+        </message>
+    </context>
     <context>
         <name>PendingPairingTask</name>
         <message>
@@ -4408,6 +4416,10 @@
             <source>Your selection to enable remote desktop mouse mode may cause problems in games.</source>
             <translation>您選取啟動遠端桌面游標模式可能會導致遊戲出現問題。</translation>
         </message>
+        <message>
+            <source>Streaming over the remote direct connection.</source>
+            <translation>正在透過異地直連串流。</translation>
+        </message>
     </context>
     <context>
         <name>SettingsView</name>
@@ -5497,5 +5509,9 @@
         <source>Disable remote direct connection</source>
         <translation>關閉異地直連</translation>
     </message>
-</context>
+        <message>
+            <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
+            <translation>兩端可能都處於嚴格 NAT 之後，這可能無法建立直連。</translation>
+        </message>
+    </context>
 </TS>

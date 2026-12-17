@@ -27,6 +27,15 @@ class PcMonitorThread : public QThread
 #define TRIES_BEFORE_OFFLINING 2
 #define POLLS_PER_APPLIST_FETCH 10
 
+#ifdef HAVE_EASYTIER
+    // Window for one direct-route attempt, and the backoff between background
+    // attempts. The first attempt after a host goes offline and any retry the user
+    // asks for get the longer window so slow hole punches on hard NATs can finish.
+    static constexpr int DIRECT_ATTEMPT_MS = 15000;
+    static constexpr int DIRECT_ATTEMPT_PATIENT_MS = 45000;
+    static constexpr int DIRECT_RETRY_DELAYS_MS[] = { 30000, 60000, 120000 };
+#endif
+
 public:
     PcMonitorThread(NvComputer* computer)
         : m_Computer(computer)
@@ -112,6 +121,7 @@ private:
         QElapsedTimer attempt, retry, enrollment;
         NvAddress lastSyncAddress;
         bool forceEnrollmentRefresh = false;
+        bool userRetry = false;
         bool portsInUse = false;
 #endif
         // Always fetch the applist the first time
@@ -124,6 +134,7 @@ private:
             EasyTier::Host host;
             NvAddress pinned, local, lastDirect;
             quint64 enrollmentGeneration;
+            int directFailures = 0;
             QJsonObject record;
             {
                 QWriteLocker lock(&m_Computer->lock);
@@ -132,7 +143,9 @@ private:
                     m_Computer->directRetryRequested = false;
                     m_Computer->directRetryWaiting = false;
                     forceEnrollmentRefresh = true;
+                    userRetry = true;
                 }
+                directFailures = m_Computer->directFailures;
                 host = { m_Computer->uuid, m_Computer->serverCert };
                 pinned = m_Computer->pinnedAddress;
                 local = m_Computer->localAddress;
@@ -234,30 +247,56 @@ private:
                     } catch (...) { /* Optional host API. */
                     }
                 }
-            } else if (!online && eligible && (!retry.isValid() || retry.elapsed() >= 30000)) {
-                retry.invalidate();
-                if (!route) {
-                    route = EasyTier::acquire(host, &portsInUse);
-                    attempt.start();
-                }
-                if (route && !isInterruptionRequested()) {
-                    online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
-                    if (online)
-                        attempt.invalidate();
-                    else if (!attempt.isValid())
+            } else if (!online && eligible) {
+                // Background attempts back off 30 s, 60 s, then 120 s. A retry the
+                // user asked for never waits for the backoff.
+                const int delays =
+                    int(sizeof(DIRECT_RETRY_DELAYS_MS) / sizeof(DIRECT_RETRY_DELAYS_MS[0]));
+                const int delay = DIRECT_RETRY_DELAYS_MS[qMin(directFailures, delays - 1)];
+                if (userRetry || !retry.isValid() || retry.elapsed() >= delay) {
+                    const bool patient = userRetry || directFailures == 0;
+                    userRetry = false;
+                    retry.invalidate();
+                    if (!route) {
+                        route = EasyTier::acquire(host, &portsInUse);
                         attempt.start();
-                }
-                if (!route || (attempt.isValid() && attempt.elapsed() > 15000)) {
-                    route.reset();
-                    retry.start();
+                    }
+                    if (route && !isInterruptionRequested()) {
+                        online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
+                        if (online)
+                            attempt.invalidate();
+                        else if (!attempt.isValid())
+                            attempt.start();
+                    }
+                    if (!route || (attempt.isValid() &&
+                                   attempt.elapsed() >
+                                       (patient ? DIRECT_ATTEMPT_PATIENT_MS : DIRECT_ATTEMPT_MS))) {
+                        {
+                            QWriteLocker lock(&m_Computer->lock);
+                            if (route)
+                                ++m_Computer->directFailures;
+                        }
+                        route.reset();
+                        retry.start();
+                    }
                 }
             } else if (!eligible)
                 route.reset();
+            bool directChanged = false;
             {
                 QWriteLocker lock(&m_Computer->lock);
                 m_Computer->directPortsInUse = portsInUse && !online;
                 m_Computer->directRetryWaiting = eligible && !online && retry.isValid();
+                // A held route while offline is an attempt in progress; let the
+                // card say so instead of just showing the host as offline.
+                const bool connecting = route && !online;
+                directChanged = connecting != m_Computer->directConnecting;
+                m_Computer->directConnecting = connecting;
+                if (online)
+                    m_Computer->directFailures = 0;
             }
+            if (directChanged)
+                emit computerStateChanged(m_Computer);
 #endif
             // Check if we failed after all retry attempts
             // Note: we don't need to acquire the read lock here,
@@ -298,6 +337,12 @@ private:
                 QThread::msleep(100);
             }
         }
+#ifdef HAVE_EASYTIER
+        {
+            QWriteLocker lock(&m_Computer->lock);
+            m_Computer->directConnecting = false;
+        }
+#endif
     }
 
 signals:
@@ -850,6 +895,7 @@ QVariantMap ComputerManager::directConnectionStatus(QString uuid)
         return { { "name", computer->name },
                  { "state", state },
                  { "code", code },
+                 { "failures", computer->directFailures },
                  { "canEnroll", canEnroll && (credentialStoreError || (!enrolled && !pending)) },
                  { "canDisable", enrolled || pending } };
     }
@@ -893,6 +939,7 @@ bool ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
                 ++computer->directEnrollmentGeneration;
                 computer->directCredentialStoreError = false;
                 computer->directDiscoveryRefreshError = false;
+                computer->directFailures = 0;
             }
             return success;
         }
@@ -904,6 +951,7 @@ bool ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
                 ++computer->directEnrollmentGeneration;
                 computer->directCredentialStoreError = false;
                 computer->directDiscoveryRefreshError = false;
+                computer->directFailures = 0;
             }
             return success;
         }

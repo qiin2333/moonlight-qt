@@ -15,6 +15,10 @@ NavigableDialog {
     property Item disableAction
     readonly property string phase: info.state || ""
     readonly property string approvalCode: info.code || ""
+    // 连续几次都打不通时，多半是两端 NAT 都不给面子；直连没有中继兜底，
+    // 这句话得说出来，否则用户只会反复点「重试」。
+    readonly property bool natHint: (info.failures || 0) >= 3
+    readonly property string natHintText: qsTr("Both devices may be behind strict NATs, which can prevent a direct connection.")
 
     function refresh() {
         info = manager.directConnectionStatus(hostUuid)
@@ -73,6 +77,10 @@ NavigableDialog {
         refresh()
     }
 
+    function natSuffix() {
+        return natHint ? "\n" + natHintText : ""
+    }
+
     function statusText() {
         switch (phase) {
         case "needsLan": return qsTr("Connect to the same network as this PC to enable remote direct connections.")
@@ -89,9 +97,9 @@ NavigableDialog {
         case "ready": return qsTr("Authorized. The PC is reachable at another address, so the remote direct connection is on standby.")
         case "pinned": return qsTr("Authorized. Select Automatic in the connection IP menu to allow remote direct connections.")
         case "direct": return qsTr("Connected through the remote direct connection.")
-        case "searching": return qsTr("Checking the host addresses and trying a remote direct connection.")
+        case "searching": return qsTr("Checking the host addresses and trying a remote direct connection.") + natSuffix()
         case "portConflict": return qsTr("Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.")
-        case "retrying": return qsTr("The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.")
+        case "retrying": return qsTr("The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.") + natSuffix()
         default: return ""
         }
     }

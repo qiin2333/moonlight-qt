@@ -4710,6 +4710,18 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     }
 
     emit connectionStarted();
+#ifdef HAVE_EASYTIER
+    if (m_DirectRoute && budget == nullptr) {
+        // The toast window lives on the UI thread; this runs on the connection
+        // thread. Say once per launch which path the stream is taking.
+        QMetaObject::invokeMethod(
+            this,
+            [this] {
+                showStreamingToast(tr("Streaming over the remote direct connection."), 3000);
+            },
+            Qt::QueuedConnection);
+    }
+#endif
     m_AbrCurrentBitrateKbps->store(negotiatedBitrateKbps());
     startSunshineAbr(budget);
     startFileMappingUxProbe();

@@ -16,9 +16,10 @@ TestCase {
         property string code
         property bool writable
         property string lastHost
+        property int failures: 0
         function directConnectionStatus(uuid) {
             if (uuid !== "test-host") return {}
-            return {name: "Living room", state: state, code: code,
+            return {name: "Living room", state: state, code: code, failures: failures,
                     canEnroll: ["disabled", "expired", "unavailable", "rejected"].includes(state),
                     canDisable: ["pending", "retrying", "discoveryError", "direct", "lan", "ready", "pinned"].includes(state)}
         }
@@ -43,6 +44,7 @@ TestCase {
         backend.code = ""
         backend.writable = true
         backend.lastHost = ""
+        backend.failures = 0
         panel.showHost("test-host")
         tryVerify(() => panel.opened)
     }
@@ -76,6 +78,20 @@ TestCase {
         verify(panel.statusText().length > 0)
         press("disableButton")
         compare(panel.phase, "disabled")
+    }
+    function test_natHintAfterRepeatedFailures() {
+        backend.state = "retrying"
+        backend.failures = 2
+        panel.refresh()
+        compare(panel.natHint, false)
+        compare(panel.statusText().indexOf("strict NATs"), -1)
+        backend.failures = 3
+        panel.refresh()
+        compare(panel.natHint, true)
+        verify(panel.statusText().indexOf("strict NATs") >= 0)
+        backend.state = "searching"
+        panel.refresh()
+        verify(panel.statusText().indexOf("strict NATs") >= 0)
     }
     function test_retryAfterFailure_data() {
         return ["expired", "unavailable", "rejected"].map(state => ({tag: state, phase: state}))
