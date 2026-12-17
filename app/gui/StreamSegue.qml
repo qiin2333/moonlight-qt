@@ -168,9 +168,9 @@ Item {
         session.sessionFinished.connect(sessionFinished)
         session.readyForDeletion.connect(sessionReadyForDeletion)
 
-        // Ensure the SystemProperties async thread is finished,
-        // since it may currently be using the SDL video subsystem
-        SystemProperties.waitForAsyncLoad()
+        // Finish any SDL decoder probe before starting the session. CLI streams
+        // that follow the screen also need the probe when startup checks are skipped.
+        SystemProperties.prepareDecoderForStream(session.followsScreenResolution())
 
         enterAnimation.start()
         backgroundZoomAnimation.start()
@@ -335,13 +335,13 @@ Item {
             // gamepad usage.
             hintText.text = qsTr("Tip:") + " " + qsTr("Press %1 to disconnect your session").arg(SdlGamepadKeyNavigation.getConnectedGamepads() > 0 &&
                                                   SdlGamepadKeyNavigation.gamepadQuitComboEnabled() ?
-                                                  quitComboHintText() : qsTr("Ctrl+Alt+Shift+Q"))
+                                                  quitComboHintText() : SystemProperties.streamingShortcutText(Qt.Key_Q))
 
             // Stop GUI gamepad usage now
             SdlGamepadKeyNavigation.disable()
 
             // Initialize the session and probe for host/client capabilities
-            if (!session.initialize(window)) {
+            if (!session.initialize(window, SystemProperties.maximumResolution)) {
                 sessionFinished(0);
                 sessionReadyForDeletion();
                 return;

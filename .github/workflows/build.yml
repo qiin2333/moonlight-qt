@@ -99,7 +99,15 @@ jobs:
     - name: Fetch protocol headers
       run: git submodule update --init moonlight-common-c/moonlight-common-c
 
+    - name: Restore cached PyroWave runtime
+      id: pyrowave-runtime
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/pyrowave-prefix
+        key: pyrowave-runtime-${{ runner.arch }}-cc91cbf6363721d19d135d05ca8e3d8665ea6afd-${{ hashFiles('scripts/build-pyrowave-runtime.sh') }}
+
     - name: Fetch pinned AlkaidLab PyroWave runtime source
+      if: steps.pyrowave-runtime.outputs.cache-hit != 'true'
       uses: actions/checkout@v4
       with:
         repository: AlkaidLab/pyrowave
@@ -114,9 +122,14 @@ jobs:
         sudo apt-get install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libavutil-dev libvulkan-dev mesa-vulkan-drivers pkg-config cmake ninja-build
 
     - name: Build and install the pinned PyroWave runtime
+      if: steps.pyrowave-runtime.outputs.cache-hit != 'true'
       run: |
         PREFIX="$RUNNER_TEMP/pyrowave-prefix"
         scripts/build-pyrowave-runtime.sh "$GITHUB_WORKSPACE/pyrowave-test-dependency" "$PREFIX" ON
+
+    - name: Export PyroWave runtime paths
+      run: |
+        PREFIX="$RUNNER_TEMP/pyrowave-prefix"
         echo "PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
         echo "LD_LIBRARY_PATH=$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
 
@@ -219,8 +232,10 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-      with:
-        submodules: recursive
+
+    # 子模块浅克隆：默认的 recursive 克隆会拉每个子模块的完整历史。
+    - name: Checkout Windows submodules
+      run: git submodule update --init --recursive --depth 1 --jobs 4
 
     - name: Set up Windows build environment
       uses: ./.github/actions/setup-windows
@@ -466,8 +481,12 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
-        submodules: recursive
         fetch-depth: 0
+
+    # 主仓库保留完整历史：build-appimage.sh 用 git describe 推导版本号。
+    # 子模块浅克隆；AMF 仅 Windows 使用（app.pro 里 win32:!winrt），排除。
+    - name: Checkout Linux submodules
+      run: git submodule update --init --recursive --depth 1 --jobs 4 -- . ':(exclude)third-party/AMF'
 
     - name: Get version
       run: |
@@ -921,8 +940,12 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
-        submodules: recursive
         fetch-depth: 0
+
+    # 主仓库保留完整历史：build-steamlink-app.sh 用 git describe 推导版本号。
+    # 子模块浅克隆；AMF 仅 Windows 使用，排除。
+    - name: Checkout SteamLink submodules
+      run: git submodule update --init --recursive --depth 1 --jobs 4 -- . ':(exclude)third-party/AMF'
 
     - name: Install dependencies
       run: |
@@ -930,31 +953,10 @@ jobs:
         sudo apt update
         sudo apt install -y libc6:i386 libstdc++6:i386
 
-    - name: Derive weekly cache key
-      run: echo "WEEK=$(date +%G-W%V)" >> $GITHUB_ENV
-
-    - name: Restore SteamLink SDK
-      id: steamlink-sdk
-      uses: actions/cache@v4
-      with:
-        path: ~/steamlink-sdk
-        key: steamlink-sdk-${{ env.WEEK }}
-        restore-keys: |
-          steamlink-sdk-
-
+    # 不缓存 SDK：恢复 1.5GB 缓存与一次浅克隆耗时相当（37s），而按周 key
+    # 每周新增一份 1.5GB，曾同时存下 3 份共 4.7GB，挤占全仓库缓存预算。
     - name: Download SteamLink SDK
-      if: steps.steamlink-sdk.outputs.cache-hit != 'true'
-      run: |
-        # restore-keys 命中上周缓存时目录已存在——不能直接沿用,否则旧 SDK 会被
-        # cache post-step 打上本周的新 key 无限传递。fetch + reset 到远端 HEAD,
-        # 让 SDK 始终跟住上游默认分支(变更不频繁,fetch 增量很小)。
-        if [ -d "$HOME/steamlink-sdk/.git" ]; then
-          git -C "$HOME/steamlink-sdk" fetch --depth=1 origin
-          git -C "$HOME/steamlink-sdk" remote set-head origin --auto
-          git -C "$HOME/steamlink-sdk" reset --hard origin/HEAD
-        else
-          git clone --depth=1 https://github.com/ValveSoftware/steamlink-sdk.git "$HOME/steamlink-sdk"
-        fi
+      run: git clone --depth=1 https://github.com/ValveSoftware/steamlink-sdk.git "$HOME/steamlink-sdk"
 
     - name: Get version
       run: |
@@ -978,13 +980,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    # 清单步骤要用 scripts/build-update-manifest.py 和内置证书。checkout 放在工作区之外：
-    # 工作区随后会下载构建产物，并按 `**/*.exe` 这样的通配符上传 release 资产，仓库自带的
-    # scripts/jom.exe、vswhere.exe 不能混进去。
+    # checkout 必须位于 GITHUB_WORKSPACE 内。仓库与发布产物使用独立子目录，
+    # 避免把仓库自带的 scripts/jom.exe、vswhere.exe 等工具上传到 Release。
     - name: Check out repository for the manifest script
       uses: actions/checkout@v4
       with:
-        path: ${{ runner.temp }}/manifest-repo
+        path: manifest-repo
 
     - name: Verify existing release before replacing assets
       if: github.event_name == 'workflow_dispatch'
@@ -997,17 +998,18 @@ jobs:
       uses: actions/download-artifact@v4
       with:
         pattern: Moonlight*
+        path: release-assets
 
     - name: Upload release assets
       uses: softprops/action-gh-release@v1
       with:
         tag_name: ${{ github.event.release.tag_name || github.ref_name }}
         files: |
-          **/*.exe
-          **/*.zip
-          **/*.dmg
-          **/*.AppImage
-          **/*.AppImage.zsync
+          release-assets/**/*.exe
+          release-assets/**/*.zip
+          release-assets/**/*.dmg
+          release-assets/**/*.AppImage
+          release-assets/**/*.AppImage.zsync
       env:
         GITHUB_TOKEN: ${{ secrets.GH_BOT_TOKEN }}
 
@@ -1019,7 +1021,7 @@ jobs:
       shell: bash
       run: |
         shopt -s nullglob
-        dmg=(Moonlight*/*.dmg)
+        dmg=(release-assets/Moonlight*/*.dmg)
         [[ ${#dmg[@]} -eq 1 && ${dmg[0]} == *-universal.dmg ]]
         name=${dmg[0]##*/}
         digest=$(sha256sum "${dmg[0]}")
@@ -1074,8 +1076,8 @@ jobs:
         # 上传步骤返回不代表 GitHub 已经登记完每个资产，核对不上就稍等再看。
         for attempt in 1 2 3 4; do
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets > "${RUNNER_TEMP}/release-assets.json"
-          if python3 "${RUNNER_TEMP}/manifest-repo/scripts/build-update-manifest.py" check-uploaded \
-               --tag "$RELEASE_TAG" --assets-dir . \
+          if python3 "${GITHUB_WORKSPACE}/manifest-repo/scripts/build-update-manifest.py" check-uploaded \
+               --tag "$RELEASE_TAG" --assets-dir release-assets \
                --release-assets-json "${RUNNER_TEMP}/release-assets.json"; then
             exit 0
           fi
@@ -1089,9 +1091,9 @@ jobs:
     - name: Generate and sign the update manifest
       if: steps.update_manifest.outputs.publish == 'true'
       run: |
-        python3 "${RUNNER_TEMP}/manifest-repo/scripts/build-update-manifest.py" build \
+        python3 "${GITHUB_WORKSPACE}/manifest-repo/scripts/build-update-manifest.py" build \
           --tag "${{ steps.update_manifest.outputs.tag }}" \
-          --assets-dir . \
+          --assets-dir release-assets \
           --repo "${GITHUB_REPOSITORY}" \
           --signing-key "${RUNNER_TEMP}/qt-update-signing-key.pem" \
           --published-at "${{ steps.update_manifest.outputs.published_at }}" \
@@ -1115,6 +1117,6 @@ jobs:
           --retry 6 --retry-delay 10 --retry-all-errors \
           --output "${RUNNER_TEMP}/published-update-manifest.json" \
           "https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ steps.update_manifest.outputs.tag }}/moonlight-vplus-update.json"
-        python3 "${RUNNER_TEMP}/manifest-repo/scripts/build-update-manifest.py" verify \
+        python3 "${GITHUB_WORKSPACE}/manifest-repo/scripts/build-update-manifest.py" verify \
           --manifest "${RUNNER_TEMP}/published-update-manifest.json" \
           --tag "${{ steps.update_manifest.outputs.tag }}"

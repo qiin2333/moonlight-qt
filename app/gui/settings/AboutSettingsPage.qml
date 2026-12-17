@@ -38,6 +38,9 @@ Column {
     readonly property string licenseUrl: "https://github.com/AlkaidLab/foundation-sunshine/blob/master/LICENSE"
     readonly property string noticeUrl: "https://github.com/AlkaidLab/foundation-sunshine/blob/master/NOTICE"
     readonly property string usbipdcppUrl: "https://github.com/yunsmall/usbipdcpp"
+    readonly property string easytierUrl: "https://github.com/AlkaidLab/EasyTier"
+    // 每个 strict 发布版都附带对应源码包，GPL 分发需要给出入口。
+    readonly property string easytierSourceUrl: "https://github.com/AlkaidLab/EasyTier/releases"
     property bool updateCheckRequested: false
     property bool updateCheckInProgress: false
     property string pendingUpdateVersion: ""
@@ -313,6 +316,30 @@ Column {
                 HardLink {
                     text: qsTr("Project")
                     onClicked: aboutPage.openExternal(aboutPage.usbipdcppUrl)
+                }
+            }
+        }
+
+        // EasyTier strict 核心以预编译运行库随 Windows 和 macOS 包分发（GPL-3.0）。
+        SettingsRow {
+            id: easytierRow
+
+            title: qsTr("EasyTier (GPL-3.0)")
+            searchKeywords: "EasyTier (GPL-3.0)"
+            description: qsTr("This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.")
+
+            Flow {
+                width: Math.min(300, Math.max(0, easytierRow.width - Theme.spaceMd * 2))
+                spacing: Theme.spaceSm
+
+                HardLink {
+                    text: qsTr("Project")
+                    onClicked: aboutPage.openExternal(aboutPage.easytierUrl)
+                }
+
+                HardLink {
+                    text: qsTr("Source code")
+                    onClicked: aboutPage.openExternal(aboutPage.easytierSourceUrl)
                 }
             }
         }

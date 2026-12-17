@@ -112,10 +112,13 @@ public:
     QString directApprovalCode;
     qint64 directApprovalDeadline = 0;
     bool directCredentialStoreError = false;
+    bool directDiscoveryRefreshError = false;
     quint64 directEnrollmentGeneration = 0;
     bool directRetryRequested = false;
     bool directPortsInUse = false;
     bool directRetryWaiting = false;
+    bool directConnecting = false; // A direct-route attempt is in progress
+    int directFailures = 0;        // Consecutive direct-route attempts without success
     uint16_t activeHttpsPort;
     int currentGameId;
     QString gfeVersion;

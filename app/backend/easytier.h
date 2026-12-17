@@ -16,13 +16,18 @@ struct Host
 struct EnrollmentResult
 {
     QString approvalCode;
+    bool attempted = false;
     bool recordSaved = false;
+    bool syncSucceeded = false;
     bool credentialStoreError = false;
 };
 
+bool canRefreshDiscovery(const QJsonObject& record);
 bool onLan(const NvAddress& address);
 bool beginEnrollment(const Host& host, bool freshPairing = true);
-EnrollmentResult enrollPending(const Host& host, NvHTTP& http, const QJsonObject& expectedRecord);
+// Drop a pending request while keeping an already saved grant.
+bool cancelEnrollment(const Host& host);
+EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObject& expectedRecord);
 QJsonObject readRecord(const Host& host);
 bool forget(const QString& uuid);
 

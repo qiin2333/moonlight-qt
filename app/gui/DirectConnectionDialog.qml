@@ -15,6 +15,10 @@ NavigableDialog {
     property Item disableAction
     readonly property string phase: info.state || ""
     readonly property string approvalCode: info.code || ""
+    // 连续几次都打不通时，多半是两端 NAT 都不给面子；直连没有中继兜底，
+    // 这句话得说出来，否则用户只会反复点「重试」。
+    readonly property bool natHint: (info.failures || 0) >= 3
+    readonly property string natHintText: qsTr("Both devices may be behind strict NATs, which can prevent a direct connection.")
 
     function refresh() {
         info = manager.directConnectionStatus(hostUuid)
@@ -73,11 +77,16 @@ NavigableDialog {
         refresh()
     }
 
+    function natSuffix() {
+        return natHint ? "\n" + natHintText : ""
+    }
+
     function statusText() {
         switch (phase) {
         case "needsLan": return qsTr("Connect to the same network as this PC to enable remote direct connections.")
         case "disabled": return qsTr("Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.")
         case "credentialError": return qsTr("Could not save this change. Check the host connection and your credential store, then try again.")
+        case "discoveryError": return qsTr("Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.")
         case "pending": return approvalCode
                     ? qsTr("Confirm this code in Sunshine on %1.").arg(info.name)
                     : qsTr("Waiting for Sunshine. Keep both devices on the same network.")
@@ -88,9 +97,9 @@ NavigableDialog {
         case "ready": return qsTr("Authorized. The PC is reachable at another address, so the remote direct connection is on standby.")
         case "pinned": return qsTr("Authorized. Select Automatic in the connection IP menu to allow remote direct connections.")
         case "direct": return qsTr("Connected through the remote direct connection.")
-        case "searching": return qsTr("Checking the host addresses and trying a remote direct connection.")
+        case "searching": return qsTr("Checking the host addresses and trying a remote direct connection.") + natSuffix()
         case "portConflict": return qsTr("Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.")
-        case "retrying": return qsTr("The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.")
+        case "retrying": return qsTr("The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.") + natSuffix()
         default: return ""
         }
     }
@@ -159,8 +168,8 @@ NavigableDialog {
         HardButton {
             objectName: "retryButton"
             Component.onCompleted: dialog.retryAction = this
-            visible: dialog.phase === "retrying" || dialog.phase === "portConflict"
-            text: qsTr("Retry connection")
+            visible: dialog.phase === "retrying" || dialog.phase === "portConflict" || dialog.phase === "discoveryError"
+            text: dialog.phase === "discoveryError" ? qsTr("Retry discovery") : qsTr("Retry connection")
             KeyNavigation.up: dialog.actionAbove(dialog.retryAction)
             KeyNavigation.down: dialog.actionBelow(dialog.retryAction)
             onClicked: {

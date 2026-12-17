@@ -37,3 +37,4 @@ runs:
         version: '6.12.0'
         modules: 'qtmultimedia qtimageformats'
         use-naqt: true
+        cache: true

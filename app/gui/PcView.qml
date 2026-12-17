@@ -345,7 +345,8 @@ CenteredGridView {
                 rightMargin: 5
                 bottomMargin: 5
             }
-            visible: !model.statusUnknown && (!model.online || !model.paired)
+            visible: !model.statusUnknown && !model.directConnecting &&
+                     (!model.online || !model.paired)
             source: !model.online ? "qrc:/res/warning_FILL1_wght300_GRAD200_opsz24.svg" : "qrc:/res/baseline-lock-24px.svg"
             sourceSize {
                 width: !model.online ? 32 : 28
@@ -362,7 +363,8 @@ CenteredGridView {
             width: 160
             height: 160
             color: "transparent"
-            visible: model.statusUnknown
+            // 「状态未知」和「正在尝试异地直连」都是“客户端正在处理”，共用这个转圈。
+            visible: model.statusUnknown || (!model.online && model.directConnecting)
 
             Image {
                 id: spinnerImage
@@ -383,18 +385,35 @@ CenteredGridView {
             }
         }
 
-        Label {
-            id: pcNameText
-            text: model.name
-
+        // 直连尝试可能持续几十秒：头像上的转圈表示“在处理”，这里再补一句说明，
+        // 免得用户以为主机真的离线了。
+        Column {
             width: parent.width
             anchors.top: pcIcon.bottom
             anchors.topMargin: 20
             anchors.bottom: parent.bottom
-            font.pointSize: 16
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            elide: Text.ElideRight
+            spacing: 4
+
+            Label {
+                id: pcNameText
+                text: model.name
+
+                width: parent.width
+                font.pointSize: 16
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                elide: Text.ElideRight
+            }
+
+            Label {
+                visible: !model.online && model.directConnecting
+                width: parent.width
+                text: qsTr("Trying remote direct connection…")
+                font.pointSize: Theme.fontBody
+                color: Theme.textDim
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+            }
         }
 
         Loader {
@@ -434,6 +453,13 @@ CenteredGridView {
                     visible: pcContextMenu.directState !== ""
                     text: qsTr("Remote direct connection")
                     onTriggered: directDialog.showHost(model.hostUuid)
+                }
+                // 离线且已授权的主机：从卡片直接重试，不用先打开面板再点一次。
+                NavigableMenuItem {
+                    visible: !model.online && ["searching", "retrying", "portConflict"].indexOf(
+                                                          pcContextMenu.directState) >= 0
+                    text: qsTr("Retry direct connection")
+                    onTriggered: ComputerManager.retryDirectConnection(model.hostUuid)
                 }
                 NavigableMenuItem {
                     text: qsTr("Select Connection IP")

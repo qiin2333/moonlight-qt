@@ -12,6 +12,7 @@
 #endif
 #include "streaming/audio/dualsensehaptics.h"
 #include "streaming/audio/dualsensehapticscalibration.h"
+#include "streaming/input/mousemodestatus.h"
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
 #include "streaming/input/stylusreplaytest.h"
 #include "streaming/input/gamepadglyphs.h"
@@ -53,6 +54,7 @@
 // Scaling the icon down on Win32 looks dreadful, so render at lower res
 #define ICON_SIZE 32
 #include <windows.h>
+#include <SDL_syswm.h>
 #include <dxgi1_6.h>
 #include <wrl/client.h>
 #else
@@ -81,6 +83,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QThreadPool>
+#include <QSet>
 #include <QRunnable>
 #include <QReadLocker>
 #include <QSvgRenderer>
@@ -290,38 +293,6 @@ static void pushEventOrWarn(SDL_Event& event)
     if (SDL_PushEvent(&event) < 0) {
         SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Failed to queue SDL event (type=0x%x): %s",
                     event.type, SDL_GetError());
-    }
-}
-
-// 退出组合键的 glyph 文案,按键名按手柄 UI 风格显示
-// (与 StreamSegue.qml 的 quitComboHintText 保持同一映射)
-static QString gamepadQuitComboGlyphText(GamepadUiStyle style,
-                                         StreamingPreferences::GamepadQuitCombo combo,
-                                         bool swapFaceButtons)
-{
-    QString lb = gamepadLeftShoulderName(style);
-    QString rb = gamepadRightShoulderName(style);
-    // swapFaceButtons 在组合键匹配前交换事件,提示必须显示"要按的那颗物理
-    // 键":逻辑面键取对侧位置(0↔1、2↔3)
-    auto face = [style, swapFaceButtons](int logicalButton) {
-        return gamepadFaceButtonGlyph(style, swapFaceButtons ? (logicalButton ^ 1) : logicalButton);
-    };
-
-    switch (combo) {
-    case StreamingPreferences::GQC_SELECT_L1_R1_Y:
-        return gamepadSelectButtonName(style) + "+" + lb + "+" + rb + "+" + face(3);
-    case StreamingPreferences::GQC_START_L1_R1_A:
-        return gamepadStartButtonName(style) + "+" + lb + "+" + rb + "+" + face(0);
-    case StreamingPreferences::GQC_START_L1_R1_B:
-        return gamepadStartButtonName(style) + "+" + lb + "+" + rb + "+" + face(1);
-    case StreamingPreferences::GQC_L1_R1_X_Y:
-        return lb + "+" + rb + "+" + face(2) + "+" + face(3);
-    case StreamingPreferences::GQC_L1_R1_A_B:
-        return lb + "+" + rb + "+" + face(0) + "+" + face(1);
-    case StreamingPreferences::GQC_DEFAULT:
-    default:
-        return gamepadStartButtonName(style) + "+" + gamepadSelectButtonName(style) + "+" + lb +
-               "+" + rb;
     }
 }
 
@@ -1677,7 +1648,12 @@ void Session::teardownUsbTunnel()
     refreshRemoteUsbDevices();
 }
 
-bool Session::initialize(QQuickWindow* qtWindow)
+bool Session::followsScreenResolution() const
+{
+    return m_Preferences->followsScreenResolutionForLaunch();
+}
+
+bool Session::initialize(QQuickWindow* qtWindow, const QSize& decoderLimit)
 {
     m_QtWindow = qtWindow;
 #ifdef Q_OS_WIN32
@@ -1694,6 +1670,25 @@ bool Session::initialize(QQuickWindow* qtWindow)
     bool nativeTouchpadEnabled = m_Preferences->enableNativeTouchpad;
     SDL_SetHint(SDL_HINT_TRACKPAD_IS_TOUCH_ONLY, nativeTouchpadEnabled ? "1" : "0");
 
+    m_BaseStreamResolution = m_Preferences->streamResolutionForLaunch();
+    int streamFps = m_Preferences->streamFpsForLaunch();
+    const bool followResolution = followsScreenResolution();
+    const bool followFps = m_Preferences->followsScreenFpsForLaunch();
+    const int scalePercent = m_Preferences->streamResolutionScalePercent();
+    if (followResolution || followFps) {
+        QScreen* screen = qtWindow ? qtWindow->screen() : QGuiApplication::primaryScreen();
+        const auto mode = StreamUtils::displayModeForScreen(screen);
+        if (followResolution && StreamingPreferences::canFollowScreenResolution(
+                                    mode.resolution, decoderLimit, scalePercent)) {
+            m_BaseStreamResolution = mode.resolution;
+        }
+        if (followFps && mode.fps > 0) {
+            streamFps = mode.fps;
+        }
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Resolved stream display mode: %dx%d at %d FPS",
+                    m_BaseStreamResolution.width(), m_BaseStreamResolution.height(), streamFps);
+    }
+
 #ifdef Q_OS_DARWIN
     if (qEnvironmentVariableIntValue("I_WANT_BUGGY_FULLSCREEN") == 0) {
         // The safe-area resolution needs SDL's native fullscreen Space even
@@ -1704,8 +1699,8 @@ bool Session::initialize(QQuickWindow* qtWindow)
             SDL_DisplayMode native;
             SDL_Rect safe;
             if (StreamUtils::getNativeDesktopMode(i, &native, &safe) &&
-                (safe.h != native.h || safe.w != native.w) && m_Preferences->width == safe.w &&
-                m_Preferences->height == safe.h) {
+                (safe.h != native.h || safe.w != native.w) &&
+                m_BaseStreamResolution == QSize(safe.w, safe.h)) {
                 SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                             "Using a fullscreen Space for the native safe area");
                 shouldUseFullScreenSpaces = true;
@@ -1739,17 +1734,10 @@ bool Session::initialize(QQuickWindow* qtWindow)
     SDL_StopTextInput();
 
     LiInitializeStreamConfiguration(&m_StreamConfig);
-    m_StreamConfig.width = m_Preferences->width;
-    m_StreamConfig.height = m_Preferences->height;
-
-    // 应用分辨率缩放
-    if (m_Preferences->streamResolutionScale && m_Preferences->streamResolutionScaleRatio != 100) {
-        int scaledWidth = m_StreamConfig.width * m_Preferences->streamResolutionScaleRatio / 100;
-        int scaledHeight = m_StreamConfig.height * m_Preferences->streamResolutionScaleRatio / 100;
-        // 确保缩放后的分辨率是8的倍数
-        m_StreamConfig.width = (scaledWidth / 8) * 8;
-        m_StreamConfig.height = (scaledHeight / 8) * 8;
-    }
+    const QSize requestedVideoSize =
+        StreamingPreferences::scaleStreamResolution(m_BaseStreamResolution, scalePercent);
+    m_StreamConfig.width = requestedVideoSize.width();
+    m_StreamConfig.height = requestedVideoSize.height();
 
     int x, y, width, height;
     getWindowDimensions(x, y, width, height);
@@ -1770,17 +1758,7 @@ bool Session::initialize(QQuickWindow* qtWindow)
     LiInitializeVideoCallbacks(&m_VideoCallbacks);
     m_VideoCallbacks.setup = drSetup;
 
-    m_StreamConfig.fps = m_Preferences->fps;
-    m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
-    if (m_Preferences->pyrowaveRequested()) {
-        // Keep a safe ordinary-codec target in the common-c configuration.
-        // The separate PyroWave target is only consumed after RTSP negotiation.
-        m_StreamConfig.bitrate =
-            m_Preferences->bitrateForCodec(false, m_StreamConfig.width, m_StreamConfig.height,
-                                           m_StreamConfig.fps, m_Preferences->enableYUV444);
-        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
-            true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
-    }
+    m_StreamConfig.fps = streamFps;
     m_StreamConfig.videoFecPercentage = m_Preferences->fecPercentage;
 
 #ifndef STEAM_LINK
@@ -1795,10 +1773,6 @@ bool Session::initialize(QQuickWindow* qtWindow)
         m_StreamConfig.encryptionFlags = ENCFLG_AUDIO;
     }
 #endif
-
-    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                "Video bitrate: %d kbps",
-                m_StreamConfig.bitrate);
 
     RAND_bytes(reinterpret_cast<unsigned char*>(m_StreamConfig.remoteInputAesKey),
                sizeof(m_StreamConfig.remoteInputAesKey));
@@ -2084,6 +2058,13 @@ bool Session::initialize(QQuickWindow* qtWindow)
     bool ret = validateLaunch(testWindow);
 
     if (ret) {
+        const QSize validatedVideoSize(m_StreamConfig.width, m_StreamConfig.height);
+        const bool resolutionDowngraded = validatedVideoSize != requestedVideoSize;
+        if (resolutionDowngraded) {
+            // A compatibility downgrade applies to the host display request as well as the video.
+            m_BaseStreamResolution = validatedVideoSize;
+        }
+
         // Retain the best legacy format for hosts that don't negotiate
         // PyroWave. The remaining formats have already been ordered and
         // filtered by the usual decoder and host checks above.
@@ -2114,13 +2095,20 @@ bool Session::initialize(QQuickWindow* qtWindow)
     return true;
 }
 
-void Session::emitLaunchWarning(QString text)
+bool Session::emitLaunchWarning(QString text)
 {
-    if (m_Preferences->configurationWarnings) {
-        // Queue this launch warning to be displayed after validation
-        m_LaunchWarnings.append(text);
-        emit launchWarningsChanged();
+    if (!m_Preferences->configurationWarnings) {
+        return false;
     }
+    // Queue this launch warning to be displayed after validation
+    m_LaunchWarnings.append(text);
+    emit launchWarningsChanged();
+    return true;
+}
+
+void Session::markMouseModeShortcutHintShown()
+{
+    m_Preferences->setMouseModeShortcutHintShown(true);
 }
 
 bool Session::validateLaunch(SDL_Window* testWindow)
@@ -2131,8 +2119,15 @@ bool Session::validateLaunch(SDL_Window* testWindow)
     }
 
     if (StreamingPreferences::isAbsoluteMouseMode(m_Preferences->mouseMode) &&
-        !m_App.isAppCollectorGame) {
-        emitLaunchWarning(tr("Absolute mouse mode may cause problems in games."));
+        !m_App.isAppCollectorGame && !m_Preferences->mouseModeShortcutHintShown) {
+        // The launch toast teaches the toggle shortcut once per installation;
+        // after that, later sessions skip it and in-stream notices only name
+        // the active mode. Only remember that the warning was queued here;
+        // persistence waits for validation so a failed launch can still show
+        // the first explanation once the problem is fixed.
+        if (emitLaunchWarning(MouseModeStatus::mouseModeToast(true))) {
+            m_MouseModeLaunchHintShown = true;
+        }
     }
 
     if (!(m_SupportedVideoFormats & VIDEO_FORMAT_PYROWAVE) &&
@@ -2428,6 +2423,13 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         }
     }
 #endif
+
+    // The queued warnings are displayed by the stream segue right after
+    // validation passes, so this is the point where the shortcut explanation
+    // is guaranteed to be shown.
+    if (m_MouseModeLaunchHintShown) {
+        m_Preferences->setMouseModeShortcutHintShown(true);
+    }
 
     return true;
 }
@@ -2801,8 +2803,8 @@ bool Session::setSdlWindowFullscreen(bool fullscreen)
     if (fullscreen && m_Preferences->windowMode == StreamingPreferences::WM_FULLSCREEN_DESKTOP &&
         m_FullScreenFlag == SDL_WINDOW_FULLSCREEN_DESKTOP &&
         SDL_GetHintBoolean(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, SDL_TRUE)) {
-        m_MacNotchSpace =
-            MacNotchSpace::enter(m_Window, m_Preferences->width, m_Preferences->height);
+        m_MacNotchSpace = MacNotchSpace::enter(m_Window, m_BaseStreamResolution.width(),
+                                               m_BaseStreamResolution.height());
         if (m_MacNotchSpace) {
             m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast);
             return true;
@@ -2840,6 +2842,11 @@ bool Session::usesQtWaylandStreamWindow() const
 
 void Session::minimizeStreamingWindow()
 {
+    // The detached button is a separate topmost window. Hide it before the
+    // asynchronous minimize/focus notifications arrive.
+    if (m_MenuButton) {
+        m_MenuButton->hideButton();
+    }
 #ifdef Q_OS_DARWIN
     // A full-screen Space belongs to the carrier. Remove it before minimizing its SDL child.
     m_MacNotchSpace.reset();
@@ -2994,12 +3001,13 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
 
     // Rebuild for the current gamepad set before applying dynamic menu state.
     GamepadUiStyle gamepadUiStyle = m_InputHandler->getGamepadUiStyle();
-    m_MenuPanel->setGamepadHints(
-        m_InputHandler->hasConnectedGamepads(), gamepadUiStyle, m_Preferences->swapFaceButtons,
-        m_InputHandler->getGamepadQuitEnabled()
-            ? gamepadQuitComboGlyphText(gamepadUiStyle, m_InputHandler->getGamepadQuitCombo(),
-                                        m_Preferences->swapFaceButtons)
-            : QString());
+    m_MenuPanel->setGamepadHints(m_InputHandler->hasConnectedGamepads(), gamepadUiStyle,
+                                 m_Preferences->swapFaceButtons,
+                                 m_InputHandler->getGamepadQuitEnabled()
+                                     ? SdlInputHandler::gamepadQuitComboText(
+                                           gamepadUiStyle, m_InputHandler->getGamepadQuitCombo(),
+                                           m_Preferences->swapFaceButtons)
+                                     : QString());
 
     if (m_Preferences->usbForwardingEnabled &&
         m_RemoteUsbState != OverlayMenuPanel::RemoteUsbState::Opening &&
@@ -3094,8 +3102,20 @@ bool Session::isStreamingWindowVisible() const
     }
 
     Uint32 windowFlags = SDL_GetWindowFlags(m_Window);
-    return (windowFlags & SDL_WINDOW_SHOWN) &&
-           !(windowFlags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED));
+    if (!(windowFlags & SDL_WINDOW_SHOWN) ||
+        (windowFlags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))) {
+        return false;
+    }
+#ifdef Q_OS_WIN32
+    // A menu-close callback can run before SDL has consumed the native
+    // minimize event. Do not show the overlay again during that interval.
+    SDL_SysWMinfo info{};
+    SDL_VERSION(&info.version);
+    if (SDL_GetWindowWMInfo(m_Window, &info) && info.subsystem == SDL_SYSWM_WINDOWS) {
+        return IsWindowVisible(info.info.win.window) && !IsIconic(info.info.win.window);
+    }
+#endif
+    return true;
 }
 
 bool Session::isStreamingWindowFocused() const
@@ -4137,6 +4157,13 @@ public:
         : QThread(nullptr), m_Session(session), m_Budget(budget)
     {
         setObjectName("Async Conn Start");
+
+        // Capture the saved targets before the worker starts. The overlay can
+        // change settings on the session thread while a connection is in progress.
+        const auto* preferences = session->m_Preferences;
+        session->m_StreamConfig.bitrate = preferences->bitrateForCodec(false);
+        session->m_StreamConfig.pyrowaveBitrateKbps =
+            preferences->pyrowaveRequested() ? preferences->bitrateForCodec(true) : 0;
     }
 
     void run() override
@@ -4565,24 +4592,21 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         break;
     }
 
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Video bitrate: %d kbps", m_StreamConfig.bitrate);
+
     try {
         NvHTTP http(hostConnectionInfo.address, hostConnectionInfo.httpsPort,
                     hostConnectionInfo.serverCert, hostConnectionInfo.useTrueUid, nullptr,
                     hostConnectionInfo.uuid);
         http.setReconnectBudget(budget);
+        const QSize videoSize(m_StreamConfig.width, m_StreamConfig.height);
+        const QSize unscaledResolution =
+            m_BaseStreamResolution != videoSize ? m_BaseStreamResolution : QSize();
         RemoteStreamConfig remoteStreamConfig(
-            m_Preferences->remoteResolution,
-            m_Preferences->remoteResolutionWidth,
-            m_Preferences->remoteResolutionHeight,
-            m_Preferences->remoteFps,
-            m_Preferences->remoteFpsRate,
-            m_Preferences->width,
-            m_Preferences->height,
-            maxBrightness,
-            minBrightness,
-            maxAverageBrightness,
-            sdrWhiteBrightness
-        );
+            m_Preferences->remoteResolution, m_Preferences->remoteResolutionWidth,
+            m_Preferences->remoteResolutionHeight, m_Preferences->remoteFps,
+            m_Preferences->remoteFpsRate, unscaledResolution.width(), unscaledResolution.height(),
+            maxBrightness, minBrightness, maxAverageBrightness, sdrWhiteBrightness);
         m_LastClientSdrWhiteNits = sdrWhiteBrightness;
         http.startApp(resumingSession ? "resume" : "launch", !hostConnectionInfo.useTrueUid,
                       m_App.id, &m_StreamConfig, enableGameOptimizations,
@@ -4659,33 +4683,6 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         }
     }
 
-    // If the user has chosen YUV444 without adjusting the bitrate but the host doesn't
-    // support YUV444 streaming, use the default non-444 bitrate for the stream instead.
-    // This should provide equivalent image quality for YUV420 as the stream would have
-    // had if the host supported YUV444 (though obviously with 4:2:0 subsampling).
-    // If the user has adjusted the bitrate from default, we'll assume they really wanted
-    // that value and not second guess them.
-    if (m_Preferences->enableYUV444 &&
-        !(m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444) &&
-        m_StreamConfig.bitrate == StreamingPreferences::getDefaultBitrate(m_StreamConfig.width,
-                                                                          m_StreamConfig.height,
-                                                                          m_StreamConfig.fps,
-                                                                          true)) {
-        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(m_StreamConfig.width,
-                                                                         m_StreamConfig.height,
-                                                                         m_StreamConfig.fps,
-                                                                         false);
-    }
-
-    if (m_Preferences->pyrowaveRequested()) {
-        m_StreamConfig.bitrate = m_Preferences->bitrateForCodec(
-            false, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps,
-            m_Preferences->enableYUV444 &&
-                (m_StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_YUV444));
-        m_StreamConfig.pyrowaveBitrateKbps = m_Preferences->bitrateForCodec(
-            true, m_StreamConfig.width, m_StreamConfig.height, m_StreamConfig.fps, false);
-    }
-
     // A reconnect reuses callbacks that moonlight-common-c already filled in
     prepareVideoCallbacksForConnection(&m_VideoCallbacks);
 
@@ -4713,6 +4710,18 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     }
 
     emit connectionStarted();
+#ifdef HAVE_EASYTIER
+    if (m_DirectRoute && budget == nullptr) {
+        // The toast window lives on the UI thread; this runs on the connection
+        // thread. Say once per launch which path the stream is taking.
+        QMetaObject::invokeMethod(
+            this,
+            [this] {
+                showStreamingToast(tr("Streaming over the remote direct connection."), 3000);
+            },
+            Qt::QueuedConnection);
+    }
+#endif
     m_AbrCurrentBitrateKbps->store(negotiatedBitrateKbps());
     startSunshineAbr(budget);
     startFileMappingUxProbe();
@@ -4811,6 +4820,8 @@ void Session::start()
     // NB: m_InputHandler must be initialized before starting the connection.
     m_InputHandler = new SdlInputHandler(*m_Preferences, m_StreamConfig.width,
                                          m_StreamConfig.height, enablePhysicalDualSenseHaptics);
+    m_InputHandler->setMouseModeShortcutHintShown(m_MouseModeLaunchHintShown ||
+                                                  m_Preferences->mouseModeShortcutHintShown);
     updateDualSenseHapticsControllerTarget();
 
     // Kick off the async connection thread then return to the caller to pump the event loop
@@ -5310,7 +5321,8 @@ void Session::exec()
     const OverlayWindowMode overlayWindowMode = m_WaylandStreamWindow != nullptr
                                                     ? OverlayWindowMode::WaylandSubsurface
                                                     : OverlayWindowMode::Detached;
-    m_MenuPanel = new OverlayMenuPanel(m_WaylandStreamWindow, overlayWindowMode);
+    m_MenuPanel = new OverlayMenuPanel(m_WaylandStreamWindow, overlayWindowMode,
+                                       WMUtils::isRunningDesktopEnvironment());
     SystemVolume::attach(m_MenuPanel);
     m_MenuPanel->setPlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
     connect(m_MenuPanel, &OverlayMenuPanel::playbackVolumeChanged, this,
@@ -5339,7 +5351,6 @@ void Session::exec()
         stopRemoteUsb();
     });
     m_MenuPanel->setBitrateChangeCallback([this](int bitrateKbps) {
-        // Manual adjustment takes over from the settings page auto-recompute.
         m_Preferences->setBitrateForCodec(m_ActiveVideoFormat == VIDEO_FORMAT_PYROWAVE,
                                           bitrateKbps);
         m_Preferences->save();
@@ -5532,6 +5543,7 @@ void Session::exec()
         }
     };
 
+    QSet<SDL_Keycode> menuKeysDown;
     SDL_Event event;
     for (;;) {
         hideGuiWindowWhenSettled(false);
@@ -5660,7 +5672,6 @@ void Session::exec()
                 }
                 m_InputHandler->notifyFocusGained();
                 syncQtOverlayWindowsWithSdlWindowState();
-                m_InputHandler->showRelativeOverlayHintIfNeeded();
                 break;
             case SDL_WINDOWEVENT_LEAVE:
                 m_InputHandler->notifyMouseLeave();
@@ -5687,7 +5698,6 @@ void Session::exec()
             // Capture the mouse on SDL_WINDOWEVENT_ENTER if needed
             if (needsFirstEnterCapture && event.window.event == SDL_WINDOWEVENT_ENTER) {
                 m_InputHandler->setCaptureActive(true);
-                m_InputHandler->showRelativeOverlayHintIfNeeded();
                 needsFirstEnterCapture = false;
             }
 
@@ -5868,7 +5878,6 @@ void Session::exec()
                 // is set up, this ensures the window re-creation is already done.
                 if (needsPostDecoderCreationCapture) {
                     m_InputHandler->setCaptureActive(true);
-                    m_InputHandler->showRelativeOverlayHintIfNeeded();
                     needsPostDecoderCreationCapture = false;
                 }
             }
@@ -5908,15 +5917,64 @@ void Session::exec()
         case SDL_KEYUP:
         case SDL_KEYDOWN: {
             presence.runCallbacks();
-            // Escape follows the same back/close rule as the controller. Swallow
-            // both halves of the key press so it cannot reach the remote app.
-            if (m_MenuPanel && (m_MenuPanel->isMenuVisible() || m_MenuPanel->isClosing()) &&
-                event.key.keysym.sym == SDLK_ESCAPE) {
-                if (event.type == SDL_KEYUP && m_MenuPanel->isMenuVisible()) {
-                    m_MenuPanel->gamepadBack();
-                }
+            const SDL_Keycode key = event.key.keysym.sym;
+            if (event.type == SDL_KEYDOWN && !event.key.repeat) {
+                // A focus change can discard the release of an earlier press.
+                menuKeysDown.remove(key);
+            }
+            if (event.type == SDL_KEYUP && menuKeysDown.remove(key)) {
                 break;
             }
+            if (event.type == SDL_KEYDOWN && event.key.repeat && menuKeysDown.contains(key) &&
+                !m_MenuPanel->isMenuVisible()) {
+                break;
+            }
+            const bool menuVisible =
+                m_MenuPanel && (m_MenuPanel->isMenuVisible() || m_MenuPanel->isClosing());
+
+            // Keyboard navigation belongs to the overlay while it is open.
+            // Consume both halves of each key so a release cannot reach the
+            // remote application after the menu closes.
+            if (menuVisible && event.type == SDL_KEYDOWN &&
+                (!event.key.repeat || menuKeysDown.contains(key))) {
+                const bool navigationKey = key == SDLK_UP || key == SDLK_DOWN || key == SDLK_LEFT ||
+                                           key == SDLK_RIGHT || key == SDLK_RETURN ||
+                                           key == SDLK_KP_ENTER || key == SDLK_ESCAPE ||
+                                           key == SDLK_BACKSPACE;
+                if (navigationKey) {
+                    menuKeysDown.insert(key);
+                    const bool repeatable =
+                        key == SDLK_UP || key == SDLK_DOWN || key == SDLK_LEFT || key == SDLK_RIGHT;
+                    if (m_MenuPanel->isMenuVisible() && (event.key.repeat == 0 || repeatable)) {
+                        switch (key) {
+                        case SDLK_UP:
+                            m_MenuPanel->gamepadMoveUp();
+                            break;
+                        case SDLK_DOWN:
+                            m_MenuPanel->gamepadMoveDown();
+                            break;
+                        case SDLK_LEFT:
+                            m_MenuPanel->gamepadAdjustSlider(-1);
+                            break;
+                        case SDLK_RIGHT:
+                            m_MenuPanel->gamepadAdjustSlider(1);
+                            break;
+                        case SDLK_RETURN:
+                        case SDLK_KP_ENTER:
+                            m_MenuPanel->gamepadSelect();
+                            break;
+                        case SDLK_ESCAPE:
+                        case SDLK_BACKSPACE:
+                            m_MenuPanel->gamepadBack();
+                            break;
+                        default:
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+
             // Ctrl+Alt+Shift+O toggles the Qt overlay menu.
             const bool overlayMenuKey =
                 event.key.keysym.sym == SDLK_o || event.key.keysym.scancode == SDL_SCANCODE_O;
