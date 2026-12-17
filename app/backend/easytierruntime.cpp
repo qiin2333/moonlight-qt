@@ -20,7 +20,6 @@
 
 namespace EasyTier {
 namespace {
-constexpr int tcpOffsets[] = { -5, 0, 21 };
 constexpr int udpOffsets[] = { 9, 10, 11, 12 };
 
 #ifdef Q_OS_WIN
