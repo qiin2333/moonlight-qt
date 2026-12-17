@@ -3380,7 +3380,10 @@ void Session::restoreCaptureAfterStylusReplayPanel()
 
 void Session::showStreamingToast(const QString& message, int durationMs)
 {
-    if (!m_Toast) return;
+    if (!m_Toast) {
+        m_PendingStreamingToasts.append({ message, durationMs });
+        return;
+    }
 
     const QRect parentRect = qtOverlayParentGeometry();
     if (!parentRect.isValid()) {
@@ -4535,6 +4538,8 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         if (!route) {
             SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
                         "EasyTier route disappeared before starting the stream");
+            if (!budget)
+                emit displayLaunchError(tr("The remote direct connection is no longer available."));
             return false;
         }
 
@@ -4659,27 +4664,32 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
                     m_Preferences->packetSize);
     }
     else {
-        // Use 1392 byte video packets by default
-        m_StreamConfig.packetSize = 1392;
-
-        // getActiveAddressReachability() does network I/O, so we only attempt to check
-        // reachability if we've already contacted the PC successfully.
-        switch (m_Computer->getActiveAddressReachability()) {
-        case NvComputer::RI_LAN:
-            // This address is on-link, so treat it as a local address
-            // even if it's not in RFC 1918 space or it's an IPv6 address.
-            m_StreamConfig.streamingRemotely = STREAM_CFG_LOCAL;
-            break;
-        case NvComputer::RI_VPN:
-            // It looks like our route to this PC is over a VPN, so cap at 1024 bytes.
-            // Treat it as remote even if the target address is in RFC 1918 address space.
+        if (hostConnectionInfo.usesEasyTier) {
             m_StreamConfig.streamingRemotely = STREAM_CFG_REMOTE;
             m_StreamConfig.packetSize = 1024;
-            break;
-        default:
-            // If we don't have reachability info, let moonlight-common-c decide.
-            m_StreamConfig.streamingRemotely = STREAM_CFG_AUTO;
-            break;
+        } else {
+            // Use 1392 byte video packets by default
+            m_StreamConfig.packetSize = 1392;
+
+            // getActiveAddressReachability() does network I/O, so we only attempt to check
+            // reachability if we've already contacted the PC successfully.
+            switch (m_Computer->getActiveAddressReachability()) {
+            case NvComputer::RI_LAN:
+                // This address is on-link, so treat it as a local address
+                // even if it's not in RFC 1918 space or it's an IPv6 address.
+                m_StreamConfig.streamingRemotely = STREAM_CFG_LOCAL;
+                break;
+            case NvComputer::RI_VPN:
+                // It looks like our route to this PC is over a VPN, so cap at 1024 bytes.
+                // Treat it as remote even if the target address is in RFC 1918 address space.
+                m_StreamConfig.streamingRemotely = STREAM_CFG_REMOTE;
+                m_StreamConfig.packetSize = 1024;
+                break;
+            default:
+                // If we don't have reachability info, let moonlight-common-c decide.
+                m_StreamConfig.streamingRemotely = STREAM_CFG_AUTO;
+                break;
+            }
         }
     }
 
@@ -5329,6 +5339,9 @@ void Session::exec()
             [this](int volume) { m_PlaybackVolume.store(volume, std::memory_order_relaxed); });
     m_MenuButton = nullptr;
     m_Toast = new OverlayToast(m_WaylandStreamWindow, overlayWindowMode);
+    for (const auto& toast : std::exchange(m_PendingStreamingToasts, {})) {
+        showStreamingToast(toast.first, toast.second);
+    }
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
     // Developer-only harness: Session supplies integration callbacks while
     // the test class owns the panel, picker, replay scheduler, and cleanup.

@@ -16,6 +16,7 @@
 #include <QThreadPool>
 #include <QCoreApplication>
 #include <QRandomGenerator>
+#include <QScopeGuard>
 
 #define SER_HOSTS "hosts"
 #define SER_HOSTS_BACKUP "hostsbackup"
@@ -122,7 +123,20 @@ private:
         NvAddress lastSyncAddress;
         bool forceEnrollmentRefresh = false;
         bool userRetry = false;
+        bool patientAttempt = false;
         bool portsInUse = false;
+#endif
+#ifdef HAVE_EASYTIER
+        auto clearDirectConnecting = qScopeGuard([this] {
+            bool changed = false;
+            {
+                QWriteLocker lock(&m_Computer->lock);
+                changed = m_Computer->directConnecting;
+                m_Computer->directConnecting = false;
+            }
+            if (changed)
+                emit computerStateChanged(m_Computer);
+        });
 #endif
         // Always fetch the applist the first time
         int pollsSinceLastAppListFetch = POLLS_PER_APPLIST_FETCH;
@@ -151,8 +165,10 @@ private:
                 local = m_Computer->localAddress;
                 lastDirect = m_Computer->easyTierAddress;
                 enrollmentGeneration = m_Computer->directEnrollmentGeneration;
-                record = EasyTier::readRecord(host);
             }
+            // Credential-store access can block on Keychain or DPAPI. Keep it
+            // outside the host lock because the UI reads the same host state.
+            record = EasyTier::readRecord(host);
             const qint64 deadline = qint64(record.value("until").toDouble());
             bool eligible = !host.certificate.isNull() && pinned.isNull() &&
                             !record.value("config").toObject().isEmpty();
@@ -166,6 +182,8 @@ private:
                         if (online)
                             attempt.invalidate();
                     }
+                    if (online)
+                        attempt.invalidate();
                 }
             }
 #endif
@@ -212,6 +230,7 @@ private:
                     (forceEnrollmentRefresh || refreshDue ||
                      (pending && (!enrollment.isValid() || enrollment.elapsed() >= 5000)))) {
                     enrollment.start();
+                    forceEnrollmentRefresh = false;
                     try {
                         // One background refresh per LAN connection. Explicit pending approvals
                         // still poll.
@@ -241,10 +260,14 @@ private:
                         }
                         if (syncAccepted)
                             lastSyncAddress = pairedLan;
-                        forceEnrollmentRefresh = false;
                         if (approvalChanged)
                             emit directApproval(host.uuid);
                     } catch (...) { /* Optional host API. */
+                        QWriteLocker lock(&m_Computer->lock);
+                        if (m_Computer->directEnrollmentGeneration == enrollmentGeneration &&
+                            discoveryRefresh) {
+                            m_Computer->directDiscoveryRefreshError = true;
+                        }
                     }
                 }
             } else if (!online && eligible) {
@@ -252,14 +275,26 @@ private:
                 // user asked for never waits for the backoff.
                 const int delays =
                     int(sizeof(DIRECT_RETRY_DELAYS_MS) / sizeof(DIRECT_RETRY_DELAYS_MS[0]));
-                const int delay = DIRECT_RETRY_DELAYS_MS[qMin(directFailures, delays - 1)];
+                const int delay = DIRECT_RETRY_DELAYS_MS[qBound(0, directFailures - 1, delays - 1)];
                 if (userRetry || !retry.isValid() || retry.elapsed() >= delay) {
-                    const bool patient = userRetry || directFailures == 0;
+                    if (userRetry) {
+                        attempt.start();
+                        patientAttempt = true;
+                    }
                     userRetry = false;
                     retry.invalidate();
                     if (!route) {
                         route = EasyTier::acquire(host, &portsInUse);
+                        if (route) {
+                            attempt.start();
+                            patientAttempt = directFailures == 0 || patientAttempt;
+                        }
+                    } else if (!attempt.isValid()) {
+                        // A retained route may have succeeded in an earlier poll.
+                        // Give its next outage the same patient window as a fresh
+                        // first attempt.
                         attempt.start();
+                        patientAttempt = directFailures == 0 || patientAttempt;
                     }
                     if (route && !isInterruptionRequested()) {
                         online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
@@ -269,14 +304,16 @@ private:
                             attempt.start();
                     }
                     if (!route || (attempt.isValid() &&
-                                   attempt.elapsed() >
-                                       (patient ? DIRECT_ATTEMPT_PATIENT_MS : DIRECT_ATTEMPT_MS))) {
+                                   attempt.elapsed() > (patientAttempt ? DIRECT_ATTEMPT_PATIENT_MS
+                                                                       : DIRECT_ATTEMPT_MS))) {
                         {
                             QWriteLocker lock(&m_Computer->lock);
                             if (route)
                                 ++m_Computer->directFailures;
                         }
                         route.reset();
+                        attempt.invalidate();
+                        patientAttempt = false;
                         retry.start();
                     }
                 }
@@ -337,12 +374,6 @@ private:
                 QThread::msleep(100);
             }
         }
-#ifdef HAVE_EASYTIER
-        {
-            QWriteLocker lock(&m_Computer->lock);
-            m_Computer->directConnecting = false;
-        }
-#endif
     }
 
 signals:
@@ -670,6 +701,11 @@ void ComputerManager::saveHost(NvComputer *computer)
 
 void ComputerManager::handleComputerStateChanged(NvComputer* computer)
 {
+    {
+        QReadLocker lock(&m_Lock);
+        if (!m_KnownHosts.values().contains(computer))
+            return;
+    }
     emit computerStateChanged(computer);
 
     if (computer->pendingQuit && computer->currentGameId == 0) {
@@ -930,8 +966,9 @@ bool ComputerManager::setDirectConnectionEnabled(QString uuid, bool enabled)
         if (!enabled) {
             const auto record = EasyTier::readRecord({ uuid, computer->serverCert });
             // Cancelling a replacement request keeps the retained grant usable.
-            const bool replacing =
-                !record.value("config").toObject().isEmpty() && record.contains("until");
+            const bool enrolled = !record.value("config").toObject().isEmpty();
+            const qint64 deadline = qint64(record.value("until").toDouble());
+            const bool replacing = enrolled && deadline >= QDateTime::currentSecsSinceEpoch();
             const bool success = replacing
                                      ? EasyTier::cancelEnrollment({ uuid, computer->serverCert })
                                      : EasyTier::forget(uuid);

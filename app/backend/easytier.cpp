@@ -184,15 +184,20 @@ bool forget(const QString& uuid)
 bool onLan(const NvAddress& address)
 {
     const QHostAddress ip(address.address());
-    if (ip.protocol() != QAbstractSocket::IPv4Protocol || ip.isLoopback())
+    if (ip.isNull() || ip.isLoopback())
         return false;
     for (const auto& nic : QNetworkInterface::allInterfaces()) {
         if (!(nic.flags() & QNetworkInterface::IsUp) ||
             (nic.type() != QNetworkInterface::Ethernet && nic.type() != QNetworkInterface::Wifi))
             continue;
         for (const auto& entry : nic.addressEntries()) {
-            if (entry.prefixLength() > 0 && entry.prefixLength() <= 30 && entry.ip() != ip &&
-                ip.isInSubnet(entry.ip(), entry.prefixLength()))
+            if (entry.prefixLength() <= 0 || entry.ip().protocol() != ip.protocol() ||
+                (ip.protocol() == QAbstractSocket::IPv4Protocol && entry.prefixLength() > 30))
+                continue;
+            if (ip.protocol() == QAbstractSocket::IPv6Protocol &&
+                ip.isInSubnet(QHostAddress("fe80::"), 10) && entry.ip().scopeId() != ip.scopeId())
+                continue;
+            if (entry.ip() != ip && ip.isInSubnet(entry.ip(), entry.prefixLength()))
                 return true;
         }
     }
@@ -235,8 +240,9 @@ bool cancelEnrollment(const Host& host)
 
 bool canRefreshDiscovery(const QJsonObject& record)
 {
-    return !record.contains("until") && !record.contains("enrollmentError") &&
-           !record.value("config").toObject().isEmpty();
+    const qint64 deadline = qint64(record.value("until").toDouble());
+    return !record.value("config").toObject().isEmpty() &&
+           (deadline == 0 || deadline < QDateTime::currentSecsSinceEpoch());
 }
 
 EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObject& expectedRecord)
