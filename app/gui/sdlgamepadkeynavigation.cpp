@@ -5,6 +5,7 @@
 #include <QWindow>
 
 #include "settings/mappingmanager.h"
+#include "streaming/input/input.h"
 
 // 摇杆导航：越过激活阈值才响应，回落到更低阈值才算松开（滞回防抖）
 #define AXIS_NAV_ACTIVATE_THRESHOLD 20000
@@ -26,6 +27,10 @@ SdlGamepadKeyNavigation::SdlGamepadKeyNavigation(StreamingPreferences* prefs)
     connect(m_Prefs, &StreamingPreferences::enableGamepadUiNavigationChanged, this, [this] {
         if (!m_Prefs->enableGamepadUiNavigation) {
             resetNavRepeatState();
+        } else {
+            // 重新启用时重建输入边界：关闭期间积压的按键在下一轮先丢弃，
+            // 再按当前物理按住状态重新配对，避免陈旧输入误触界面
+            m_FirstPoll = true;
         }
         updateTimerState();
     });
@@ -79,6 +84,7 @@ void SdlGamepadKeyNavigation::enable()
             }
         }
     }
+    updateGamepadUiStyle();
 
     m_Enabled = true;
 
@@ -101,6 +107,7 @@ void SdlGamepadKeyNavigation::disable()
         SDL_GameControllerClose(m_Gamepads[0]);
         m_Gamepads.removeAt(0);
     }
+    updateGamepadUiStyle();
 
     SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);
 }
@@ -117,6 +124,35 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
 
     // Update joystick state without pumping other events (see enable() comment)
     SDL_JoystickUpdate();
+
+    // 连接发现与导航解耦：无论导航开关状态，都在每轮轮询开头处理手柄
+    // 插拔：接入配对打开句柄，拔出配对关闭句柄并移出列表，让设置页的
+    // 手柄文案跟上变化；按键投递仍由下面的导航偏好决定。
+    while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_CONTROLLERDEVICEADDED,
+                          SDL_CONTROLLERDEVICEADDED) == 1) {
+        openAddedGamepad(event.cdevice.which);
+    }
+    while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_CONTROLLERDEVICEREMOVED,
+                          SDL_CONTROLLERDEVICEREMOVED) == 1) {
+        removeGamepadByInstanceId(event.cdevice.which);
+    }
+
+    if (!m_Prefs->enableGamepadUiNavigation) {
+        // 用户关闭了手柄导航：只保留连接发现，不产生任何按键事件。
+        // 丢弃积压按键时一并清掉按住状态，避免配对的 UP 被丢弃后残留连发。
+        SDL_FlushEvent(SDL_CONTROLLERBUTTONDOWN);
+        SDL_FlushEvent(SDL_CONTROLLERBUTTONUP);
+        // 轮询产生的摇杆轴运动类事件在这里没人消费，持续操作会占满
+        // 共享事件队列、挤掉后续插拔通知，一并在每轮清空。迟到的插拔
+        // 事件不 flush，留给下一轮预处理段配对处理。
+        SDL_FlushEvent(SDL_CONTROLLERAXISMOTION);
+        SDL_FlushEvent(SDL_JOYAXISMOTION);
+        SDL_FlushEvent(SDL_JOYHATMOTION);
+        SDL_FlushEvent(SDL_JOYBALLMOTION);
+        resetNavRepeatState();
+        updateGamepadUiStyle();
+        return;
+    }
 
     // Discard any pending button events on the first poll to avoid picking up
     // stale input data from the stream session (like the quit combo).
@@ -249,20 +285,10 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
             break;
         }
         case SDL_CONTROLLERDEVICEADDED:
-            SDL_GameController* gc = SDL_GameControllerOpen(event.cdevice.which);
-            if (gc != nullptr) {
-                // SDL_CONTROLLERDEVICEADDED can be reported multiple times for the same
-                // gamepad in rare cases, because SDL doesn't fixup the device index in
-                // the SDL_CONTROLLERDEVICEADDED event if an unopened gamepad disappears
-                // before we've processed the add event.
-                if (!m_Gamepads.contains(gc)) {
-                    m_Gamepads.append(gc);
-                }
-                else {
-                    // We already have this game controller open
-                    SDL_GameControllerClose(gc);
-                }
-            }
+            openAddedGamepad(event.cdevice.which);
+            break;
+        case SDL_CONTROLLERDEVICEREMOVED:
+            removeGamepadByInstanceId(event.cdevice.which);
             break;
         }
     }
@@ -347,6 +373,10 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
             m_DpadNav[dir].lastFire = now;
         }
     }
+
+    // 连接集合在本轮轮询里可能变化（新握手柄、重复添加被丢弃），
+    // 统一在收尾时刷新风格并通知
+    updateGamepadUiStyle();
 }
 
 void SdlGamepadKeyNavigation::sendKey(QEvent::Type type, Qt::Key key, Qt::KeyboardModifiers modifiers)
@@ -405,6 +435,29 @@ void SdlGamepadKeyNavigation::resetNavRepeatState()
     }
 }
 
+void SdlGamepadKeyNavigation::openAddedGamepad(int deviceIndex)
+{
+    SDL_GameController* gc = SDL_GameControllerOpen(deviceIndex);
+    // SDL may report the same gamepad multiple times in rare cases,
+    // because it doesn't fixup the device index if an unopened gamepad
+    // disappears before we've processed the add event.
+    if (gc != nullptr && !m_Gamepads.contains(gc)) {
+        m_Gamepads.append(gc);
+    } else if (gc != nullptr) {
+        // We already have this game controller open
+        SDL_GameControllerClose(gc);
+    }
+}
+
+void SdlGamepadKeyNavigation::removeGamepadByInstanceId(Sint32 instanceId)
+{
+    SDL_GameController* gc = SDL_GameControllerFromInstanceID(instanceId);
+    if (gc != nullptr) {
+        m_Gamepads.removeOne(gc);
+        SDL_GameControllerClose(gc);
+    }
+}
+
 GamepadUiStyle SdlGamepadKeyNavigation::detectUiStyle() const
 {
     // 与 gamepad.cpp 的 LI_CTYPE 判定使用同一套 SDL 类型与版本守卫
@@ -430,13 +483,29 @@ GamepadUiStyle SdlGamepadKeyNavigation::detectUiStyle() const
 
 int SdlGamepadKeyNavigation::gamepadUiStyle()
 {
-    return detectUiStyle();
+    updateGamepadUiStyle();
+    return m_GamepadUiStyle;
+}
+
+void SdlGamepadKeyNavigation::updateGamepadUiStyle()
+{
+    GamepadUiStyle style = detectUiStyle();
+    if (style != static_cast<GamepadUiStyle>(m_GamepadUiStyle)) {
+        m_GamepadUiStyle = static_cast<int>(style);
+        emit gamepadUiStyleChanged();
+    }
 }
 
 bool SdlGamepadKeyNavigation::gamepadQuitComboEnabled() const
 {
     // 与 gamepad.cpp 的 m_GamepadQuitEnabled 同一开关
     return qgetenv("NO_GAMEPAD_QUIT") != "1";
+}
+
+QString SdlGamepadKeyNavigation::quitComboText(StreamingPreferences::GamepadQuitCombo combo,
+                                               bool swapFaceButtons) const
+{
+    return SdlInputHandler::gamepadQuitComboText(detectUiStyle(), combo, swapFaceButtons);
 }
 
 QString SdlGamepadKeyNavigation::faceButtonGlyph(int logicalButton)
@@ -466,11 +535,12 @@ QString SdlGamepadKeyNavigation::rightShoulderName()
 
 void SdlGamepadKeyNavigation::updateTimerState()
 {
-    if (m_PollingTimer->isActive() &&
-        (!m_HasFocus || !m_Enabled || !m_Prefs->enableGamepadUiNavigation)) {
+    // 手柄发现（插拔、UI 风格）与 UI 导航开关解耦：导航被用户关闭时仍保持
+    // 轮询，设置里的手柄文案才能跟上插拔刷新；导航事件的处理在
+    // onPollingTimerFired 里按 enableGamepadUiNavigation 跳过。
+    if (m_PollingTimer->isActive() && (!m_HasFocus || !m_Enabled)) {
         m_PollingTimer->stop();
-    } else if (!m_PollingTimer->isActive() && m_HasFocus && m_Enabled &&
-               m_Prefs->enableGamepadUiNavigation) {
+    } else if (!m_PollingTimer->isActive() && m_HasFocus && m_Enabled) {
         // Flush events on the first poll
         m_FirstPoll = true;
 

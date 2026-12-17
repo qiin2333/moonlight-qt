@@ -4,6 +4,7 @@
 #include <QPointer>
 #include <QSize>
 #include <QTimer>
+#include <QVariantList>
 #include <QWindow>
 
 #include "SDL_compat.h"
@@ -57,6 +58,7 @@ public:
     Q_INVOKABLE QString systemTrayBackend() const;
     Q_INVOKABLE bool isApplicationQuitRequested() const;
     Q_INVOKABLE QString streamingShortcutText(Qt::Key key) const;
+    Q_INVOKABLE QVariantList streamingKeyboardShortcuts() const;
     Q_INVOKABLE QString appSwitchShortcutText() const;
 
     Q_INVOKABLE void startAsyncLoad();

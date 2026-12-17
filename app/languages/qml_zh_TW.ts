@@ -4441,6 +4441,11 @@
             <translation>相容性與診斷</translation>
         </message>
         <message>
+            <location line="+1"/>
+            <source>Shortcuts</source>
+            <translation>快速鍵</translation>
+        </message>
+        <message>
             <location line="+1"></location>
             <source>Interface</source>
             <translation>介面</translation>
@@ -5265,6 +5270,117 @@
             <location filename="../gui/GamepadMapper.qml" line="4"></location>
             <source>Gamepad Mapping</source>
             <translation>手把對應</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>快速鍵</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>串流中的鍵盤快速鍵</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>串流中的控制器快速鍵</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>主視窗鍵盤快速鍵</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>中斷串流</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>切換滑鼠擷取</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>切換全螢幕</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>切換效能統計</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>切換相對和絕對滑鼠模式</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>切換在本機繪製主機游標</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>需要絕對滑鼠模式。</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>最小化串流視窗</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>在主機上輸入剪貼簿文字</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>切換游標區域鎖定</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>中斷串流並結束 Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>切換系統快速鍵擷取</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>切換浮動選單</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>需要啟用浮動選單。</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>切換 Sunshine 視訊游標</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>需要相容的 Sunshine 主機。</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>開啟浮動選單</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>長按 %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>需要啟用浮動選單並關閉控制器滑鼠。</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>切換控制器滑鼠</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>需要啟用控制器滑鼠。</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>在主機清單中生效。</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>在設定開啟時生效。</translation>
         </message>
     </context>
 </TS>
