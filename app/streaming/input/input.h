@@ -55,7 +55,7 @@ struct GamepadState {
     // one of its own buttons is released (extra held buttons don't re-arm)
     bool quitComboLatched;
     bool statsComboLatched;
-    uint32_t lastStartDownTime;
+    uint32_t lastMouseComboDownTime;
 
     bool clickpadButtonEmulationEnabled;
     bool emulatedClickpadButtonDown;

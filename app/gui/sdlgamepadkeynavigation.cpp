@@ -518,6 +518,11 @@ QString SdlGamepadKeyNavigation::startButtonName()
     return gamepadStartButtonName(detectUiStyle());
 }
 
+QString SdlGamepadKeyNavigation::mouseComboName()
+{
+    return gamepadMouseComboName(detectUiStyle());
+}
+
 QString SdlGamepadKeyNavigation::selectButtonName()
 {
     return gamepadSelectButtonName(detectUiStyle());

@@ -4041,7 +4041,7 @@ void Session::notifyMouseEmulationMode(bool enabled)
         m_OverlayManager.updateOverlayText(
             Overlay::OverlayStatusUpdate,
             QStringLiteral("Gamepad mouse mode active\nLong press %1 to deactivate")
-                .arg(gamepadStartButtonName(m_InputHandler->getGamepadUiStyle()))
+                .arg(gamepadMouseComboName(m_InputHandler->getGamepadUiStyle()))
                 .toUtf8()
                 .constData());
         m_OverlayManager.setOverlayState(Overlay::OverlayStatusUpdate, true);

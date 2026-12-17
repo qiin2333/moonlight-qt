@@ -108,3 +108,9 @@ inline QString gamepadRightShoulderName(GamepadUiStyle style)
         return QStringLiteral("RB");
     }
 }
+
+inline QString gamepadMouseComboName(GamepadUiStyle style)
+{
+    return gamepadLeftShoulderName(style) + "+" + gamepadRightShoulderName(style) + "+" +
+           gamepadStartButtonName(style);
+}

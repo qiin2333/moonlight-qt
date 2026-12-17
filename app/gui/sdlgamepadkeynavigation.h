@@ -56,6 +56,8 @@ public:
 
     Q_INVOKABLE QString startButtonName();
 
+    Q_INVOKABLE QString mouseComboName();
+
     Q_INVOKABLE QString selectButtonName();
 
     Q_INVOKABLE QString leftShoulderName();

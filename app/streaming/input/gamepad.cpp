@@ -8,8 +8,10 @@
 
 #include <QtMath>
 
-// How long the Start button must be pressed to toggle mouse emulation
+// How long the L1+R1+Start combo must be held to toggle mouse emulation
 #define MOUSE_EMULATION_LONG_PRESS_TIME 750
+
+#define MOUSE_EMULATION_COMBO_MASK (LB_FLAG | RB_FLAG | PLAY_FLAG)
 
 // How long between polling the gamepad to send virtual mouse input
 #define MOUSE_EMULATION_POLLING_INTERVAL 50
@@ -170,6 +172,12 @@ static const struct MouseEmulationBinding
     { SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, k_EmbX2, BUTTON_X2 },
 };
 
+static bool isMouseComboShoulderButton(unsigned char button)
+{
+    return button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER ||
+           button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER;
+}
+
 // Radial deadzone: zero out small deflections and rescale the rest
 // linearly, so crossing the deadzone edge doesn't cause a sudden jump.
 // Applied to the values being sent, never to the stored stick state,
@@ -228,7 +236,13 @@ void SdlInputHandler::sendGamepadState(GamepadState* state)
     if (!m_MultiController) {
         for (int i = 0; i < MAX_GAMEPADS; i++) {
             if (m_GamepadState[i].index == state->index) {
-                buttons |= m_GamepadState[i].buttons;
+                int merged = m_GamepadState[i].buttons;
+                // Keep an emulating controller's consumed shortcut flags out
+                // of the merged snapshot; physical state stays intact.
+                if (m_GamepadState[i].mouseEmulationTimer != 0) {
+                    merged &= ~MOUSE_EMULATION_COMBO_MASK;
+                }
+                buttons |= merged;
                 if (lt < m_GamepadState[i].lt) {
                     lt = m_GamepadState[i].lt;
                 }
@@ -484,12 +498,19 @@ void SdlInputHandler::handleControllerButtonEvent(SDL_ControllerButtonEvent* eve
     if (event->state == SDL_PRESSED) {
         state->buttons |= k_ButtonMap[event->button];
 
-        if (event->button == SDL_CONTROLLER_BUTTON_START) {
-            state->lastStartDownTime = SDL_GetTicks();
+        if ((state->buttons & MOUSE_EMULATION_COMBO_MASK) == MOUSE_EMULATION_COMBO_MASK &&
+            state->lastMouseComboDownTime == 0) {
+            state->lastMouseComboDownTime = SDL_GetTicks();
         }
-        else if (state->mouseEmulationTimer != 0) {
+
+        if (state->mouseEmulationTimer != 0) {
             for (const auto& binding : k_MouseEmulationButtons) {
                 if (event->button == binding.controllerButton) {
+                    // Start held is the toggle's signature; overlapping
+                    // shoulder presses without it keep their X1/X2 mapping.
+                    if (isMouseComboShoulderButton(event->button) && (state->buttons & PLAY_FLAG)) {
+                        break;
+                    }
                     LiSendMouseButtonEvent(BUTTON_ACTION_PRESS, binding.mouseButton);
                     state->mouseEmulationButtonsHeld |= binding.flag;
                     break;
@@ -510,8 +531,12 @@ void SdlInputHandler::handleControllerButtonEvent(SDL_ControllerButtonEvent* eve
     else {
         state->buttons &= ~k_ButtonMap[event->button];
 
-        if (event->button == SDL_CONTROLLER_BUTTON_START) {
-            if (SDL_GetTicks() - state->lastStartDownTime > MOUSE_EMULATION_LONG_PRESS_TIME) {
+        if (state->lastMouseComboDownTime != 0 &&
+            (MOUSE_EMULATION_COMBO_MASK & k_ButtonMap[event->button]) != 0) {
+            const Uint32 comboDownTime = state->lastMouseComboDownTime;
+            state->lastMouseComboDownTime = 0;
+
+            if (SDL_GetTicks() - comboDownTime > MOUSE_EMULATION_LONG_PRESS_TIME) {
                 if (state->mouseEmulationTimer != 0) {
                     SDL_RemoveTimer(state->mouseEmulationTimer);
                     state->mouseEmulationTimer = 0;
@@ -522,8 +547,13 @@ void SdlInputHandler::handleControllerButtonEvent(SDL_ControllerButtonEvent* eve
                     Session::get()->notifyMouseEmulationMode(false);
                 }
                 else if (m_GamepadMouse) {
-                    // Send the start button up event to the host, since we won't do it below
+                    // Send the combo button release to the host, since we won't do it
+                    // below. Emulation suppresses snapshots from here on, so release
+                    // the combo buttons now or the host sees them stuck down.
+                    const int heldButtons = state->buttons;
+                    state->buttons &= ~MOUSE_EMULATION_COMBO_MASK;
                     sendGamepadState(state);
+                    state->buttons = heldButtons;
 
                     state->mouseEmulationDeadzonePercent = m_GamepadDeadzone;
                     state->mouseEmulationTimer = SDL_AddTimer(MOUSE_EMULATION_POLLING_INTERVAL, SdlInputHandler::mouseEmulationTimerCallback, state);
@@ -533,14 +563,19 @@ void SdlInputHandler::handleControllerButtonEvent(SDL_ControllerButtonEvent* eve
                     Session::get()->notifyMouseEmulationMode(true);
                 }
                 else {
-                    // Gamepad mouse disabled — long-press Start opens overlay menu
+                    // Gamepad mouse disabled — long-press the combo opens overlay menu
                     Session::get()->showQtOverlayMenu();
                 }
             }
         }
-        else if (state->mouseEmulationTimer != 0) {
+
+        if (state->mouseEmulationTimer != 0) {
             for (const auto& binding : k_MouseEmulationButtons) {
                 if (event->button == binding.controllerButton) {
+                    if (isMouseComboShoulderButton(event->button) &&
+                        !(state->mouseEmulationButtonsHeld & binding.flag)) {
+                        break;
+                    }
                     state->mouseEmulationButtonsHeld &= ~binding.flag;
                     // 另一只手柄的会话仍按着同一个键时,不能替它松开
                     if (!anotherSessionOwnsEmulatedButton(state, binding.flag)) {

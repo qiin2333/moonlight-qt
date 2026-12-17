@@ -743,9 +743,9 @@ Column {
         }
 
         ToggleRow {
-            title: qsTr("Enable mouse control with gamepads by holding the '%1' button").arg(SdlGamepadKeyNavigation.startButtonName())
+            title: qsTr("Enable mouse control with gamepads by holding the '%1' button").arg(SdlGamepadKeyNavigation.mouseComboName())
             searchKeywords: "Enable mouse control with gamepads by holding the '%1' button"
-            description: qsTr("While this is off, holding %1 opens the in-stream overlay menu instead.").arg(SdlGamepadKeyNavigation.startButtonName())
+            description: qsTr("While this is off, holding %1 opens the in-stream overlay menu instead.").arg(SdlGamepadKeyNavigation.mouseComboName())
             checked: StreamingPreferences.gamepadMouse
             onToggled: function(value) { StreamingPreferences.gamepadMouse = value }
         }
@@ -931,7 +931,7 @@ Column {
         ChoiceRow {
             title: qsTr("Overlay menu position")
             searchKeywords: "Overlay menu position"
-            description: qsTr("With a gamepad connected, holding %1 also opens the menu while this is not Disabled (requires Gamepad Mouse to be off).").arg(SdlGamepadKeyNavigation.startButtonName())
+            description: qsTr("With a gamepad connected, holding %1 also opens the menu while this is not Disabled (requires Gamepad Mouse to be off).").arg(SdlGamepadKeyNavigation.mouseComboName())
             selectedValue: StreamingPreferences.overlayMenuPosition
             onValueActivated: function(value) { StreamingPreferences.overlayMenuPosition = value }
 
