@@ -775,7 +775,9 @@ ApplicationWindow {
 
                 Shortcut {
                     id: newPcShortcut
-                    sequence: StandardKey.New
+                    sequences: [StandardKey.New]
+                    // 与 settingsShortcut 一致：按钮隐藏时同步停用，避免在其他页面弹出添加对话框。
+                    enabled: addPcButton.visible
                     onActivated: addPcButton.clicked()
                 }
 
@@ -864,7 +866,7 @@ ApplicationWindow {
 
                 Shortcut {
                     id: helpShortcut
-                    sequence: StandardKey.HelpContents
+                    sequences: [StandardKey.HelpContents]
                     onActivated: helpButton.clicked()
                 }
 
@@ -936,7 +938,7 @@ ApplicationWindow {
 
                 Shortcut {
                     id: settingsShortcut
-                    sequence: StandardKey.Preferences
+                    sequences: [StandardKey.Preferences]
                     // 设置页隐藏入口时同步停用快捷键，避免重复压入 SettingsView。
                     enabled: settingsButton.visible
                     onActivated: settingsButton.clicked()
