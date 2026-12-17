@@ -20,7 +20,7 @@
 
 namespace EasyTier {
 namespace {
-constexpr int tcpOffsets[] = { -5, 0, 21 };
+constexpr int tcpOffsets[] = { -5, 0, 7, 21 };
 constexpr int udpOffsets[] = { 9, 10, 11, 12 };
 
 #ifdef Q_OS_WIN
@@ -350,8 +350,10 @@ std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse)
                           .arg(quint8(digest[1]))
                           .arg(1 + quint8(digest[2]) % 254);
 #endif
-    if (!route->start(record, address))
+    if (!route->start(record, address)) {
+        qWarning() << "EasyTier route startup failed for host" << host.uuid;
         return {};
+    }
     routes.insert(digest, route);
     return route;
 }

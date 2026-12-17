@@ -185,11 +185,6 @@ jobs:
           popd
         done
 
-    - name: Prepare EasyTier build tools
-      run: |
-        command -v protoc >/dev/null || brew install protobuf
-        rustup toolchain install 1.95.0 --profile minimal
-
     - name: Build macOS app
       id: build
       env:
