@@ -22,6 +22,12 @@ namespace EasyTier {
 namespace {
 constexpr int udpOffsets[] = { 9, 10, 11, 12 };
 
+int usbPort(const QJsonObject& config, int base)
+{
+    const int configured = config.value("usb_forwarding_port").toInt();
+    return configured >= 1 && configured <= 65535 ? configured : base + 7;
+}
+
 #ifdef Q_OS_WIN
 const char coreHash[] = "19d4d9df7ae48b14ff86c604821f44fedfd640261d307791a545f7405033c9c1";
 const char wintunHash[] = "e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce";
@@ -167,8 +173,7 @@ struct Runtime final : Route
         auto hostKey = config.value("host_public_key").toString();
         auto hostIp = config.value("host_virtual_ipv4").toString();
         int base = config.value("http_port").toInt();
-        const int usbPort = config.value("usb_forwarding_port").toInt();
-        const int usbOffset = usbPort > 0 ? usbPort - base : 7;
+        const int usbOffset = usbPort(config, base) - base;
         tcpForwardOffsets = { -5, 0, 21 };
         if (!tcpForwardOffsets.contains(usbOffset))
             tcpForwardOffsets.append(usbOffset);
@@ -329,8 +334,7 @@ std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse)
     // forwarding ports exclusive until the previous host releases its lease.
     const QString address = QStringLiteral("127.0.0.1");
     const int base = record.value("config").toObject().value("http_port").toInt();
-    const int usbPort = record.value("config").toObject().value("usb_forwarding_port").toInt();
-    const int usbOffset = usbPort > 0 ? usbPort - base : 7;
+    const int usbOffset = usbPort(record.value("config").toObject(), base) - base;
     QVector<int> tcpForwardOffsets = { -5, 0, 21 };
     if (!tcpForwardOffsets.contains(usbOffset))
         tcpForwardOffsets.append(usbOffset);
@@ -339,14 +343,15 @@ std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse)
             if (!other->running())
                 continue;
             const int delta = base - other->endpoint.port();
-            auto overlaps = [delta](const auto& offsets) {
-                for (int a : offsets)
-                    for (int b : offsets)
-                        if (delta == a - b)
+            auto overlaps = [delta](const auto& currentOffsets, const auto& otherOffsets) {
+                for (int a : currentOffsets)
+                    for (int b : otherOffsets)
+                        if (delta == b - a)
                             return true;
                 return false;
             };
-            if (overlaps(tcpForwardOffsets) || overlaps(udpOffsets)) {
+            if (overlaps(tcpForwardOffsets, other->tcpForwardOffsets) ||
+                overlaps(udpOffsets, udpOffsets)) {
                 if (portsInUse)
                     *portsInUse = true;
                 return {};
