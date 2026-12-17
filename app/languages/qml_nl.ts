@@ -5239,4 +5239,115 @@
             <translation>Gamepad-mapping</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Sneltoetsen</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Sneltoetsen tijdens het streamen</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Gamepad-sneltoetsen tijdens het streamen</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Sneltoetsen in het hoofdvenster</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Stream verbreken</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Muisvastlegging in-/uitschakelen</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Schakelen tussen volledig scherm</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Prestatiegegevens in-/uitschakelen</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Schakelen tussen relatieve en absolute muismodi</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Lokale weergave van de hostcursor in- of uitschakelen</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Vereist absolute muismodus.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Streamvenster minimaliseren</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Klembordtekst op de host typen</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Aanwijzerregiovergrendeling in-/uitschakelen</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Verbinding verbreken en Moonlight afsluiten</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Systeemopname van sneltoetsen in-/uitschakelen</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Overlaymenu in-/uitschakelen</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Vereist dat het overlaymenu is ingeschakeld.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Sunshine-videocursor in-/uitschakelen</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Vereist een compatibele Sunshine-host.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Overlaymenu openen</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>%1 ingedrukt houden</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Vereist dat het overlaymenu is ingeschakeld en dat de gamepadmuis is uitgeschakeld.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Gamepadmuis in-/uitschakelen</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Vereist dat de gamepadmuis is ingeschakeld.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>Op de hostlijst.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Terwijl de instellingen geopend zijn.</translation>
+        </message>
+    </context>
 </TS>

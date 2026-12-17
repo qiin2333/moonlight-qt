@@ -5164,4 +5164,115 @@
             <translation>การตั้งค่าปุ่ม Gamepad</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>ทางลัด</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>ปุ่มลัดบนแป้นพิมพ์ขณะสตรีม</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>ปุ่มลัดบนเกมแพดขณะสตรีม</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>ปุ่มลัดบนแป้นพิมพ์ในหน้าต่างหลัก</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>ตัดการเชื่อมต่อการสตรีม</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>สลับการจับภาพเมาส์</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>สลับโหมดเต็มจอ</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>สลับสถิติประสิทธิภาพ</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>สลับโหมดเมาส์แบบสัมพัทธ์และแบบสัมบูรณ์</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>สลับการเรนเดอร์เคอร์เซอร์ของโฮสต์ในเครื่อง</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>ต้องใช้โหมดเมาส์สัมบูรณ์</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>ย่อหน้าต่างสตรีม</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>พิมพ์ข้อความในคลิปบอร์ดบนโฮสต์</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>เปิด/ปิดการล็อกบริเวณตัวชี้</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>ตัดการเชื่อมต่อและออกจาก Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>เปิด/ปิดการจับภาพปุ่มลัดของระบบ</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>เปิด/ปิดเมนูโอเวอร์เลย์</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>ต้องเปิดใช้งานเมนูโอเวอร์เลย์</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>เปิด/ปิดเคอร์เซอร์วิดีโอ Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>ต้องใช้โฮสต์ Sunshine ที่รองรับ</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>เปิดเมนูโอเวอร์เลย์</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>กดค้าง %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>ต้องเปิดใช้งานเมนูโอเวอร์เลย์และปิดเมาส์เกมแพด</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>สลับเมาส์เกมแพด</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>ต้องเปิดใช้งานเมาส์เกมแพด</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>ในรายการโฮสต์</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>ขณะที่การตั้งค่าเปิดอยู่</translation>
+        </message>
+    </context>
 </TS>

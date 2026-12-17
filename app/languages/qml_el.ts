@@ -5219,4 +5219,115 @@
             <translation>Χαρτογράφηση Gamepad</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Συντομεύσεις</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Συντομεύσεις πληκτρολογίου κατά τη ροή</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Συντομεύσεις gamepad κατά τη ροή</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Συντομεύσεις πληκτρολογίου στο κύριο παράθυρο</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Αποσύνδεση ροής</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Εναλλαγή λήψης ποντικιού</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Εναλλαγή σε πλήρη οθόνη</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Εναλλαγή στατιστικών απόδοσης</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Εναλλαγή μεταξύ σχετικής και απόλυτης λειτουργίας ποντικιού</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Εναλλαγή τοπικής απόδοσης του δείκτη του κεντρικού υπολογιστή</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Απαιτεί λειτουργία ποντικιού με απόλυτες συντεταγμένες.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Ελαχιστοποίηση παραθύρου ροής</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Πληκτρολογήστε το κείμενο του προχείρου στον κεντρικό υπολογιστή</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Εναλλαγή κλειδώματος περιοχής δείκτη</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Αποσύνδεση και έξοδος από το Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Εναλλαγή καταγραφής συντομεύσεων συστήματος</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Εναλλαγή μενού επικάλυψης</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Απαιτεί την ενεργοποίηση του μενού επικάλυψης.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Εναλλαγή του δείκτη βίντεο του Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Απαιτεί συμβατό κεντρικό υπολογιστή Sunshine.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Άνοιγμα μενού επικάλυψης</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Κρατήστε πατημένο το %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Απαιτείται η ενεργοποίηση του μενού επικάλυψης και η απενεργοποίηση του ποντικιού χειριστηρίου.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Εναλλαγή ποντικιού χειριστηρίου</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Απαιτείται η ενεργοποίηση του ποντικιού χειριστηρίου.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>Στη λίστα κεντρικών υπολογιστών.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Όταν οι ρυθμίσεις είναι ανοιχτές.</translation>
+        </message>
+    </context>
 </TS>

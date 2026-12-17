@@ -5234,4 +5234,115 @@
             <translation>Mappatura Controller</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Scorciatoie</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Scorciatoie da tastiera durante lo streaming</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Scorciatoie del controller durante lo streaming</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Scorciatoie da tastiera nella finestra principale</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Disconnetti lo streaming</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Attiva o disattiva la cattura del mouse</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Attiva o disattiva lo schermo intero</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Attiva o disattiva le statistiche sulle prestazioni</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Passa tra la modalità mouse relativa e assoluta</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Attiva o disattiva la visualizzazione locale del cursore dell’host</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Richiede la modalità mouse assoluta.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Riduci a icona la finestra dello streaming</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Digita il testo degli appunti sull’host</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Attiva o disattiva il blocco dell’area del puntatore</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Disconnetti ed esci da Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Attiva o disattiva la cattura delle scorciatoie di sistema</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Attiva o disattiva il menu in sovrimpressione</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Richiede che il menu in sovrimpressione sia attivo.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Attiva o disattiva il cursore video di Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Richiede un host Sunshine compatibile.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Apri il menu in sovrimpressione</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Tieni premuto %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Richiede il menu in sovrimpressione attivo e Gamepad Mouse disattivato.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Attiva o disattiva Gamepad Mouse</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Richiede che Gamepad Mouse sia attivo.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>Nell’elenco degli host.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Quando le impostazioni sono aperte.</translation>
+        </message>
+    </context>
 </TS>

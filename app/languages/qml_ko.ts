@@ -5260,4 +5260,115 @@
             <translation>게임패드 매핑</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>단축키</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>스트리밍 중 키보드 단축키</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>스트리밍 중 게임패드 단축키</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>기본 창 키보드 단축키</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>스트림 연결 해제</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>마우스 캡처 전환</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>전체 화면 전환</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>성능 통계 전환</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>상대 마우스 모드와 절대 마우스 모드 전환</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>호스트 커서 로컬 표시 전환</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>절대 마우스 모드가 필요합니다.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>스트림 창 최소화</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>호스트에 클립보드 텍스트 입력</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>포인터 영역 잠금 전환</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>연결을 해제하고 Moonlight 종료</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>시스템 단축키 캡처 전환</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>오버레이 메뉴 전환</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>오버레이 메뉴를 활성화해야 합니다.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Sunshine 비디오 커서 전환</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>호환되는 Sunshine 호스트가 필요합니다.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>오버레이 메뉴 열기</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>%1 길게 누르기</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>오버레이 메뉴를 활성화하고 Gamepad Mouse를 꺼야 합니다.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Gamepad Mouse 전환</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Gamepad Mouse를 활성화해야 합니다.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>호스트 목록에서.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>설정이 열려 있을 때.</translation>
+        </message>
+    </context>
 </TS>

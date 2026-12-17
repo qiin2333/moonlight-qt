@@ -5239,4 +5239,115 @@
             <translation>Knappetilordning for spillkontrollere</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Hurtigtaster</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Tastatursnarveier under strømming</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Snarveier for kontrollere under strømming</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Tastatursnarveier i hovedvinduet</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Koble fra strømming</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Slå museopptak av/på</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Slå fullskjerm på/av</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Slå ytelsesstatistikk av/på</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Bytt mellom relativ og absolutt musemodus</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Slå lokal gjengivelse av vertens markør av/på</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Krever absolutt musemodus.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Minimer strømmevinduet</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Skriv inn utklippstavletekst på verten</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Slå på/av låsing av pekerområde</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Koble fra og avslutt Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Slå av/på registrering av systemsnarveier</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Slå overleggsmenyen på/av</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Krever at overleggsmenyen er aktivert.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Slå Sunshine-videopekeren av/på</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Krever en kompatibel Sunshine-vert.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Åpne overleggsmenyen</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Hold inne %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Krever at overleggsmenyen er aktivert og at gamepad-musen er slått av.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Slå gamepad-mus på/av</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Krever at gamepad-musen er aktivert.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>På vertslisten.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Mens innstillingene er åpne.</translation>
+        </message>
+    </context>
 </TS>

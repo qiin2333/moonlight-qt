@@ -5146,4 +5146,115 @@
             <translation>کیبۆرد نییە؟ بۆ کردنەوەی کیبۆردەکەی سەر شاشەکە %1 بکە.</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>کورتەڕێگاکان</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>کورتەڕێگاکانی کیبۆرد لە کاتی ستریم</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>کورتەڕێگاکانی گەیمپاد لە کاتی ستریم</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>کورتەڕێگاکانی کیبۆرد لە پەنجەرەی سەرەکی</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>ستریم پچڕێنە</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>گرتنی ماوس بگۆڕە</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>پڕشاشە بگۆڕە</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>ئاماری کارایی بگۆڕە</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>دۆخی ماوسی ڕێژەیی و ڕەها بگۆڕە</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>پیشاندانی ناوخۆیی نیشاندەری خانەخوێ بگۆڕە</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>پێویستی بە دۆخی ماوسی ڕەها هەیە.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>پەنجەرەی ستریم بچووک بکەرەوە</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>دەقی کلیپبۆرد لە خانەخوێ بنووسە</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>قوفڵکردنی ناوچەی نیشاندەر بگۆڕە</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>لە ستریم بپچڕە و Moonlight دابخە</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>گرتنی کورتەڕێگاکانی سیستەم بگۆڕە</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>مێنیوی سەرشاشە بگۆڕە</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>پێویستی بە چالاککردنی مێنیوی سەرشاشە هەیە.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>نیشاندەری ڤیدیۆی Sunshine بگۆڕە</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>پێویستی بە خانەخوێیەکی گونجاوی Sunshine هەیە.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>مێنیوی سەرشاشە بکەرەوە</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>%1 ڕابگرە</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>پێویستی بە چالاککردنی مێنیوی سەرشاشە و ناچالاککردنی ماوسی گەیمپاد هەیە.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>ماوسی گەیمپاد بگۆڕە</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>پێویستی بە چالاککردنی ماوسی گەیمپاد هەیە.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>لە لیستی خانەخوێکان.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>کاتێک ڕێکخستنەکان کراوەن.</translation>
+        </message>
+    </context>
 </TS>

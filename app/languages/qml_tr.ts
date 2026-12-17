@@ -5239,4 +5239,115 @@
             <translation>Oyun kumandası ayarları</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Kısayollar</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Yayın sırasında klavye kısayolları</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Yayın sırasında oyun kumandası kısayolları</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Ana pencerede klavye kısayolları</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Yayını kes</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Fare yakalamayı aç/kapat</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Tam ekranı aç/kapat</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Performans istatistiklerini aç/kapat</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Bağıl ve mutlak fare modları arasında geçiş yapma</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Ana bilgisayar imlecinin yerel görüntülemesini aç/kapat</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Mutlak fare modu gerektirir.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Yayın penceresini simge durumuna küçült</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Ana bilgisayarda panodaki metni yazın</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>İşaretçi bölgesi kilidini aç/kapat</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Bağlantıyı kes ve Moonlight&apos;tan çık</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Sistem kısayolu yakalamayı aç/kapat</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Yer paylaşımı menüsünü aç/kapat</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Yer paylaşımı menüsünün etkinleştirilmesi gerekir.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Sunshine video imlecini aç/kapat</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Uyumlu bir Sunshine ana bilgisayarı gerekir.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Bindirme menüsünü aç</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>%1 tuşunu basılı tutun</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Yer paylaşımı menüsünün etkinleştirilmesi ve Gamepad Faresinin kapalı olması gerekir.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Oyun Kumandası Faresini Aç/Kapat</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Gamepad Faresinin etkinleştirilmesi gerekir.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>Oturum sahibi listesinde.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Ayarlar açıkken.</translation>
+        </message>
+    </context>
 </TS>

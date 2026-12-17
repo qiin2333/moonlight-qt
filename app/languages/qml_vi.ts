@@ -5224,4 +5224,115 @@
             <translation>Chỉ định nút tay cầm điều khiển</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Phím tắt</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Phím tắt khi phát trực tuyến</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Phím tắt trên tay cầm chơi game khi phát trực tuyến</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Phím tắt trong cửa sổ chính</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Ngắt kết nối luồng phát</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Bật/tắt tính năng chụp chuột</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Bật/tắt chế độ toàn màn hình</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Bật/tắt số liệu thống kê hiệu suất</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Chuyển đổi giữa chế độ chuột tương đối và tuyệt đối</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Bật/tắt chế độ hiển thị con trỏ máy chủ lưu trữ cục bộ</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Yêu cầu chế độ chuột tuyệt đối.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Thu nhỏ cửa sổ phát trực tuyến</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Nhập văn bản trong khay nhớ tạm trên máy chủ</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Bật/tắt khóa vùng con trỏ</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Ngắt kết nối và thoát khỏi Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Bật/tắt tính năng ghi lại phím tắt hệ thống</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Bật/tắt menu lớp phủ</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Yêu cầu bật menu lớp phủ.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Bật/tắt con trỏ video Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Yêu cầu máy chủ Sunshine tương thích.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Mở menu lớp phủ</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Giữ %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Yêu cầu bật menu lớp phủ và tắt Chuột tay cầm chơi game.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Bật/tắt Chuột tay cầm chơi game</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Yêu cầu bật tính năng Chuột tay cầm chơi game.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>Trong danh sách máy chủ.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Khi cài đặt đang mở.</translation>
+        </message>
+    </context>
 </TS>

@@ -5146,4 +5146,115 @@
             <translation>צא מ-Moonlight</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>קיצורי דרך</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>קיצורי מקלדת במהלך הזרמה</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>קיצורי בקר משחק במהלך הזרמה</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>קיצורי מקלדת בחלון הראשי</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>ניתוק מהזרמה</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>הפעלה או כיבוי של לכידת העכבר</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>הפעלה או כיבוי של מסך מלא</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>הפעלה או כיבוי של נתוני ביצועים</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>מעבר בין מצבי עכבר יחסי ומוחלט</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>הפעלה או כיבוי של הצגת סמן המחשב המארח באופן מקומי</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>נדרש מצב עכבר מוחלט.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>מזעור חלון ההזרמה</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>הקלדת טקסט מלוח הגזירים במחשב המארח</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>הפעלה או כיבוי של נעילת אזור המצביע</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>ניתוק ויציאה מ־Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>הפעלה או כיבוי של לכידת קיצורי מערכת</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>הפעלה או כיבוי של תפריט שכבת העל</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>נדרש להפעיל את תפריט שכבת העל.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>הפעלה או כיבוי של סמן הווידאו של Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>נדרש מחשב מארח תואם עם Sunshine.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>פתיחת תפריט שכבת העל</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>החזקת %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>יש להפעיל את תפריט שכבת העל ולכבות את Gamepad Mouse.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>הפעלה או כיבוי של Gamepad Mouse</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>נדרש להפעיל את Gamepad Mouse.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>ברשימת המחשבים המארחים.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>כאשר ההגדרות פתוחות.</translation>
+        </message>
+    </context>
 </TS>

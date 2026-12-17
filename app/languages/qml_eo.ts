@@ -5156,4 +5156,115 @@
             <translation>Eliru Moonlight</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Rapidtastoj</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Klavarkombinaĵoj dum fluludado</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Ludkontrolilaj mallongigoj dum fluo</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Klavarkombinaĵoj en la ĉefa fenestro</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Malkonekti la fluon</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Ŝalti muskaptadon</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Ŝalti plenekranon</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Ŝalti/malŝalti agadajn statistikojn</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Ŝanĝi inter relativaj kaj absolutaj musreĝimoj</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Ŝalti lokan montradon de la gastiga kursoro</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Postulas absolutan musreĝimon.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Minimumigi la fenestron de la rivereto</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Tajpu la tekston de la tondujo sur la gastiganto</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Ŝalti la ŝloson de la montrila regiono</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Malkonekti kaj fermi Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Ŝalti/malŝalti kaptadon de sistemaj mallongigoj</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Ŝalti la supermetan menuon</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Postulas, ke la supermetita menuo estu ebligita.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Ŝalti/malŝalti la videokursoron de Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Postulas kongruan Sunshine-gastiganton.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Malfermi la supermetan menuon</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Tenu %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Postulas, ke la supermetita menuo estu aktivigita kaj ke la ludkontrolila muso estu malŝaltita.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Ŝalti/malŝalti ludkontrolilan muson</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Postulas, ke la ludkontrolila muso estu aktivigita.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>En la listo de gastigantoj.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Dum la agordoj estas malfermitaj.</translation>
+        </message>
+    </context>
 </TS>

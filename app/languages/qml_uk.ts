@@ -5219,4 +5219,115 @@
             <translation>Налаштування геймпада</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Гарячі клавіші</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Гарячі клавіші під час трансляції</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Гарячі клавіші геймпада під час трансляції</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Гарячі клавіші в головному вікні</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Від’єднати трансляцію</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Увімкнути/вимкнути захоплення миші</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Увімкнути/вимкнути повноекранний режим</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Увімкнути/вимкнути статистику продуктивності</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Перемикання між відносним і абсолютним режимами миші</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Увімкнути/вимкнути локальне відображення курсора хоста</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Потрібен режим абсолютного керування мишею.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Згорнути вікно трансляції</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Введіть текст із буфера обміну на хості</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Увімкнути/вимкнути блокування області вказівника</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Від’єднатися та вийти з Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Увімкнути/вимкнути захоплення системних комбінацій клавіш</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Увімкнути/вимкнути меню накладання</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Потрібно ввімкнути меню накладання.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Увімкнути/вимкнути відеокурсор Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Потрібен сумісний хост Sunshine.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Відкрити меню накладання</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Утримувати %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Потрібно, щоб меню накладання було ввімкнено, а миша геймпада – вимкнена.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Увімкнути/вимкнути мишу геймпада</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Потрібно ввімкнути мишу геймпада.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>У списку хостів.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Коли відкриті налаштування.</translation>
+        </message>
+    </context>
 </TS>
