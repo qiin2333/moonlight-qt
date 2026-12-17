@@ -2735,6 +2735,14 @@
     <context>
         <name>OverlayMenuPanel</name>
         <message>
+            <source>Frame Rate</source>
+            <translation>影格速率</translation>
+        </message>
+        <message>
+            <source>%1 FPS</source>
+            <translation>%1 FPS</translation>
+        </message>
+        <message>
             <location filename="../streaming/video/overlaymenupanel.cpp" line="+1406"></location>
             <source>Reading system volume…</source>
             <translation>正在讀取系統音量…</translation>
@@ -3986,6 +3994,14 @@
     </context>
     <context>
         <name>Session</name>
+        <message>
+            <source>Frame rate: %1 FPS</source>
+            <translation>影格速率：%1</translation>
+        </message>
+        <message>
+            <source>Reconnecting at %1 FPS... (%2s)</source>
+            <translation>將以 %1 FPS 重新連線…（%2 秒）</translation>
+        </message>
         <message>
             <location filename="../streaming/session.cpp" line="-1620"></location>
             <source>USB tunnel connected. Check device availability on the host.</source>

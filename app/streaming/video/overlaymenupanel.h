@@ -8,6 +8,7 @@
 #include <QFont>
 #include <QIcon>
 #include <QHash>
+#include <QVector>
 #include <QSurfaceFormat>
 #include <QElapsedTimer>
 #include <QTimer>
@@ -28,14 +29,16 @@
  * D3D11/SDL/EGL video rendering pipeline.
  *
  * Menu structure:
- *   Level 0 (Top):      Quick Actions >, Menu Position >, Bitrate >, Fullscreen,
+ *   Level 0 (Top):      Quick Actions >, Menu Position >, Frame Rate >, Bitrate >, Fullscreen,
  *                        Playback volume >, Microphone [toggle], Disconnect
  *   Level 1 (Actions):  Quit, Performance Stats, Minimize, ...
  *   Level 2 (Bitrate):  piecewise-linear scrubber row + 1/2/5/10/20/30/50/100 Mbps presets
  *   Level 3 (Position): Top, Right, Left, Floating button, Disabled
  *   Level 4 (Mouse):    Mouse mode, cursor source, host cursor, capture
  *   Level 5 (Volume):   Local playback volume, 0–100%
- *   Level 6 (USB):      Remote USB devices when supported
+ *   Level 6 (Framerate): common tiers up to the highest attached display
+ *                        rate; session-only, never persisted
+ *   Level 7 (USB):      Remote USB devices when supported
  *   Developer builds may append a function-test panel entry.
  *
  * Sub-level navigation uses a title bar with back button (◂ Title).
@@ -69,6 +72,11 @@ public:
         // Set bitrate to the kbps value carried in MenuItem::payload.
         // Handled inside the panel (slider row + presets); never dispatched.
         SetBitrate,
+        // Set the stream frame rate to the FPS value carried in
+        // MenuItem::payload. Handled inside the panel (preset rows); never
+        // dispatched. Session-only: the change is never written back to the
+        // saved preferences.
+        SetFramerate,
         SetMenuPlacementTop,
         SetMenuPlacementRight,
         SetMenuPlacementLeft,
@@ -122,6 +130,11 @@ public:
     // Fired when a bitrate adjustment settles (debounced while scrubbing,
     // immediate for preset taps). The value is in kbps.
     using BitrateChangeCallback = std::function<void(int)>;
+    // Fired when a frame rate preset is tapped. The value is in FPS and
+    // applies to the current session only. The Session decides whether and
+    // how the value reaches the host, then reconciles the panel state via
+    // updateFramerateState().
+    using FramerateChangeCallback = std::function<void(int)>;
 
     explicit OverlayMenuPanel(QWindow* parent = nullptr,
                               OverlayWindowMode windowMode = OverlayWindowMode::Detached,
@@ -138,6 +151,10 @@ public:
     }
     void setBitrateChangeCallback(BitrateChangeCallback cb) {
         m_BitrateChangeCallback = std::move(cb);
+    }
+    void setFramerateChangeCallback(FramerateChangeCallback cb)
+    {
+        m_FramerateChangeCallback = std::move(cb);
     }
 
     // Human-readable bitrate label shared with toast/log formatting.
@@ -173,6 +190,10 @@ public:
     // Update dynamic state before showing the menu
     void updateMicrophoneState(bool enabled);
     void updateBitrateState(int bitrateKbps);
+    // Push the authoritative frame-rate state: the current session FPS and
+    // the refresh rates offered as presets. Rebuilds the preset rows when
+    // either changes and re-marks the active preset. Session-only.
+    void updateFramerateState(int currentFps, const QVector<int>& availableRefreshRates);
     void setPlaybackVolume(int percent);
     void setSystemVolume(int percent);
     bool systemVolumeBusy() const { return m_SystemVolumeBusy; }
@@ -300,6 +321,9 @@ private:
     void selectBitratePreset(const MenuItem& item); // snap to preset + commit now
     void commitBitrateNow();                        // flush pending change to callback
     void refreshBitrateDetails();                   // level-0 detail + preset checkmarks
+    void rebuildFramerateLevel();   // preset rows: base list + display rate + active FPS
+    void refreshFramerateDetails(); // level-0 detail + preset checkmarks
+    void selectFrameratePreset(const MenuItem& item);
 
     std::vector<MenuLevel> m_MenuLevels;
     int  m_CurrentLevel;
@@ -328,10 +352,15 @@ private:
     RemoteUsbDeviceCallback m_RemoteUsbDeviceCallback;
     RemoteUsbReleaseCallback m_RemoteUsbReleaseCallback;
     BitrateChangeCallback m_BitrateChangeCallback;
+    FramerateChangeCallback m_FramerateChangeCallback;
 
     // Bitrate slider state. m_BitrateKbps is the on-screen value;
     // m_CommittedBitrateKbps is the last value sent to the callback.
     int m_BitrateKbps = 10000;
+    // Session frame rate state (never persisted). m_AvailableRefreshRates:
+    // attached displays' refresh rates, expanded into tiers by the panel.
+    int m_ActiveFps = 0;
+    QVector<int> m_AvailableRefreshRates;
     int m_PlaybackVolume = 100;
     int m_SystemVolume = -1;
     bool m_SystemVolumeBusy = false;

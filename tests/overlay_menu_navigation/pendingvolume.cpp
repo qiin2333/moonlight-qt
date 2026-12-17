@@ -30,8 +30,9 @@ void checkPendingSystemVolume()
     OverlayMenuPanel panel;
     SystemVolume::attach(&panel);
     panel.showAtTopEdge(0, 0, 900, 800);
+    // Open Playback volume: top-level row 7 in this panel (no USB entry).
     QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
-                      QPoint(140, 8 + 32 + 4 + 6 * 38 + 19));
+                      QPoint(140, 8 + 32 + 4 + 7 * 38 + 19));
     if (!QTest::qWaitFor([&] { return panel.volumePageVisible() && !panel.systemVolumeBusy(); }))
         qFatal("volume page did not finish reading the test device");
     panel.systemVolumeRequested(20);

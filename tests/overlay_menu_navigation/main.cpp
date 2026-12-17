@@ -89,8 +89,9 @@ int main(int argc, char **argv)
     panel.showAtCursor(0, 0, 1600, 1200, QPoint(400, 400), true);
     QTest::qWait(20);
     const int initialHeight = panel.height();
-    // Shadow + title + padding + four preceding rows + row center.
-    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(140, 8 + 32 + 4 + 4 * 38 + 19));
+    // Shadow + title + padding + five preceding rows + row center.
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
+                      QPoint(140, 8 + 32 + 4 + 5 * 38 + 19));
     if (panel.height() >= initialHeight) qFatal("USB submenu did not open");
     QTest::qWait(700);
     if (!panel.isVisible()) qFatal("submenu closed while moving toward its devices");
@@ -144,9 +145,10 @@ int main(int argc, char **argv)
     panel.updateBitrateState(10000);
     panel.showAtCursor(0, 0, 1600, 1200, QPoint(400, 400), false);
     QTest::qWait(240);
-    // Enter the Bitrate submenu (row 2), then tap the 5 Mbps preset (row 3).
+    // Enter the Bitrate submenu (top-level row 3), then tap the 5 Mbps preset
+    // (row 3 inside the submenu: slider, then 1/2/5 Mbps).
     QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
-                      QPoint(140, 8 + 32 + 4 + 2 * 38 + 19));
+                      QPoint(140, 8 + 32 + 4 + 3 * 38 + 19));
     QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
                       QPoint(140, 8 + 32 + 4 + 3 * 38 + 19));
     if (lastBitrate != 5000 || bitrateCommits != 1) qFatal("preset tap did not commit");
@@ -190,7 +192,7 @@ int main(int argc, char **argv)
     for (int i = 0; i < 40 && panel.isVisible(); i++) QTest::qWait(50);
     if (panel.isVisible()) qFatal("outside click after slider use failed to dismiss");
 
-    // USB is present: volume follows fullscreen at row 7. Volume is local and
+    // USB is present: volume follows fullscreen at row 8. Volume is local and
     // immediate, unlike bitrate; neither setting should trigger the other.
     int volume = -1;
     QObject::connect(&panel, &OverlayMenuPanel::playbackVolumeChanged, [&](int v) { volume = v; });
@@ -198,7 +200,7 @@ int main(int argc, char **argv)
     auto openVolume = [&] {
         panel.showAtCursor(0, 0, 1600, 1200, QPoint(400, 400), false);
         QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
-                          QPoint(140, 8 + 32 + 4 + 7 * 38 + 19));
+                          QPoint(140, 8 + 32 + 4 + 8 * 38 + 19));
     };
     openVolume();
     panel.gamepadAdjustSlider(-1);
@@ -292,9 +294,9 @@ int main(int argc, char **argv)
     panel.updateMouseState(false, false, false, true);
     panel.showAtCursor(0, 0, 1600, 1200, QPoint(400, 400), false);
     QTest::qWait(240);
-    // USB is available, so the Mouse entry follows it at top-level row 5.
+    // USB is available, so the Mouse entry follows it at top-level row 6.
     QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
-                      QPoint(140, 8 + 32 + 4 + 5 * 38 + 19));
+                      QPoint(140, 8 + 32 + 4 + 6 * 38 + 19));
     QTest::qWait(180);
     QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
                       QPoint(140, 8 + 32 + 4 + 2 * 38 + 19));
@@ -312,7 +314,7 @@ int main(int argc, char **argv)
             panel.showAtCursor(0, 0, 1600, 1200, QPoint(400, 400), false);
             QTest::qWait(180);
             QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
-                              QPoint(140, 8 + 32 + 4 + 5 * 38 + 19));
+                              QPoint(140, 8 + 32 + 4 + 6 * 38 + 19));
             QTest::qWait(180);
         }
         QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
@@ -332,11 +334,10 @@ int main(int argc, char **argv)
         QTest::qWait(160);
         if (panel.geometry().adjusted(8, 8, -8, -8).bottom() >= h)
             qFatal("menu content extends below the streaming window");
-        if (h == 220) {
-            QWheelEvent down(lastVisibleRow(), QPointF(), {}, QPoint(0, -1200), Qt::NoButton,
-                             Qt::NoModifier, Qt::NoScrollPhase, false);
-            QCoreApplication::sendEvent(&panel, &down);
-        }
+        // Disconnect is below the fold at both heights; scroll it into view.
+        QWheelEvent down(lastVisibleRow(), QPointF(), {}, QPoint(0, -1200), Qt::NoButton,
+                         Qt::NoModifier, Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(&panel, &down);
         lastMouseAction = OverlayMenuPanel::MenuAction::MenuActionMax;
         QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, lastVisibleRow());
         if (lastMouseAction != OverlayMenuPanel::MenuAction::Quit)

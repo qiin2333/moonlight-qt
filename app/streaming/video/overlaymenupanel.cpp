@@ -16,8 +16,9 @@ namespace {
 constexpr qint64 PointerGracePeriodMs = 300;
 constexpr int PointerCheckIntervalMs = 150;
 constexpr int VolumeLevel = 5;
+constexpr int FramerateLevel = 6;
 constexpr int SystemVolumeLoading = -2; // -1 is a completed, unsuccessful read.
-constexpr int UsbLevel = 6;
+constexpr int UsbLevel = 7;
 constexpr int NormalRowHeight = 38;
 constexpr int CompactRowHeight = 28;
 // Raster counterpart of gui/theme/Theme.qml (same palette and hard edges).
@@ -94,6 +95,20 @@ int sliderPositionToBitrate(double sliderPosition)
 constexpr int kBitrateCommitDelayMs = 450;
 // Bottom hint bar height, shown only while a gamepad is connected
 constexpr int kGamepadHintBarHeight = 30;
+
+// Common frame rates: presets fill every tier up to the highest attached
+// display rate; values within 3 Hz snap to a tier.
+constexpr int CommonFrameRates[] = { 30, 60, 90, 120, 144, 165, 180, 240, 360, 480 };
+
+int normalizeFrameratePreset(int hz)
+{
+    for (const int rate : CommonFrameRates) {
+        if (qAbs(hz - rate) <= 3) {
+            return rate;
+        }
+    }
+    return hz;
+}
 }
 
 OverlayMenuPanel::OverlayMenuPanel(QWindow* parent, OverlayWindowMode windowMode,
@@ -140,9 +155,9 @@ OverlayMenuPanel::OverlayMenuPanel(QWindow* parent, OverlayWindowMode windowMode
     // Keep QIcon instances alive so Qt can cache rasterizations for each DPI.
     for (const QString& name :
          { QStringLiteral("tb-settings"), QStringLiteral("menu-position"),
-           QStringLiteral("menu-bitrate"), QStringLiteral("menu-files"),
-           QStringLiteral("cat-peripherals"), QStringLiteral("cat-input"),
-           QStringLiteral("cat-display"), QStringLiteral("cat-audio"),
+           QStringLiteral("menu-bitrate"), QStringLiteral("menu-framerate"),
+           QStringLiteral("menu-files"), QStringLiteral("cat-peripherals"),
+           QStringLiteral("cat-input"), QStringLiteral("cat-display"), QStringLiteral("cat-audio"),
            QStringLiteral("menu-microphone"), QStringLiteral("cat-gamepad"),
            QStringLiteral("menu-close"), QStringLiteral("menu-next"), QStringLiteral("tb-back") }) {
         m_MenuIcons.insert(name, QIcon(QStringLiteral(":/res/fluent/%1.svg").arg(name)));
@@ -234,6 +249,8 @@ void OverlayMenuPanel::buildMenuLevels()
                          MenuAction::MenuActionMax, 1, true, false, false});
     top.items.push_back({tr("Menu Position"), QString(), MenuItemType::SubMenu,
                          MenuAction::MenuActionMax, 3, true, false, false});
+    top.items.push_back({ tr("Frame Rate"), QString(), MenuItemType::SubMenu,
+                          MenuAction::MenuActionMax, FramerateLevel, true, false, false });
     top.items.push_back({tr("Bitrate"),       QString(),  MenuItemType::SubMenu,
                          MenuAction::MenuActionMax, 2, true, false, false});
     const bool separatorAfterHostFiles =
@@ -385,6 +402,12 @@ void OverlayMenuPanel::buildMenuLevels()
                              false });
     m_MenuLevels.push_back(std::move(volume));
 
+    // === Level 6: Frame rate presets (session-only). ===
+    MenuLevel framerate;
+    framerate.title = tr("Frame Rate");
+    m_MenuLevels.push_back(std::move(framerate));
+    rebuildFramerateLevel();
+
     // Optional levels must follow the fixed levels.
     if (m_RemoteUsbAvailable) {
         MenuLevel usb;
@@ -455,8 +478,10 @@ void OverlayMenuPanel::buildMenuLevels()
     }
 
     // Rebuilds (gamepad set / USB refresh) wipe derived details; re-stamp
-    // the bitrate state so the scrubber row and preset checkmarks survive.
+    // the bitrate and frame rate state so the scrubber row and preset
+    // checkmarks survive.
     refreshBitrateDetails();
+    refreshFramerateDetails();
     if (m_Visible || m_Closing) {
         repositionWindow();
     }
@@ -564,6 +589,116 @@ void OverlayMenuPanel::refreshBitrateDetails()
     }
 }
 
+void OverlayMenuPanel::rebuildFramerateLevel()
+{
+    if (FramerateLevel >= static_cast<int>(m_MenuLevels.size()))
+        return;
+
+    // Common tiers up to the highest attached rate (60 when no display
+    // reports), non-tier attached rates, and the active rate; sorted and
+    // deduplicated.
+    int maxRate = 0;
+    for (const int rate : m_AvailableRefreshRates) {
+        const int normalized = normalizeFrameratePreset(rate);
+        if (normalized > 0) {
+            maxRate = qMax(maxRate, normalized);
+        }
+    }
+    if (maxRate <= 0)
+        maxRate = 60;
+
+    std::vector<int> presets;
+    presets.reserve(sizeof(CommonFrameRates) / sizeof(CommonFrameRates[0]) +
+                    m_AvailableRefreshRates.size() + 1);
+    for (const int rate : CommonFrameRates) {
+        if (rate <= maxRate) {
+            presets.push_back(rate);
+        }
+    }
+    for (const int rate : m_AvailableRefreshRates) {
+        const int normalized = normalizeFrameratePreset(rate);
+        if (normalized > 0) {
+            presets.push_back(normalized);
+        }
+    }
+    if (m_ActiveFps > 0) {
+        presets.push_back(m_ActiveFps);
+    }
+    std::sort(presets.begin(), presets.end());
+    presets.erase(std::unique(presets.begin(), presets.end()), presets.end());
+
+    MenuLevel& level = m_MenuLevels[FramerateLevel];
+
+    // Rebuilding shifts row indexes; keep focus on the same preset value.
+    const bool onFramerate = m_CurrentLevel == FramerateLevel && m_HoveredIndex >= 0 &&
+                             m_HoveredIndex < static_cast<int>(level.items.size());
+    const QString focusedPayload = onFramerate ? level.items[m_HoveredIndex].payload : QString();
+
+    level.items.clear();
+    for (const int fps : presets) {
+        level.items.push_back({ tr("%1 FPS").arg(fps), QString(), MenuItemType::Action,
+                                MenuAction::SetFramerate, 0, true, false, false,
+                                QString::number(fps) });
+    }
+
+    if (!focusedPayload.isEmpty()) {
+        m_HoveredIndex = -1;
+        for (int i = 0; i < static_cast<int>(level.items.size()); ++i) {
+            if (level.items[i].payload == focusedPayload) {
+                m_HoveredIndex = i;
+                break;
+            }
+        }
+    }
+}
+
+void OverlayMenuPanel::refreshFramerateDetails()
+{
+    if (m_MenuLevels.empty())
+        return;
+
+    // Current frame rate as detail text on the Frame Rate category (level 0)
+    for (auto& item : m_MenuLevels[0].items) {
+        if (item.type == MenuItemType::SubMenu && item.targetLevel == FramerateLevel) {
+            item.detail = m_ActiveFps > 0 ? tr("%1 FPS").arg(m_ActiveFps) : QString();
+            break;
+        }
+    }
+
+    // Mark the active preset (✓) in the Frame Rate level.
+    if (FramerateLevel < static_cast<int>(m_MenuLevels.size())) {
+        for (auto& item : m_MenuLevels[FramerateLevel].items) {
+            if (item.action == MenuAction::SetFramerate) {
+                item.detail = (item.payload.toInt() == m_ActiveFps)
+                                  ? QString::fromUtf8("\342\234\223")
+                                  : QString();
+            }
+        }
+    }
+}
+
+void OverlayMenuPanel::updateFramerateState(int currentFps,
+                                            const QVector<int>& availableRefreshRates)
+{
+    if (m_MenuLevels.empty())
+        return;
+
+    const bool changed =
+        currentFps != m_ActiveFps || availableRefreshRates != m_AvailableRefreshRates;
+    m_ActiveFps = currentFps;
+    m_AvailableRefreshRates = availableRefreshRates;
+    if (!changed) {
+        return;
+    }
+
+    rebuildFramerateLevel();
+    refreshFramerateDetails();
+    if (m_Visible || m_Closing) {
+        repositionWindow();
+        forceRepaint();
+    }
+}
+
 void OverlayMenuPanel::setPlaybackVolume(int percent)
 {
     percent = qBound(0, percent, 100);
@@ -663,6 +798,28 @@ void OverlayMenuPanel::selectBitratePreset(const MenuItem& item)
     refreshBitrateDetails();
     commitBitrateNow();
     forceRepaint();
+}
+
+void OverlayMenuPanel::selectFrameratePreset(const MenuItem& item)
+{
+    const int fps = item.payload.toInt();
+    if (fps <= 0) {
+        return;
+    }
+
+    // Preset taps commit immediately but keep the menu open, mirroring the
+    // bitrate presets.
+    beginInteraction();
+    m_ActiveFps = fps;
+    rebuildFramerateLevel();
+    refreshFramerateDetails();
+    if (m_Visible || m_Closing) {
+        repositionWindow();
+    }
+    forceRepaint();
+    if (m_FramerateChangeCallback) {
+        m_FramerateChangeCallback(fps);
+    }
 }
 
 OverlayMenuPanel::SliderRowRects OverlayMenuPanel::sliderRowRects(int contentWidth, int itemY) const
@@ -1198,7 +1355,11 @@ int OverlayMenuPanel::itemAtPos(const QPoint& pos) const
     int localY = ly - titleH - m_Padding;
     if (localY < 0) return -1;
     const int row = localY / m_ItemHeight;
-    return row < m_VisibleRows ? m_FirstRow + row : -1;
+    if (row >= m_VisibleRows)
+        return -1;
+    const int idx = m_FirstRow + row;
+    // Defensive: a stale m_VisibleRows would hand out out-of-range indices.
+    return idx < static_cast<int>(m_MenuLevels[m_CurrentLevel].items.size()) ? idx : -1;
 }
 
 // ---------------------------------------------------------------------------
@@ -1292,6 +1453,8 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
                 return QStringLiteral("cat-input");
             case VolumeLevel:
                 return QStringLiteral("cat-audio");
+            case FramerateLevel:
+                return QStringLiteral("menu-framerate");
             case UsbLevel:
                 return QStringLiteral("cat-peripherals");
             }
@@ -1623,6 +1786,10 @@ void OverlayMenuPanel::mousePressEvent(QMouseEvent* event)
             selectBitratePreset(item);
             break;
         }
+        if (item.action == MenuAction::SetFramerate) {
+            selectFrameratePreset(item);
+            break;
+        }
         dispatchActionItem(item);
         break;
 
@@ -1819,6 +1986,10 @@ void OverlayMenuPanel::gamepadSelect()
     case MenuItemType::Action:
         if (item.action == MenuAction::SetBitrate) {
             selectBitratePreset(item);
+            break;
+        }
+        if (item.action == MenuAction::SetFramerate) {
+            selectFrameratePreset(item);
             break;
         }
         dispatchActionItem(item);

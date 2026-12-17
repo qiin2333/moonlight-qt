@@ -3020,6 +3020,7 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
     m_MenuPanel->updateMicrophoneState(m_MicStream != nullptr);
     const int currentBitrate = m_AbrCurrentBitrateKbps->load();
     m_MenuPanel->updateBitrateState(currentBitrate > 0 ? currentBitrate : negotiatedBitrateKbps());
+    m_MenuPanel->updateFramerateState(m_StreamConfig.fps, frameratePresetRefreshRates());
     m_MenuPanel->updateGamepadMouseState(m_InputHandler->isMouseEmulationActive());
     m_MenuPanel->updateMenuPositionState(
             menuPlacementActionForPreference(m_Preferences->overlayMenuPosition));
@@ -3620,6 +3621,78 @@ void Session::startRuntimeBitrateWorker()
     worker->start();
 }
 
+void Session::requestRuntimeFramerateChange(int fps)
+{
+    if (fps <= 0 || fps > LI_STREAM_FRAMERATE_MAX) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Ignoring out-of-range runtime frame rate: %d",
+                    fps);
+        revertPanelFramerate();
+        return;
+    }
+
+    if (fps == m_StreamConfig.fps) {
+        return;
+    }
+
+    if (isReconnecting()) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                    "Ignoring frame rate change to %d FPS while reconnecting", fps);
+        revertPanelFramerate();
+        return;
+    }
+
+    // The host only honors the SDP frame rate at connection time, so a
+    // preset takes effect via a local session rebuild. The game survives
+    // (resume path); the saved preference is untouched — session-only.
+    m_StreamConfig.fps = fps;
+
+    if (m_Window != nullptr) {
+        const int displayHz = StreamUtils::getDisplayRefreshRate(m_Window);
+        if (displayHz > 0 && displayHz + 5 < fps) {
+            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                        "Frame rate %d FPS exceeds the %d Hz display refresh rate; "
+                        "V-Sync will keep limiting presentation",
+                        fps, displayHz);
+        }
+    }
+
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                "Frame rate change to %d FPS queued; rebuilding the session", fps);
+    m_PendingRelaunchFps.store(fps, std::memory_order_release);
+
+    if (m_MenuPanel != nullptr) {
+        m_MenuPanel->updateFramerateState(fps, frameratePresetRefreshRates());
+    }
+}
+
+void Session::revertPanelFramerate()
+{
+    if (m_MenuPanel != nullptr) {
+        m_MenuPanel->updateFramerateState(m_StreamConfig.fps, frameratePresetRefreshRates());
+    }
+}
+
+QVector<int> Session::frameratePresetRefreshRates() const
+{
+    // Ceiling is the highest rate across attached displays; the session's own
+    // display uses StreamUtils (Wayland/exclusive aware), the rest via SDL.
+    QVector<int> rates;
+    if (m_Window != nullptr) {
+        const int displayHz = StreamUtils::getDisplayRefreshRate(m_Window);
+        if (displayHz > 0) {
+            rates.append(displayHz);
+        }
+    }
+    const int displayCount = SDL_GetNumVideoDisplays();
+    for (int i = 0; i < displayCount; ++i) {
+        SDL_DisplayMode mode;
+        if (SDL_GetCurrentDisplayMode(i, &mode) == 0 && mode.refresh_rate > 0) {
+            rates.append(mode.refresh_rate);
+        }
+    }
+    return rates;
+}
+
 int Session::negotiatedBitrateKbps() const
 {
     return m_ActiveVideoFormat == VIDEO_FORMAT_PYROWAVE && m_StreamConfig.pyrowaveBitrateKbps > 0
@@ -4178,11 +4251,15 @@ public:
     const ReconnectBudget* m_Budget;
 };
 
-bool Session::tryReconnect()
+bool Session::tryReconnect(int relaunchFps)
 {
     ReconnectBudget budget(60000);
     // Drop any forwarded USB device so the reconnect starts from a clean state.
+    // An intentional rebuild remembers the device to restore it afterwards.
+    const QString usbRestoreDeviceId = relaunchFps > 0 ? m_RemoteUsbActiveDeviceId : QString();
     teardownUsbTunnel();
+    // Only restore if no newer USB action happened while reconnecting.
+    const quint64 usbRestoreGeneration = m_UsbCapabilityGeneration;
 
     // Release any locally tracked pressed keys before tearing down the dead connection.
     // If the old control stream is still partly alive, this gives the host one last
@@ -4269,9 +4346,12 @@ bool Session::tryReconnect()
     while (!cancelled && !budget.stopped()) {
         // Update the on-screen indicator (re-shown each attempt so it stays up)
         const auto remainingMs = budget.remainingMs();
-        showStreamingToast(tr("Connection interrupted. Reconnecting... (%1s)")
-                               .arg((remainingMs + 999) / 1000),
-                           2500);
+        const auto remainingSeconds = (remainingMs + 999) / 1000;
+        showStreamingToast(
+            relaunchFps > 0
+                ? tr("Reconnecting at %1 FPS... (%2s)").arg(relaunchFps).arg(remainingSeconds)
+                : tr("Connection interrupted. Reconnecting... (%1s)").arg(remainingSeconds),
+            2500);
 
         // Run the connection start on a worker thread and pump events while we wait
         m_AsyncConnectionSuccess = false;
@@ -4306,6 +4386,7 @@ bool Session::tryReconnect()
                 m_ClipboardHelper->updateHostContext();
             }
             if (m_InputHandler != nullptr) {
+                m_InputHandler->resyncGamepadStates();
                 m_InputHandler->notifyHostOfConnectedGamepads();
                 // LiSendKeyboardEvent2() only confirms local queueing. Keep the
                 // forwarded-key ledger so another immediate disconnect can retry
@@ -4362,7 +4443,11 @@ bool Session::tryReconnect()
         // torn down, so don't toggle it off on reconnect.
         m_PendingMicToggle = false;
 
-        showStreamingToast(tr("Reconnected"), 1500);
+        showStreamingToast(
+            relaunchFps > 0 ? tr("Frame rate: %1 FPS").arg(relaunchFps) : tr("Reconnected"), 1500);
+        if (!usbRestoreDeviceId.isEmpty() && m_UsbCapabilityGeneration == usbRestoreGeneration) {
+            startRemoteUsb(usbRestoreDeviceId);
+        }
         return true;
     }
 
@@ -5371,6 +5456,9 @@ void Session::exec()
         // actually accepted (see startRuntimeBitrateWorker()).
         requestRuntimeBitrateChange(bitrateKbps);
     });
+    // Session-only: applied via session rebuild, never written back.
+    m_MenuPanel->setFramerateChangeCallback(
+        [this](int fps) { requestRuntimeFramerateChange(fps); });
     updateRemoteUsbMenuState();
     m_MenuPanel->setCloseCallback([this]() {
         m_Preferences->savePlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
@@ -5567,6 +5655,20 @@ void Session::exec()
         processFileMappingUxProbeResult();
         processFileMappingMountResult();
         processClipboardHelperMessages();
+        // A pending frame rate preset rebuilds the session: tryReconnect()
+        // re-announces the updated m_StreamConfig; the game survives via
+        // resume.
+        const int relaunchFps = m_PendingRelaunchFps.exchange(0, std::memory_order_acq_rel);
+        if (relaunchFps > 0) {
+            if (isReconnecting()) {
+                SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                            "Frame rate relaunch to %d FPS dropped: already reconnecting",
+                            relaunchFps);
+            } else if (!tryReconnect(relaunchFps)) {
+                goto DispatchDeferredCleanup;
+            }
+            continue;
+        }
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
         if (m_StylusReplayTest) {
             m_StylusReplayTest->process();

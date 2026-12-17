@@ -2655,6 +2655,14 @@
     <context>
         <name>OverlayMenuPanel</name>
         <message>
+            <source>Frame Rate</source>
+            <translation>ڕێژەی چوارچێوە</translation>
+        </message>
+        <message>
+            <source>%1 FPS</source>
+            <translation>%1 FPS</translation>
+        </message>
+        <message>
             <location filename="../streaming/video/overlaymenupanel.cpp" line="+1406"></location>
             <source>Reading system volume…</source>
             <translation>ئاستی دەنگی سیستەم دەخوێندرێتەوە…</translation>
@@ -3884,6 +3892,14 @@
     </context>
     <context>
         <name>Session</name>
+        <message>
+            <source>Frame rate: %1 FPS</source>
+            <translation>ڕێژەی چوارچێوە: %1 FPS</translation>
+        </message>
+        <message>
+            <source>Reconnecting at %1 FPS... (%2s)</source>
+            <translation>دووبارە پەیوەستکردنەوە بە %1 FPS... (%2s)</translation>
+        </message>
         <message>
             <location filename="../streaming/session.cpp" line="-1223"></location>
             <source>PyroWave could not initialize on this device. Using another codec for this session.</source>

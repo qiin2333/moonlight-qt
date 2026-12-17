@@ -2705,6 +2705,14 @@
     <context>
         <name>OverlayMenuPanel</name>
         <message>
+            <source>Frame Rate</source>
+            <translation>Bildfrekvens</translation>
+        </message>
+        <message>
+            <source>%1 FPS</source>
+            <translation>%1 bilder/s</translation>
+        </message>
+        <message>
             <location filename="../streaming/video/overlaymenupanel.cpp" line="+1406"></location>
             <source>Reading system volume…</source>
             <translation>Läser systemvolymen…</translation>
@@ -3934,6 +3942,14 @@
     </context>
     <context>
         <name>Session</name>
+        <message>
+            <source>Frame rate: %1 FPS</source>
+            <translation>Bildfrekvens: %1 bilder/s</translation>
+        </message>
+        <message>
+            <source>Reconnecting at %1 FPS... (%2s)</source>
+            <translation>Återansluter med %1 bilder/s... (%2s)</translation>
+        </message>
         <message>
             <location filename="../streaming/session.cpp" line="-2569"></location>
             <source>No video received from host.</source>

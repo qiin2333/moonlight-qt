@@ -2705,6 +2705,14 @@
     <context>
         <name>OverlayMenuPanel</name>
         <message>
+            <source>Frame Rate</source>
+            <translation>Kare hızı</translation>
+        </message>
+        <message>
+            <source>%1 FPS</source>
+            <translation>%1 FPS</translation>
+        </message>
+        <message>
             <location filename="../streaming/video/overlaymenupanel.cpp" line="+1406"></location>
             <source>Reading system volume…</source>
             <translation>Sistem ses düzeyi okunuyor…</translation>
@@ -3934,6 +3942,14 @@
     </context>
     <context>
         <name>Session</name>
+        <message>
+            <source>Frame rate: %1 FPS</source>
+            <translation>Kare hızı: %1 FPS</translation>
+        </message>
+        <message>
+            <source>Reconnecting at %1 FPS... (%2s)</source>
+            <translation>%1 FPS ile yeniden bağlanılıyor... (%2s)</translation>
+        </message>
         <message>
             <location filename="../streaming/session.cpp" line="-2569"></location>
             <source>No video received from host.</source>

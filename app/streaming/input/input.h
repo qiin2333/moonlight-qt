@@ -298,6 +298,8 @@ public:
     // the per-button release path only runs while the timer is live.
     void releaseMouseEmulationButtons(GamepadState* state);
 
+    void resyncGamepadStates();
+
     // Whether any OTHER gamepad's active emulation session still holds flag;
     // shared host buttons must not be released on behalf of another session
     bool anotherSessionOwnsEmulatedButton(const GamepadState* state, int flag) const;

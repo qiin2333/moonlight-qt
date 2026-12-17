@@ -2883,6 +2883,14 @@
     <context>
         <name>OverlayMenuPanel</name>
         <message>
+            <source>Frame Rate</source>
+            <translation>帧率</translation>
+        </message>
+        <message>
+            <source>%1 FPS</source>
+            <translation>%1 FPS</translation>
+        </message>
+        <message>
             <location filename="../streaming/video/overlaymenupanel.cpp" line="+1406"></location>
             <source>Reading system volume…</source>
             <translation>正在读取系统音量…</translation>
@@ -4180,6 +4188,14 @@
     </context>
     <context>
         <name>Session</name>
+        <message>
+            <source>Frame rate: %1 FPS</source>
+            <translation>帧率：%1</translation>
+        </message>
+        <message>
+            <source>Reconnecting at %1 FPS... (%2s)</source>
+            <translation>将以 %1 FPS 重连…（%2 秒）</translation>
+        </message>
         <message>
             <location filename="../streaming/session.cpp" line="-1223"></location>
             <source>PyroWave could not initialize on this device. Using another codec for this session.</source>

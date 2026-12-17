@@ -1362,6 +1362,51 @@ void SdlInputHandler::releaseMouseEmulationButtons(GamepadState* state)
     state->mouseEmulationButtonsHeld = 0;
 }
 
+void SdlInputHandler::resyncGamepadStates()
+{
+    for (int i = 0; i < MAX_GAMEPADS; i++) {
+        GamepadState* state = &m_GamepadState[i];
+        if (state->controller == nullptr) {
+            continue;
+        }
+
+        int buttons = 0;
+        for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; b++) {
+            if (SDL_GameControllerGetButton(
+                    state->controller, static_cast<SDL_GameControllerButton>(b)) == SDL_PRESSED) {
+                buttons |= k_ButtonMap[b];
+            }
+        }
+        state->buttons = buttons;
+
+        state->lsX = SDL_GameControllerGetAxis(state->controller, SDL_CONTROLLER_AXIS_LEFTX);
+        state->lsY = -qMax(SDL_GameControllerGetAxis(state->controller, SDL_CONTROLLER_AXIS_LEFTY),
+                           (short)-32767);
+        state->rsX = SDL_GameControllerGetAxis(state->controller, SDL_CONTROLLER_AXIS_RIGHTX);
+        state->rsY = -qMax(SDL_GameControllerGetAxis(state->controller, SDL_CONTROLLER_AXIS_RIGHTY),
+                           (short)-32767);
+        state->lt = (unsigned char)(SDL_GameControllerGetAxis(state->controller,
+                                                              SDL_CONTROLLER_AXIS_TRIGGERLEFT) *
+                                    255UL / 32767);
+        state->rt = (unsigned char)(SDL_GameControllerGetAxis(state->controller,
+                                                              SDL_CONTROLLER_AXIS_TRIGGERRIGHT) *
+                                    255UL / 32767);
+
+        // Stale timing would toggle on the next short press.
+        state->lastStartDownTime = 0;
+
+        int heldFlags = 0;
+        for (const auto& binding : k_MouseEmulationButtons) {
+            if (SDL_GameControllerGetButton(state->controller,
+                                            static_cast<SDL_GameControllerButton>(
+                                                binding.controllerButton)) == SDL_PRESSED) {
+                heldFlags |= binding.flag;
+            }
+        }
+        state->mouseEmulationButtonsHeld = heldFlags;
+    }
+}
+
 bool SdlInputHandler::toggleGamepadMouseEmulation()
 {
     // Find the first active gamepad and toggle its mouse emulation

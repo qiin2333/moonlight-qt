@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QSemaphore>
+#include <QVector>
 #include <QPoint>
 #include <QJsonArray>
 #include <QQuickWindow>
@@ -213,7 +214,8 @@ private:
 
     // Attempt to silently re-establish a streaming session after an
     // unexpected network interruption. Returns true if streaming resumed.
-    bool tryReconnect();
+    // relaunchFps > 0 marks an intentional rebuild; toasts name the target.
+    bool tryReconnect(int relaunchFps = 0);
 
     void handleSdlUserEvent(const SDL_UserEvent& event);
 
@@ -262,6 +264,13 @@ private:
     void dispatchQtMenuAction(OverlayMenuPanel::MenuAction action);
     void requestRuntimeBitrateChange(int bitrateKbps);
     void startRuntimeBitrateWorker();
+    // Send a runtime frame-rate change to the host for this session only.
+    // The value is never written back to the saved preferences.
+    void requestRuntimeFramerateChange(int fps);
+    // Roll the panel back to the session FPS after rejecting a preset tap.
+    void revertPanelFramerate();
+    // Refresh rates per attached display; the panel adds tiers up to the max.
+    QVector<int> frameratePresetRefreshRates() const;
     void showStreamingToast(const QString& message, int durationMs = 2000);
     bool supportsSunshineCursorShortcut() const;
     void processQtOverlayEvents();
@@ -478,6 +487,8 @@ private:
     // applies the newest value so HTTP never blocks the stream loop.
     std::atomic_int m_PendingRuntimeBitrateKbps { 0 };
     std::atomic_bool m_RuntimeBitrateInFlight { false };
+    // Newest pending frame rate relaunch request; consumed by the stream loop.
+    std::atomic_int m_PendingRelaunchFps{ 0 };
     OverlayMenuPanel* m_MenuPanel; // Qt-based overlay menu window
     OverlayMenuButton* m_MenuButton = nullptr; // Qt-based floating menu button
     OverlayToast* m_Toast;           // Qt-based toast notification
