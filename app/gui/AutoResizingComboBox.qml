@@ -3,6 +3,7 @@ import QtQuick 2.9
 import QtQuick.Controls
 import QtQuick.Window 2.2
 
+import StreamingPreferences 1.0
 import SdlGamepadKeyNavigation 1.0
 
 import "theme"
@@ -35,6 +36,14 @@ ComboBox {
     // 调用点不用再记得手动触发。
     onCountChanged: recalculateWidth()
     onFontChanged: recalculateWidth()
+
+    // 语言切换时 count 和 font 都不变，上面两个信号不会响，宽度会停在旧语言上
+    //（zh→en 之后「Automatic (Recommended)」被截成「Automatic (Recomme」）。
+    // 这个信号发在 retranslate() 之前，所以要推迟到下一轮再量，等模型里的文字换完。
+    Connections {
+        target: StreamingPreferences
+        function onLanguageChanged() { Qt.callLater(recalculateWidth) }
+    }
 
     TextMetrics {
         id: popupMetrics
