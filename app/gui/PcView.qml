@@ -345,7 +345,8 @@ CenteredGridView {
                 rightMargin: 5
                 bottomMargin: 5
             }
-            visible: !model.statusUnknown && (!model.online || !model.paired)
+            visible: !model.statusUnknown && !model.directConnecting &&
+                     (!model.online || !model.paired)
             source: !model.online ? "qrc:/res/warning_FILL1_wght300_GRAD200_opsz24.svg" : "qrc:/res/baseline-lock-24px.svg"
             sourceSize {
                 width: !model.online ? 32 : 28
@@ -362,7 +363,8 @@ CenteredGridView {
             width: 160
             height: 160
             color: "transparent"
-            visible: model.statusUnknown
+            // 「状态未知」和「正在尝试异地直连」都是“客户端正在处理”，共用这个转圈。
+            visible: model.statusUnknown || (!model.online && model.directConnecting)
 
             Image {
                 id: spinnerImage
@@ -383,67 +385,35 @@ CenteredGridView {
             }
         }
 
-        // 直连尝试期间卡片不再只是一个「离线」警告：打洞可能要几十秒，
-        // 得让用户知道客户端还在努力，而不是主机真的没了。
-        Rectangle {
-            id: directConnectingBadge
-            // 放在头像顶部：右下角是离线警告图标的位置，别叠在一起。
-            anchors.horizontalCenter: pcIcon.horizontalCenter
-            anchors.top: pcIcon.top
-            anchors.topMargin: 6
-            visible: !model.online && model.directConnecting
-            width: directConnectingRow.implicitWidth + 20
-            height: directConnectingRow.implicitHeight + 8
-            color: Theme.surface
-            border.width: 2
-            border.color: Theme.accent
-
-            Row {
-                id: directConnectingRow
-                anchors.centerIn: parent
-                spacing: 6
-
-                Image {
-                    id: directConnectingSpinner
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 14
-                    height: 14
-                    source: "qrc:/res/loading.svg"
-                    sourceSize.width: 28
-                    sourceSize.height: 28
-
-                    RotationAnimation {
-                        target: directConnectingSpinner
-                        property: "rotation"
-                        from: 0
-                        to: 360
-                        duration: 1500
-                        loops: Animation.Infinite
-                        running: directConnectingBadge.visible
-                    }
-                }
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Trying remote direct connection…")
-                    font.pointSize: Theme.fontCaption
-                    color: Theme.accent
-                }
-            }
-        }
-
-        Label {
-            id: pcNameText
-            text: model.name
-
+        // 直连尝试可能持续几十秒：头像上的转圈表示“在处理”，这里再补一句说明，
+        // 免得用户以为主机真的离线了。
+        Column {
             width: parent.width
             anchors.top: pcIcon.bottom
             anchors.topMargin: 20
             anchors.bottom: parent.bottom
-            font.pointSize: 16
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            elide: Text.ElideRight
+            spacing: 4
+
+            Label {
+                id: pcNameText
+                text: model.name
+
+                width: parent.width
+                font.pointSize: 16
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                elide: Text.ElideRight
+            }
+
+            Label {
+                visible: !model.online && model.directConnecting
+                width: parent.width
+                text: qsTr("Trying remote direct connection…")
+                font.pointSize: Theme.fontBody
+                color: Theme.textDim
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+            }
         }
 
         Loader {
