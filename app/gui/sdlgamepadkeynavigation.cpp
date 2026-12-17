@@ -125,16 +125,27 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
     // Update joystick state without pumping other events (see enable() comment)
     SDL_JoystickUpdate();
 
-    // 连接发现与导航解耦：UI 导航被关闭时也要处理手柄接入事件，让设置页
-    // 的手柄文案跟上插拔。导航关闭时不产生任何按键事件，同时丢弃可能
-    // 积压的导航按键，避免重新启用导航后被陈旧输入触发。
+    // 连接发现与导航解耦：无论导航开关状态，都在每轮轮询开头处理手柄
+    // 插拔：接入配对打开句柄，拔出配对关闭句柄并移出列表，让设置页的
+    // 手柄文案跟上变化；按键投递仍由下面的导航偏好决定。
     while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_CONTROLLERDEVICEADDED,
                           SDL_CONTROLLERDEVICEADDED) == 1) {
         SDL_GameController* gc = SDL_GameControllerOpen(event.cdevice.which);
+        // SDL may report the same gamepad multiple times in rare cases,
+        // because it doesn't fixup the device index if an unopened gamepad
+        // disappears before we've processed the add event.
         if (gc != nullptr && !m_Gamepads.contains(gc)) {
             m_Gamepads.append(gc);
         } else if (gc != nullptr) {
             // We already have this game controller open
+            SDL_GameControllerClose(gc);
+        }
+    }
+    while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_CONTROLLERDEVICEREMOVED,
+                          SDL_CONTROLLERDEVICEREMOVED) == 1) {
+        SDL_GameController* gc = SDL_GameControllerFromInstanceID(event.cdevice.which);
+        if (gc != nullptr) {
+            m_Gamepads.removeOne(gc);
             SDL_GameControllerClose(gc);
         }
     }
@@ -279,32 +290,6 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
             }
             break;
         }
-        case SDL_CONTROLLERDEVICEREMOVED: {
-            // ADDED 时打开的句柄要在这里配对关闭，避免拔出后泄漏；先从
-            // 列表移除再关闭，让按键风格识别立刻回落到仍在连接的手柄
-            SDL_GameController* gc = SDL_GameControllerFromInstanceID(event.cdevice.which);
-            if (gc != nullptr) {
-                m_Gamepads.removeOne(gc);
-                SDL_GameControllerClose(gc);
-            }
-            break;
-        }
-        case SDL_CONTROLLERDEVICEADDED:
-            SDL_GameController* gc = SDL_GameControllerOpen(event.cdevice.which);
-            if (gc != nullptr) {
-                // SDL_CONTROLLERDEVICEADDED can be reported multiple times for the same
-                // gamepad in rare cases, because SDL doesn't fixup the device index in
-                // the SDL_CONTROLLERDEVICEADDED event if an unopened gamepad disappears
-                // before we've processed the add event.
-                if (!m_Gamepads.contains(gc)) {
-                    m_Gamepads.append(gc);
-                }
-                else {
-                    // We already have this game controller open
-                    SDL_GameControllerClose(gc);
-                }
-            }
-            break;
         }
     }
 
