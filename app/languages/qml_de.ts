@@ -5239,4 +5239,115 @@
             <translation>Controller Tastenbelegung</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Tastenkombinationen</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Tastaturkürzel beim Streaming</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Gamepad-Tastenkombinationen beim Streamen</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Tastaturkürzel im Hauptfenster</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Stream-Verbindung trennen</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Mauserfassung ein-/ausschalten</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Vollbildmodus ein-/ausschalten</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Leistungsstatistiken ein-/ausschalten</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Zwischen relativem und absolutem Mausmodus wechseln</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Lokale Anzeige des Host-Cursors ein-/ausschalten</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Erfordert den absoluten Mausmodus.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Stream-Fenster minimieren</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Zwischenablagetext auf dem Host eingeben</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Zeigerbereichssperre umschalten</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Verbindung trennen und Moonlight beenden</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>System-Shortcut-Erfassung umschalten</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Overlay-Menü umschalten</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Erfordert, dass das Overlay-Menü aktiviert ist.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Sunshine-Videocursor ein-/ausschalten</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Erfordert einen kompatiblen Sunshine-Host.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Overlay-Menü öffnen</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>%1 gedrückt halten</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Erfordert, dass das Overlay-Menü aktiviert und die Gamepad-Maus deaktiviert ist.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Gamepad-Maus umschalten</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Gamepad-Maus muss aktiviert sein.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>In der Hostliste.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Während die Einstellungen geöffnet sind.</translation>
+        </message>
+    </context>
 </TS>

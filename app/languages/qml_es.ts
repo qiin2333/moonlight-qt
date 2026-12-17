@@ -5244,4 +5244,115 @@
             <translation>Mapeo del mando</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Atajos</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Atajos de teclado durante la transmisión</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Atajos del mando durante la transmisión</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Atajos de teclado en la ventana principal</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Desconectar la transmisión</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Activar/desactivar la captura del ratón</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Activar/desactivar pantalla completa</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Activar/desactivar las estadísticas de rendimiento</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Cambiar entre los modos de ratón relativo y absoluto</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Activar/desactivar la renderización local del cursor del host</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Requiere el modo de ratón absoluto.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Minimizar la ventana de streaming</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Escribir el texto del portapapeles en el host</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Activar/desactivar el bloqueo de la región del puntero</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Desconectar y salir de Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Activar/desactivar la captura de atajos del sistema</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Activar/desactivar el menú superpuesto</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Requiere que el menú superpuesto esté habilitado.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Activar/desactivar el cursor de vídeo de Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Requiere un host de Sunshine compatible.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Abrir el menú superpuesto</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Mantener pulsado %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Requiere que el menú superpuesto esté activado y que el ratón del mando esté desactivado.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Activar/desactivar el ratón del mando</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Requiere que el ratón del mando esté activado.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>En la lista de anfitriones.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Mientras los ajustes estén abiertos.</translation>
+        </message>
+    </context>
 </TS>

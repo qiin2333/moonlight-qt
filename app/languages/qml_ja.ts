@@ -5239,4 +5239,115 @@
             <translation>ゲームパッドのマッピング</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>ショートカット</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>ストリーミング中のキーボードショートカット</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>ストリーミング中のゲームパッドのショートカット</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>メインウィンドウのキーボードショートカット</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>ストリームを切断</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>マウスキャプチャの切り替え</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>全画面表示を切り替える</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>パフォーマンス統計情報の切り替え</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>相対マウスモードと絶対マウスモードを切り替える</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>ホストカーソルのローカルレンダリングを切り替える</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>絶対マウスモードが必要です。</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>ストリームウィンドウを最小化</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>ホストにクリップボードのテキストを入力する</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>ポインター領域のロックを切り替える</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Moonlightを切断して終了する</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>システムショートカットのキャプチャを切り替える</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>オーバーレイメニューを切り替える</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>オーバーレイメニューを有効にする必要があります。</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Sunshineビデオカーソルの切り替え</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>互換性のあるSunshineホストが必要です。</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>オーバーレイメニューを開く</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>%1を長押し</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>オーバーレイメニューが有効で、ゲームパッドマウスが無効になっている必要があります。</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>ゲームパッドマウスを切り替える</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>ゲームパッドマウスを有効にする必要があります。</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>ホストリストで。</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>設定が開いている間。</translation>
+        </message>
+    </context>
 </TS>

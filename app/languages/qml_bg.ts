@@ -5239,4 +5239,115 @@
             <translation>Настройка на контролера</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Бързи клавиши</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Клавишни комбинации по време на стрийминг</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Бързи клавиши на геймпада по време на стрийминг</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Клавишни комбинации в главния прозорец</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Прекъсване на стрийма</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Превключване на заснемането с мишката</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Превключване на цял екран</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Превключване на статистиката за производителността</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Превключване между относителен и абсолютен режим на мишката</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Превключване на локалното показване на курсора на хоста</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Изисква режим на абсолютна мишка.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Минимизиране на прозореца за стрийминг</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Въведете текста от клипборда на хоста</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Превключване на заключването на областта на показалеца</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Прекъсване на връзката и излизане от Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Превключване на заснемането на системни клавишни комбинации</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Превключване на менюто за наслагване</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Изисква менюто за наслагване да бъде активирано.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Превключване на видеокурсора на Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Изисква съвместим хост на Sunshine.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Отваряне на менюто за наслагване</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Задръжте %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Изисква менюто за наслагване да бъде активирано, а мишката за геймпад да бъде изключена.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Превключване на мишката на геймпада</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Изисква мишката на геймпада да бъде активирана.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>В списъка с хостове.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Докато настройките са отворени.</translation>
+        </message>
+    </context>
 </TS>

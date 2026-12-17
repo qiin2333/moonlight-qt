@@ -5239,4 +5239,115 @@
             <translation>Mappning av spelkontroll</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Genvägar</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Tangentbordsgenvägar under streaming</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Gamepad-genvägar under streaming</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Tangentbordsgenvägar i huvudfönstret</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Koppla bort streamen</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Växla musfångst</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Växla helskärm</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Växla prestandastatistik</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Växla mellan relativt och absolut musläge</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Växla lokal rendering av värdkursorn</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Kräver absolut musläge.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Minimera strömningsfönstret</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Skriv in text från urklipp på värden</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Växla pekarens områdeslås</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Koppla från och avsluta Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Växla systemets registrering av genvägar</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Växla överläggsmeny</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Kräver att överläggningsmenyn är aktiverad.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Växla Sunshine-videokursorn</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Kräver en kompatibel Sunshine-värd.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Öppna överläggsmenyn</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Håll %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Kräver att överläggningsmenyn är aktiverad och att gamepad-musen är avstängd.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Växla gamepad-mus</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Kräver att gamepad-musen är aktiverad.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>På värdlistan.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Medan inställningarna är öppna.</translation>
+        </message>
+    </context>
 </TS>

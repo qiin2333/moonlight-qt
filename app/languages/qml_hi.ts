@@ -5154,4 +5154,115 @@
             <translation>गेमपैड मैपिंग</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>शॉर्टकट</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>स्ट्रीमिंग के दौरान कीबोर्ड शॉर्टकट</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>स्ट्रीमिंग के दौरान गेमपैड शॉर्टकट</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>मुख्य विंडो के कीबोर्ड शॉर्टकट</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>स्ट्रीम से डिस्कनेक्ट करें</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>माउस कैप्चर चालू/बंद करें</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>पूर्ण स्क्रीन चालू/बंद करें</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>प्रदर्शन आँकड़े चालू/बंद करें</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>सापेक्ष और निरपेक्ष माउस मोड के बीच बदलें</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>होस्ट कर्सर का स्थानीय प्रदर्शन चालू/बंद करें</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>इसके लिए निरपेक्ष माउस मोड आवश्यक है।</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>स्ट्रीम विंडो छोटा करें</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>होस्ट पर क्लिपबोर्ड का पाठ टाइप करें</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>पॉइंटर क्षेत्र लॉक चालू/बंद करें</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>डिस्कनेक्ट करके Moonlight बंद करें</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>सिस्टम शॉर्टकट कैप्चर चालू/बंद करें</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>ओवरले मेनू चालू/बंद करें</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>इसके लिए ओवरले मेनू सक्षम होना चाहिए।</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Sunshine वीडियो कर्सर चालू/बंद करें</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>इसके लिए संगत Sunshine होस्ट आवश्यक है।</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>ओवरले मेनू खोलें</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>%1 दबाकर रखें</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>ओवरले मेनू सक्षम होना चाहिए और Gamepad Mouse बंद होना चाहिए।</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Gamepad Mouse चालू/बंद करें</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>इसके लिए Gamepad Mouse सक्षम होना चाहिए।</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>होस्ट सूची में।</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>सेटिंग्स खुली होने पर।</translation>
+        </message>
+    </context>
 </TS>

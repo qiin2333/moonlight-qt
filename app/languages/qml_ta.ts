@@ -5239,4 +5239,115 @@
             <translation>கேம்பேட் மேப்பிங்</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>குறுக்குவழிகள்</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>ஸ்ட்ரீமிங்கின் போது விசைப்பலகை குறுக்குவழிகள்</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>ஸ்ட்ரீமிங்கின் போது கேம்பேட் குறுக்குவழிகள்</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>முதன்மை சாளரத்தில் விசைப்பலகை குறுக்குவழிகள்</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>ஸ்ட்ரீமைத் துண்டிக்கவும்</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>மவுஸ் கேப்சரை நிலைமாற்று</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>முழுத் திரையை நிலை மாற்றவும்</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>செயல்திறன் புள்ளிவிவரங்களை நிலைமாற்றுதல்</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>சார்பு மற்றும் முழுமையான மவுஸ் பயன்முறைகளை மாற்றவும்</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>ஹோஸ்ட் கர்சரின் உள்ளூர் ரெண்டரிங்கை நிலைமாற்றுதல்</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>முழுமையான மவுஸ் பயன்முறை தேவை.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>ஸ்ட்ரீம் சாளரத்தை சிறியதாக்குங்கள்</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>ஹோஸ்டில் கிளிப்போர்டு உரையைத் தட்டச்சு செய்யவும்</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>சுட்டியைப் பகுதியுடன் பூட்டுவதை நிலை மாற்றவும்</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>இணைப்பைத் துண்டித்து Moonlight-இலிருந்து வெளியேறுங்கள்</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>கணினி குறுக்குவழிப் படமெடுப்பை நிலைமாற்று</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>ஓவர்லே மெனுவை நிலை மாற்றவும்</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>ஓவர்லே மெனுவை இயக்க வேண்டும்.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Sunshine வீடியோ கர்சரை நிலைமாற்றுதல்</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>இணக்கமான Sunshine ஹோஸ்ட் தேவை.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>ஓவர்லே மெனுவைத் திறக்கவும்</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>%1 ஐப் பிடிக்கவும்</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>ஓவர்லே மெனு இயக்கப்படவும் கேம்பேட் மவுஸ் முடக்கப்படவும் வேண்டும்.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>கேம்பேட் மவுஸை நிலை மாற்றவும்</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Gamepad Mouse இயக்கப்பட வேண்டும்.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>ஹோஸ்ட் பட்டியலில்.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>அமைப்புகள் திறந்திருக்கும்போது.</translation>
+        </message>
+    </context>
 </TS>

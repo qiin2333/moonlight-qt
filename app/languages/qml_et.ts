@@ -5146,4 +5146,115 @@
             <translation>Välju Moonlight</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Kiirklahvid</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Voogedastuse klaviatuuri otseteed</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Voogedastuse mängupuldi otseteed</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Peaakna klaviatuuri otseteed</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Katkesta voogedastus</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Lülita hiire hõive sisse või välja</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Lülita täisekraan sisse või välja</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Lülita jõudlusstatistika sisse või välja</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Vaheta suhtelise ja absoluutse hiirerežiimi vahel</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Lülita hosti kursori kohalik kuvamine sisse või välja</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Vajab absoluutset hiirerežiimi.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Minimeeri voogedastusaken</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Sisesta lõikepuhvri tekst hosti arvutisse</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Lülita kursori ala lukustus sisse või välja</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Katkesta ühendus ja sulge Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Lülita süsteemi kiirklahvide hõive sisse või välja</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Lülita ülekattemenüü sisse või välja</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Ülekattemenüü peab olema lubatud.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Lülita Sunshine’i videokursor sisse või välja</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Vajab ühilduvat Sunshine’i hosti.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Ava ülekattemenüü</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Hoia all %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Ülekattemenüü peab olema lubatud ja Gamepad Mouse välja lülitatud.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Lülita Gamepad Mouse sisse või välja</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Gamepad Mouse peab olema lubatud.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>Hostide loendis.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Kui seaded on avatud.</translation>
+        </message>
+    </context>
 </TS>

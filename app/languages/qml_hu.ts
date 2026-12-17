@@ -5239,4 +5239,115 @@
             <translation>Gamepad-hozzárendelés</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Billentyűparancsok</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Billentyűparancsok streamelés közben</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Gamepad-parancsok streamelés közben</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Billentyűparancsok a főablakban</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Stream leválasztása</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Egérbefogás be- és kikapcsolása</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Teljes képernyő be- és kikapcsolása</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Teljesítményadatok be- és kikapcsolása</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Váltás relatív és abszolút egérmód között</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>A gazdagép kurzorának helyi megjelenítése be- és kikapcsolása</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Abszolút egérmód szükséges.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Streamablak minimalizálása</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>A vágólap szövegének beírása a gazdagépen</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Mutatóterület zárolásának be- és kikapcsolása</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Leválasztás és kilépés a Moonlightból</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Rendszerbillentyű-parancsok rögzítésének be- és kikapcsolása</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Átfedő menü be- és kikapcsolása</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Az átfedő menünek engedélyezve kell lennie.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Sunshine videókurzorának be- és kikapcsolása</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Kompatibilis Sunshine-gazdagép szükséges.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Átfedő menü megnyitása</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Tartsa lenyomva: %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Az átfedő menü legyen engedélyezve, a Gamepad Mouse pedig kikapcsolva.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Gamepad Mouse be- és kikapcsolása</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>A Gamepad Mouse funkciónak engedélyezve kell lennie.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>A gazdagépek listájában.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Amíg a beállítások nyitva vannak.</translation>
+        </message>
+    </context>
 </TS>

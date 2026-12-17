@@ -5224,4 +5224,115 @@
             <translation>Mapování gamepadu</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Klávesové zkratky</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Klávesové zkratky během streamování</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Zkratky gamepadu během streamování</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Klávesové zkratky v hlavním okně</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Odpojit stream</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Přepnout zachycení myši</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Přepnout celoobrazovkový režim</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Přepnout statistiky výkonu</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Přepnout mezi relativním a absolutním režimem myši</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Přepnout místní vykreslování kurzoru hostitele</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Vyžaduje absolutní režim myši.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Minimalizovat okno streamu</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Zadat text schránky na hostiteli</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Přepnout uzamčení oblasti ukazatele</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Odpojit se a ukončit Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Přepnout zachytávání systémových zkratek</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Přepnout překryvnou nabídku</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Vyžaduje povolenou překryvnou nabídku.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Přepnout kurzor videa Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Vyžaduje kompatibilního hostitele Sunshine.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Otevřít překryvnou nabídku</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Podržet %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Vyžaduje povolenou překryvnou nabídku a vypnutou funkci Gamepad Mouse.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Přepnout funkci Gamepad Mouse</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Vyžaduje povolenou funkci Gamepad Mouse.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>V seznamu počítačů.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Když jsou otevřená nastavení.</translation>
+        </message>
+    </context>
 </TS>

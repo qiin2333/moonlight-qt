@@ -5239,4 +5239,115 @@
             <translation>Раскладка геймпада</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Сочетания клавиш</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Клавиатурные сочетания во время трансляции</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Сочетания геймпада во время трансляции</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Клавиатурные сочетания в главном окне</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Отключить трансляцию</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Переключить захват мыши</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Переключить полноэкранный режим</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Переключить статистику производительности</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Переключить относительный и абсолютный режимы мыши</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Переключить локальное отображение курсора хоста</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Требуется абсолютный режим мыши.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Свернуть окно трансляции</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Ввести текст из буфера обмена на хосте</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Переключить ограничение области указателя</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Отключиться и выйти из Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Переключить перехват системных сочетаний клавиш</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Переключить меню поверх изображения</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Требуется включить меню поверх изображения.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Переключить видеокурсор Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Требуется совместимый хост Sunshine.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Открыть меню поверх изображения</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Удерживайте %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Требуется включить меню поверх изображения и выключить Gamepad Mouse.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Переключить Gamepad Mouse</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Требуется включить Gamepad Mouse.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>В списке хостов.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Когда открыты настройки.</translation>
+        </message>
+    </context>
 </TS>

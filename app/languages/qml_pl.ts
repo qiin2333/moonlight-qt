@@ -5239,4 +5239,115 @@
             <translation>Mapowanie kontrolera</translation>
         </message>
     </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Skróty</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Skróty klawiaturowe podczas streamingu</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Skróty na gamepadzie podczas streamowania</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Skróty klawiaturowe w oknie głównym</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Odłącz transmisję</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Włącz/wyłącz przechwytywanie myszy</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Przełącz tryb pełnoekranowy</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Przełącz statystyki wydajności</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Przełączanie między względnym a bezwzględnym trybem myszy</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Przełącz lokalne renderowanie kursora hosta</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Wymaga trybu myszy absolutnej.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Zminimalizuj okno transmisji</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Wpisz tekst ze schowka na hoście</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Włącz/wyłącz blokadę obszaru wskaźnika</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Rozłącz i zamknij Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Włącz/wyłącz przechwytywanie skrótów systemowych</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Przełącz menu nakładki</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Wymaga włączenia menu nakładki.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Włącz/wyłącz kursor wideo Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Wymaga kompatybilnego hosta Sunshine.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Otwórz menu nakładki</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Przytrzymaj %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Wymaga włączenia menu nakładki i wyłączenia myszy na gamepadzie.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Przełącz mysz gamepada</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Wymaga włączenia myszy gamepada.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>Na liście hostów.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Gdy ustawienia są otwarte.</translation>
+        </message>
+    </context>
 </TS>
