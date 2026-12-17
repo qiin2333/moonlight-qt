@@ -5224,7 +5224,7 @@
         </message>
         <message>
             <source>Toggle overlay menu</source>
-            <translation>Ŝalti la supermetan menunon</translation>
+            <translation>Ŝalti la supermetan menuon</translation>
         </message>
         <message>
             <source>Requires the overlay menu to be enabled.</source>
@@ -5240,7 +5240,7 @@
         </message>
         <message>
             <source>Open overlay menu</source>
-            <translation>Malfermi la supermetan menunon</translation>
+            <translation>Malfermi la supermetan menuon</translation>
         </message>
         <message>
             <source>Hold %1</source>

@@ -5303,7 +5303,7 @@
         </message>
         <message>
             <source>Toggle system shortcut capture</source>
-            <translation>கணினி குறுக்குவழிப் படமெடுப்பை நிலைமாற்று</translation>
+            <translation>கணினி குறுக்குவழிப் பிடிப்பை நிலைமாற்று</translation>
         </message>
         <message>
             <source>Toggle overlay menu</source>
