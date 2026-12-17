@@ -340,6 +340,18 @@
             <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
             <translation>當用戶端與伺服器不在同一區域網路時，這款虛擬網路工具可透過公開網際網路，將 Moonlight 用戶端連線到 Sunshine 伺服器。</translation>
         </message>
+        <message>
+            <source>EasyTier (GPL-3.0)</source>
+            <translation>EasyTier (GPL-3.0)</translation>
+        </message>
+        <message>
+            <source>This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.</source>
+            <translation>本產品使用 EasyTier (https://github.com/AlkaidLab/EasyTier)，已取得 GPLv3 許可。對應原始碼隨每個 EasyTier 發布版一併提供。</translation>
+        </message>
+        <message>
+            <source>Source code</source>
+            <translation>原始碼</translation>
+        </message>
     </context>
     <context>
         <name>AppModel</name>

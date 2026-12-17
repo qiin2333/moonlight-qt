@@ -352,6 +352,18 @@
             <source>Immersive audio, audio haptics, remote microphone, clipboard, and folder sharing extend streaming into entertainment, creation, and collaboration.</source>
             <translation>沉浸式音频、音频振动、远程麦克风、剪贴板和文件夹共享，将串流延伸到娱乐、创作与协作。</translation>
         </message>
+        <message>
+            <source>EasyTier (GPL-3.0)</source>
+            <translation>EasyTier（GPL-3.0）</translation>
+        </message>
+        <message>
+            <source>This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.</source>
+            <translation>本产品使用 EasyTier（https://github.com/AlkaidLab/EasyTier），遵循 GPLv3 许可。对应源码随每个 EasyTier 发布版一并提供。</translation>
+        </message>
+        <message>
+            <source>Source code</source>
+            <translation>源代码</translation>
+        </message>
     </context>
     <context>
         <name>AppModel</name>
