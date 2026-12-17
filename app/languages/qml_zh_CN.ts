@@ -364,7 +364,7 @@
             <source>Source code</source>
             <translation>源代码</translation>
         </message>
-    </context>
+</context>
     <context>
         <name>AppModel</name>
         <message>
@@ -4695,6 +4695,11 @@
             <translation>兼容性与诊断</translation>
         </message>
         <message>
+            <location line="+1"/>
+            <source>Shortcuts</source>
+            <translation>快捷键</translation>
+        </message>
+        <message>
             <location line="+1"></location>
             <source>Interface</source>
             <translation>界面</translation>
@@ -5585,6 +5590,117 @@
         <message>
             <source>The selected replay speed is not supported.</source>
             <translation>不支持所选的回放速度。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>快捷键</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>串流中的键盘快捷键</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>串流中的手柄快捷键</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>主窗口键盘快捷键</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>断开串流</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>切换鼠标捕获</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>切换全屏</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>切换性能统计</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>切换相对和绝对鼠标模式</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>切换在本地绘制主机光标</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>需要绝对鼠标模式。</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>最小化串流窗口</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>在主机上输入剪贴板文本</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>切换指针区域锁定</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>断开串流并退出 Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>切换系统快捷键捕获</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>切换悬浮菜单</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>需要启用悬浮菜单。</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>切换 Sunshine 视频光标</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>需要兼容的 Sunshine 主机。</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>打开悬浮菜单</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>长按 %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>需要启用悬浮菜单并关闭手柄鼠标。</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>切换手柄鼠标</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>需要启用手柄鼠标。</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>在主机列表中生效。</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>在设置打开时生效。</translation>
         </message>
     </context>
 <context>

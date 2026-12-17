@@ -37,6 +37,7 @@ TestCase {
             categories: [
                 { key: "basic", title: qsTranslate("SettingsView", "Streaming"), icon: "" },
                 { key: "advanced", title: qsTranslate("SettingsView", "Compatibility and diagnostics"), icon: "" },
+                { key: "shortcuts", title: qsTranslate("SettingsView", "Shortcuts"), icon: "" },
                 { key: "ui", title: qsTranslate("SettingsView", "Interface"), icon: "" },
                 { key: "gamepad", title: "Gamepad Settings", icon: "" },
                 { key: "peripherals", title: "Peripherals Settings", icon: "" },
@@ -50,6 +51,7 @@ TestCase {
         compare(qsTranslate("SettingsView", "Settings"), "设置")
         compare(qsTranslate("SettingsView", "Software Settings"), "软件设置")
         compare(qsTranslate("SettingsView", "Interface"), "界面")
+        compare(qsTranslate("SettingsView", "Shortcuts"), "快捷键")
         compare(qsTranslate("LegacySettingsPage", "Language"), "语言")
         compare(qsTranslate("LegacySettingsPage", "Absolute mouse mode"), "绝对鼠标模式")
         compare(qsTranslate("LegacySettingsPage", "Display remote cursor locally"), "在本地显示远程光标")
@@ -101,5 +103,43 @@ TestCase {
             verify(label.height <= row.availableHeight + 1, label.text + " overflows vertically")
             verify(label.x + label.width <= row.contentItem.width + 1)
         }
+    }
+
+    // 默认窗口（高 640）下分类栏的可用高度：640 - 72（工具栏让位）- 8 底边距
+    // - 4 - 40 搜索框 - 4 - 4。
+    readonly property real defaultRailHeight: 508
+
+    Component {
+        id: fullRailComponent
+        CategoryRail {
+            categories: [
+                { key: "basic", title: qsTranslate("SettingsView", "Streaming"), icon: "" },
+                { key: "display", title: qsTranslate("SettingsView", "Display Settings"), icon: "" },
+                { key: "audio", title: qsTranslate("SettingsView", "Audio Settings"), icon: "" },
+                { key: "host", title: qsTranslate("SettingsView", "Host Settings"), icon: "" },
+                { key: "input", title: qsTranslate("SettingsView", "Input Settings"), icon: "" },
+                { key: "gamepad", title: qsTranslate("SettingsView", "Gamepad Settings"), icon: "" },
+                { key: "peripherals", title: qsTranslate("SettingsView", "Peripherals Settings"), icon: "" },
+                { key: "advanced", title: qsTranslate("SettingsView", "Compatibility and diagnostics"), icon: "" },
+                { key: "shortcuts", title: qsTranslate("SettingsView", "Shortcuts"), icon: "" },
+                { key: "ui", title: qsTranslate("SettingsView", "Interface"), icon: "" },
+                { key: "ecosystem", title: qsTranslate("SettingsView", "AlkaidLab Ecosystem"), icon: "" },
+                { key: "about", title: qsTranslate("SettingsView", "About"), icon: "" }
+            ]
+        }
+    }
+
+    function test_railItemHeights() {
+        var rail = createTemporaryObject(fullRailComponent, this, { width: 208, height: defaultRailHeight })
+        verify(rail)
+        var list = rail.children[0]
+        tryCompare(list, "count", 12)
+        wait(100)
+        for (var i = 0; i < list.count; ++i) {
+            var item = list.itemAtIndex(i)
+            verify(item !== null, "rail item " + i + " is not instantiated")
+            compare(item.height, 42)
+        }
+        compare(list.contentHeight, 12 * 42 + 11 * 4)
     }
 }

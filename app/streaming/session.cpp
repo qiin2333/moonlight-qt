@@ -296,38 +296,6 @@ static void pushEventOrWarn(SDL_Event& event)
     }
 }
 
-// 退出组合键的 glyph 文案,按键名按手柄 UI 风格显示
-// (与 StreamSegue.qml 的 quitComboHintText 保持同一映射)
-static QString gamepadQuitComboGlyphText(GamepadUiStyle style,
-                                         StreamingPreferences::GamepadQuitCombo combo,
-                                         bool swapFaceButtons)
-{
-    QString lb = gamepadLeftShoulderName(style);
-    QString rb = gamepadRightShoulderName(style);
-    // swapFaceButtons 在组合键匹配前交换事件,提示必须显示"要按的那颗物理
-    // 键":逻辑面键取对侧位置(0↔1、2↔3)
-    auto face = [style, swapFaceButtons](int logicalButton) {
-        return gamepadFaceButtonGlyph(style, swapFaceButtons ? (logicalButton ^ 1) : logicalButton);
-    };
-
-    switch (combo) {
-    case StreamingPreferences::GQC_SELECT_L1_R1_Y:
-        return gamepadSelectButtonName(style) + "+" + lb + "+" + rb + "+" + face(3);
-    case StreamingPreferences::GQC_START_L1_R1_A:
-        return gamepadStartButtonName(style) + "+" + lb + "+" + rb + "+" + face(0);
-    case StreamingPreferences::GQC_START_L1_R1_B:
-        return gamepadStartButtonName(style) + "+" + lb + "+" + rb + "+" + face(1);
-    case StreamingPreferences::GQC_L1_R1_X_Y:
-        return lb + "+" + rb + "+" + face(2) + "+" + face(3);
-    case StreamingPreferences::GQC_L1_R1_A_B:
-        return lb + "+" + rb + "+" + face(0) + "+" + face(1);
-    case StreamingPreferences::GQC_DEFAULT:
-    default:
-        return gamepadStartButtonName(style) + "+" + gamepadSelectButtonName(style) + "+" + lb +
-               "+" + rb;
-    }
-}
-
 OverlayMenuPanel::MenuAction menuPlacementActionForPreference(
         StreamingPreferences::OverlayMenuPosition position)
 {
@@ -3033,12 +3001,13 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
 
     // Rebuild for the current gamepad set before applying dynamic menu state.
     GamepadUiStyle gamepadUiStyle = m_InputHandler->getGamepadUiStyle();
-    m_MenuPanel->setGamepadHints(
-        m_InputHandler->hasConnectedGamepads(), gamepadUiStyle, m_Preferences->swapFaceButtons,
-        m_InputHandler->getGamepadQuitEnabled()
-            ? gamepadQuitComboGlyphText(gamepadUiStyle, m_InputHandler->getGamepadQuitCombo(),
-                                        m_Preferences->swapFaceButtons)
-            : QString());
+    m_MenuPanel->setGamepadHints(m_InputHandler->hasConnectedGamepads(), gamepadUiStyle,
+                                 m_Preferences->swapFaceButtons,
+                                 m_InputHandler->getGamepadQuitEnabled()
+                                     ? SdlInputHandler::gamepadQuitComboText(
+                                           gamepadUiStyle, m_InputHandler->getGamepadQuitCombo(),
+                                           m_Preferences->swapFaceButtons)
+                                     : QString());
 
     if (m_Preferences->usbForwardingEnabled &&
         m_RemoteUsbState != OverlayMenuPanel::RemoteUsbState::Opening &&

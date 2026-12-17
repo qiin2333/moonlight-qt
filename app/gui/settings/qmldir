@@ -1,5 +1,6 @@
 SettingsCard 1.0 SettingsCard.qml
 SettingsRow 1.0 SettingsRow.qml
+ShortcutReference 1.0 ShortcutReference.qml
 ToggleRow 1.0 ToggleRow.qml
 ChoiceRow 1.0 ChoiceRow.qml
 CategoryRail 1.0 CategoryRail.qml

@@ -2,6 +2,7 @@
 
 #include <Limelight.h>
 #include "SDL_compat.h"
+#include "gui/shortcuttext.h"
 #include "keyboardstate.h"
 #include "mousemodestatus.h"
 
@@ -14,6 +15,65 @@
 #define VK_F13 0x7C
 #define VK_NUMPAD0 0x60
 #endif
+
+namespace {
+struct StreamingShortcut
+{
+    SdlInputHandler::KeyCombo action;
+    Qt::Key letter;
+    const char* title;
+    const char* description = nullptr;
+    bool requiresDesktop = false;
+
+    // The streaming bindings use A–Z, with a US key position as a fallback.
+    SDL_Keycode keyCode() const { return SDLK_a + (letter - Qt::Key_A); }
+    SDL_Scancode scanCode() const { return SDL_Scancode(SDL_SCANCODE_A + (letter - Qt::Key_A)); }
+};
+
+using Input = SdlInputHandler;
+constexpr StreamingShortcut k_StreamingShortcuts[] = {
+    { Input::KeyComboQuit, Qt::Key_Q, QT_TRANSLATE_NOOP("ShortcutReference", "Disconnect stream") },
+    { Input::KeyComboUngrabInput, Qt::Key_Z,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle mouse capture"), nullptr, true },
+    { Input::KeyComboToggleFullScreen, Qt::Key_X,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle fullscreen"), nullptr, true },
+    { Input::KeyComboToggleStatsOverlay, Qt::Key_S,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle performance stats") },
+    { Input::KeyComboToggleMouseMode, Qt::Key_M,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Switch relative and absolute mouse modes") },
+    { Input::KeyComboToggleCursorHide, Qt::Key_C,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle local rendering of the host cursor"),
+      QT_TRANSLATE_NOOP("ShortcutReference", "Requires absolute mouse mode.") },
+    { Input::KeyComboToggleMinimize, Qt::Key_D,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Minimize stream window"), nullptr, true },
+    { Input::KeyComboPasteText, Qt::Key_V,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Type clipboard text on the host") },
+    { Input::KeyComboTogglePointerRegionLock, Qt::Key_L,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle pointer region lock"),
+      QT_TRANSLATE_NOOP("ShortcutReference", "Requires absolute mouse mode.") },
+    { Input::KeyComboQuitAndExit, Qt::Key_E,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Disconnect and quit Moonlight") },
+    { Input::KeyComboToggleKeyboardGrab, Qt::Key_K,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle system shortcut capture"), nullptr, true },
+};
+static_assert(sizeof(k_StreamingShortcuts) / sizeof(k_StreamingShortcuts[0]) == Input::KeyComboMax);
+}
+
+QVariantList SdlInputHandler::streamingKeyboardShortcuts(bool hasDesktopEnvironment)
+{
+    QVariantList rows;
+    for (const auto& shortcut : k_StreamingShortcuts) {
+        if (shortcut.requiresDesktop && !hasDesktopEnvironment) {
+            continue;
+        }
+        rows.append(QVariantMap{
+            { QStringLiteral("title"), QString::fromLatin1(shortcut.title) },
+            { QStringLiteral("description"), QString::fromLatin1(shortcut.description) },
+            { QStringLiteral("keys"), ShortcutText::streaming(shortcut.letter) },
+        });
+    }
+    return rows;
+}
 
 void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
 {
@@ -286,17 +346,17 @@ SdlInputHandler::matchSpecialKeyCombo(const SDL_KeyboardEvent& event) const
         // where the SDLK for one shortcut collides with
         // the scancode of another.
 
-        for (int i = 0; i < KeyComboMax; i++) {
-            if (m_SpecialKeyCombos[i].enabled &&
-                event.keysym.sym == m_SpecialKeyCombos[i].keyCode) {
-                return m_SpecialKeyCombos[i].keyCombo;
+        for (const auto& shortcut : k_StreamingShortcuts) {
+            if ((!shortcut.requiresDesktop || m_HasDesktopEnvironment) &&
+                event.keysym.sym == shortcut.keyCode()) {
+                return shortcut.action;
             }
         }
 
-        for (int i = 0; i < KeyComboMax; i++) {
-            if (m_SpecialKeyCombos[i].enabled &&
-                event.keysym.scancode == m_SpecialKeyCombos[i].scanCode) {
-                return m_SpecialKeyCombos[i].keyCombo;
+        for (const auto& shortcut : k_StreamingShortcuts) {
+            if ((!shortcut.requiresDesktop || m_HasDesktopEnvironment) &&
+                event.keysym.scancode == shortcut.scanCode()) {
+                return shortcut.action;
             }
         }
     }

@@ -138,8 +138,14 @@ MouseArea {
             readonly property Item __focusFrameTarget: null
 
             width: rail.compact ? Math.max(96, label.implicitWidth + Theme.spaceXl + Theme.spaceLg) : list.width
-            height: rail.compact ? list.height : Math.max(44, label.implicitHeight + topPadding + bottomPadding)
+            // 子项高度固定 42：比行标题的自然高度高，保证足够的点击/手柄目标。
+            // 12 个子项连间距共 548px，比 640 高的首启窗口分类栏（约 508px）多出约一项，
+            // 这种矮窗口下分类栏允许滚动，当前项会自动滚入视野。
+            height: rail.compact ? list.height : Math.max(42, label.implicitHeight + topPadding + bottomPadding)
             padding: Theme.spaceSm
+            // 只压扁上下内边距，横向留白和搜索框的对齐关系保持不变。
+            topPadding: Theme.spaceXs
+            bottomPadding: Theme.spaceXs
 
             // 进焦点链。设置页的手柄上下键 = Tab / Shift+Tab，所以这一行就等于
             // 「上下能走到分类栏」。ItemDelegate 默认是 NoFocus，改成 StrongFocus

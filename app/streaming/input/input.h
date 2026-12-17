@@ -15,6 +15,7 @@
 #include <QByteArray>
 #include <QHash>
 #include <QSet>
+#include <QVariantList>
 
 #include <atomic>
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
@@ -271,6 +272,10 @@ public:
     // 公开 performSpecialKeyCombo 以便从悬浮菜单调用
     void performSpecialKeyCombo(KeyCombo combo);
     KeyCombo matchSpecialKeyCombo(const SDL_KeyboardEvent& event) const;
+    static QVariantList streamingKeyboardShortcuts(bool hasDesktopEnvironment);
+    static QString gamepadQuitComboText(GamepadUiStyle style,
+                                        StreamingPreferences::GamepadQuitCombo combo,
+                                        bool swapFaceButtons);
 
     // The Sunshine shortcut needs actual modifier key events, not only the
     // modifier bitmask. Only the overlay invokes this synthetic chord.
@@ -492,12 +497,7 @@ private:
     // 隐藏的去抖定时器。见 updateRemoteCursorVisibility()。
     SDL_TimerID m_RemoteCursorHideTimer;
 
-    struct {
-        KeyCombo keyCombo;
-        SDL_Keycode keyCode;
-        SDL_Scancode scanCode;
-        bool enabled;
-    } m_SpecialKeyCombos[KeyComboMax];
+    const bool m_HasDesktopEnvironment;
 
     SDL_TouchFingerEvent m_LastTouchDownEvent;
     SDL_TouchFingerEvent m_LastTouchUpEvent;
