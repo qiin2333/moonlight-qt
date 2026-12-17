@@ -776,6 +776,8 @@ ApplicationWindow {
                 Shortcut {
                     id: newPcShortcut
                     sequences: [StandardKey.New]
+                    // 与 settingsShortcut 一致：按钮隐藏时同步停用，避免在其他页面弹出添加对话框。
+                    enabled: addPcButton.visible
                     onActivated: addPcButton.clicked()
                 }
 
