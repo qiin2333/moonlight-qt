@@ -82,6 +82,11 @@ private:
     // 失焦、禁用或首轮 flush 时清空按住状态
     void resetNavRepeatState();
 
+    // 手柄插拔配对：接入打开句柄并防重复添加，拔出按实例 ID 关闭句柄
+    // 并移出列表，轮询预处理与事件循环共用
+    void openAddedGamepad(int deviceIndex);
+    void removeGamepadByInstanceId(Sint32 instanceId);
+
     GamepadUiStyle detectUiStyle() const;
 
     // 刷新缓存的手柄 UI 风格；风格变化时发 gamepadUiStyleChanged

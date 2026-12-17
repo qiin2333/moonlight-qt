@@ -130,24 +130,11 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
     // 手柄文案跟上变化；按键投递仍由下面的导航偏好决定。
     while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_CONTROLLERDEVICEADDED,
                           SDL_CONTROLLERDEVICEADDED) == 1) {
-        SDL_GameController* gc = SDL_GameControllerOpen(event.cdevice.which);
-        // SDL may report the same gamepad multiple times in rare cases,
-        // because it doesn't fixup the device index if an unopened gamepad
-        // disappears before we've processed the add event.
-        if (gc != nullptr && !m_Gamepads.contains(gc)) {
-            m_Gamepads.append(gc);
-        } else if (gc != nullptr) {
-            // We already have this game controller open
-            SDL_GameControllerClose(gc);
-        }
+        openAddedGamepad(event.cdevice.which);
     }
     while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_CONTROLLERDEVICEREMOVED,
                           SDL_CONTROLLERDEVICEREMOVED) == 1) {
-        SDL_GameController* gc = SDL_GameControllerFromInstanceID(event.cdevice.which);
-        if (gc != nullptr) {
-            m_Gamepads.removeOne(gc);
-            SDL_GameControllerClose(gc);
-        }
+        removeGamepadByInstanceId(event.cdevice.which);
     }
 
     if (!m_Prefs->enableGamepadUiNavigation) {
@@ -155,6 +142,13 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
         // 丢弃积压按键时一并清掉按住状态，避免配对的 UP 被丢弃后残留连发。
         SDL_FlushEvent(SDL_CONTROLLERBUTTONDOWN);
         SDL_FlushEvent(SDL_CONTROLLERBUTTONUP);
+        // 轮询产生的摇杆轴运动类事件在这里没人消费，持续操作会占满
+        // 共享事件队列、挤掉后续插拔通知，一并在每轮清空。迟到的插拔
+        // 事件不 flush，留给下一轮预处理段配对处理。
+        SDL_FlushEvent(SDL_CONTROLLERAXISMOTION);
+        SDL_FlushEvent(SDL_JOYAXISMOTION);
+        SDL_FlushEvent(SDL_JOYHATMOTION);
+        SDL_FlushEvent(SDL_JOYBALLMOTION);
         resetNavRepeatState();
         updateGamepadUiStyle();
         return;
@@ -290,6 +284,12 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
             }
             break;
         }
+        case SDL_CONTROLLERDEVICEADDED:
+            openAddedGamepad(event.cdevice.which);
+            break;
+        case SDL_CONTROLLERDEVICEREMOVED:
+            removeGamepadByInstanceId(event.cdevice.which);
+            break;
         }
     }
 
@@ -432,6 +432,29 @@ void SdlGamepadKeyNavigation::resetNavRepeatState()
     m_AxisNavDir = AxisNavNone;
     for (int dir = AxisNavUp; dir <= AxisNavRight; dir++) {
         m_DpadNav[dir].held = false;
+    }
+}
+
+void SdlGamepadKeyNavigation::openAddedGamepad(int deviceIndex)
+{
+    SDL_GameController* gc = SDL_GameControllerOpen(deviceIndex);
+    // SDL may report the same gamepad multiple times in rare cases,
+    // because it doesn't fixup the device index if an unopened gamepad
+    // disappears before we've processed the add event.
+    if (gc != nullptr && !m_Gamepads.contains(gc)) {
+        m_Gamepads.append(gc);
+    } else if (gc != nullptr) {
+        // We already have this game controller open
+        SDL_GameControllerClose(gc);
+    }
+}
+
+void SdlGamepadKeyNavigation::removeGamepadByInstanceId(Sint32 instanceId)
+{
+    SDL_GameController* gc = SDL_GameControllerFromInstanceID(instanceId);
+    if (gc != nullptr) {
+        m_Gamepads.removeOne(gc);
+        SDL_GameControllerClose(gc);
     }
 }
 
