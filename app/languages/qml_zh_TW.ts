@@ -340,7 +340,19 @@
             <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
             <translation>當用戶端與伺服器不在同一區域網路時，這款虛擬網路工具可透過公開網際網路，將 Moonlight 用戶端連線到 Sunshine 伺服器。</translation>
         </message>
-    </context>
+        <message>
+            <source>EasyTier (GPL-3.0)</source>
+            <translation>EasyTier (GPL-3.0)</translation>
+        </message>
+        <message>
+            <source>This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.</source>
+            <translation>本產品使用 EasyTier (https://github.com/AlkaidLab/EasyTier)，已取得 GPLv3 許可。對應原始碼隨每個 EasyTier 發布版一併提供。</translation>
+        </message>
+        <message>
+            <source>Source code</source>
+            <translation>原始碼</translation>
+        </message>
+</context>
     <context>
         <name>AppModel</name>
         <message>
@@ -3229,6 +3241,18 @@
             <source>Unsupported image format</source>
             <translation>不支援的圖片格式</translation>
         </message>
+    <message>
+        <source>Remote direct connection</source>
+        <translation>異地直連</translation>
+    </message>
+        <message>
+            <source>Trying remote direct connection…</source>
+            <translation>正在嘗試異地直連…</translation>
+        </message>
+        <message>
+            <source>Retry direct connection</source>
+            <translation>立即重試直連</translation>
+        </message>
     </context>
     <context>
         <name>PendingPairingTask</name>
@@ -4392,6 +4416,10 @@
             <source>Your selection to enable remote desktop mouse mode may cause problems in games.</source>
             <translation>您選取啟動遠端桌面游標模式可能會導致遊戲出現問題。</translation>
         </message>
+        <message>
+            <source>Streaming over the remote direct connection.</source>
+            <translation>正在透過異地直連串流。</translation>
+        </message>
     </context>
     <context>
         <name>SettingsView</name>
@@ -5381,6 +5409,109 @@
         <message>
             <source>While settings are open.</source>
             <translation>在設定開啟時生效。</translation>
+        </message>
+    </context>
+<context>
+    <name>DirectConnectionDialog</name>
+    <message>
+        <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
+        <translation>本機已關閉異地直連。進行中的串流會保持連線直到結束。如要在主機端撤銷授權，請在 Sunshine 中移除此裝置的授權。</translation>
+    </message>
+    <message>
+        <source>Could not save this change. Check the host connection and your credential store, then try again.</source>
+        <translation>無法儲存變更。請檢查主機連線及本機的憑證儲存區，然後再試一次。</translation>
+    </message>
+    <message>
+        <source>Connect to the same network as this PC to enable remote direct connections.</source>
+        <translation>請連上與這台電腦相同的區域網路，再啟用異地直連。</translation>
+    </message>
+    <message>
+        <source>Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.</source>
+        <translation>異地直連已關閉。請先在這台電腦的 Sunshine 中啟用遠端存取，再於此處申請授權。</translation>
+    </message>
+    <message>
+        <source>Confirm this code in Sunshine on %1.</source>
+        <translation>請在 %1 的 Sunshine 中確認以下驗證碼。</translation>
+    </message>
+    <message>
+        <source>Waiting for Sunshine. Keep both devices on the same network.</source>
+        <translation>正在等候 Sunshine 回應。請讓兩台裝置保持連接至同一個區域網路。</translation>
+    </message>
+    <message>
+        <source>Sunshine declined the request. Check that this device is paired and on the same network, then request access again.</source>
+        <translation>Sunshine 拒絕了授權申請。請確認本機已與主機配對，且兩端處於同一個區域網路，再重新申請。</translation>
+    </message>
+    <message>
+        <source>The host does not offer remote access. Enable remote access in a compatible Sunshine version, then try again.</source>
+        <translation>主機未提供遠端存取服務。請使用支援此功能的 Sunshine 並啟用遠端存取，再試一次。</translation>
+    </message>
+    <message>
+        <source>Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.</source>
+        <translation>授權申請已逾時。請確認 Sunshine 已啟用遠端存取，再於同一個區域網路內重試。</translation>
+    </message>
+    <message>
+        <source>Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.</source>
+        <translation>已授權，目前使用區域網路連線。其他位址無法連線時，Moonlight 會嘗試異地直連。</translation>
+    </message>
+    <message>
+        <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
+        <translation>已授權，目前透過其他位址連線，異地直連待命中。</translation>
+    </message>
+    <message>
+        <source>Authorized. Select Automatic in the connection IP menu to allow remote direct connections.</source>
+        <translation>已授權。請在連線 IP 選單中選擇「自動」，以允許異地直連。</translation>
+    </message>
+    <message>
+        <source>Connected through the remote direct connection.</source>
+        <translation>目前正透過異地直連存取這台電腦。</translation>
+    </message>
+    <message>
+        <source>Checking the host addresses and trying a remote direct connection.</source>
+        <translation>正在檢查主機位址並嘗試異地直連。</translation>
+    </message>
+    <message>
+        <source>Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.</source>
+        <translation>另一台電腦正在使用相同的直連連接埠。請結束那台電腦的串流，在其主機選單中關閉異地直連，再重試連線至這台電腦。</translation>
+    </message>
+    <message>
+        <source>The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.</source>
+        <translation>無法連線至主機，Moonlight 將自動重試。請確認 Sunshine 是否正在執行，也可以立即重試。</translation>
+    </message>
+    <message>
+        <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
+        <translation>無法更新主機的異地連線資訊。現有授權仍會保留。請在同一個區域網路內重試。</translation>
+    </message>
+    <message>
+        <source>Retry discovery</source>
+        <translation>重試探索</translation>
+    </message>
+    <message>
+        <source>Remote direct connection</source>
+        <translation>異地直連</translation>
+    </message>
+    <message>
+        <source>Retry authorization</source>
+        <translation>重新申請授權</translation>
+    </message>
+    <message>
+        <source>Request access</source>
+        <translation>申請授權</translation>
+    </message>
+    <message>
+        <source>Retry connection</source>
+        <translation>重試連線</translation>
+    </message>
+    <message>
+        <source>Cancel request</source>
+        <translation>取消申請</translation>
+    </message>
+    <message>
+        <source>Disable remote direct connection</source>
+        <translation>關閉異地直連</translation>
+    </message>
+        <message>
+            <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
+            <translation>兩端可能都處於嚴格 NAT 之後，這可能無法建立直連。</translation>
         </message>
     </context>
 </TS>

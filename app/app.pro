@@ -192,6 +192,18 @@ win32 {
     CONFIG += ffmpeg libplacebo
     !disable-pyrowave:config_pyrowave: CONFIG += pyrowave
 }
+win32:!winrt:contains(QT_ARCH, x86_64): CONFIG += easytier
+macx: CONFIG += easytier
+easytier {
+    DEFINES += HAVE_EASYTIER
+    win32: LIBS += -lcrypt32
+    macx {
+        LIBS += -framework Security
+        SOURCES += backend/easytierkeychain.mm
+    }
+    SOURCES += backend/easytier.cpp backend/easytierruntime.cpp
+    HEADERS += backend/easytier.h
+}
 win32:!winrt {
     DEFINES += HAVE_WINDOWS_RAW_TOUCHPAD HAVE_WINDOWS_PEN_INPUT HAVE_PHYSICAL_DS5_HAPTICS
     LIBS += -lhid -lsetupapi

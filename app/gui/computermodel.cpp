@@ -54,6 +54,10 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
         return static_cast<int>(computer->physicalDisplayMode);
     case SupportsPhysicalDisplayModeRole:
         return computer->supportsPhysicalDisplayMode;
+    case DirectConnectingRole:
+        return computer->directConnecting;
+    case DirectFailuresRole:
+        return computer->directFailures;
     case DetailsRole: {
         QString state, pairState;
 
@@ -129,6 +133,8 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
     names[HostUuidRole] = "hostUuid";
     names[PhysicalDisplayModeRole] = "physicalDisplayMode";
     names[SupportsPhysicalDisplayModeRole] = "supportsPhysicalDisplayMode";
+    names[DirectConnectingRole] = "directConnecting";
+    names[DirectFailuresRole] = "directFailures";
 
     return names;
 }

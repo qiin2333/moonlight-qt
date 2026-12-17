@@ -20,7 +20,9 @@ class ComputerModel : public QAbstractListModel
         DetailsRole,
         HostUuidRole,
         PhysicalDisplayModeRole,
-        SupportsPhysicalDisplayModeRole
+        SupportsPhysicalDisplayModeRole,
+        DirectConnectingRole,
+        DirectFailuresRole
     };
 
 public:

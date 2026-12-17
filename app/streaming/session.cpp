@@ -1333,6 +1333,11 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
       m_FileMappingSessionId(QUuid::createUuid().toString(QUuid::WithoutBraces)),
       m_MenuCloseTicks(0), m_MicStream(nullptr)
 {
+#ifdef HAVE_EASYTIER
+    QReadLocker hostLock(&computer->lock);
+    if (!computer->easyTierAddress.isNull() && computer->activeAddress == computer->easyTierAddress)
+        m_DirectRoute = EasyTier::current({ computer->uuid, computer->serverCert });
+#endif
     memset(&m_LastAbrVideoStats, 0, sizeof(m_LastAbrVideoStats));
     m_ClipboardHelper = nullptr;
 }
@@ -2492,6 +2497,9 @@ private:
             emit m_Session->sessionFinished(m_Session->m_PortTestResults);
         }
 
+#ifdef HAVE_EASYTIER
+        m_Session->m_DirectRoute.reset();
+#endif
         // Exit the entire program if requested
         if (m_Session->m_ShouldExit) {
             QCoreApplication::instance()->quit();
@@ -4370,7 +4378,12 @@ namespace {
 
 struct HostConnectionInfoSnapshot
 {
-    QString address;
+    NvAddress address;
+    uint16_t httpsPort = 0;
+    QSslCertificate serverCert;
+    QString uuid;
+    bool useTrueUid = false;
+    bool usesEasyTier = false;
     QString appVersion;
     QString gfeVersion;
     int currentGameId = 0;
@@ -4392,7 +4405,13 @@ HostConnectionInfoSnapshot captureHostConnectionInfoSnapshot(NvComputer* compute
     HostConnectionInfoSnapshot snapshot;
 
     QReadLocker lock(&computer->lock);
-    snapshot.address = computer->activeAddress.address();
+    snapshot.address = computer->activeAddress;
+    snapshot.httpsPort = computer->activeHttpsPort;
+    snapshot.serverCert = computer->serverCert;
+    snapshot.uuid = computer->uuid;
+    snapshot.useTrueUid = !computer->isNvidiaServerSoftware;
+    snapshot.usesEasyTier =
+        !computer->easyTierAddress.isNull() && computer->activeAddress == computer->easyTierAddress;
     snapshot.appVersion = computer->appVersion;
     snapshot.gfeVersion = computer->gfeVersion;
     snapshot.currentGameId = computer->currentGameId;
@@ -4454,7 +4473,7 @@ void prepareServerInformation(const HostConnectionInfoSnapshot& snapshot,
 {
     LiInitializeServerInformation(&prepared->info);
 
-    prepared->address = snapshot.address.toUtf8();
+    prepared->address = snapshot.address.address().toUtf8();
     prepared->appVersion = snapshot.appVersion.toUtf8();
     prepared->info.address = prepared->address.constData();
     prepared->info.serverInfoAppVersion = prepared->appVersion.constData();
@@ -4497,14 +4516,35 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
                 break;
             }
         }
-    }
-    else {
+    } else {
         // Always send SOPS to Sunshine because we may repurpose the
         // option to control whether the display mode is adjusted
         enableGameOptimizations = m_Preferences->gameOptimizations;
     }
 
     HostConnectionInfoSnapshot hostConnectionInfo = captureHostConnectionInfoSnapshot(m_Computer);
+#ifdef HAVE_EASYTIER
+    if (hostConnectionInfo.usesEasyTier) {
+        const EasyTier::Host host{ hostConnectionInfo.uuid, hostConnectionInfo.serverCert };
+        // A monitor route is only a polling lease. Capture an independent
+        // lease for this connection attempt before the monitor can stop
+        // polling and release its route.
+        auto route = EasyTier::current(host);
+        if (!route)
+            route = EasyTier::acquire(host);
+        if (!route) {
+            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                        "EasyTier route disappeared before starting the stream");
+            return false;
+        }
+
+        m_DirectRoute = route;
+        hostConnectionInfo.address = route->endpoint;
+        hostConnectionInfo.httpsPort = route->endpoint.port() - 5;
+    } else {
+        m_DirectRoute.reset();
+    }
+#endif
     const bool resumingSession = hostConnectionInfo.currentGameId != 0;
 
     QString rtspSessionUrl;
@@ -4555,7 +4595,9 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Video bitrate: %d kbps", m_StreamConfig.bitrate);
 
     try {
-        NvHTTP http(m_Computer);
+        NvHTTP http(hostConnectionInfo.address, hostConnectionInfo.httpsPort,
+                    hostConnectionInfo.serverCert, hostConnectionInfo.useTrueUid, nullptr,
+                    hostConnectionInfo.uuid);
         http.setReconnectBudget(budget);
         const QSize videoSize(m_StreamConfig.width, m_StreamConfig.height);
         const QSize unscaledResolution =
@@ -4566,7 +4608,7 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
             m_Preferences->remoteFpsRate, unscaledResolution.width(), unscaledResolution.height(),
             maxBrightness, minBrightness, maxAverageBrightness, sdrWhiteBrightness);
         m_LastClientSdrWhiteNits = sdrWhiteBrightness;
-        http.startApp(resumingSession ? "resume" : "launch", m_Computer->isNvidiaServerSoftware,
+        http.startApp(resumingSession ? "resume" : "launch", !hostConnectionInfo.useTrueUid,
                       m_App.id, &m_StreamConfig, enableGameOptimizations,
                       m_Preferences->playAudioOnHost, m_InputHandler->getAttachedGamepadMask(),
                       !m_Preferences->multiController, rtspSessionUrl,
@@ -4668,6 +4710,18 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     }
 
     emit connectionStarted();
+#ifdef HAVE_EASYTIER
+    if (m_DirectRoute && budget == nullptr) {
+        // The toast window lives on the UI thread; this runs on the connection
+        // thread. Say once per launch which path the stream is taking.
+        QMetaObject::invokeMethod(
+            this,
+            [this] {
+                showStreamingToast(tr("Streaming over the remote direct connection."), 3000);
+            },
+            Qt::QueuedConnection);
+    }
+#endif
     m_AbrCurrentBitrateKbps->store(negotiatedBitrateKbps());
     startSunshineAbr(budget);
     startFileMappingUxProbe();

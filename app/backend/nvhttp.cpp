@@ -741,10 +741,13 @@ NvHTTP::openConnection(QUrl baseUrl,
     request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
 #endif
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 3, 0)
+
     // Use fine-grained idle timeouts to avoid calling QNetworkAccessManager::clearAccessCache(),
     // which tears down the NAM's global thread each time. We must not keep persistent connections
     // or GFE will puke.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+    request.setAttribute(QNetworkRequest::ConnectionCacheExpiryTimeoutSecondsAttribute, -1);
+#elif QT_VERSION >= QT_VERSION_CHECK(6, 3, 0)
     request.setAttribute(QNetworkRequest::ConnectionCacheExpiryTimeoutSecondsAttribute, 0);
 #endif
 
@@ -856,6 +859,12 @@ NvHTTP::openJsonConnectionToObject(QUrl baseUrl,
     return document.object();
 }
 
+QNetworkReply* NvHTTP::postEnrollment(QString action, QJsonObject body)
+{
+    return openJsonConnection(m_BaseUrlHttps, "api/v1/easytier-enrollment/" + action, body, true,
+                              REQUEST_TIMEOUT_MS, NVLL_NONE);
+}
+
 QNetworkReply*
 NvHTTP::openJsonConnection(QUrl baseUrl,
                            QString command,
@@ -898,6 +907,13 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
                 m_Nam->get(request);
 
     QEventLoop loop;
+    if (command.startsWith(QStringLiteral("api/v1/easytier-enrollment/"))) {
+        reply->setReadBufferSize(4097);
+        connect(reply, &QNetworkReply::readyRead, &loop, [reply] {
+            if (reply->bytesAvailable() > 4096)
+                reply->abort();
+        });
+    }
     connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, &loop, &QEventLoop::quit);
     if (timeoutMs) {
@@ -936,6 +952,13 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
                                       "Server certificate mismatch");
     }
 
+    if (command.startsWith(QStringLiteral("api/v1/easytier-enrollment/")) &&
+        PairedCertificate::matches(m_ServerCert, reply->sslConfiguration().peerCertificate())) {
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (status == 403 || status == 404 || status == 503 ||
+            (status == 409 && command.endsWith(QStringLiteral("/complete"))))
+            return reply;
+    }
     if (reply->error() != QNetworkReply::NoError)
     {
         if (logLevel >= NvLogLevel::NVLL_ERROR) {
