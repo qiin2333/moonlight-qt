@@ -289,6 +289,12 @@ private:
                             attempt.start();
                             patientAttempt = directFailures == 0 || patientAttempt;
                         }
+                    } else if (!attempt.isValid()) {
+                        // A retained route may have succeeded in an earlier poll.
+                        // Give its next outage the same patient window as a fresh
+                        // first attempt.
+                        attempt.start();
+                        patientAttempt = directFailures == 0 || patientAttempt;
                     }
                     if (route && !isInterruptionRequested()) {
                         online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
