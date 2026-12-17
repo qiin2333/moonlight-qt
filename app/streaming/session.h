@@ -481,8 +481,7 @@ private:
     OverlayMenuPanel* m_MenuPanel; // Qt-based overlay menu window
     OverlayMenuButton* m_MenuButton = nullptr; // Qt-based floating menu button
     OverlayToast* m_Toast;           // Qt-based toast notification
-    QString m_PendingStreamingToast;
-    int m_PendingStreamingToastDuration = 0;
+    QVector<QPair<QString, int>> m_PendingStreamingToasts;
 #ifdef Q_OS_DARWIN
     std::unique_ptr<MacNotchSpace> m_MacNotchSpace;
     std::unique_ptr<MacQtEventPumpInputGuard> m_MacQtEventPumpInputGuard;

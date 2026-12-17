@@ -278,7 +278,7 @@ private:
                 const int delay = DIRECT_RETRY_DELAYS_MS[qBound(0, directFailures - 1, delays - 1)];
                 if (userRetry || !retry.isValid() || retry.elapsed() >= delay) {
                     if (userRetry) {
-                        attempt.restart();
+                        attempt.start();
                         patientAttempt = true;
                     }
                     userRetry = false;
@@ -701,6 +701,11 @@ void ComputerManager::saveHost(NvComputer *computer)
 
 void ComputerManager::handleComputerStateChanged(NvComputer* computer)
 {
+    {
+        QReadLocker lock(&m_Lock);
+        if (!m_KnownHosts.values().contains(computer))
+            return;
+    }
     emit computerStateChanged(computer);
 
     if (computer->pendingQuit && computer->currentGameId == 0) {

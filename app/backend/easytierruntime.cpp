@@ -20,7 +20,7 @@
 
 namespace EasyTier {
 namespace {
-constexpr int tcpOffsets[] = { -5, 0, 7, 21 };
+constexpr int tcpOffsets[] = { -5, 0, 21 };
 constexpr int udpOffsets[] = { 9, 10, 11, 12 };
 
 #ifdef Q_OS_WIN
@@ -47,6 +47,7 @@ QByteArray quoted(const QString& s)
 struct Runtime final : Route
 {
     QTemporaryDir dir;
+    QVector<int> tcpForwardOffsets;
 #ifdef Q_OS_MACOS
     QLibrary library{ QCoreApplication::applicationDirPath() +
                       "/../Frameworks/libeasytier_ffi.dylib" };
@@ -167,6 +168,11 @@ struct Runtime final : Route
         auto hostKey = config.value("host_public_key").toString();
         auto hostIp = config.value("host_virtual_ipv4").toString();
         int base = config.value("http_port").toInt();
+        const int usbPort = config.value("usb_forwarding_port").toInt();
+        const int usbOffset = usbPort > 0 ? usbPort - base : 7;
+        tcpForwardOffsets = { -5, 0, 21 };
+        if (!tcpForwardOffsets.contains(usbOffset))
+            tcpForwardOffsets.append(usbOffset);
         const QString trust = dir.filePath("hosts.json");
         auto b64 = [](const QString& hex) {
             return QString::fromLatin1(QByteArray::fromHex(hex.toLatin1()).toBase64());
@@ -208,7 +214,7 @@ struct Runtime final : Route
             field("bind_addr", address + port);
             field("dst_addr", hostIp + port);
         };
-        for (int offset : tcpOffsets)
+        for (int offset : tcpForwardOffsets)
             forward("tcp", offset);
         for (int offset : udpOffsets)
             forward("udp", offset);
@@ -324,6 +330,11 @@ std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse)
     // forwarding ports exclusive until the previous host releases its lease.
     const QString address = QStringLiteral("127.0.0.1");
     const int base = record.value("config").toObject().value("http_port").toInt();
+    const int usbPort = record.value("config").toObject().value("usb_forwarding_port").toInt();
+    const int usbOffset = usbPort > 0 ? usbPort - base : 7;
+    QVector<int> tcpForwardOffsets = { -5, 0, 21 };
+    if (!tcpForwardOffsets.contains(usbOffset))
+        tcpForwardOffsets.append(usbOffset);
     for (const auto& weak : routes) {
         if (auto other = weak.lock()) {
             if (!other->running())
@@ -336,7 +347,7 @@ std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse)
                             return true;
                 return false;
             };
-            if (overlaps(tcpOffsets) || overlaps(udpOffsets)) {
+            if (overlaps(tcpForwardOffsets) || overlaps(udpOffsets)) {
                 if (portsInUse)
                     *portsInUse = true;
                 return {};

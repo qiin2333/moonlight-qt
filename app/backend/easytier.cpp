@@ -194,6 +194,9 @@ bool onLan(const NvAddress& address)
             if (entry.prefixLength() <= 0 || entry.ip().protocol() != ip.protocol() ||
                 (ip.protocol() == QAbstractSocket::IPv4Protocol && entry.prefixLength() > 30))
                 continue;
+            if (ip.protocol() == QAbstractSocket::IPv6Protocol &&
+                ip.isInSubnet(QHostAddress("fe80::"), 10) && entry.ip().scopeId() != ip.scopeId())
+                continue;
             if (entry.ip() != ip && ip.isInSubnet(entry.ip(), entry.prefixLength()))
                 return true;
         }

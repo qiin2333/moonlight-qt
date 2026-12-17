@@ -3381,8 +3381,7 @@ void Session::restoreCaptureAfterStylusReplayPanel()
 void Session::showStreamingToast(const QString& message, int durationMs)
 {
     if (!m_Toast) {
-        m_PendingStreamingToast = message;
-        m_PendingStreamingToastDuration = durationMs;
+        m_PendingStreamingToasts.append({ message, durationMs });
         return;
     }
 
@@ -5340,10 +5339,8 @@ void Session::exec()
             [this](int volume) { m_PlaybackVolume.store(volume, std::memory_order_relaxed); });
     m_MenuButton = nullptr;
     m_Toast = new OverlayToast(m_WaylandStreamWindow, overlayWindowMode);
-    if (!m_PendingStreamingToast.isEmpty()) {
-        const auto message = std::exchange(m_PendingStreamingToast, {});
-        const int duration = std::exchange(m_PendingStreamingToastDuration, 0);
-        showStreamingToast(message, duration);
+    for (const auto& toast : std::exchange(m_PendingStreamingToasts, {})) {
+        showStreamingToast(toast.first, toast.second);
     }
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
     // Developer-only harness: Session supplies integration callbacks while
