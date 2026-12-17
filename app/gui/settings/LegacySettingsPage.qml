@@ -899,6 +899,22 @@ Column {
             checked: StreamingPreferences.detectNetworkBlocking
             onToggled: function(value) { StreamingPreferences.detectNetworkBlocking = value }
         }
+
+        ChoiceRow {
+            title: qsTr("Video packet size")
+            searchKeywords: "Video packet size packetSize MTU VPN"
+            description: qsTr("Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.") + "\n\n" +
+                         qsTr("Takes effect the next time a stream starts.")
+            selectedValue: StreamingPreferences.packetSize
+            onValueActivated: function(value) { StreamingPreferences.packetSize = value }
+
+            model: ListModel {
+                ListElement { text: qsTr("Automatic (Recommended)"); val: 0 }
+                ListElement { text: qsTr("1024 bytes"); val: 1024 }
+                ListElement { text: qsTr("1200 bytes"); val: 1200 }
+                ListElement { text: qsTr("1392 bytes"); val: 1392 }
+            }
+        }
     }
 
     SettingsCard {
