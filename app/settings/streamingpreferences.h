@@ -343,6 +343,7 @@ public:
     Q_PROPERTY(bool swapMouseButtons MEMBER swapMouseButtons NOTIFY mouseButtonsChanged)
     Q_PROPERTY(bool swapWinAltKeys MEMBER swapWinAltKeys NOTIFY swapWinAltKeysChanged)
     Q_PROPERTY(bool muteOnFocusLoss MEMBER muteOnFocusLoss NOTIFY muteOnFocusLossChanged)
+    Q_PROPERTY(int packetSize MEMBER packetSize NOTIFY packetSizeChanged)
     Q_PROPERTY(bool backgroundGamepad MEMBER backgroundGamepad NOTIFY backgroundGamepadChanged)
     Q_PROPERTY(bool enableGamepadUiNavigation READ gamepadUiNavigationEnabled WRITE
                    setGamepadUiNavigationEnabled NOTIFY enableGamepadUiNavigationChanged)
@@ -523,6 +524,7 @@ signals:
     void mouseButtonsChanged();
     void swapWinAltKeysChanged();
     void muteOnFocusLossChanged();
+    void packetSizeChanged();
     void backgroundGamepadChanged();
     void enableGamepadUiNavigationChanged();
     void gamepadQuitComboChanged();
