@@ -2780,7 +2780,39 @@
             <source>You can toggle it at any time while streaming using Ctrl+Alt+Shift+S or Select+L1+R1+X.</source>
             <translation>你可以在任何时候使用 Ctrl + Alt + Shift + S 或选择 + L1 + R1 + X 来切换它。</translation>
         </message>
-    </context>
+        <message>
+        <source>Controlled by Mac keyboard mapping while enabled.</source>
+        <translation>启用 Mac 键盘映射时由该映射控制。</translation>
+    </message>
+    <message>
+        <source>Mac keyboard mapping</source>
+        <translation>Mac 键盘映射</translation>
+    </message>
+    <message>
+        <source>Enable Mac keyboard mapping</source>
+        <translation>启用 Mac 键盘映射</translation>
+    </message>
+    <message>
+        <source>Map Mac keys for all remote hosts. Changes apply to the next stream.</source>
+        <translation>将 Mac 按键映射应用于所有远程主机。更改将在下次串流时生效。</translation>
+    </message>
+    <message>
+        <source>Selecting a key already in use swaps the two mappings.</source>
+        <translation>选择已使用的按键会交换两个映射。</translation>
+    </message>
+    <message>
+        <source>Some macOS shortcuts may require system keyboard capture and may still be handled by macOS.</source>
+        <translation>部分 macOS 快捷键可能需要启用系统键盘捕获，且仍可能由 macOS 处理。</translation>
+    </message>
+    <message>
+        <source>Restore default key mappings</source>
+        <translation>恢复默认按键映射</translation>
+    </message>
+    <message>
+        <source>Restore defaults</source>
+        <translation>恢复默认</translation>
+    </message>
+</context>
     <context>
         <name>MouseModeStatus</name>
         <message>

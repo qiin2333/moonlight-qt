@@ -2602,7 +2602,39 @@
             <source>You can toggle it at any time while streaming using Ctrl+Alt+Shift+S or Select+L1+R1+X.</source>
             <translation>Vous pouvez l'activer pendant le stream avec Ctrl+Alt+Shift+S ou Select+L1+R1+X.</translation>
         </message>
-    </context>
+        <message>
+        <source>Controlled by Mac keyboard mapping while enabled.</source>
+        <translation>Contrôlé par le mappage du clavier Mac lorsqu'il est activé.</translation>
+    </message>
+    <message>
+        <source>Mac keyboard mapping</source>
+        <translation>Mappage du clavier Mac</translation>
+    </message>
+    <message>
+        <source>Enable Mac keyboard mapping</source>
+        <translation>Activer le mappage du clavier Mac</translation>
+    </message>
+    <message>
+        <source>Map Mac keys for all remote hosts. Changes apply to the next stream.</source>
+        <translation>Mappez les clés Mac pour tous les hôtes distants. Les modifications s'appliquent au flux suivant.</translation>
+    </message>
+    <message>
+        <source>Selecting a key already in use swaps the two mappings.</source>
+        <translation>La sélection d’une clé déjà utilisée permute les deux mappages.</translation>
+    </message>
+    <message>
+        <source>Some macOS shortcuts may require system keyboard capture and may still be handled by macOS.</source>
+        <translation>Certains raccourcis macOS peuvent nécessiter une capture du clavier système et peuvent toujours être gérés par macOS.</translation>
+    </message>
+    <message>
+        <source>Restore default key mappings</source>
+        <translation>Restaurer les mappages de touches par défaut</translation>
+    </message>
+    <message>
+        <source>Restore defaults</source>
+        <translation>Restaurer les valeurs par défaut</translation>
+    </message>
+</context>
     <context>
         <name>MouseModeStatus</name>
         <message>

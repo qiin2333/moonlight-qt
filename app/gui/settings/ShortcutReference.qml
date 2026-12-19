@@ -18,7 +18,7 @@ SettingsCard {
     readonly property var extraKeyboardShortcuts: [
         { title: qsTr("Toggle overlay menu"), keys: SystemProperties.streamingShortcutText(Qt.Key_O),
           description: qsTr("Requires the overlay menu to be enabled.") },
-        { title: qsTr("Toggle Sunshine video cursor"), keys: SystemProperties.streamingShortcutText(Qt.Key_N),
+        { title: qsTr("Toggle Sunshine video cursor"), keys: SystemProperties.sunshineCursorShortcutText,
           description: qsTr("Requires a compatible Sunshine host.") }
     ]
 

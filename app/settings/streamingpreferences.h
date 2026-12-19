@@ -406,6 +406,14 @@ public:
                                       bool hostCursorVisible);
     static bool shouldLockPointerRegion(MouseMode mode, PointerRegionLockMode lockMode,
                                         bool defaultFullscreenLock);
+#if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
+    Q_PROPERTY(
+        bool macKeyMappingEnabled MEMBER macKeyMappingEnabled NOTIFY macKeyMappingEnabledChanged)
+    bool macKeyMappingEnabled;
+    Q_PROPERTY(QString macWindowsKeys MEMBER macWindowsKeys NOTIFY macWindowsKeysChanged)
+    QString macWindowsKeys;
+    static QString defaultMacWindowsKeys() { return QStringLiteral("CWABD"); }
+#endif
     bool absoluteTouchMode;
     bool enableNativeTouchpad;
     DualSenseHapticsMode dualSenseHapticsMode;
@@ -485,6 +493,10 @@ signals:
     void quitAppAfterChanged();
     void mouseModeChanged();
     void pointerRegionLockModeChanged();
+#if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
+    void macKeyMappingEnabledChanged();
+    void macWindowsKeysChanged();
+#endif
     void absoluteTouchModeChanged();
     void enableNativeTouchpadChanged();
     void dualSenseHapticsModeChanged();

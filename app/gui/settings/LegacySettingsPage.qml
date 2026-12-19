@@ -19,6 +19,7 @@ Column {
 
     signal languageChanged()
 
+    readonly property bool hasMacWindowsKeys: typeof StreamingPreferences.macWindowsKeys === "string"
     readonly property bool pyrowavePreferred: StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_FORCE_PYROWAVE ||
         (StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_AUTO && StreamingPreferences.pyrowaveForcedByEnvironment)
     property string category: ""
@@ -487,7 +488,7 @@ Column {
             description: qsTr("Use the local pointer to show the remote cursor. Cursor shape depends on host support. Requires absolute mouse mode.") + " " +
                          qsTr("You can toggle this while streaming using %1.").arg(SystemProperties.streamingShortcutText(Qt.Key_C)) + "\n\n" +
                          qsTranslate("MouseModeStatus", "If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.")
-                             .arg(SystemProperties.streamingShortcutText(Qt.Key_N))
+                             .arg(SystemProperties.sunshineCursorShortcutText)
             controlEnabled: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
             checked: StreamingPreferences.mouseMode === StreamingPreferences.MM_ABSOLUTE_LOCAL
             onToggled: function(value) {
@@ -526,6 +527,10 @@ Column {
         ToggleRow {
             title: qsTr("Swap Alt and Win keys")
             searchKeywords: "Swap Alt and Win keys"
+            controlEnabled: !settingsPage.hasMacWindowsKeys || !StreamingPreferences.macKeyMappingEnabled
+            description: settingsPage.hasMacWindowsKeys && StreamingPreferences.macKeyMappingEnabled
+                         ? qsTr("Controlled by Mac keyboard mapping while enabled.")
+                         : ""
             checked: StreamingPreferences.swapWinAltKeys
             onToggled: function(value) { StreamingPreferences.swapWinAltKeys = value }
         }
@@ -577,6 +582,67 @@ Column {
             model: ListModel {
                 ListElement { text: qsTr("in fullscreen"); val: StreamingPreferences.CSK_FULLSCREEN }
                 ListElement { text: qsTr("always"); val: StreamingPreferences.CSK_ALWAYS }
+            }
+        }
+    }
+
+    SettingsCard {
+        id: macKeys
+        readonly property bool applicable: settingsPage.hasMacWindowsKeys
+        searchCategory: "input"
+        visible: settingsPage.category === "input" && settingsPage.hasMacWindowsKeys
+        title: qsTr("Mac keyboard mapping")
+        readonly property string mapping: settingsPage.hasMacWindowsKeys ? StreamingPreferences.macWindowsKeys : "CWABD"
+
+        ToggleRow {
+            title: qsTr("Enable Mac keyboard mapping")
+            searchKeywords: "Mac keyboard mapping Command Option Control"
+            description: qsTr("Map Mac keys for all remote hosts. Changes apply to the next stream.")
+            checked: settingsPage.hasMacWindowsKeys && StreamingPreferences.macKeyMappingEnabled
+            onToggled: function(value) { StreamingPreferences.macKeyMappingEnabled = value }
+        }
+
+        SettingsRow {
+            title: qsTr("Selecting a key already in use swaps the two mappings.")
+            description: qsTr("Some macOS shortcuts may require system keyboard capture and may still be handled by macOS.")
+        }
+
+        function assignKey(index, key) {
+            const keys = mapping.split("")
+            const previous = keys.indexOf(key)
+            keys[previous] = keys[index]
+            keys[index] = key
+            StreamingPreferences.macWindowsKeys = keys.join("")
+        }
+
+        ListModel {
+            id: modifiersModel
+            ListElement { text: "Ctrl"; val: "C" }
+            ListElement { text: "Win"; val: "W" }
+            ListElement { text: "Alt"; val: "A" }
+        }
+        ListModel {
+            id: deleteModel
+            ListElement { text: "Backspace"; val: "B" }
+            ListElement { text: "Delete"; val: "D" }
+        }
+
+        Repeater {
+            model: settingsPage.hasMacWindowsKeys ? ["Command (⌘)", "Option (⌥)", "Control (⌃)", "Delete", "Fn + Delete"] : []
+            ChoiceRow {
+                title: modelData
+                controlEnabled: settingsPage.hasMacWindowsKeys && StreamingPreferences.macKeyMappingEnabled
+                selectedValue: macKeys.mapping.charAt(index)
+                model: index < 3 ? modifiersModel : deleteModel
+                onValueActivated: function(value) { macKeys.assignKey(index, value) }
+            }
+        }
+        SettingsRow {
+            title: qsTr("Restore default key mappings")
+            HardButton {
+                text: qsTr("Restore defaults")
+                enabled: settingsPage.hasMacWindowsKeys && StreamingPreferences.macKeyMappingEnabled
+                onClicked: StreamingPreferences.macWindowsKeys = "CWABD"
             }
         }
     }
