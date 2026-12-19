@@ -2596,6 +2596,11 @@ void Session::getWindowDimensions(int& x, int& y,
     // 的拖拽边框落在屏幕外，客户区仍然完整可见，标题栏也不受影响。所以余量只需
     // 留给高度，宽度允许用满可用区域；否则 2560x1080 的串流在 2560 宽的屏幕上
     // 会被无谓地缩到 80%（#347）。
+    //
+    // hasDisplayUsableBounds() 是平台级判断：任一显示器的可用区域与整个显示器
+    // 不同，就说明后端会上报保留区域（Wayland 不上报）。它不按显示器判断，目标
+    // 显示器没有保留区域时可用区域就是整个显示器，精确匹配同样成立，不该因为它
+    // 没有任务栏而缩到 80%。
     bool exactFit = false;
     if (usableBounds.w != 0 && WMUtils::hasDisplayUsableBounds() &&
         m_StreamConfig.width <= usableBounds.w &&
