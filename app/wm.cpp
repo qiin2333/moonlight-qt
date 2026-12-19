@@ -205,6 +205,32 @@ bool WMUtils::isRunningDesktopEnvironment()
 #endif
 }
 
+bool WMUtils::hasDisplayUsableBounds()
+{
+    // Displays and reserved desktop areas can change between sessions.
+    const int numDisplays = SDL_GetNumVideoDisplays();
+    for (int i = 0; i < numDisplays; i++) {
+        SDL_Rect displayBounds;
+        SDL_Rect usableBounds;
+        if (SDL_GetDisplayBounds(i, &displayBounds) != 0) {
+            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "SDL_GetDisplayBounds(%d) failed: %s", i,
+                        SDL_GetError());
+            continue;
+        }
+        if (SDL_GetDisplayUsableBounds(i, &usableBounds) != 0) {
+            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "SDL_GetDisplayUsableBounds(%d) failed: %s",
+                        i, SDL_GetError());
+            continue;
+        }
+
+        // One display with reserved space indicates that the backend reports usable bounds.
+        if (!SDL_RectEquals(&displayBounds, &usableBounds)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool WMUtils::isGpuSlow()
 {
     bool ret;

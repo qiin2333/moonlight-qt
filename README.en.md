@@ -15,7 +15,7 @@ Download Windows, macOS, Linux AppImage, and Steam Link builds from [GitHub Rele
 
 For Windows portable upgrades, extract into a new folder and copy the old `Moonlight Game Streaming Project` settings folder. If you overwrite an older installation, remove the old `tls/qopensslbackend.dll`: it can be incompatible with the newer Qt runtime and cause a startup crash.
 
-> **macOS currently ships Apple Silicon (arm64) builds only**, named like `Moonlight-VPlus-<version>-arm64.dmg`.
+> **Intel and Apple Silicon Macs use the same installer.** Download `Moonlight-VPlus-<version>-universal.dmg`. Older releases with the `-arm64.dmg` suffix require Apple Silicon.
 >
 > **Linux AppImages are available for x86_64 and aarch64**, named like `Moonlight-VPlus-<version>-x86_64.AppImage` and `Moonlight-VPlus-<version>-aarch64.AppImage`.
 
@@ -87,7 +87,49 @@ On macOS, use:
 python3 setup-deps.py
 ```
 
+PyroWave decoding is optional and experimental. Unix and macOS builds detect
+`pyrowave-shared` via pkg-config alongside FFmpeg and libplacebo. Use the
+[AlkaidLab PyroWave fork](https://github.com/AlkaidLab/pyrowave) with its high-bit-depth
+CPU output and color metadata API. qmake checks these APIs at compile and link time;
+incompatible packages leave the experimental decoder disabled.
+Select PyroWave (Experimental) under Streaming → Streaming quality → Video codec,
+or set `MOONLIGHT_ENABLE_PYROWAVE=1` at runtime with Automatic codec selected.
+Its recommended bitrate uses a separate intra-frame budget that scales with
+resolution and frame rate; manual bitrate preferences are kept separate from
+conventional codecs. Use a high-bandwidth local network and allow extra bandwidth
+for FEC and packet headers. Actual encoder bitrate remains subject to host limits.
+PyroWave automatically selects its dedicated Vulkan decoder and renderer on
+supported platforms (MoltenVK on macOS). Saved decoder and renderer preferences
+remain unchanged and apply to conventional codecs, including negotiation fallback.
+Full-range YUV420 streams are supported:
+8-bit BT.709 SDR, or 10-bit BT.2020 HDR10/PQ and HLG using the existing HDR settings.
+Custom `COLOR_SPACE_OVERRIDE` values must match the selected signal (BT.709 for SDR,
+BT.2020 for HDR), and `COLOR_RANGE_OVERRIDE` must remain full range. Incompatible
+settings use a conventional codec. HDR uses compute decoding because PyroWave's
+fragment path cannot write its 10-bit CPU format. Decoded color information is checked
+against the negotiated signal, and static host HDR metadata is passed to the renderer.
+Dynamic HDR metadata is not advertised by this decoder.
+The host must produce a real HDR signal. Turning off host HDR without an HDR-producing
+processing path can end the session; live switching from PyroWave HDR to SDR is not supported.
+On compatible Vulkan devices, the decoder writes directly to the renderer's YUV
+textures. A timeline semaphore signals when the planes are ready to sample.
+Unsupported devices use CPU readback. Set `PYROWAVE_CPU_READBACK=1` to force that
+path for comparison. Negotiation failure falls back to the preferred conventional codec.
+The negotiated codec is reported when streaming starts and in the performance
+overlay. Use `CONFIG+=disable-pyrowave` to omit this path from the build.
+
+After installing PyroWave, verify that the package is visible with:
+
+```bash
+pkg-config --modversion pyrowave-shared
+```
+
 ### Windows
+
+For optional PyroWave support, run `setup-deps.ps1`. The script checks out the pinned
+AlkaidLab PyroWave revision `cc91cbf6363721d19d135d05ca8e3d8665ea6afd`, builds the
+`x64` and `arm64` headers, MSVC import libraries, and runtime DLLs, then qmake can
+enable the decoder. Pass `CONFIG+=disable-pyrowave` when PyroWave is not needed.
 
 Requirements:
 
@@ -112,13 +154,12 @@ Requirements:
 - Qt 6 SDK, preferably close to the Qt 6.11.x version used by CI.
 - Xcode 14 or later.
 - `create-dmg` when producing DMG artifacts.
+- Network access to download and verify the macOS EasyTier direct connection runtime from the EasyTier strict release during packaging.
 
-Common build commands:
+Build and package for the current Mac’s architecture:
 
 ```bash
-qmake6 moonlight-qt.pro
-make release
-scripts/generate-dmg.sh
+scripts/generate-dmg.sh Release
 ```
 
 ### Linux

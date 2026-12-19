@@ -1,0 +1,31 @@
+name: macOS native ARM64 validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Native Apple Silicon runner image
+        type: choice
+        options:
+          - macos-15
+          - macos-26
+        default: macos-15
+  schedule:
+    # One independent native build per week, away from the top of the hour.
+    - cron: '17 3 * * 2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-native-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      ci_version: ''
+      fetch_depth: 0
+      arm_runner: ${{ inputs.runner || 'macos-15' }}
+      arm64_only: true

@@ -27,6 +27,13 @@
 3. 单文件超过 1 MB?停下确认不是产物或资料包。
 4. 文档里出现具体客户名 / 项目代号 / 服务器名?→ 移到本地 projects/ 或删掉。
 
+## C++ 格式预检
+
+修改 C/C++/Objective-C++ 文件后，先安装固定版本 `pipx install clang-format==21.1.8`。
+提交并推送前运行 `bash scripts/cpp-format.sh --check`（默认比较 `origin/master` 的 merge-base）。
+如需修复，运行 `bash scripts/cpp-format.sh --fix` 并检查 diff，再提交格式修复。
+它与 CI 使用相同的改动行检查，不要求全量格式化历史代码。
+
 ## 历史案例
 
 - 2026-09-18:一批业务项目材料曾误入 PR,发现后重写分支移除。

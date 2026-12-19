@@ -15,7 +15,7 @@ Moonlight V+ for PC 是基于 [moonlight-stream/moonlight-qt](https://github.com
 
 Windows 便携版升级时，建议解压到新文件夹，再复制旧目录中的 `Moonlight Game Streaming Project` 设置文件夹。若覆盖旧目录，旧版 `tls/qopensslbackend.dll` 可能与新版 Qt 不兼容并导致启动崩溃，应移除该旧文件。
 
-> **macOS 目前只提供 Apple Silicon（arm64）构建**，资产名形如 `Moonlight-VPlus-<版本>-arm64.dmg`。Intel Mac 需要自行按下面「从源码构建」的步骤编译。
+> **Intel Mac 和 Apple Silicon Mac 使用同一个安装包**，请下载 `Moonlight-VPlus-<版本>-universal.dmg`。旧版中以 `-arm64.dmg` 结尾的安装包仅适用于 Apple Silicon。
 >
 > **Linux AppImage 提供 x86_64 和 aarch64 两份**，资产名形如 `Moonlight-VPlus-<版本>-x86_64.AppImage` / `Moonlight-VPlus-<版本>-aarch64.AppImage`。x86_64 在 Ubuntu 22.04 上构建（glibc >= 2.35），aarch64 在 Ubuntu 24.04 上构建（glibc >= 2.39，因此 Debian 12 / Raspberry Pi OS bookworm 用不了，需要 trixie 或更新）。
 
@@ -87,7 +87,40 @@ macOS 可使用：
 python3 setup-deps.py
 ```
 
+PyroWave 解码是可选的实验路径。Unix 和 macOS 构建通过 pkg-config 检测
+`pyrowave-shared`，同时需要 FFmpeg 和 libplacebo。请使用提供高位深 CPU 输出和颜色信息 API 的
+[AlkaidLab PyroWave 分支](https://github.com/AlkaidLab/pyrowave)；qmake 会编译并链接探测这些接口，
+依赖不兼容时不启用实验解码器。可在“基本设置 → 串流质量 → 视频编码器”中选择
+PyroWave（实验性），也可在自动编码器模式下设置 `MOONLIGHT_ENABLE_PYROWAVE=1`。
+推荐码率使用独立的帧内编码预算，随分辨率和帧率调整；手动码率与传统编码器分别保存。
+PyroWave 适用于高带宽局域网，实际编码预算仍受主机限制，FEC 与包头需要额外带宽。
+选择后自动使用该平台的 PyroWave Vulkan 解码与渲染链路（macOS 通过 MoltenVK），
+无需更改原有解码器或渲染器偏好；这些偏好仅用于传统编码及协商回退。
+为 full-range YUV420 串流尝试协商 PyroWave：支持 8-bit BT.709 SDR，以及使用现有 HDR 设置的
+10-bit BT.2020 HDR10/PQ 和 HLG。自定义 `COLOR_SPACE_OVERRIDE` 必须与信号一致（SDR 为 BT.709，
+HDR 为 BT.2020），`COLOR_RANGE_OVERRIDE` 只接受 full range；不兼容的设置会使用传统编码。
+HDR 使用 compute 解码，避开 fragment 路径无法输出 10-bit CPU 格式的限制；解码颜色信息必须与
+协商一致，静态主机 HDR 元数据会传给渲染器，此解码器暂不广告动态 HDR 能力。
+主机必须实际输出 HDR 信号；关闭主机 HDR 且没有生成 HDR 的处理路径时，会话可能结束，
+暂不支持在 PyroWave 串流中从 HDR 动态切换到 SDR。
+在兼容的 Vulkan 设备上，解码器直接写入渲染器的 YUV 纹理，通过 timeline semaphore
+通知渲染器采样。不支持直通的设备自动使用 CPU 回读。设置 `PYROWAVE_CPU_READBACK=1`
+可强制使用回读路径做对照测试。
+协商失败时回退到原有的首选编码；如需关闭
+编译可传入 `CONFIG+=disable-pyrowave`。串流开始时会提示协商结果，开启性能统计后也可查看实际编码。
+
+安装后可以用下面的命令确认 pkg-config 是否能找到它：
+
+```bash
+pkg-config --modversion pyrowave-shared
+```
+
 ### Windows
+
+如需启用可选的 PyroWave 支持，运行 `setup-deps.ps1` 即可。脚本会固定拉取
+AlkaidLab PyroWave revision `cc91cbf6363721d19d135d05ca8e3d8665ea6afd`，分别构建
+`x64` 和 `arm64` 的头文件、MSVC 导入库和运行时 DLL，然后运行 qmake。
+如果不需要 PyroWave，可在构建时传入 `CONFIG+=disable-pyrowave`。
 
 要求：
 
@@ -112,13 +145,12 @@ scripts\generate-bundle.bat release
 - Qt 6 SDK，建议使用与 CI 接近的 Qt 6.11.x。
 - Xcode 14 或更新版本。
 - 生成 DMG 时需要 `create-dmg`。
+- 打包时会下载并校验 EasyTier strict 发布版中的 macOS 异地直连运行库，需要网络访问。
 
-常用构建命令：
+在本机架构上构建并打包：
 
 ```bash
-qmake6 moonlight-qt.pro
-make release
-scripts/generate-dmg.sh
+scripts/generate-dmg.sh Release
 ```
 
 ### Linux

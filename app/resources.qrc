@@ -33,6 +33,7 @@
         <file>res/fluent/cat-gamepad.svg</file>
         <file>res/fluent/cat-display.svg</file>
         <file>res/fluent/cat-advanced.svg</file>
+        <file>res/fluent/cat-shortcuts.svg</file>
         <file>res/fluent/cat-about.svg</file>
         <file>res/fluent/cat-ecosystem.svg</file>
         <file>res/fluent/cat-peripherals.svg</file>
@@ -133,5 +134,6 @@
         <file alias="vt_renderer.metal">shaders/vt_renderer.metal</file>
         <file alias="install-portable-update.ps1">deploy/windows/install-portable-update.ps1</file>
         <file alias="install-dmg-update.sh">deploy/macos/install-dmg-update.sh</file>
+        <file alias="qt-update-signing.pem">backend/qt-update-signing.pem</file>
     </qresource>
 </RCC>

@@ -1,5 +1,6 @@
 #include "streaming/clipboardsync.h"
 #include "streaming/clipboardipc.h"
+#include "streaming/filetransfer/fileoffer.h"
 
 #include <QBuffer>
 #include <QClipboard>
@@ -7,20 +8,31 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QImage>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMimeData>
 #include <QNetworkAccessManager>
+#include <QNetworkReply>
 #include <QPointer>
 #include <QSslConfiguration>
 #include <QSslSocket>
 #include <QTcpServer>
+#include <QDir>
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QThread>
 #include <QtEndian>
 
 #include <atomic>
+
+#ifdef Q_OS_WIN
+#include "streaming/filetransfer/virtualfileclipboard_win.h"
+
+#include <ole2.h>
+#include <shlobj.h>
+#include <windows.h>
+#endif
 
 namespace {
 bool check(bool value, const char* name, QTextStream& err)
@@ -87,6 +99,30 @@ QByteArray ref(const char* id, int size)
                                       { "size", size } })
         .toJson(QJsonDocument::Compact);
 }
+#ifdef Q_OS_WIN
+// File descriptors on the native clipboard now, or -1 when it holds none.
+int nativeFileDescriptors()
+{
+    IDataObject* clip = nullptr;
+    if (FAILED(OleGetClipboard(&clip)) || clip == nullptr)
+        return -1;
+    FORMATETC fd = { static_cast<CLIPFORMAT>(RegisterClipboardFormatW(L"FileGroupDescriptorW")),
+                     nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
+    STGMEDIUM medium = {};
+    int count = -1;
+    if (SUCCEEDED(clip->GetData(&fd, &medium))) {
+        if (medium.tymed == TYMED_HGLOBAL && medium.hGlobal != nullptr) {
+            if (auto* group = static_cast<FILEGROUPDESCRIPTORW*>(GlobalLock(medium.hGlobal))) {
+                count = static_cast<int>(group->cItems);
+                GlobalUnlock(medium.hGlobal);
+            }
+        }
+        ReleaseStgMedium(&medium);
+    }
+    clip->Release();
+    return count;
+}
+#endif
 bool waitFor(const std::function<bool()>& condition)
 {
     QElapsedTimer timer;
@@ -105,9 +141,10 @@ public:
     QSslCertificate certificate{ fixture("server.pem") };
     QSslKey key{ fixture("server-key.pem"), QSsl::Rsa };
     QList<QPointer<QSslSocket>> requests;
+    QList<QByteArray> requestPaths;
     void answer(int index, const QByteArray& body, int declaredSize = -1)
     {
-        if (index >= requests.size() || requests[index].isNull() ||
+        if (index < 0 || index >= requests.size() || requests[index].isNull() ||
             requests[index]->state() != QAbstractSocket::ConnectedState)
             return;
         auto socket = requests[index];
@@ -148,6 +185,8 @@ protected:
             }
             if (buffer->size() < end + 4 + contentLength)
                 return;
+            const auto requestLine = buffer->left(buffer->indexOf('\n')).split(' ');
+            requestPaths.append(requestLine.value(1));
             buffer->remove(0, end + 4 + contentLength);
             requests.append(socket);
         });
@@ -299,13 +338,36 @@ public:
             cb->clear();
             ClipboardSync sync;
             QList<QByteArray> sent;
-            QObject::connect(&sync, &ClipboardSync::outboundFrame,
-                             [&](QByteArray b) { sent.append(b); });
+            QList<QByteArray> offers; // file offers (kind 4): names and sizes only
+            QObject::connect(&sync, &ClipboardSync::outboundFrame, [&](QByteArray b) {
+                (b.size() > 1 && b[1] == ClipboardSync::KIND_FILE_OFFER ? offers : sent).append(b);
+            });
             sync.start();
             auto* file = new QMimeData;
             file->setUrls({ QUrl::fromLocalFile(path) });
             cb->setMimeData(file);
             ok &= check(sent.isEmpty(), "file URL cannot upload image file", err);
+#ifdef Q_OS_WIN
+            // Windows offers copied files to the host; the offer names the
+            // file but never carries its local path.
+            ok &= check(offers.size() == 1 && offers[0].contains("private.png") &&
+                            !offers[0].contains(dir.path().toUtf8()) &&
+                            !offers[0].contains(QDir::toNativeSeparators(dir.path()).toUtf8()),
+                        "a copied file is offered by name only", err);
+            // Text copied in between makes the same files a new copy, offered again.
+            auto* between = new QMimeData;
+            between->setText(QStringLiteral("between"));
+            cb->setMimeData(between);
+            auto* again = new QMimeData;
+            again->setUrls({ QUrl::fromLocalFile(path) });
+            cb->setMimeData(again);
+            ok &= check(offers.size() == 2,
+                        "the same files copied again after text are offered again", err);
+            sent.clear();
+            offers.clear();
+#else
+            ok &= check(offers.isEmpty(), "files are offered on Windows only", err);
+#endif
             auto* html = new QMimeData;
             html->setHtml("<img src='" + QUrl::fromLocalFile(path).toString() + "'>");
             cb->setMimeData(html);
@@ -340,6 +402,50 @@ public:
                         "oversized image header rejected", err);
         }
 #endif
+#ifdef Q_OS_MACOS
+        {
+            // Exercise file URL extraction and the offer directly without
+            // reading or changing the user's native macOS pasteboard.
+            QTemporaryDir dir;
+            const QString path = dir.filePath(QStringLiteral("report.txt"));
+            QFile file(path);
+            const bool written = file.open(QIODevice::WriteOnly) && file.write("contents") == 8;
+            file.close();
+            ok &= check(written, "macOS copied-file fixture created", err);
+            ClipboardSync sync;
+            QList<QByteArray> sent;
+            QObject::connect(&sync, &ClipboardSync::outboundFrame,
+                             [&](QByteArray b) { sent.append(b); });
+            QMimeData copied;
+            copied.setUrls(
+                { QUrl::fromLocalFile(path), QUrl(QStringLiteral("https://example.com/")) });
+            const QStringList paths = sync.localFilePaths(&copied);
+            ok &= check(paths == QStringList{ path }, "macOS extracts only local file URLs", err);
+            ok &= check(sync.offerLocalFiles(paths), "macOS creates a copied-file offer", err);
+            ok &=
+                check(sent.size() == 1 && sent[0][1] == ClipboardSync::KIND_FILE_OFFER &&
+                          sent[0].contains("report.txt") && !sent[0].contains(dir.path().toUtf8()),
+                      "macOS offers copied files without exposing their local path", err);
+            if (sent.size() == 1) {
+                FileOffer offer;
+                const bool parsed = FileOffer::parse(sent[0].mid(10), offer);
+                ok &= check(parsed, "macOS file offer parses", err);
+                if (parsed) {
+                    const auto chunk = sync.m_LocalFileOffers->read(offer.id, 0, 0, 8);
+                    ok &= check(chunk.error.isEmpty() && chunk.bytes == "contents",
+                                "macOS copied file can be read on demand", err);
+                }
+            }
+            ok &= check(sync.isRepeatedFileCopy(paths),
+                        "duplicate macOS file announcement suppressed", err);
+            QMimeData chat;
+            chat.setUrls({ QUrl::fromLocalFile(path) });
+            chat.setData("image/png", png);
+            QByteArray extracted;
+            ok &= check(sync.extractClipboardPng(&chat, extracted, nullptr) && extracted == png,
+                        "macOS chat image with a file URL remains transferable", err);
+        }
+#endif
         {
             ClipboardSync sync;
             QByteArray frame;
@@ -371,6 +477,22 @@ public:
                 check(ClipboardIpc::decodeLine(ClipboardIpc::encodePong(99), message, error) &&
                           message.type == ClipboardIpc::MessageType::Pong && message.sequence == 99,
                       "heartbeat protocol roundtrip", err);
+            // The macOS file-sync flag roundtrips through the configure message.
+            ClipboardIpc::HostConfig fileConfig;
+            fileConfig.fileSyncEnabled = false;
+            ok &= check(ClipboardIpc::decodeLine(ClipboardIpc::encodeConfigure(7, fileConfig),
+                                                 message, error) &&
+                            message.type == ClipboardIpc::MessageType::Configure &&
+                            !message.config.fileSyncEnabled,
+                        "disabled file sync flag survives the IPC roundtrip", err);
+            // An older peer sends no such key: the default must stay enabled.
+            const QByteArray legacyConfigure =
+                "{\"version\":1,\"type\":\"configure\",\"sequence\":8,\"host\":"
+                "{\"address\":\"127.0.0.1\",\"httpsPort\":47984,\"serverCertPem\":\"\","
+                "\"clientCertPem\":\"\",\"clientKeyPem\":\"\"}}";
+            ok &= check(ClipboardIpc::decodeLine(legacyConfigure, message, error) &&
+                            message.config.fileSyncEnabled,
+                        "a configure message without the flag keeps file sync enabled", err);
         }
         BlobServer server;
         if (!check(QSslSocket::supportsSsl() && !server.certificate.isNull() &&
@@ -415,6 +537,148 @@ public:
                         "stop cancels pending network callbacks", err);
         }
         {
+            // PR #350 review: with file sync disabled, a dropped file-offer
+            // REF must not cancel an in-flight text download. The gate sits
+            // before the shared token transition, so the pending blob reply
+            // keeps its revision and still reaches the clipboard.
+            cb->setText("network baseline");
+            ClipboardSync sync(host);
+            sync.setFileClipboardSyncEnabled(false);
+            sync.start();
+            incoming(sync, 3, 0, ref("pending-text", 8));
+            ok &= check(waitFor([&] { return server.requests.size() == 5; }),
+                        "pending text GET started", err);
+            const QByteArray fileOfferRef =
+                QJsonDocument(QJsonObject{ { "id", "file-offer" },
+                                           { "mime", ClipboardSync::FILE_OFFER_MIME },
+                                           { "size", 64 } })
+                    .toJson(QJsonDocument::Compact);
+            incoming(sync, 3, 77, fileOfferRef);
+            QCoreApplication::processEvents();
+            ok &= check(server.requests.size() == 5, "disabled file-offer REF starts no download",
+                        err);
+            server.answer(4, "survived");
+            ok &= check(waitFor([&] { return cb->text() == "survived"; }),
+                        "text blob applied despite interleaved disabled file offer", err);
+            sync.stop();
+        }
+        {
+            // A host file offer too long for one control message comes as a REF
+            // (1200 one-byte files: about 80 kB of offer JSON).
+            const auto bulkOffer = [](QChar fill) {
+                QJsonArray files;
+                files.append(QJsonObject{
+                    { "path", "bulk" }, { "size", 0 }, { "dir", true }, { "mtime", 0 } });
+                for (int i = 0; i < 1200; ++i) {
+                    files.append(QJsonObject{
+                        { "path", QStringLiteral("bulk/f%1.txt").arg(i, 4, 10, QLatin1Char('0')) },
+                        { "size", 1 },
+                        { "dir", false },
+                        { "mtime", 1790000000 } });
+                }
+                return QJsonDocument(QJsonObject{ { "version", 2 },
+                                                  { "id", QString(64, fill) },
+                                                  { "type", "files" },
+                                                  { "source", "clipboard" },
+                                                  { "total_size", 1200 },
+                                                  { "files", files } })
+                    .toJson(QJsonDocument::Compact);
+            };
+            const auto offerRef = [](const char* id, qint64 size) {
+                return QJsonDocument(
+                           QJsonObject{ { "id", QString::fromLatin1(id) },
+                                        { "mime", QLatin1String(ClipboardSync::FILE_OFFER_MIME) },
+                                        { "size", size } })
+                    .toJson(QJsonDocument::Compact);
+            };
+#ifdef Q_OS_WIN
+            // The offscreen platform does not start OLE; the virtual files need it.
+            const bool ole = SUCCEEDED(OleInitialize(nullptr));
+            ok &= check(ole, "OLE starts for the native file clipboard", err);
+#endif
+            cb->setText("before files");
+            ClipboardSync sync(host);
+            sync.start();
+            const QChar fills[] = { 'a', 'b' };
+            const quint32 tokens[] = { 0, 77 };
+            for (int i = 0; i < 2; ++i) {
+                const QByteArray json = bulkOffer(fills[i]);
+                ok &= check(json.size() > ClipboardSync::MAX_PAYLOAD,
+                            "the bulk offer does not fit one control message", err);
+                const int start = server.requests.size();
+                incoming(sync, 3, tokens[i], offerRef("offer", json.size()));
+                int index = -1;
+                ok &= check(waitFor([&] {
+                                index = server.requestPaths.indexOf("/api/v1/clipboard/blob/offer",
+                                                                    start);
+                                return index >= 0;
+                            }),
+                            tokens[i] ? "file offer REF with a token is fetched"
+                                      : "file offer REF without a token is fetched",
+                            err);
+                server.answer(index, json);
+                ok &= check(
+                    waitFor([&] { return sync.m_LastInboundOfferId == QString(64, fills[i]); }) &&
+                        sync.m_PendingBursts.isEmpty(),
+                    tokens[i] ? "file offer REF with a token is applied as files"
+                              : "file offer REF without a token is applied as files",
+                    err);
+#ifdef Q_OS_WIN
+                ok &=
+                    check(VirtualFileClipboard::ownsClipboard() && nativeFileDescriptors() == 1201,
+                          "the offer's 1201 entries are on the native clipboard", err);
+#else
+                // Elsewhere the offer is only logged; it is never pasted as text.
+                ok &= check(cb->text() == "before files", "file offer REF is not applied as text",
+                            err);
+#endif
+            }
+#ifdef Q_OS_WIN
+            {
+                // The notification of our own virtual-file write carries file
+                // formats; it is no local copy and must not abort the next offer.
+                const QByteArray json = bulkOffer('d');
+                const int index = server.requests.size();
+                incoming(sync, 3, 79, offerRef("next-offer", json.size()));
+                ok &= check(waitFor([&] { return server.requests.size() > index; }),
+                            "next file offer GET started", err);
+                auto* own = new QMimeData;
+                own->setData(QStringLiteral("FileGroupDescriptorW"), QByteArray(4, '\0'));
+                cb->setMimeData(own);
+                QMetaObject::invokeMethod(&sync, "onLocalClipboardChanged", Qt::DirectConnection);
+                ok &= check(!sync.m_BlobReplies.isEmpty(),
+                            "our own file write does not abort a download", err);
+                server.answer(index, json);
+                ok &= check(waitFor([&] { return sync.m_LastInboundOfferId == QString(64, 'd'); }),
+                            "the next offer still applies after our own file write", err);
+                // Plain text again for the case below (the same-thread harness has no
+                // bridge to tell our virtual files from a local file copy).
+                cb->setText("before files");
+            }
+#endif
+            const int start = server.requests.size();
+            incoming(sync, 3, 78, offerRef("stale-offer", bulkOffer('c').size()));
+            int index = -1;
+            ok &= check(waitFor([&] {
+                            index = server.requestPaths.indexOf(
+                                "/api/v1/clipboard/blob/stale-offer", start);
+                            return index >= 0;
+                        }),
+                        "pending file offer GET started", err);
+            incoming(sync, 1, 0, "newer than the files");
+            server.answer(index, bulkOffer('c'));
+            QCoreApplication::processEvents();
+            ok &= check(sync.m_BlobReplies.isEmpty() && !sync.m_LastInboundOfferId.endsWith('c') &&
+                            cb->text() == "newer than the files",
+                        "a newer clipboard change discards a file offer still downloading", err);
+#ifdef Q_OS_WIN
+            sync.stop();
+            VirtualFileClipboard::clearIfOwned();
+            if (ole)
+                OleUninitialize();
+#endif
+        }
+        {
             cb->clear();
             ClipboardSync sync(host);
             QList<QByteArray> sent;
@@ -456,24 +720,41 @@ public:
             ok &= check(sync.m_BlobReplies.isEmpty() && cb->text() == "keep",
                         "reconfigure same host cancels prior generation", err);
         }
-        {
+        for (const bool trustFixture : { true, false }) {
             const QSslConfiguration previous = QSslConfiguration::defaultConfiguration();
             auto trusted = previous;
-            trusted.setCaCertificates({ server.certificate });
+            trusted.setCaCertificates(
+                { trustFixture ? server.certificate : QSslCertificate(fixture("other.pem")) });
             QSslConfiguration::setDefaultConfiguration(trusted);
             auto wrongHost = host;
             wrongHost.serverCertificate = QSslCertificate(fixture("other.pem"));
             ClipboardSync sync(wrongHost);
             sync.start();
-            int sslErrors = 0, encrypted = 0;
-            QObject::connect(sync.nam(), &QNetworkAccessManager::sslErrors, [&] { ++sslErrors; });
+            int sslErrors = 0, ignoredFixtureErrors = 0, encrypted = 0;
+            // Some TLS backends do not accept a test CA added to the Qt
+            // configuration. Simulate trust only for this exact fixture so
+            // the encrypted signal still exercises the paired-pin check.
+            QObject::connect(sync.nam(), &QNetworkAccessManager::sslErrors,
+                             [&](QNetworkReply* reply, const QList<QSslError>& errors) {
+                                 ++sslErrors;
+                                 if (reply->sslConfiguration().peerCertificate() ==
+                                     server.certificate) {
+                                     ++ignoredFixtureErrors;
+                                     reply->ignoreSslErrors(errors);
+                                 }
+                             });
             QObject::connect(sync.nam(), &QNetworkAccessManager::encrypted, [&] { ++encrypted; });
             const int count = server.requests.size();
             cb->setText(QString(60000, 'z'));
             ok &= check(waitFor([&] { return sync.m_BlobReplies.isEmpty(); }),
                         "wrong paired certificate rejected", err);
-            ok &= check(sslErrors == 0 && encrypted == 1 && server.requests.size() == count,
-                        "trusted but unpaired certificate receives no HTTP clipboard body", err);
+            ok &= check(sslErrors == ignoredFixtureErrors && encrypted == 1 &&
+                            server.requests.size() == count,
+                        "accepted but unpaired certificate receives no HTTP clipboard body", err);
+            if (!trustFixture) {
+                ok &= check(sslErrors > 0,
+                            "fixture-only TLS override exercises the untrusted backend path", err);
+            }
             QSslConfiguration::setDefaultConfiguration(previous);
         }
         return ok;

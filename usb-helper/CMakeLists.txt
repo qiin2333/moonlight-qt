@@ -5,6 +5,13 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Apple libc++ annotates std::format internals as unavailable before macOS 13.3,
+# even when the helper only formats integers and strings. The helper keeps the
+# app's deployment target and does not use the unavailable floating-point APIs.
+if (APPLE)
+    add_compile_definitions(_LIBCPP_DISABLE_AVAILABILITY)
+endif ()
+
 # --- vendored 依赖（third_party/ 下 4 个 git submodule，.gitmodules 锁 tag）---
 #
 # asio/spdlog 官方只在安装后才提供 CMake config 包，submodule 场景拿不到；

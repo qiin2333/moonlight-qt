@@ -1,5 +1,8 @@
 #include "nvcomputer.h"
 #include "nvapp.h"
+#ifdef HAVE_EASYTIER
+#include "easytier.h"
+#endif
 #include "settings/compatfetcher.h"
 
 #include <QUdpSocket>
@@ -21,6 +24,7 @@
 #define SER_APPLIST "apps"
 #define SER_SRVCERT "srvcert"
 #define SER_CUSTOMNAME "customname"
+#define SER_PHYSICALDISPLAYMODE "physicaldisplaymode"
 #define SER_NVIDIASOFTWARE "nvidiasw"
 
 NvComputer::NvComputer(QSettings& settings)
@@ -28,6 +32,8 @@ NvComputer::NvComputer(QSettings& settings)
     this->name = settings.value(SER_NAME).toString();
     this->uuid = settings.value(SER_UUID).toString();
     this->hasCustomName = settings.value(SER_CUSTOMNAME).toBool();
+    this->physicalDisplayMode =
+        hostPhysicalDisplayModeFromInt(settings.value(SER_PHYSICALDISPLAYMODE).toInt());
     this->macAddress = settings.value(SER_MAC).toByteArray();
     this->localAddress = NvAddress(settings.value(SER_LOCALADDR).toString(),
                                    settings.value(SER_LOCALPORT, QVariant(DEFAULT_HTTP_PORT)).toUInt());
@@ -80,6 +86,7 @@ void NvComputer::serialize(QSettings& settings, bool serializeApps) const
 
     settings.setValue(SER_NAME, name);
     settings.setValue(SER_CUSTOMNAME, hasCustomName);
+    settings.setValue(SER_PHYSICALDISPLAYMODE, static_cast<int>(physicalDisplayMode));
     settings.setValue(SER_UUID, uuid);
     settings.setValue(SER_MAC, macAddress);
     settings.setValue(SER_LOCALADDR, localAddress.address());
@@ -107,15 +114,11 @@ void NvComputer::serialize(QSettings& settings, bool serializeApps) const
 
 bool NvComputer::isEqualSerialized(const NvComputer &that) const
 {
-    return this->name == that.name &&
-           this->hasCustomName == that.hasCustomName &&
-           this->uuid == that.uuid &&
-           this->macAddress == that.macAddress &&
-           this->localAddress == that.localAddress &&
-           this->remoteAddress == that.remoteAddress &&
-           this->ipv6Address == that.ipv6Address &&
-           this->manualAddress == that.manualAddress &&
-           this->serverCert == that.serverCert &&
+    return this->name == that.name && this->hasCustomName == that.hasCustomName &&
+           this->physicalDisplayMode == that.physicalDisplayMode && this->uuid == that.uuid &&
+           this->macAddress == that.macAddress && this->localAddress == that.localAddress &&
+           this->remoteAddress == that.remoteAddress && this->ipv6Address == that.ipv6Address &&
+           this->manualAddress == that.manualAddress && this->serverCert == that.serverCert &&
            this->isNvidiaServerSoftware == that.isNvidiaServerSoftware &&
            this->appList == that.appList;
 }
@@ -146,6 +149,7 @@ NvComputer::NvComputer(NvHTTP& http, QString serverInfo)
         }
     }
 
+    this->supportsPhysicalDisplayMode = NvHTTP::supportsPhysicalDisplayMode(serverInfo);
     QString codecSupport = NvHTTP::getXmlString(serverInfo, "ServerCodecModeSupport");
     if (!codecSupport.isEmpty()) {
         this->serverCodecModeSupport = codecSupport.toInt();
@@ -365,6 +369,8 @@ NvComputer::ReachabilityType NvComputer::getActiveAddressReachability() const
     {
         QReadLocker readLocker(&lock);
 
+        if (!easyTierAddress.isNull() && activeAddress == easyTierAddress)
+            return RI_VPN;
         if (activeAddress.isNull()) {
             return ReachabilityType::RI_UNKNOWN;
         }
@@ -510,7 +516,12 @@ QVector<NvAddress> NvComputer::uniqueAddresses() const
 
     // Start with addresses correctly ordered
     uniqueAddressList.append(pinnedAddress);
-    uniqueAddressList.append(activeAddress);
+#ifdef HAVE_EASYTIER
+    if (EasyTier::onLan(localAddress))
+        uniqueAddressList.append(localAddress);
+#endif
+    if (activeAddress != easyTierAddress)
+        uniqueAddressList.append(activeAddress);
     uniqueAddressList.append(localAddress);
     uniqueAddressList.append(remoteAddress);
     uniqueAddressList.append(ipv6Address);
@@ -603,7 +614,7 @@ bool NvComputer::hasAddressTestSucceeded(const NvAddress& address) const
     return false;
 }
 
-bool NvComputer::update(const NvComputer& that)
+bool NvComputer::update(const NvComputer& that, bool updateEasyTierAddress)
 {
     bool changed = false;
 
@@ -647,7 +658,11 @@ bool NvComputer::update(const NvComputer& that)
     ASSIGN_IF_CHANGED(externalPort);
     ASSIGN_IF_CHANGED(pairState);
     ASSIGN_IF_CHANGED(serverCodecModeSupport);
+    ASSIGN_IF_CHANGED(supportsPhysicalDisplayMode);
     ASSIGN_IF_CHANGED(currentGameId);
+    if (updateEasyTierAddress) {
+        ASSIGN_IF_CHANGED(easyTierAddress);
+    }
     if (this->activeAddress != that.activeAddress) {
         this->activeAddress = that.activeAddress;
         this->m_HasActiveAddressReachability = false;

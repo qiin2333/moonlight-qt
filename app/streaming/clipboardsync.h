@@ -13,6 +13,14 @@
 #include <QStringList>
 #include <cstdint>
 #include <functional>
+#include <memory>
+#include <atomic>
+#include <vector>
+
+#include "filetransfer/virtualfilesource.h"
+
+class LocalFileOffers;
+class QMimeData;
 
 class QImage;
 class QMimeData;
@@ -20,6 +28,11 @@ class QNetworkAccessManager;
 class QNetworkReply;
 class QSslError;
 class QTimer;
+#ifdef Q_OS_MACOS
+class QThread;
+class FileOfferDownloader;
+struct MaterializedFiles;
+#endif
 
 struct ClipboardSyncHostContext
 {
@@ -67,6 +80,17 @@ public:
     // set (text + image + raw image/png) used by applyCompound().
     bool writeClipboard(const QString& text, const QImage& image, const QByteArray& pngBytes);
 
+#ifdef Q_OS_WIN
+    // Put files the host copied on the clipboard; their contents are fetched
+    // from `source` when a paste target reads them (virtualfileclipboard_win.h).
+    bool writeVirtualFiles(std::vector<VirtualFiles::Entry> entries,
+                           std::shared_ptr<VirtualFiles::Source> source);
+    // Empty the clipboard if it still holds those files (the session ends).
+    void clearVirtualFiles();
+    // Whether the clipboard still holds the host files written above.
+    bool ownsVirtualFiles();
+#endif
+
 signals:
     void clipboardDataChanged();
 
@@ -86,7 +110,10 @@ private:
 // pointing to an out-of-band blob transferred over HTTPS via the Sunshine
 // /api/v1/clipboard/blob endpoints) in both directions. Payloads above the
 // 65 KB single-packet cap are switched to KIND_REF transparently.
-// File / other payloads are accepted on the wire but ignored.
+// kind=4 (FILE_OFFER) is the JSON offer of files the host copied
+// (fileoffer.h). On Windows the files go on the clipboard as virtual files
+// whose contents are fetched from Sunshine only when pasted; elsewhere the
+// offer is ignored. Local file copies are still never sent.
 //
 // Compound clipboard (v2, no wire-format change): a clipboard change that
 // carries BOTH text and an image is emitted as two consecutive frames
@@ -126,10 +153,15 @@ class ClipboardSync : public QObject
     Q_OBJECT
 
 public:
-    enum Kind : uint8_t {
+    enum Kind : uint8_t
+    {
         KIND_TEXT = 1,
-        KIND_PNG  = 2,
-        KIND_REF  = 3,
+        KIND_PNG = 2,
+        KIND_REF = 3,
+        KIND_FILE_OFFER = 4,
+        // Host -> client: the host pastes files this client offered and asks
+        // for one chunk (see FilePull in fileoffer.h).
+        KIND_FILE_PULL = 5,
     };
 
     static constexpr uint8_t WIRE_VERSION = 1;
@@ -143,6 +175,8 @@ public:
     // Mirrors the cross-client cap (64 MiB) shared with the Android and
     // HarmonyOS clients. The service-side blob store accepts up to this much.
     static constexpr qint64 MAX_BLOB_BYTES = 64LL * 1024 * 1024;
+    // A file offer too long for one control message comes as a REF of this type.
+    static constexpr const char* FILE_OFFER_MIME = "application/vnd.sunshine.file-offer+json";
     // Mirror the Android client's cap (32 Mpx) so a stray full-screen capture
     // doesn't try to PNG-encode a 100 MB bitmap and stall the GUI thread.
     static constexpr qint64  MAX_IMAGE_PIXELS = 32LL * 1024 * 1024;
@@ -171,6 +205,14 @@ public:
     ~ClipboardSync() override;
 
     void setHostContext(const ClipboardSyncHostContext& hostContext);
+
+    // Gate for host -> client file clipboard sync (KIND_FILE_OFFER and the
+    // file-offer REF blobs). Disabled by the macOS "Host Settings" toggle so
+    // a host file copy does not immediately download onto this client; text,
+    // image and other clipboard content keep syncing regardless. Defaults to
+    // enabled. Call on the thread the engine lives on.
+    void setFileClipboardSyncEnabled(bool enabled);
+    bool fileClipboardSyncEnabled() const { return m_FileSyncEnabled; }
 
     // Start watching the local clipboard and accepting inbound payloads.
     // Must be called on the thread the engine lives on (moveToThread + a
@@ -280,7 +322,15 @@ private:
     void fetchBlob(const QString& id,
                    qint64 advertisedSize,
                    const std::function<void(const QByteArray&, const QString&)>& onFetched);
+    bool hasProtectedLocalFiles(const QMimeData* mime) const;
     void applyInboundText(const QByteArray& payload);
+    void applyInboundFileOffer(const QByteArray& payload);
+    // Files copied here: offer them to the host, and serve its chunk requests.
+    // Returns false when the clipboard holds no local files.
+    static QStringList localFilePaths(const QMimeData* mime);
+    bool isRepeatedFileCopy(const QStringList& paths) const;
+    bool offerLocalFiles(const QStringList& paths);
+    void serveFilePull(const QByteArray& payload);
     void applyInboundPng(const QByteArray& payload);
 
     // Compound burst aggregation (see class comment).
@@ -294,6 +344,7 @@ private:
     QNetworkAccessManager* m_Nam = nullptr;
 
     bool m_Active = false;
+    bool m_FileSyncEnabled = true;
     bool m_HaveClipboardSnapshot = false;
     uint64_t m_LastTextHash = 0;
     uint64_t m_LastImageHash = 0;
@@ -304,6 +355,11 @@ private:
     QElapsedTimer m_Clock;
     QQueue<QPair<quint32, qint64>> m_RetiredTokens;
     QSet<QNetworkReply*> m_BlobReplies;
+    std::unique_ptr<LocalFileOffers> m_LocalFileOffers;
+    QStringList m_LastOfferedPaths;
+    qint64 m_LastOfferedAtMs = -1;
+    // Id of the last host file offer that parsed (logs and tests).
+    QString m_LastInboundOfferId;
     QHash<quint32, BurstState> m_PendingBursts;
     quint32 m_NextToken = 1;
 
@@ -315,12 +371,21 @@ private:
     bool clipboardBridgeNeeded() const;
     QMimeData* clipboardBridgeClone();
     bool clipboardBridgeFileGuard(const char* context);
+    // True while the clipboard holds host files this engine put there.
+    bool hostFilesOnClipboard();
     void clipboardBridgeWrite(const QString& text, const QImage& image, const QByteArray& pngBytes);
 
     ClipboardBridge* m_Bridge = nullptr;
 #endif
 
 #ifdef Q_OS_MACOS
+    std::shared_ptr<std::atomic_bool> m_MacFileCancel;
+    std::shared_ptr<FileOfferDownloader> m_MacFileSource;
+    std::shared_ptr<MaterializedFiles> m_MacFileResult;
+    QThread* m_MacFileWorker = nullptr;
+    QByteArray m_MacPendingFileOffer;
+    int m_MacPendingChangeCount = -1;
+    QByteArray m_HostFilePasteboardToken;
     QTimer* m_PasteboardPollTimer = nullptr;
     int m_LastPasteboardChangeCount = -1;
 #endif

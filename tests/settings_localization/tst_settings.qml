@@ -37,6 +37,7 @@ TestCase {
             categories: [
                 { key: "basic", title: qsTranslate("SettingsView", "Streaming"), icon: "" },
                 { key: "advanced", title: qsTranslate("SettingsView", "Compatibility and diagnostics"), icon: "" },
+                { key: "shortcuts", title: qsTranslate("SettingsView", "Shortcuts"), icon: "" },
                 { key: "ui", title: qsTranslate("SettingsView", "Interface"), icon: "" },
                 { key: "gamepad", title: "Gamepad Settings", icon: "" },
                 { key: "peripherals", title: "Peripherals Settings", icon: "" },
@@ -50,7 +51,29 @@ TestCase {
         compare(qsTranslate("SettingsView", "Settings"), "设置")
         compare(qsTranslate("SettingsView", "Software Settings"), "软件设置")
         compare(qsTranslate("SettingsView", "Interface"), "界面")
+        compare(qsTranslate("SettingsView", "Shortcuts"), "快捷键")
+        compare(qsTranslate("ShortcutReference", "Keyboard shortcuts while streaming"), "串流中的键盘快捷键")
+        compare(qsTranslate("ShortcutReference", "Toggle mouse capture"), "切换鼠标捕获")
+        compare(qsTranslate("ShortcutReference", "Hold %1").arg("LB"), "长按 LB")
+        compare(qsTranslate("ShortcutReference", "Requires the overlay menu to be enabled."), "需要启用悬浮菜单。")
         compare(qsTranslate("LegacySettingsPage", "Language"), "语言")
+        compare(qsTranslate("LegacySettingsPage", "Absolute mouse mode"), "绝对鼠标模式")
+        compare(qsTranslate("LegacySettingsPage", "Display remote cursor locally"), "在本地显示远程光标")
+        compare(qsTranslate("LegacySettingsPage", "Pointer region lock"), "指针区域锁定")
+        var prefix = Qt.platform.os === "osx" ? "⌃⌥⇧" : "Ctrl+Alt+Shift+"
+        var mouseMode = prefix + "M"
+        compare(qsTranslate("OverlayMenuPanel", "Toggle Sunshine cursor"), "切换 Sunshine 光标")
+        compare(qsTranslate("MouseModeStatus", "Absolute mouse mode is on. Press %1 to switch to relative mouse.").arg(mouseMode), "已开启绝对鼠标模式，按 " + mouseMode + " 切换为相对鼠标")
+        compare(qsTranslate("MouseModeStatus", "Relative mouse mode is on. Press %1 to switch to absolute mouse.").arg(mouseMode), "已开启相对鼠标模式，按 " + mouseMode + " 切换为绝对鼠标")
+        compare(qsTranslate("Session", "Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream."), "已选择实体 DualSense 触觉反馈，但尚未通过 USB 或蓝牙发现 DualSense 手柄。Moonlight 将在本次串流期间继续检测。")
+        compare(qsTranslate("LegacySettingsPage", "Bluetooth haptics strength"), "蓝牙触觉反馈强度")
+        compare(qsTranslate("LegacySettingsPage", "Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.").arg(mouseMode), "绝对鼠标更跟手，适合操作桌面；玩游戏转视角时请关闭。快捷键 " + mouseMode + " 切换。")
+        compare(qsTranslate("BasicSettingsPage", "Streaming quality"), "串流质量")
+        compare(qsTranslate("BasicSettingsPage", "PyroWave (Experimental)"), "PyroWave（实验性）")
+        compare(qsTranslate("LegacySettingsPage", "PyroWave support is not included in this build."), "当前版本未编入 PyroWave 支持。")
+        compare(qsTranslate("BasicSettingsPage", "PyroWave is enabled by the launch environment in Automatic mode."), "自动模式下，PyroWave 已由启动环境启用。")
+        compare(qsTranslate("Session", "Using PyroWave video"), "正在使用 PyroWave 视频")
+        compare(qsTranslate("Session", "PyroWave negotiation failed. Using %1 video."), "PyroWave 协商失败，正在使用 %1 视频。")
         compare(qsTranslate("AboutSettingsPage", "About"), "关于")
         verify(qsTranslate("OverlayMenuPanel", "Connected — select to release") !== "Connected — select to release")
         verify(qsTranslate("StylusReplayTest", "Stylus replay stopped.") !== "Stylus replay stopped.")
@@ -84,5 +107,43 @@ TestCase {
             verify(label.height <= row.availableHeight + 1, label.text + " overflows vertically")
             verify(label.x + label.width <= row.contentItem.width + 1)
         }
+    }
+
+    // 默认窗口（高 640）下分类栏的可用高度：640 - 72（工具栏让位）- 8 底边距
+    // - 4 - 40 搜索框 - 4 - 4。
+    readonly property real defaultRailHeight: 508
+
+    Component {
+        id: fullRailComponent
+        CategoryRail {
+            categories: [
+                { key: "basic", title: qsTranslate("SettingsView", "Streaming"), icon: "" },
+                { key: "display", title: qsTranslate("SettingsView", "Display Settings"), icon: "" },
+                { key: "audio", title: qsTranslate("SettingsView", "Audio Settings"), icon: "" },
+                { key: "host", title: qsTranslate("SettingsView", "Host Settings"), icon: "" },
+                { key: "input", title: qsTranslate("SettingsView", "Input Settings"), icon: "" },
+                { key: "gamepad", title: qsTranslate("SettingsView", "Gamepad Settings"), icon: "" },
+                { key: "peripherals", title: qsTranslate("SettingsView", "Peripherals Settings"), icon: "" },
+                { key: "advanced", title: qsTranslate("SettingsView", "Compatibility and diagnostics"), icon: "" },
+                { key: "shortcuts", title: qsTranslate("SettingsView", "Shortcuts"), icon: "" },
+                { key: "ui", title: qsTranslate("SettingsView", "Interface"), icon: "" },
+                { key: "ecosystem", title: qsTranslate("SettingsView", "AlkaidLab Ecosystem"), icon: "" },
+                { key: "about", title: qsTranslate("SettingsView", "About"), icon: "" }
+            ]
+        }
+    }
+
+    function test_railItemHeights() {
+        var rail = createTemporaryObject(fullRailComponent, this, { width: 208, height: defaultRailHeight })
+        verify(rail)
+        var list = rail.children[0]
+        tryCompare(list, "count", 12)
+        wait(100)
+        for (var i = 0; i < list.count; ++i) {
+            var item = list.itemAtIndex(i)
+            verify(item !== null, "rail item " + i + " is not instantiated")
+            compare(item.height, 42)
+        }
+        compare(list.contentHeight, 12 * 42 + 11 * 4)
     }
 }

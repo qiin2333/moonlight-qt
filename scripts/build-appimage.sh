@@ -28,6 +28,10 @@ command -v pkg-config >/dev/null 2>&1 || fail "Unable to find 'pkg-config' in yo
 pkg-config --exists wayland-client || fail "Wayland client development files are required for AppImage builds!"
 pkg-config --exists libva-x11 || fail "libva X11 development files are required for AppImage builds!"
 pkg-config --exists libva-wayland || fail "libva Wayland development files are required for AppImage builds!"
+pkg-config --exists pyrowave-shared || fail "PyroWave runtime development files are required for AppImage builds!"
+PYROWAVE_LIBDIR=$(pkg-config --variable=libdir pyrowave-shared)
+[ -d "$PYROWAVE_LIBDIR" ] || fail "PyroWave runtime library directory is missing: $PYROWAVE_LIBDIR"
+export LD_LIBRARY_PATH="$PYROWAVE_LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 echo "MOONLIGHT BUILD ENVIRONMENT"
 qmake --version
@@ -58,14 +62,22 @@ pushd $BUILD_FOLDER
 # preserves the original EGL compatibility fix without compiling Wayland out.
 #
 # We disable DRM support because linuxdeploy doesn't bundle the appropriate libraries for Qt EGLFS.
-qmake6 "$SOURCE_ROOT/moonlight-qt.pro" CONFIG+=disable-libdrm \
+QMAKE_LOG=$BUILD_FOLDER/qmake.log
+if ! qmake6 "$SOURCE_ROOT/moonlight-qt.pro" CONFIG+=disable-libdrm \
   CONFIG+=require-qt-sdl-wayland-bridge \
-  "PREFIX=$DEPLOY_FOLDER/usr" DEFINES+=APP_IMAGE || fail "Qmake failed!"
+  "PREFIX=$DEPLOY_FOLDER/usr" DEFINES+=APP_IMAGE >"$QMAKE_LOG" 2>&1; then
+  cat "$QMAKE_LOG"
+  fail "Qmake failed!"
+fi
+cat "$QMAKE_LOG"
+grep -q "test pyrowave succeeded" "$BUILD_FOLDER/config.log" || fail "PyroWave compile/link probe did not succeed in the Linux build!"
 popd
 
 echo Compiling Moonlight in $BUILD_CONFIG configuration
 pushd $BUILD_FOLDER
 make -j$(nproc) $(echo "$BUILD_CONFIG" | tr '[:upper:]' '[:lower:]') || fail "Make failed!"
+readelf -d "$BUILD_FOLDER/app/moonlight" | grep -q 'libpyrowave-shared\.so' || \
+  fail "Linux Moonlight binary is not linked to libpyrowave-shared!"
 popd
 
 echo Deploying to staging directory
@@ -262,6 +274,8 @@ readelf -d "$EXTRACTED_APPDIR/usr/bin/moonlight" | grep -q 'libwayland-client\.s
   fail "Moonlight was built without native Wayland support!"
 readelf -d "$EXTRACTED_APPDIR/usr/bin/moonlight" | grep -q 'libva-wayland\.so' || \
   fail "Moonlight was built without VA-API Wayland support!"
+find "$EXTRACTED_APPDIR/usr" -name 'libpyrowave-shared.so*' -print -quit | grep -q . || \
+  fail "AppImage is missing libpyrowave-shared!"
 [ -e "$EXTRACTED_APPDIR/opt/libva-wayland-fallback/libva-wayland.so.2" ] || \
   fail "AppImage is missing the libva Wayland adapter-only fallback!"
 [ ! -e "$EXTRACTED_APPDIR/opt/libva-wayland-fallback/libva.so.2" ] || \

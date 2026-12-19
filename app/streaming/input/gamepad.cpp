@@ -25,6 +25,33 @@
 #define ML_HAPTIC_SIMPLE_RUMBLE     (1U << 17)
 #define ML_HAPTIC_GC_TRIGGER_RUMBLE (1U << 18)
 
+QString SdlInputHandler::gamepadQuitComboText(GamepadUiStyle style,
+                                              StreamingPreferences::GamepadQuitCombo combo,
+                                              bool swapFaceButtons)
+{
+    const QString shoulders =
+        gamepadLeftShoulderName(style) + "+" + gamepadRightShoulderName(style);
+    const auto face = [style, swapFaceButtons](int button) {
+        return gamepadFaceButtonGlyph(style, swapFaceButtons ? (button ^ 1) : button);
+    };
+
+    switch (combo) {
+    case StreamingPreferences::GQC_SELECT_L1_R1_Y:
+        return gamepadSelectButtonName(style) + "+" + shoulders + "+" + face(3);
+    case StreamingPreferences::GQC_START_L1_R1_A:
+        return gamepadStartButtonName(style) + "+" + shoulders + "+" + face(0);
+    case StreamingPreferences::GQC_START_L1_R1_B:
+        return gamepadStartButtonName(style) + "+" + shoulders + "+" + face(1);
+    case StreamingPreferences::GQC_L1_R1_X_Y:
+        return shoulders + "+" + face(2) + "+" + face(3);
+    case StreamingPreferences::GQC_L1_R1_A_B:
+        return shoulders + "+" + face(0) + "+" + face(1);
+    default:
+        return gamepadStartButtonName(style) + "+" + gamepadSelectButtonName(style) + "+" +
+               shoulders;
+    }
+}
+
 const int SdlInputHandler::k_ButtonMap[] = {
     A_FLAG, B_FLAG, X_FLAG, Y_FLAG,
     BACK_FLAG, SPECIAL_FLAG, PLAY_FLAG,
@@ -883,6 +910,11 @@ void SdlInputHandler::handleControllerDeviceEvent(SDL_ControllerDeviceEvent* eve
         }
         if (SDL_GameControllerHasLED(state->controller)) {
             capabilities |= LI_CCAP_RGB_LED;
+        }
+        // The host picks the emulated controller type from this bit, so it must
+        // not depend on whether DualSense PCM haptics are active.
+        if (SDL_GameControllerGetType(state->controller) == SDL_CONTROLLER_TYPE_PS5) {
+            capabilities |= LI_CCAP_DUALSENSE_IDENTITY;
         }
 #ifdef HAVE_PHYSICAL_DS5_HAPTICS
         if (m_EnableDualSenseHaptics &&

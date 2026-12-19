@@ -3,12 +3,16 @@
 #include "backend/identitymanager.h"
 #include "backend/nvcomputer.h"
 #include "clipboardipc.h"
+#ifdef Q_OS_MACOS
+#include "settings/streamingpreferences.h"
+#endif
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QMutexLocker>
 #include <QProcess>
+#include <QProcessEnvironment>
 
 #include <SDL.h>
 
@@ -66,6 +70,15 @@ bool ClipboardHelperClient::startProcess()
     m_Process = new QProcess(this);
     m_Process->setProgram(m_HelperPath);
     m_Process->setProcessChannelMode(QProcess::SeparateChannels);
+#ifdef Q_OS_LINUX
+    // The windowless helper needs data-control for background Wayland clipboard access.
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    const QString key = QStringLiteral("QT_WAYLAND_USE_DATA_CONTROL");
+    if (!env.contains(key)) {
+        env.insert(key, QStringLiteral("1"));
+    }
+    m_Process->setProcessEnvironment(env);
+#endif
     m_Process->start();
     if (!m_Process->waitForStarted(2000)) {
         SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
@@ -256,16 +269,38 @@ QString ClipboardHelperClient::findHelperExecutable() const
     }
 
     const QString appDir = QCoreApplication::applicationDirPath();
-    const QStringList candidates = {
-        QDir(appDir).filePath(helperName),
-        QDir(appDir).filePath(QStringLiteral("../clipboard-helper/release/") + helperName),
-        QDir(appDir).filePath(QStringLiteral("../clipboard-helper/debug/") + helperName),
-        QDir(appDir).filePath(QStringLiteral("../clipboard-helper/") + helperName),
-        QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/release/") + helperName),
-        QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/debug/") + helperName),
-        QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/") + helperName),
-        QDir(QDir::currentPath()).filePath(helperName)
-    };
+    // On macOS the helper ships as its own LSUIElement bundle nested under
+    // Contents/Helpers, so Launch Services never gives it a Dock icon. The
+    // bare-executable paths below remain for older installs and dev builds.
+    // (Contents/Resources was only ever used within this PR, so it needs no
+    // fallback candidate.)
+    QStringList candidates;
+#ifndef Q_OS_WIN
+    // Windows keeps the helper next to the main executable; the macOS bundle
+    // layouts below can never exist there.
+    const QString helperBundleExecutable =
+        QStringLiteral("moonlight-clipboard-helper.app/Contents/MacOS/") + helperName;
+    candidates << QDir(appDir).filePath(QStringLiteral("../Helpers/") + helperBundleExecutable);
+    // Dev builds run from <build>/app/Moonlight.app/Contents/MacOS, so the
+    // qmake clipboard-helper output directory is four parents up. qmake may
+    // also nest the bundle under release/ or debug/ with debug_and_release.
+    const QString devBundleBase = QStringLiteral("../../../../clipboard-helper/");
+    candidates << QDir(appDir).filePath(devBundleBase + helperBundleExecutable)
+               << QDir(appDir).filePath(devBundleBase + QStringLiteral("release/") +
+                                        helperBundleExecutable)
+               << QDir(appDir).filePath(devBundleBase + QStringLiteral("debug/") +
+                                        helperBundleExecutable);
+#endif
+    candidates << QDir(appDir).filePath(helperName)
+               << QDir(appDir).filePath(QStringLiteral("../clipboard-helper/release/") + helperName)
+               << QDir(appDir).filePath(QStringLiteral("../clipboard-helper/debug/") + helperName)
+               << QDir(appDir).filePath(QStringLiteral("../clipboard-helper/") + helperName)
+               << QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/release/") +
+                                        helperName)
+               << QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/debug/") +
+                                        helperName)
+               << QDir(appDir).filePath(QStringLiteral("../../clipboard-helper/") + helperName)
+               << QDir(QDir::currentPath()).filePath(helperName);
 
     for (const QString& candidate : candidates) {
         const QString cleanPath = QDir::cleanPath(candidate);
@@ -291,6 +326,14 @@ bool ClipboardHelperClient::sendCurrentConfig()
         config.clientCertPem = identity->getCertificate();
         config.clientKeyPem = identity->getPrivateKey();
     }
+
+#ifdef Q_OS_MACOS
+    // macOS-only toggle: host file copies are offered as downloads here, so
+    // the user can opt out. Other platforms keep file sync enabled.
+    if (StreamingPreferences* prefs = StreamingPreferences::get()) {
+        config.fileSyncEnabled = prefs->fileClipboardSyncEnabled;
+    }
+#endif
 
     if (config.address.isEmpty() || config.httpsPort == 0 ||
             config.serverCertPem.isEmpty() ||

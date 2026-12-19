@@ -2,8 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts 1.3
 
-import SystemProperties 1.0
-
 import "theme"
 
 Item {
@@ -11,6 +9,7 @@ Item {
 
     property var page
     property bool expanded: page ? page.searchExpanded : false
+    property string shortcutText
 
     width: expanded ? Math.min(340, parent ? parent.width : 340) : 150
     height: 40
@@ -40,7 +39,7 @@ Item {
         Accessible.name: qsTranslate("SettingsView", "Search")
         ToolTip.visible: hovered
         ToolTip.text: qsTranslate("SettingsView", "Search settings...") +
-                      (SystemProperties.isDarwin ? " (Cmd+K)" : " (Ctrl+K)")
+                      (control.shortcutText ? " (" + control.shortcutText + ")" : "")
 
         background: Rectangle {
             radius: 6
@@ -73,6 +72,7 @@ Item {
             }
 
             Rectangle {
+                visible: control.shortcutText !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 width: shortcutLabel.implicitWidth + Theme.spaceSm * 2
                 height: 26
@@ -84,7 +84,7 @@ Item {
                 Text {
                     id: shortcutLabel
                     anchors.centerIn: parent
-                    text: SystemProperties.isDarwin ? "⌘ + K" : "Ctrl + K"
+                    text: control.shortcutText
                     color: Theme.textDim
                     font.family: Theme.fontMono
                     font.pointSize: Theme.fontCaption
@@ -235,6 +235,8 @@ Item {
                 contentItem: Column {
                     spacing: Theme.spaceXs
                     Text {
+                        // 不给宽度就不省略，长标题会一直顶到面板边框
+                        width: parent.width
                                         text: modelData.row && modelData.row.title !== undefined
                                               ? modelData.row.title : modelData.title
                         color: Theme.text
@@ -245,9 +247,14 @@ Item {
                     }
                     Text {
                         width: parent.width
-                                        text: modelData.row && modelData.row.description !== undefined &&
+                                        // 有的说明是好几段拼出来的（带换行），不压成一行的话
+                                        // 会画到下面几条结果上。中文句读后面直接接下一句，
+                                        // 其余情况（英文句号等）补一个空格。
+                                        text: (modelData.row && modelData.row.description !== undefined &&
                                               modelData.row.description !== ""
-                                              ? modelData.row.description : modelData.categoryTitle
+                                              ? modelData.row.description : modelData.categoryTitle)
+                                             .replace(/([。．！？；：」』）])\s*\n+\s*/g, "$1")
+                                             .replace(/\s*\n+\s*/g, " ")
                         color: Theme.textSettingsSubtitle
                         font.family: Theme.fontSans
                         font.pointSize: Theme.fontSettingsSubtitle

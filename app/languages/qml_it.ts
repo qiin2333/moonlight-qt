@@ -1,1403 +1,2603 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="it" sourcelanguage="en_GB">
-<context>
-    <name>AppModel</name>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="15"/>
-        <source>Local network</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="18"/>
-        <source>Remote network</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="21"/>
-        <source>Manual</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="24"/>
-        <source>IPv6 network</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="27"/>
-        <source>Other network</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="294"/>
-        <source>Auto (default)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/appmodel.cpp" line="295"/>
-        <source>Automatic selection with fallback</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>AppView</name>
-    <message>
-        <location filename="../gui/AppView.qml" line="156"/>
-        <source>Display Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="194"/>
-        <source>Select Display:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="234"/>
-        <source>VDD Display</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="258"/>
-        <source>Screen Combination Mode:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="570"/>
-        <location filename="../gui/AppView.qml" line="751"/>
-        <source>Resume Game</source>
-        <translation>Riprendi Gioco</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="591"/>
-        <location filename="../gui/AppView.qml" line="755"/>
-        <source>Quit Game</source>
-        <translation>Esci dal Gioco</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="630"/>
-        <source>Live</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="652"/>
-        <source>Hidden</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="751"/>
-        <source>Launch Game</source>
-        <translation>Avvia Gioco</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="524"/>
-        <location filename="../gui/AppView.qml" line="762"/>
-        <source>Direct Launch</source>
-        <translation>Avvio Diretto</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="205"/>
-        <source>Default</source>
-        <comment>display selection</comment>
-        <extracomment>Display option that lets the host choose the display.</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="766"/>
-        <source>Launch this app immediately when the host is selected, bypassing the app selection grid.</source>
-        <translation>Avvia immediatamente questa app quanto l&apos;host viene selezionato, saltando la griglia di selezione app.</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="774"/>
-        <source>Hide Game</source>
-        <translation>Nascondi Gioco</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="778"/>
-        <source>Hide this game from the app grid. To access hidden games, right-click on the host and choose %1.</source>
-        <translation>Nascondi questo gioco dalla griglia app. Per accedere ai giochi nascosti, fare click destro sull&apos;host e scegliere %1.</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="778"/>
-        <source>View All Apps</source>
-        <translation>Vedi Tutte le Applicazioni</translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="796"/>
-        <source>No Apps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="814"/>
-        <source>This computer doesn&apos;t seem to have any applications or some applications are hidden</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="828"/>
-        <source>Select the IP address to connect to this PC:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/AppView.qml" line="848"/>
-        <source>Are you sure you want to quit %1? Any unsaved progress will be lost.</source>
-        <translation>Sei sicuro di voler chiudere %1? I progressi non salvati verranno persi.</translation>
-    </message>
-</context>
-<context>
-    <name>BasicSettingsPage</name>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="27"/>
-        <source>Video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="28"/>
-        <source>Setting values too high for your PC or network connection may cause lag, stuttering, or errors.</source>
-        <translation>Valori troppo alti per il tuo PC o la tua connessione di rete possono causare ritardi, immagini a singhiozzo, o errori.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="31"/>
-        <source>Resolution and FPS</source>
-        <translation>Risoluzione e FPS</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="90"/>
-        <source>Native</source>
-        <translation>Nativo</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="91"/>
-        <source>Native (Excluding Notch)</source>
-        <translation>Nativo (eccetto notch)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="127"/>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="136"/>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="265"/>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="536"/>
-        <source>Custom</source>
-        <translation>Personalizzato</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="155"/>
-        <source>720p</source>
-        <translation>720p</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="161"/>
-        <source>1080p</source>
-        <translation>1080p</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="167"/>
-        <source>1440p</source>
-        <translation>1440p</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="173"/>
-        <source>4K</source>
-        <translation>4K</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="280"/>
-        <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
-        <translation>Risoluzioni personalizzate non sono ufficialmente supportate da GeForce Experience, quindi la risoluzione dello schermo non verrà cambiata. Dovrai settarla manualmente nel gioco.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="281"/>
-        <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
-        <translation>Risoluzioni non supportate dal tuo PC sorgente o destinazione possono causare errori di streaming.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="287"/>
-        <source>Enter a custom resolution:</source>
-        <translation>Inserisci una risoluzione personalizzata:</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="423"/>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="533"/>
-        <source>Custom (%1 FPS)</source>
-        <translation>Personalizzato (%1 FPS)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="438"/>
-        <source>Enter a custom frame rate:</source>
-        <translation>Inserisci un frame rate personalizzato:</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="515"/>
-        <source>%1 FPS</source>
-        <translation>%1 FPS</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="554"/>
-        <source>30 FPS</source>
-        <translation>30 FPS</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="559"/>
-        <source>60 FPS</source>
-        <translation>60 FPS</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="580"/>
-        <source>Video bitrate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="581"/>
-        <source>Lower the bitrate on slower connections. Raise the bitrate to increase image quality.</source>
-        <translation>Abbassa il bitrate su connessioni lente. Alza il bitrate per migliorare la qualità dell&apos;immagine.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="655"/>
-        <source>Use Default (%1 Mbps)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="697"/>
-        <source>Smart bitrate with Sunshine</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="698"/>
-        <source>Allows Sunshine to automatically adjust stream bitrate up to the selected video bitrate when the host supports ABR.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="706"/>
-        <source>Enhancements</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="710"/>
-        <source>Enhance video quality by utilizing the GPU&apos;s AI-Enhancement capabilities.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="711"/>
-        <source>This feature effectively upscales, reduces compression artifacts and enhances the clarity of streamed content.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="712"/>
-        <source>Note:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="713"/>
-        <source>If available, ensure that appropriate settings (i.e. RTX Video enhancement) are enabled in your GPU driver configuration.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="714"/>
-        <source>HDR rendering has diverse issues depending on the GPU used, we are working on it but we advise to currently use Non-HDR.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="715"/>
-        <source>Be advised that using this feature on laptops running on battery power may lead to significant battery drain.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="722"/>
-        <source>Video AI-Enhancement</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="734"/>
-        <source>Video AI-Enhancement (Not supported by the GPU)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="739"/>
-        <source>Video AI-Enhancement (Experimental)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="746"/>
-        <source>Stream Resolution Scale</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="747"/>
-        <source>Renders the stream below the selected resolution and upscales it on the client.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="790"/>
-        <source>Remote overrides</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="791"/>
-        <source>Used instead of the values above when streaming over the internet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="794"/>
-        <source>Remote Resolution</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="854"/>
-        <source>Remote Frame Rate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/BasicSettingsPage.qml" line="888"/>
-        <source>FPS</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>CliPair</name>
-    <message>
-        <location filename="../gui/CliPair.qml" line="10"/>
-        <source>Establishing connection to PC...</source>
-        <translation>Connessione al PC in corso...</translation>
-    </message>
-    <message>
-        <location filename="../gui/CliPair.qml" line="14"/>
-        <source>Pairing... Please enter &apos;%1&apos; on %2.</source>
-        <translation>Accoppiamento... Per favore inserisci &apos;%1&apos; in %2.</translation>
-    </message>
-    <message>
-        <location filename="../gui/CliPair.qml" line="91"/>
-        <source>Pairing completed successfully</source>
-        <translation>Accoppiamento completato con successo</translation>
-    </message>
-</context>
-<context>
-    <name>CliQuitStreamSegue</name>
-    <message>
-        <location filename="../gui/CliQuitStreamSegue.qml" line="11"/>
-        <source>Establishing connection to PC...</source>
-        <translation>Connessione al PC in corso...</translation>
-    </message>
-    <message>
-        <location filename="../gui/CliQuitStreamSegue.qml" line="15"/>
-        <source>Quitting app...</source>
-        <translation>Chiusura applicazione...</translation>
-    </message>
-</context>
-<context>
-    <name>CliStartStreamSegue</name>
-    <message>
-        <location filename="../gui/CliStartStreamSegue.qml" line="10"/>
-        <source>Establishing connection to PC...</source>
-        <translation>Connessione al PC in corso...</translation>
-    </message>
-    <message>
-        <location filename="../gui/CliStartStreamSegue.qml" line="14"/>
-        <source>Loading app list...</source>
-        <translation>Caricamento lista applicazioni...</translation>
-    </message>
-    <message>
-        <location filename="../gui/CliStartStreamSegue.qml" line="88"/>
-        <source>Are you sure you want to quit %1? Any unsaved progress will be lost.</source>
-        <translation>Sei sicuro di voler chiudere %1? I progressi non salvati verranno persi.</translation>
-    </message>
-</context>
-<context>
-    <name>ComputerModel</name>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="56"/>
-        <source>Online</source>
-        <translation>In linea</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="59"/>
-        <source>Offline</source>
-        <translation>Non in linea</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="62"/>
-        <location filename="../gui/computermodel.cpp" line="74"/>
-        <location filename="../gui/computermodel.cpp" line="79"/>
-        <location filename="../gui/computermodel.cpp" line="90"/>
-        <location filename="../gui/computermodel.cpp" line="92"/>
-        <location filename="../gui/computermodel.cpp" line="93"/>
-        <source>Unknown</source>
-        <translation>Sconosciuto</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="68"/>
-        <source>Paired</source>
-        <translation>Accoppiato</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="71"/>
-        <source>Unpaired</source>
-        <translation>Non accoppiato</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="81"/>
-        <source>Name: %1</source>
-        <translation>Nome: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="82"/>
-        <source>Status: %1</source>
-        <translation>Stato: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="83"/>
-        <source>Active Address: %1</source>
-        <translation>Indirizzo attivo: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="84"/>
-        <source>UUID: %1</source>
-        <translation>UUID: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="85"/>
-        <source>Pair Name: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="86"/>
-        <source>Local Address: %1</source>
-        <translation>Indirizzo locale: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="87"/>
-        <source>Remote Address: %1</source>
-        <translation>Indirizzo remoto: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="88"/>
-        <source>IPv6 Address: %1</source>
-        <translation>Indirizzo IPv6: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="89"/>
-        <source>Manual Address: %1</source>
-        <translation>Indirizzo manuale: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="90"/>
-        <source>MAC Address: %1</source>
-        <translation>Indirizzo MAC: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="91"/>
-        <source>Pair State: %1</source>
-        <translation>Stato di accoppiamento: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="92"/>
-        <source>Running Game ID: %1</source>
-        <translation>ID del gioco lanciato: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/computermodel.cpp" line="93"/>
-        <source>HTTPS Port: %1</source>
-        <translation>Porta HTTPS: %1</translation>
-    </message>
-</context>
-<context>
-    <name>DisplaySettingsPage</name>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="28"/>
-        <source>Display</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="32"/>
-        <source>Display mode</source>
-        <translation>Modalità display</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>Schermo intero generalmente fornisce le migliori prestazioni, ma finestra senza bordi può funzionare meglio con funzioni come macOS Spaces, Alt+Tab, strumenti per gli screenshot, overlay su schermo, ecc.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
-        <source>Fullscreen</source>
-        <translation>Schermo intero</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="51"/>
-        <source>Borderless windowed</source>
-        <translation>Finestra senza bordi</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="56"/>
-        <source>Windowed</source>
-        <translation>Finestra</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="64"/>
-        <source>(Recommended)</source>
-        <translation>(Consigliato)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="108"/>
-        <source>Stretch presentation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="109"/>
-        <source>Ignores both client and host PC aspect ratios, which is required for displaying Half-SBS (Side-By-Side) 3D signals to AR/XR devices that only support Full-SBS (usually 1920x1080 per eye, meaning a total resolution of 3840x1080)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="116"/>
-        <source>V-Sync</source>
-        <translation>V-Sync</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="117"/>
-        <source>Disabling V-Sync allows sub-frame rendering latency, but it can display visible tearing</source>
-        <translation>Disabilitare il V-Sync permette una latenza nel rendering dei sub-frame, ma potrebbe visualizzare immagini sfasate</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="123"/>
-        <source>Frame pacing</source>
-        <translation>Ritmo frame</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="124"/>
-        <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
-        <translation>Il ritmo dei frame riduce i micro rallentamenti ritardando i frame che arrivano troppo presto</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="133"/>
-        <source>HDR</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="136"/>
-        <source>Enable HDR</source>
-        <translation>Abilita HDR</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="138"/>
-        <source>The stream will be HDR-capable, but some games may require an HDR monitor on your host PC to enable HDR mode.</source>
-        <translation>La trasmissione supporterà HDR, ma alcuni giochi potrebbero richiedere un monitor HDR sul PC sorgente per abilitare la modalità HDR.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="140"/>
-        <source>HDR streaming is not supported on this PC.</source>
-        <translation>Lo streaming HDR non è supportata su questo PC.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="148"/>
-        <source>HDR format</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/DisplaySettingsPage.qml" line="149"/>
-        <source>HDR10 (PQ) is the standard HDR format. HLG offers better compatibility with SDR displays when HDR is not active on the host.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>FileMappingClient</name>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="61"/>
-        <source>Missing host address, HTTPS port, certificate, or UUID</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="83"/>
-        <source>Timed out while fetching file mapping capability</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="92"/>
-        <source>Capability request failed with HTTP %1: %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="95"/>
-        <source> body=%1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="106"/>
-        <source>Capability response was not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="128"/>
-        <source>File mapping capability is unavailable: ok=%1 enabled=%2 listening=%3 port=%4 error=%5</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="141"/>
-        <source>File mapping session URL is invalid</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="158"/>
-        <source>Timed out while opening file mapping TLS connection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="194"/>
-        <source>Failed to write file mapping WebSocket upgrade request</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="204"/>
-        <source>File mapping WebSocket upgrade response is too large</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="211"/>
-        <source>Timed out waiting for file mapping WebSocket upgrade</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="228"/>
-        <source>File mapping WebSocket upgrade was rejected: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="254"/>
-        <source>File mapping WebSocket accept header is invalid</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="355"/>
-        <source>Unexpected file mapping smoke response: hello=%1 list=%2 read=%3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="368"/>
-        <location filename="../streaming/filemappingclient.cpp" line="393"/>
-        <source>File mapping WebSocket session is not connected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="374"/>
-        <source>Failed to write file mapping WebSocket message</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="407"/>
-        <source>Unexpected file mapping RPC response: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>GamepadMapper</name>
-    <message>
-        <location filename="../gui/GamepadMapper.qml" line="4"/>
-        <source>Gamepad Mapping</source>
-        <translation>Mappatura Controller</translation>
-    </message>
-</context>
-<context>
-    <name>HdrBrightnessCard</name>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="205"/>
-        <source>HDR brightness profile</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="216"/>
-        <source>Controls the display metadata used by Foundation Sunshine&apos;s virtual display.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="237"/>
-        <source>HDR active</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="237"/>
-        <source>Enable HDR to use</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="249"/>
-        <source>Use host defaults</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="250"/>
-        <source>Detect client display automatically</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="251"/>
-        <source>Set brightness manually</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="267"/>
-        <source>No brightness values are sent. Foundation Sunshine will use its configured defaults.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="269"/>
-        <source>The HDR display is detected when streaming starts. Automatic detection is currently available on Windows.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="271"/>
-        <source>Use calibrated values when display detection is unavailable or reports inaccurate metadata.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="286"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="591"/>
-        <source>Peak brightness</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="331"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="379"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="427"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="553"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="573"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="592"/>
-        <source>nits</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="335"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="552"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="624"/>
-        <source>Minimum brightness</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="383"/>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="572"/>
-        <source>Full-frame brightness</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="437"/>
-        <source>HDR luminance range</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="443"/>
-        <source>Perceptual PQ scale · drag the markers to adjust. Positions show HDR signal levels, not actual screen brightness.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="457"/>
-        <source>SDR white</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="459"/>
-        <source>PQ limit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="645"/>
-        <source>Full frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="666"/>
-        <source>Peak</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/HdrBrightnessCard.qml" line="677"/>
-        <source>Enter values in this order: minimum ≤ full-frame ≤ peak brightness.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>ImageUtils</name>
-    <message>
-        <source>The background image is no longer available. Please refresh it and try again.</source>
-        <translation>L’immagine di sfondo non è più disponibile. Aggiornala e riprova.</translation>
-    </message>
-    <message>
-        <source>Unable to create the background export directory</source>
-        <translation>Impossibile creare la cartella di esportazione delle immagini di sfondo</translation>
-    </message>
-    <message>
-        <source>Unable to load the background image. Please try another image.</source>
-        <translation>Impossibile caricare l’immagine di sfondo. Prova un’altra immagine.</translation>
-    </message>
-    <message>
-        <location filename="../imageutils.cpp" line="48"/>
-        <location filename="../imageutils.cpp" line="52"/>
-        <source>Unable to write file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../imageutils.cpp" line="73"/>
-        <source>Invalid background image URL</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../imageutils.cpp" line="118"/>
-        <source>Background server returned an empty response</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../imageutils.cpp" line="128"/>
-        <source>Unable to decode background image</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>LegacySettingsPage</name>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="38"/>
-        <source>Audio Settings</source>
-        <translation>Impostazioni audio</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="47"/>
-        <source>Audio configuration</source>
-        <translation>Configurazione audio</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="72"/>
-        <source>Stereo</source>
-        <translation>Stereo</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="76"/>
-        <source>5.1 surround sound</source>
-        <translation>Suono surround 5.1</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="80"/>
-        <source>7.1 surround sound</source>
-        <translation>Suono surround 7.1</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="84"/>
-        <source>7.1.4 surround sound</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="98"/>
-        <source>Mute host PC speakers while streaming</source>
-        <translation>Silenzia le casse del PC sorgente durante lo streaming</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="108"/>
-        <source>You must restart any game currently in progress for this setting to take effect</source>
-        <translation>Devi riavviare i giochi attualmente in eseguzione perché questa impostazione abbia effetto</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="114"/>
-        <source>Mute audio stream when Moonlight is not the active window</source>
-        <translation>Silenzia il flusso audio quando Moonlight non è la finestra attiva</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Muta l&apos;audio di Moonlight quando fai Alt+Tab per uscire dallo stream o fai click su una finestra differente.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
-        <source>Enable microphone streaming (test)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="145"/>
-        <source>Host Settings</source>
-        <translation>Impostazioni del PC sorgente</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="553"/>
-        <source>Disabled (default)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="153"/>
-        <source>Screen Combination Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="160"/>
-        <source>Sunshine Foundation display control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="174"/>
-        <source>Optimize game settings for streaming</source>
-        <translation>Ottimizza le impostazioni del gioco per lo streaming</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="185"/>
-        <source>Quit app on host PC after ending stream</source>
-        <translation>Esci dall&apos;applicazione sul PC sorgente alla fine dello streaming</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="195"/>
-        <source>This will close the app or game you are streaming when you end your stream. You will lose any unsaved progress!</source>
-        <translation>Questo chiuderà l&apos;applicazione o il gioco che stai trasmettendo quando concluderai la trasmissione. Qualsiasi progresso non salvato verrà perso!</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="205"/>
-        <source>UI Settings</source>
-        <translation>Impostazioni interfaccia</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="214"/>
-        <source>Language</source>
-        <translation>Lingua</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="240"/>
-        <source>Automatic</source>
-        <translation>Automatico</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="375"/>
-        <source>You must restart Moonlight for this change to take effect</source>
-        <translation>Devi riavviare Moonlight perché questa modifica abbia effetto</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="392"/>
-        <source>GUI display mode</source>
-        <translation>Modalità di visualizzazione interfaccia</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="427"/>
-        <source>Windowed</source>
-        <translation>Finestra</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="431"/>
-        <source>Maximized</source>
-        <translation>Massimizzato</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="435"/>
-        <source>Fullscreen</source>
-        <translation>Schermo intero</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="448"/>
-        <source>Show connection quality warnings</source>
-        <translation>Mostra avvertimenti per la qualità della connessione</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="459"/>
-        <source>Show configuration warnings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="471"/>
-        <source>Discord Rich Presence integration</source>
-        <translation>Integrazione con Discord Rich Presence</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="481"/>
-        <source>Updates your Discord status to display the name of the game you&apos;re streaming.</source>
-        <translation>Aggiorna il tuo stato su Discord mostrando il nome del gioco che stai trasmettendo.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="487"/>
-        <source>Keep the display awake while streaming</source>
-        <translation>Mantieni lo schermo acceso durante la trasmissione</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="497"/>
-        <source>Prevents the screensaver from starting or the display from going to sleep while streaming.</source>
-        <translation>Evita che il salvaschermo si avii o che lo schermo si spenga durante la trasmissione.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="503"/>
-        <source>Automatically check for updates</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="513"/>
-        <source>Check for new versions of Moonlight when the app starts.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="518"/>
-        <source>Overlay menu position</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="505"/>
-        <source>Top edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="541"/>
-        <source>Right edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="545"/>
-        <source>Left edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="549"/>
-        <source>Floating button</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="569"/>
-        <source>Input Settings</source>
-        <translation>Impostazioni di input</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="579"/>
-        <source>Optimize mouse for remote desktop instead of games</source>
-        <translation>Ottimizza il mouse per il desktop remoto invece dei giochi</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="589"/>
-        <source>This enables seamless mouse control without capturing the client&apos;s mouse cursor. It is ideal for remote desktop usage but will not work in most games.</source>
-        <translation>Questo abilita il controllo continuo del mouse senza cattura del cursore. E&apos; ideale per l&apos;uso con remote desktop, ma non funzionerà nella maggior parte dei giochi.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>Puoi attivare o disattivare questa opzione durante la trasmissione usando Ctrl+Alt+Shift+M.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
-        <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
-        <translation>NOTA: A causa di un bug in GeForce Experience, questa opzione potrebbe non funzionare correttamente se il tuo computer sorgente ha più di un monitor.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="598"/>
-        <source>Show local cursor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="608"/>
-        <source>This makes the client&apos;s mouse cursor visible in the stream.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="619"/>
-        <source>Capture system keyboard shortcuts</source>
-        <translation>Invia le scorciatoie da tastiera di sistema</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>Questa opzione abilita l&apos;intercettazione di scorciatoie da tastiera di sistema come Alt+Tab che verrebbero normalmente gestite dal Sistema Operativo su cui ti trovi mentre trasmetti.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
-        <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
-        <translation>NOTA: Alcune scorciatoie da tastiera come Ctrl+Alt+Canc su Windows non possono essere intercettate da nessuna applicazione, incluso Moonlight.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="658"/>
-        <source>in fullscreen</source>
-        <translation>a schermo intero</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="662"/>
-        <source>always</source>
-        <translation>sempre</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="692"/>
-        <source>Use touchscreen as a virtual trackpad</source>
-        <translation>Usa lo schermo touch come trackpad virtuale</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="702"/>
-        <source>When checked, the touchscreen acts like a trackpad. When unchecked, the touchscreen will directly control the mouse pointer.</source>
-        <translation>Quando selezionato, lo schermo touch funziona come un trackpad. Quando non selezionato, lo schermo touch controllerà direttamente il cursore del mouse.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="709"/>
-        <source>Use precision touchpad input when available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="719"/>
-        <source>Sends native multi-touch trackpad contacts to compatible Sunshine hosts. Unsupported devices and hosts fall back to pointer input. Changes apply to the next stream.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="727"/>
-        <source>DualSense haptics</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="739"/>
-        <source>Physical DualSense (native HD haptics)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="743"/>
-        <source>Simulated DualSense (analyzed vibration)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="767"/>
-        <source>Sends the original authored PCM to channels 3 and 4 of a USB-connected DualSense. The endpoint is checked before connecting. Changes apply to the next stream.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="768"/>
-        <source>Receives a compact analyzed haptics signal and renders it through the connected controller&apos;s vibration motors. Changes apply to the next stream.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="776"/>
-        <source>Swap left and right mouse buttons</source>
-        <translation>Inverti i bottoni destro e sinistro del mouse</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="788"/>
-        <source>Swap Alt and Win keys</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="800"/>
-        <source>Reverse mouse scrolling direction</source>
-        <translation>Inverti la direzione dello scroll del mouse</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="815"/>
-        <source>Gamepad Settings</source>
-        <translation>Impostazioni controller</translation>
-    </message>
-    <message>
-        <source>Use gamepad to navigate Moonlight UI</source>
-        <translation>Usa il gamepad per navigare nell’interfaccia di Moonlight</translation>
-    </message>
-    <message>
-        <source>When disabled, gamepads do not control the Moonlight desktop interface. Gamepad input during streaming is unaffected.</source>
-        <translation>Quando è disattivato, il gamepad non controlla l’interfaccia desktop di Moonlight. L’input del gamepad durante lo streaming non viene modificato.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="824"/>
-        <source>Swap A/B and X/Y gamepad buttons</source>
-        <translation>Inverti i bottoni A/B e X/Y del controller</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="834"/>
-        <source>This switches gamepads into a Nintendo-style button layout</source>
-        <translation>Questa opzione applicherà una configurazione dei bottoni al controller in stile Nintendo</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="840"/>
-        <source>Force gamepad #1 always connected</source>
-        <translation>Forza il controller #1 sempre connesso</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="850"/>
-        <source>Forces a single gamepad to always stay connected to the host, even if no gamepads are actually connected to this PC.</source>
-        <translation>Forza un singolo controller ad essere sempre connesso al PS sorgente, anche se non ci sono controller realmente connessi a questo PC.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="851"/>
-        <source>Only enable this option when streaming a game that doesn&apos;t support gamepads being connected after startup.</source>
-        <translation>Abilita questa opzione solo quando trasmetti un gioco che non supporta la connessione di controller dopo l&apos;avvio.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="858"/>
-        <source>Enable mouse control with gamepads by holding the &apos;Start&apos; button</source>
-        <translation>Abilita il controllo del mouse con il controller tenendo premuto il bottone &apos;Start&apos;</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="869"/>
-        <source>Process gamepad input when Moonlight is in the background</source>
-        <translation>Processa l&apos;uso del controller quando Moonlight è in background</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="880"/>
-        <source>Allows Moonlight to capture gamepad inputs even if it&apos;s not the current window in focus</source>
-        <translation>Permette a Moonlight di intercettare gli input del controller anche se la finestra non è quella in primo piano</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="885"/>
-        <source>Gamepad quit combo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="908"/>
-        <source>Start + Select + L1 + R1 (Default)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="912"/>
-        <source>Select + L1 + R1 + X</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="916"/>
-        <source>Select + L1 + R1 + Y</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="920"/>
-        <source>Start + L1 + R1 + A</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="924"/>
-        <source>Start + L1 + R1 + B</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="928"/>
-        <source>L1 + R1 + X + Y</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="932"/>
-        <source>L1 + R1 + A + B</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="944"/>
-        <source>Choose which button combination exits streaming. Use alternatives if the default doesn&apos;t work on your device.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="954"/>
-        <source>Advanced Settings</source>
-        <translation>Impostazioni avanzate</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="963"/>
-        <source>Video decoder</source>
-        <translation>Decoder video</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="988"/>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1055"/>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1113"/>
-        <source>Automatic (Recommended)</source>
-        <translation>Automatico (Consigliato)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="992"/>
-        <source>Force software decoding</source>
-        <translation>Forza decodifica software</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="996"/>
-        <source>Force hardware decoding</source>
-        <translation>Forza decodifica hardware</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1025"/>
-        <source>Video codec</source>
-        <translation>Codec video</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1059"/>
-        <source>H.264</source>
-        <translation>H.264</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1063"/>
-        <source>HEVC (H.265)</source>
-        <translation>HEVC (H.265)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1067"/>
-        <source>AV1</source>
-        <translation>AV1</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1082"/>
-        <source>Renderer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1138"/>
-        <source>Enable YUV 4:4:4</source>
-        <translation>Abilita YUV 4:4:4</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1162"/>
-        <source>Good for streaming desktop and text-heavy games, but not recommended for fast-paced games.</source>
-        <translation>Buono per fare lo streaming del desktop e giochi che comprendono molto testo, ma non raccomandato per giochi frenetici e veloci.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1164"/>
-        <source>YUV 4:4:4 is not supported on this PC.</source>
-        <translation>YUV 4:4:4 non è supportato su questo PC.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1170"/>
-        <source>Automatically find PCs on the local network (Recommended)</source>
-        <translation>Trova automaticamente i PC sulla rete locale (Consigliato)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1191"/>
-        <source>Automatically detect blocked connections (Recommended)</source>
-        <translation>Rileva automaticamente connessioni bloccate (Consigliato)</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1202"/>
-        <source>Show performance stats while streaming</source>
-        <translation>Vedi le statistiche di performance durante la trasmissione</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1212"/>
-        <source>Display real-time stream performance information while streaming.</source>
-        <translation>Mostra le informazioni di performance sullo stream durante la trasmissione in tempo reale.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1213"/>
-        <source>You can toggle it at any time while streaming using Ctrl+Alt+Shift+S or Select+L1+R1+X.</source>
-        <translation>Puoi alternarlo in ogni momento durante la trasmissione usando Ctrl+Alt+Maiusc+S or Select+L1+R1+X.</translation>
-    </message>
-    <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="1214"/>
-        <source>The performance overlay is not supported on Steam Link or Raspberry Pi.</source>
-        <translation>La sovrapposizione sulle performance non è supportato su Steam Link e Raspberry Pi.</translation>
-    </message>
-    <message>
-        <source>(Default)</source>
-        <translation>(Predefinito)</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Disabilitato</translation>
-    </message>
-    <message>
-        <source>Joystick deadzone</source>
-        <translation>Zona morta del joystick</translation>
-    </message>
-    <message>
-        <source>Ignores stick deflections below this percentage, e.g. to compensate for a drifting stick. 0% sends stick input unmodified.</source>
-        <translation>Ignora le deviazioni dello stick inferiori a questa percentuale, ad esempio per compensare il drift. A 0% l&apos;input dello stick viene inviato senza modifiche.</translation>
-    </message>
-    <message>
-        <source>Enable mouse control with gamepads by holding the &apos;%1&apos; button</source>
-        <translation>Tieni premuto il pulsante «%1» per abilitare il controllo del mouse con il gamepad</translation>
-    </message>
-    <message>
-        <source>While this is off, holding %1 opens the in-stream overlay menu instead.</source>
-        <translation>Quando è disattivato, tenendo premuto %1 si apre invece il menu in sovrimpressione durante lo streaming.</translation>
-    </message>
-    <message>
-        <source>With a gamepad connected, holding %1 also opens the menu while this is not Disabled (requires Gamepad Mouse to be off).</source>
-        <translation>Con un gamepad collegato, tenendo premuto %1 si apre anche il menu quando questa opzione non è impostata su «Disabilitato» (è necessario disattivare Mouse gamepad).</translation>
-    </message>
-    <message>
-        <source>You can toggle it at any time while streaming using %1 or %2.</source>
-        <translation>Puoi attivarlo o disattivarlo in qualsiasi momento durante lo streaming usando %1 o %2.</translation>
-    </message>
-    <message>
-        <source>Floating button (default)</source>
-        <translation>Pulsante mobile (predefinito)</translation>
-    </message>
-    <message>
+    <context>
+        <name>AboutSettingsPage</name>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml" line="+53"></location>
+            <source>Unable to connect to the update service. You can download the latest version from the release page.</source>
+            <translation>Impossibile connettersi al servizio di aggiornamento. È possibile scaricare l'ultima versione dalla pagina di rilascio.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The update check timed out. You can download the latest version from the release page.</source>
+            <translation>Il controllo degli aggiornamenti è scaduto. È possibile scaricare l'ultima versione dalla pagina di rilascio.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The update service refused the request for now. Please try again later.</source>
+            <translation>Il servizio di aggiornamento per ora ha rifiutato la richiesta. Per favore riprova più tardi.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The update service is temporarily unavailable. Please try again later.</source>
+            <translation>Il servizio di aggiornamento è temporaneamente non disponibile. Per favore riprova più tardi.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The update information failed verification. Please download the latest version from the release page.</source>
+            <translation>La verifica delle informazioni sull'aggiornamento non è riuscita. Si prega di scaricare la versione più recente dalla pagina di rilascio.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <location line="+29"></location>
+            <source>Unable to check for updates.</source>
+            <translation>Impossibile controllare gli aggiornamenti.</translation>
+        </message>
+        <message>
+            <location line="-24"></location>
+            <location filename="../gui/settings/EcosystemSettingsPage.qml" line="+48"></location>
+            <source>No external browser is available.</source>
+            <translation>Nessun browser esterno è disponibile.</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <location line="+13"></location>
+            <source>Checking for updates...</source>
+            <translation>Controllo aggiornamenti...</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Update available: Version %1</source>
+            <translation>Aggiornamento disponibile: Versione %1</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Up to date as of %1.</source>
+            <translation>Aggiornato a %1.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>You are using the latest version.</source>
+            <translation>Stai utilizzando la versione più recente.</translation>
+        </message>
+        <message>
+            <location line="+41"></location>
+            <source>About</source>
+            <translation>Informazioni</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>AlkaidLab Open Source Community</source>
+            <translation>AlkaidLab Comunità open source</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Founded in 2024, AlkaidLab has brought together tens of thousands of users and maintained in-depth dialogue with thousands of them. Guided by extensive real-world feedback, we have developed a systematic understanding of networking and streaming as a whole and built a complete solution spanning video, audio, touch, controllers, networking, and multi-device experiences, with continuous improvements ahead. The ecosystem covers desktop PCs, Android handhelds, Windows handhelds, TVs and set-top boxes, projectors, VR devices, and more, aiming to deliver a more elegant and uncompromising streaming experience for gaming, media, creation, and remote collaboration.</source>
+            <translation>Fondata nel 2024, AlkaidLab ha riunito decine di migliaia di utenti e mantenuto un dialogo approfondito con migliaia di loro. Guidati da un ampio feedback dal mondo reale, abbiamo sviluppato una comprensione sistematica del networking e dello streaming nel suo complesso e creato una soluzione completa che comprende video, audio, touch, controller, networking ed esperienze multi-dispositivo, con continui miglioramenti futuri. L'ecosistema comprende PC desktop, palmari Android, palmari Windows, TV e set-top box, proiettori, dispositivi VR e altro ancora, con l'obiettivo di offrire un'esperienza di streaming più elegante e senza compromessi per giochi, contenuti multimediali, creazione e collaborazione remota.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Version %1</source>
+            <translation>Versione %1</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Check for updates</source>
+            <translation>Controlla gli aggiornamenti</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Checking...</source>
+            <translation>Controllo...</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Check now</source>
+            <translation>Controlla ora</translation>
+        </message>
+        <message>
+            <location line="+24"></location>
+            <source>Release page</source>
+            <translation>Pagina di rilascio</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Website</source>
+            <translation>Sito web</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Bilibili</source>
+            <translation>Bilibili</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>QQ Group</source>
+            <translation>Gruppo QQ</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Submit Issue</source>
+            <translation>Invia problema</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <location line="+9"></location>
+            <source>Legal notice</source>
+            <translation>Avviso legale</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>This software is released under GNU GPLv3. The full license and third-party component information are provided below.</source>
+            <translation>Questo software è rilasciato sotto GNU GPLv3. Le informazioni complete sulla licenza e sui componenti di terze parti sono fornite di seguito.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>License agreement</source>
+            <translation>Contratto di licenza</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Third-party notice</source>
+            <translation>Avviso a terzi</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>usbipdcpp (LGPL-3.0)</source>
+            <translation>usbipdcpp (LGPL-3.0)</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>This product uses usbipdcpp (https://github.com/yunsmall/usbipdcpp), licensed under LGPLv3.</source>
+            <translation>Questo prodotto utilizza usbipdcpp (https://github.com/yunsmall/usbipdcpp), concesso in licenza con LGPLv3.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Project</source>
+            <translation>Progetto</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/EcosystemSettingsPage.qml" line="+13"></location>
+            <source>Server</source>
+            <translation>Server</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Foundation Sunshine is the core streaming server of the AlkaidLab ecosystem and is installed on the controlled device. It connects AlkaidLab clients with a wide range of devices to deliver stronger streaming capabilities for gaming, creation, media, remote control, and more.</source>
+            <translation>Foundation Sunshine è il server di streaming principale dell'ecosistema AlkaidLab ed è installato sul dispositivo controllato. Collega i client AlkaidLab con un'ampia gamma di dispositivi per offrire funzionalità di streaming più potenti per giochi, creazione, contenuti multimediali, controllo remoto e altro ancora.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <location line="+96"></location>
+            <location line="+11"></location>
+            <location line="+11"></location>
+            <source>Visit Now</source>
+            <translation>Visita ora</translation>
+        </message>
+        <message>
+            <location line="-113"></location>
+            <source>Download</source>
+            <translation>Scaricamento</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Picture and Streaming</source>
+            <translation>Immagini e streaming</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>In-house Capture Technology</source>
+            <translation>Tecnologia di acquisizione interna</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Enhanced WGC</source>
+            <translation>WGC migliorato</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Enhanced AMD Encoding</source>
+            <translation>Codifica AMD migliorata</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Sliced Encoding</source>
+            <translation>Codifica a fette</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Low-latency Mode</source>
+            <translation>Modalità a bassa latenza</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HDR10</source>
+            <translation>HDR10</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HDR10+</source>
+            <translation>HDR10+</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HLG</source>
+            <translation>HLG</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HDR Vivid</source>
+            <translation>HDR Vivid</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Input and Interaction</source>
+            <translation>Ingresso e interazione</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Native Touch</source>
+            <translation>Tocco nativo</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Native Pen</source>
+            <translation>Penna nativa</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Precision Touchpad</source>
+            <translation>Touchpad di precisione</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Virtual Mouse</source>
+            <translation>Mouse virtuale</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>DualSense Controller</source>
+            <translation>Regolatore DualSense</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HD Haptics</source>
+            <translation>Haptics HD</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Super Menu</source>
+            <translation>Supermenù</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Audio and Collaboration</source>
+            <translation>Audio e collaborazione</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Immersive Audio</source>
+            <translation>Audio coinvolgente</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Audio Haptics</source>
+            <translation>Aptica audio</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Remote Microphone</source>
+            <translation>Microfono remoto</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Clipboard Sync</source>
+            <translation>Sincronizzazione degli appunti</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Folder Sharing</source>
+            <translation>Condivisione cartelle</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Clients</source>
+            <translation>Clienti</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Client applications act as the controller for the streaming server.</source>
+            <translation>Le applicazioni client fungono da controller per il server di streaming.</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>Friendly links</source>
+            <translation>Collegamenti amichevoli</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Moonlight Android Crown</source>
+            <translation>Moonlight Android Crown</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>A community-enhanced Android client with an alternative take on mobile input, controller support, and interface features.</source>
+            <translation>Un client Android migliorato dalla community con un approccio alternativo all'input mobile, al supporto del controller e alle funzionalità dell'interfaccia.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>The first Moonlight client built for HarmonyOS NEXT, pioneering Moonlight on HarmonyOS and compatible with the AlkaidLab ecosystem.</source>
+            <translation>Il primo client Moonlight creato per HarmonyOS NEXT, pioniere di Moonlight su HarmonyOS e compatibile con l'ecosistema AlkaidLab.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Natpierce</source>
+            <translation>Natpierce</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
+            <translation>Uno strumento di rete virtuale che connette i client Moonlight ai server Sunshine tramite Internet pubblica quando non si trovano sulla stessa LAN.</translation>
+        </message>
+    </context>
+    <context>
+        <name>AppModel</name>
+        <message>
+            <location filename="../gui/appmodel.cpp" line="+15"></location>
+            <source>Local network</source>
+            <translation>Rete locale</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Remote network</source>
+            <translation>Rete remota</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Manual</source>
+            <translation>Manuale</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>IPv6 network</source>
+            <translation>Rete IPv6</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Other network</source>
+            <translation>Altra rete</translation>
+        </message>
+        <message>
+            <location line="+276"></location>
+            <source>Auto (default)</source>
+            <translation>Automatico (predefinito)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Automatic selection with fallback</source>
+            <translation>Selezione automatica con fallback</translation>
+        </message>
+    </context>
+    <context>
+        <name>AppView</name>
+        <message>
+            <location filename="../gui/AppView.qml" line="+167"></location>
+            <source>Display Settings</source>
+            <translation>Impostazioni di visualizzazione</translation>
+        </message>
+        <message>
+            <location line="+66"></location>
+            <source>Select Display:</source>
+            <translation>Seleziona Visualizzazione:</translation>
+        </message>
+        <message>
+            <location line="+41"></location>
+            <source>VDD Display</source>
+            <translation>Visualizzazione VDD</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Screen Combination Mode:</source>
+            <translation>Modalità di combinazione dello schermo:</translation>
+        </message>
+        <message>
+            <location line="+313"></location>
+            <location line="+181"></location>
+            <source>Resume Game</source>
+            <translation>Riprendi Gioco</translation>
+        </message>
+        <message>
+            <location line="-160"></location>
+            <location line="+164"></location>
+            <source>Quit Game</source>
+            <translation>Esci dal Gioco</translation>
+        </message>
+        <message>
+            <location line="-125"></location>
+            <source>Live</source>
+            <translation>In esecuzione</translation>
+        </message>
+        <message>
+            <location line="+22"></location>
+            <source>Hidden</source>
+            <translation>Nascosto</translation>
+        </message>
+        <message>
+            <location line="+99"></location>
+            <source>Launch Game</source>
+            <translation>Avvia Gioco</translation>
+        </message>
+        <message>
+            <location line="-227"></location>
+            <location line="+238"></location>
+            <source>Direct Launch</source>
+            <translation>Avvio Diretto</translation>
+        </message>
+        <message>
+            <location line="-592"></location>
+            <source>This connection requests the virtual display (VDD) with physical displays turned off.</source>
+            <translation>Questa connessione richiede il display virtuale (VDD) con i display fisici spenti.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>This connection requests the virtual display (VDD) with the privacy image on physical displays.</source>
+            <translation>Questa connessione richiede il display virtuale (VDD) con l'immagine della privacy sui display fisici.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>To change this, open Host physical display on the host card.</source>
+            <translation>Per modificare questa impostazione, aprire il Display fisico dell'host sulla scheda host.</translation>
+        </message>
+        <message>
+            <location line="+22"></location>
+            <source>Default</source>
+            <comment>display selection</comment>
+            <extracomment>Display option that lets the host choose the display.</extracomment>
+            <translation>Predefinito</translation>
+        </message>
+        <message>
+            <location line="+563"></location>
+            <source>Launch this app immediately when the host is selected, bypassing the app selection grid.</source>
+            <translation>Avvia immediatamente questa app quanto l'host viene selezionato, saltando la griglia di selezione app.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Hide Game</source>
+            <translation>Nascondi Gioco</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Hide this game from the app grid. To access hidden games, right-click on the host and choose %1.</source>
+            <translation>Nascondi questo gioco dalla griglia app. Per accedere ai giochi nascosti, fare click destro sull'host e scegliere %1.</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>View All Apps</source>
+            <translation>Vedi Tutte le Applicazioni</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>No Apps</source>
+            <translation>Nessuna app</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>This computer doesn't seem to have any applications or some applications are hidden</source>
+            <translation>Sembra che questo computer non disponga di applicazioni oppure alcune applicazioni sono nascoste</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Select the IP address to connect to this PC:</source>
+            <translation>Seleziona l'indirizzo IP per connetterti a questo PC:</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>Are you sure you want to quit %1? Any unsaved progress will be lost.</source>
+            <translation>Sei sicuro di voler chiudere %1? I progressi non salvati verranno persi.</translation>
+        </message>
+    </context>
+    <context>
+        <name>BackgroundSourceDialog</name>
+        <message>
+            <location filename="../gui/BackgroundSourceDialog.qml" line="+17"></location>
+            <source>Choose a background style</source>
+            <translation>Scegli uno stile di sfondo</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Photography</source>
+            <translation>Fotografia</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>No background</source>
+            <translation>Nessuno sfondo</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>Choose the style of random backgrounds shown on the computer list. You can change this at any time in Software Settings.</source>
+            <translation>Scegli lo stile degli sfondi casuali mostrati nell'elenco dei computer. Puoi modificarlo in qualsiasi momento nelle Impostazioni software.</translation>
+        </message>
+        <message>
+            <location line="+30"></location>
+            <source>Decide later</source>
+            <translation>Decidi dopo</translation>
+        </message>
+    </context>
+    <context>
+        <name>BasicSettingsPage</name>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml" line="+74"></location>
+            <source>Setting values too high for your PC or network connection may cause lag, stuttering, or errors.</source>
+            <translation>Valori troppo alti per il tuo PC o la tua connessione di rete possono causare ritardi, immagini a singhiozzo, o errori.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Resolution and FPS</source>
+            <translation>Risoluzione e FPS</translation>
+        </message>
+        <message>
+            <location line="+60"></location>
+            <source>Native</source>
+            <translation>Nativo</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Native (Excluding Notch)</source>
+            <translation>Nativo (eccetto notch)</translation>
+        </message>
+        <message>
+            <location line="+36"></location>
+            <location line="+9"></location>
+            <location line="+122"></location>
+            <location line="+264"></location>
+            <source>Custom</source>
+            <translation>Personalizzato</translation>
+        </message>
+        <message>
+            <location line="-367"></location>
+            <source>720p</source>
+            <translation>720p</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>1080p</source>
+            <translation>1080p</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>1440p</source>
+            <translation>1440p</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>4K</source>
+            <translation>4K</translation>
+        </message>
+        <message>
+            <location line="+100"></location>
+            <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
+            <translation>Risoluzioni personalizzate non sono ufficialmente supportate da GeForce Experience, quindi la risoluzione dello schermo non verrà cambiata. Dovrai settarla manualmente nel gioco.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
+            <translation>Risoluzioni non supportate dal tuo PC sorgente o destinazione possono causare errori di streaming.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Enter a custom resolution:</source>
+            <translation>Inserisci una risoluzione personalizzata:</translation>
+        </message>
+        <message>
+            <location line="+129"></location>
+            <location line="+110"></location>
+            <source>Custom (%1 FPS)</source>
+            <translation>Personalizzato (%1 FPS)</translation>
+        </message>
+        <message>
+            <location line="-95"></location>
+            <source>Enter a custom frame rate:</source>
+            <translation>Inserisci un frame rate personalizzato:</translation>
+        </message>
+        <message>
+            <location line="+77"></location>
+            <source>%1 FPS</source>
+            <translation>%1 FPS</translation>
+        </message>
+        <message>
+            <location line="+39"></location>
+            <source>30 FPS</source>
+            <translation>30 FPS</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>60 FPS</source>
+            <translation>60 FPS</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>PyroWave is experimental and designed for high-bandwidth local networks.</source>
+            <translation>PyroWave è sperimentale e progettato per reti locali a larghezza di banda elevata.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>The decoder and renderer are selected automatically for PyroWave.</source>
+            <translation>Il decoder e il renderer vengono selezionati automaticamente per PyroWave.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>PyroWave requires compatible 4:2:0 color settings. Otherwise, the stream uses another codec.</source>
+            <translation>PyroWave richiede impostazioni di colore 4:2:0 compatibili. Altrimenti, lo streaming utilizza un altro codec.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>PyroWave is enabled by the launch environment in Automatic mode.</source>
+            <translation>PyroWave è abilitato dall'ambiente di lancio in modalità automatica.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>PyroWave (Experimental)</source>
+            <translation>PyroWave (sperimentale)</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Video bitrate</source>
+            <translation>Velocità in bit del video</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Video bitrate limit</source>
+            <translation>Limite della velocità in bit del video</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Recommended PyroWave bitrate scales with resolution and frame rate. Actual encoder bitrate may be limited by the host.</source>
+            <translation>Il bitrate PyroWave consigliato scala in base alla risoluzione e al frame rate. Il bitrate effettivo del codificatore potrebbe essere limitato dall'host.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Estimated video bandwidth: %1 Mbps with PyroWave FEC, before packet headers and audio.</source>
+            <translation>Larghezza di banda video stimata: %1 Mbps con PyroWave FEC, prima delle intestazioni dei pacchetti e dell'audio.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Below the recommended bitrate, fine detail may be lost.</source>
+            <translation>Al di sotto del bitrate consigliato, i dettagli più fini potrebbero andare persi.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The highest video bitrate ABR may select. FEC adds extra bandwidth.</source>
+            <translation>ABR può selezionare il bitrate video più alto. FEC aggiunge ulteriore larghezza di banda.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Lower the bitrate on slower connections. Raise the bitrate to increase image quality.</source>
+            <translation>Abbassa il bitrate su connessioni lente. Alza il bitrate per migliorare la qualità dell'immagine.</translation>
+        </message>
+        <message>
+            <location line="+154"></location>
+            <source>Enhancements</source>
+            <translation>Miglioramenti</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Enhance video quality by utilizing the GPU's AI-Enhancement capabilities.</source>
+            <translation>Migliora la qualità video utilizzando le funzionalità di miglioramento dell'intelligenza artificiale della GPU.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>This feature effectively upscales, reduces compression artifacts and enhances the clarity of streamed content.</source>
+            <translation>Questa funzionalità esegue effettivamente l'upscaling, riduce gli artefatti di compressione e migliora la chiarezza del contenuto in streaming.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Note:</source>
+            <translation>Nota:</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>If available, ensure that appropriate settings (i.e. RTX Video enhancement) are enabled in your GPU driver configuration.</source>
+            <translation>Se disponibile, assicurati che le impostazioni appropriate (ad esempio il miglioramento video RTX) siano abilitate nella configurazione del driver GPU.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HDR rendering has diverse issues depending on the GPU used, we are working on it but we advise to currently use Non-HDR.</source>
+            <translation>Il rendering HDR presenta diversi problemi a seconda della GPU utilizzata, ci stiamo lavorando ma consigliamo attualmente di utilizzare Non-HDR.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Be advised that using this feature on laptops running on battery power may lead to significant battery drain.</source>
+            <translation>Tieni presente che l'utilizzo di questa funzione su laptop alimentati a batteria può comportare un consumo significativo della batteria.</translation>
+        </message>
+        <message>
+            <location line="-7"></location>
+            <source>Video AI-Enhancement</source>
+            <translation>Miglioramento dell'intelligenza artificiale video</translation>
+        </message>
+        <message>
+            <location line="-735"></location>
+            <source>Streaming quality</source>
+            <translation>Qualità dello streaming</translation>
+        </message>
+        <message>
+            <location line="+572"></location>
+            <source>Recommended bitrate follows resolution and frame rate. Entering a value keeps it fixed.</source>
+            <translation>Il bitrate consigliato segue la risoluzione e il frame rate. L'immissione di un valore lo mantiene fisso.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Your selected value is kept when resolution or frame rate changes.</source>
+            <translation>Il valore selezionato viene mantenuto quando la risoluzione o la frequenza dei fotogrammi cambiano.</translation>
+        </message>
+        <message>
+            <location line="+64"></location>
+            <source>Use recommended bitrate (%1 Mbps)</source>
+            <translation>Utilizza il bitrate consigliato (%1 Mbps)</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Network and stability</source>
+            <translation>Rete e stabilità</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>These settings apply to the next stream. Bitrate adjustment and packet loss protection can be used independently.</source>
+            <translation>Queste impostazioni si applicano al flusso successivo. La regolazione del bitrate e la protezione dalla perdita di pacchetti possono essere utilizzate in modo indipendente.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Automatically adjust bitrate (ABR)</source>
+            <translation>Regola automaticamente il bitrate (ABR)</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Allows a compatible Sunshine host to lower the video bitrate when the network is congested, up to the selected bitrate.</source>
+            <translation>Consente a un host Sunshine compatibile di abbassare il bitrate video quando la rete è congestionata, fino al bitrate selezionato.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Lowering PyroWave bitrate may noticeably reduce image quality.</source>
+            <translation>La riduzione del bitrate PyroWave può ridurre notevolmente la qualità dell'immagine.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <location line="+7"></location>
+            <source>Packet loss protection (FEC)</source>
+            <translation>Protezione dalla perdita di pacchetti (FEC)</translation>
+        </message>
+        <message>
+            <location line="-6"></location>
+            <source>PyroWave uses built-in block-level FEC. Existing FEC settings are retained for fallback codecs.</source>
+            <translation>PyroWave utilizza FEC integrato a livello di blocco. Le impostazioni FEC esistenti vengono mantenute per i codec di fallback.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Use the host's FEC settings. Requires a compatible host; otherwise its default behavior is used.</source>
+            <translation>Utilizza le impostazioni FEC dell'host. Richiede un host compatibile; altrimenti viene utilizzato il comportamento predefinito.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Ask a compatible host to choose redundancy from network feedback. Otherwise its default behavior is used.</source>
+            <translation>Chiedi a un host compatibile di scegliere la ridondanza in base al feedback della rete. Altrimenti viene utilizzato il suo comportamento predefinito.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Your fixed percentage takes priority over the host's FEC settings. 0% disables FEC; higher values add more bandwidth relative to video data. Requires a compatible host.</source>
+            <translation>La tua percentuale fissa ha la priorità sulle impostazioni FEC dell'host. 0% disabilita FEC; valori più alti aggiungono più larghezza di banda rispetto ai dati video. Richiede un host compatibile.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Host default</source>
+            <translation>Impostazione predefinita dell'host</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Automatic</source>
+            <translation>Automatico</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Fixed</source>
+            <translation>Fisso</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Fixed FEC percentage</source>
+            <translation>Percentuale FEC fissa</translation>
+        </message>
+        <message>
+            <location line="+28"></location>
+            <source>Video AI-Enhancement (Not supported by the GPU)</source>
+            <translation>Miglioramento AI video (non supportato dalla GPU)</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Video AI-Enhancement (Experimental)</source>
+            <translation>Miglioramento dell'intelligenza artificiale video (sperimentale)</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>Stream Resolution Scale</source>
+            <translation>Scala di risoluzione del flusso</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Renders the stream below the selected resolution and upscales it on the client.</source>
+            <translation>Esegue il rendering del flusso al di sotto della risoluzione selezionata e lo esegue l'upscaling sul client.</translation>
+        </message>
+        <message>
+            <location line="+44"></location>
+            <source>Remote overrides</source>
+            <translation>Sostituzioni remote</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Used instead of the values above when streaming over the internet.</source>
+            <translation>Utilizzato al posto dei valori precedenti durante lo streaming su Internet.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Remote Resolution</source>
+            <translation>Risoluzione remota</translation>
+        </message>
+        <message>
+            <location line="+61"></location>
+            <source>Remote Frame Rate</source>
+            <translation>Frequenza fotogrammi remota</translation>
+        </message>
+        <message>
+            <location line="+35"></location>
+            <source>FPS</source>
+            <translation>FPS</translation>
+        </message>
+    </context>
+    <context>
+        <name>CliPair</name>
+        <message>
+            <location filename="../gui/CliPair.qml" line="+10"></location>
+            <source>Establishing connection to PC...</source>
+            <translation>Connessione al PC in corso...</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Pairing... Please enter '%1' on %2.</source>
+            <translation>Accoppiamento... Per favore inserisci '%1' in %2.</translation>
+        </message>
+        <message>
+            <location line="+77"></location>
+            <source>Pairing completed successfully</source>
+            <translation>Accoppiamento completato con successo</translation>
+        </message>
+    </context>
+    <context>
+        <name>CliQuitStreamSegue</name>
+        <message>
+            <location filename="../gui/CliQuitStreamSegue.qml" line="+11"></location>
+            <source>Establishing connection to PC...</source>
+            <translation>Connessione al PC in corso...</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Quitting app...</source>
+            <translation>Chiusura applicazione...</translation>
+        </message>
+    </context>
+    <context>
+        <name>CliStartStreamSegue</name>
+        <message>
+            <location filename="../gui/CliStartStreamSegue.qml" line="+10"></location>
+            <source>Establishing connection to PC...</source>
+            <translation>Connessione al PC in corso...</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Loading app list...</source>
+            <translation>Caricamento lista applicazioni...</translation>
+        </message>
+        <message>
+            <location line="+74"></location>
+            <source>Are you sure you want to quit %1? Any unsaved progress will be lost.</source>
+            <translation>Sei sicuro di voler chiudere %1? I progressi non salvati verranno persi.</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommunityLicenseNotice</name>
+        <message>
+            <location filename="../gui/settings/CommunityLicenseNotice.qml" line="+77"></location>
+            <source>Open Source and Compatibility Notice</source>
+            <translation>Open Source e avviso di compatibilità</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>We know open source is not easy. Every feature, test, answer, and maintenance update represents real time and effort from real people. AlkaidLab follows GPLv3 so that every user can access the source, understand the software, modify it freely, and pass those freedoms on.</source>
+            <translation>Sappiamo che l'open source non è facile. Ogni funzionalità, test, risposta e aggiornamento di manutenzione rappresenta il tempo reale e l'impegno di persone reali. AlkaidLab segue GPLv3 in modo che ogni utente possa accedere alla fonte, comprendere il software, modificarlo liberamente e trasmettere tali libertà.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Freedom and Responsibility</source>
+            <translation>Libertà e responsabilità</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>GPLv3 gives everyone the freedom to run this software. When you copy, modify, or distribute it, please help preserve that freedom:</source>
+            <translation>La GPLv3 dà a tutti la libertà di eseguire questo software. Quando lo copi, lo modifichi o lo distribuisci, aiutaci a preservare quella libertà:</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Keep the original copyright and license notices.</source>
+            <translation>Conservare gli avvisi originali sul copyright e sulla licenza.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Clearly state what you changed.</source>
+            <translation>Indica chiaramente cosa hai cambiato.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>When distributing modified or binary versions, provide the corresponding source as required by GPLv3.</source>
+            <translation>Quando si distribuiscono versioni modificate o binarie, fornire la fonte corrispondente come richiesto dalla GPLv3.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Do not impose additional terms that restrict downstream use, study, modification, or redistribution.</source>
+            <translation>Non imporre termini aggiuntivi che limitino l’uso a valle, lo studio, la modifica o la ridistribuzione.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>We Will Not Endorse Violations</source>
+            <translation>Non sosterremo le violazioni</translation>
+        </message>
+        <message>
+            <location line="+36"></location>
+            <source>For software confirmed to violate the GPL and whose distributors refuse to correct the violation, AlkaidLab will not provide dedicated compatibility work, recommendations, promotion, or bundling.</source>
+            <translation>Per il software che viola GPL e i cui distributori si rifiutano di correggere la violazione, AlkaidLab non fornirà lavoro di compatibilità dedicato, raccomandazioni, promozione o raggruppamento.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>This is not about creating conflict. It protects the work of contributors and each user's right to obtain, inspect, and modify the source.</source>
+            <translation>Non si tratta di creare conflitti. Protegge il lavoro dei contributori e il diritto di ciascun utente di ottenere, ispezionare e modificare la fonte.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>If a project's authorization, source availability, or license status cannot yet be verified, the community will remain cautious and welcomes clarification from its developers. We will not label a project as infringing without evidence.</source>
+            <translation>Se l'autorizzazione di un progetto, la disponibilità della fonte o lo stato della licenza non possono ancora essere verificati, la comunità rimarrà cauta e accoglierà con piacere chiarimenti da parte dei suoi sviluppatori. Non etichetteremo un progetto come illecito senza prove.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Community Agreement</source>
+            <translation>Accordo comunitario</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Within AlkaidLab community spaces, using this software for illegal activities, game cheating, the development or distribution of cheats, or conduct that infringes the rights of others is prohibited and will not receive community support.</source>
+            <translation>All'interno degli spazi della community AlkaidLab, l'utilizzo di questo software per attività illegali, trucchi di gioco, sviluppo o distribuzione di cheat o comportamenti che violano i diritti di altri è proibito e non riceverà il supporto della community.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Respect open-source licenses and the copyrights of original authors.</source>
+            <translation>Rispettare le licenze open source e i diritti d'autore degli autori originali.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Do not promote software confirmed to have unresolved license violations in the community.</source>
+            <translation>Non promuovere nella community software che presentano violazioni di licenza irrisolte.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>When sharing software, include its project source and license information whenever possible.</source>
+            <translation>Quando si condivide il software, includere la fonte del progetto e le informazioni sulla licenza quando possibile.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Use, improve, and contribute to genuinely free and open-source alternatives.</source>
+            <translation>Utilizza, migliora e contribuisci ad alternative veramente gratuite e open source.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>If a program's license status is unclear, ask the community before promoting it.</source>
+            <translation>Se lo stato della licenza di un programma non è chiaro, chiedi alla comunità prima di promuoverlo.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>A Final Note</source>
+            <translation>Una nota finale</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Software freedom does not sustain itself. It depends on every developer's persistence and every user's choice to respect and protect it. Thank you for helping us keep the open-source community free, transparent, and welcoming, and for giving the people who build it the respect they deserve.</source>
+            <translation>La libertà del software non si sostiene da sola. Dipende dalla tenacia di ogni sviluppatore e dalla scelta di ogni utente di rispettarlo e proteggerlo. Grazie per averci aiutato a mantenere la comunità open source libera, trasparente e accogliente e per aver dato alle persone che la costruiscono il rispetto che meritano.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>— AlkaidLab Open Source Community Maintainers</source>
+            <translation>— Manutentori della comunità open source AlkaidLab</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>This notice describes AlkaidLab's maintenance and compatibility policy and is not legal advice. Specific rights and obligations are governed by the GNU GPLv3 license text.</source>
+            <translation>Questo avviso descrive la politica di manutenzione e compatibilità di AlkaidLab e non costituisce una consulenza legale. Diritti e obblighi specifici sono regolati dal testo della licenza GNU GPLv3.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ComputerModel</name>
+        <message>
+            <location filename="../gui/computermodel.cpp" line="+62"></location>
+            <source>Online</source>
+            <translation>In linea</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Offline</source>
+            <translation>Non in linea</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <location line="+12"></location>
+            <location line="+5"></location>
+            <location line="+11"></location>
+            <location line="+2"></location>
+            <location line="+1"></location>
+            <source>Unknown</source>
+            <translation>Sconosciuto</translation>
+        </message>
+        <message>
+            <location line="-25"></location>
+            <source>Paired</source>
+            <translation>Accoppiato</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Unpaired</source>
+            <translation>Non accoppiato</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Name: %1</source>
+            <translation>Nome: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Status: %1</source>
+            <translation>Stato: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Active Address: %1</source>
+            <translation>Indirizzo attivo: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>UUID: %1</source>
+            <translation>UUID: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Pair Name: %1</source>
+            <translation>Nome coppia: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Local Address: %1</source>
+            <translation>Indirizzo locale: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Remote Address: %1</source>
+            <translation>Indirizzo remoto: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>IPv6 Address: %1</source>
+            <translation>Indirizzo IPv6: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Manual Address: %1</source>
+            <translation>Indirizzo manuale: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>MAC Address: %1</source>
+            <translation>Indirizzo MAC: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Pair State: %1</source>
+            <translation>Stato di accoppiamento: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Running Game ID: %1</source>
+            <translation>ID del gioco lanciato: %1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HTTPS Port: %1</source>
+            <translation>Porta HTTPS: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DisplaySettingsPage</name>
+        <message>
+            <location filename="../gui/settings/DisplaySettingsPage.qml" line="+27"></location>
+            <source>Display</source>
+            <translation>Display</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Display mode</source>
+            <translation>Modalità display</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+            <translation>Schermo intero generalmente fornisce le migliori prestazioni, ma finestra senza bordi può funzionare meglio con funzioni come macOS Spaces, %1, strumenti per gli screenshot, overlay su schermo, ecc.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>Fullscreen</source>
+            <translation>Schermo intero</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Borderless windowed</source>
+            <translation>Finestra senza bordi</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Windowed</source>
+            <translation>Finestra</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>(Recommended)</source>
+            <translation>(Consigliato)</translation>
+        </message>
+        <message>
+            <location line="+43"></location>
+            <source>Stretch presentation</source>
+            <translation>Presentazione allungata</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Ignores both client and host PC aspect ratios, which is required for displaying Half-SBS (Side-By-Side) 3D signals to AR/XR devices that only support Full-SBS (usually 1920x1080 per eye, meaning a total resolution of 3840x1080)</source>
+            <translation>Ignora le proporzioni del PC client e host, necessarie per visualizzare segnali 3D Half-SBS (Side-By-Side) su dispositivi AR/XR che supportano solo Full-SBS (solitamente 1920x1080 per occhio, ovvero una risoluzione totale di 3840x1080)</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>V-Sync</source>
+            <translation>V-Sync</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Disabling V-Sync allows sub-frame rendering latency, but it can display visible tearing</source>
+            <translation>Disabilitare il V-Sync permette una latenza nel rendering dei sub-frame, ma potrebbe visualizzare immagini sfasate</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Frame pacing</source>
+            <translation>Ritmo frame</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
+            <translation>Il ritmo dei frame riduce i micro rallentamenti ritardando i frame che arrivano troppo presto</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Enable V-Sync to use frame pacing.</source>
+            <translation>Abilita V-Sync per utilizzare la stimolazione dei fotogrammi.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>HDR</source>
+            <translation>HDR</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Enable HDR</source>
+            <translation>Abilita HDR</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The stream will be HDR-capable, but some games may require an HDR monitor on your host PC to enable HDR mode.</source>
+            <translation>La trasmissione supporterà HDR, ma alcuni giochi potrebbero richiedere un monitor HDR sul PC sorgente per abilitare la modalità HDR.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>HDR streaming is not supported on this PC.</source>
+            <translation>Lo streaming HDR non è supportata su questo PC.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>HDR format</source>
+            <translation>Formato HDR</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>HDR10 (PQ) is the standard HDR format. HLG offers better compatibility with SDR displays when HDR is not active on the host.</source>
+            <translation>HDR10 (PQ) è il formato HDR standard. HLG offre una migliore compatibilità con i display SDR quando HDR non è attivo sull'host.</translation>
+        </message>
+    </context>
+    <context>
+        <name>EcosystemPlatformCatalog</name>
+        <message>
+            <location filename="../gui/settings/EcosystemPlatformCatalog.qml" line="+41"></location>
+            <source>PC</source>
+            <translation>computer</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Android</source>
+            <translation>Android</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HarmonyOS</source>
+            <translation>HarmonyOS</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>iOS</source>
+            <translation>iOS</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>macOS Enhanced</source>
+            <translation>macOS Migliorato</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Moonlight V+ for HarmonyOS</source>
+            <translation>Moonlight V+ per HarmonyOS</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>AlkaidLab's cross-platform desktop client for Windows, Linux, macOS, and Steam Link</source>
+            <translation>Client desktop multipiattaforma di AlkaidLab per Windows, Linux, macOS e Steam Link</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>AlkaidLab's Android client for phones, tablets, TVs, head units, and Meta Quest devices</source>
+            <translation>Client Android di AlkaidLab per telefoni, tablet, TV, unità principali e dispositivi Meta Quest</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>AlkaidLab's native HarmonyOS NEXT client for phones, tablets, and 2-in-1 devices</source>
+            <translation>Client HarmonyOS NEXT nativo di AlkaidLab per telefoni, tablet e dispositivi 2 in 1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Touch-oriented and controller-friendly VoidLink client for iPhone and iPad</source>
+            <translation>Client VoidLink orientato al tocco e intuitivo per il controller per iPhone e iPad</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>AlkaidLab's native macOS client with enhanced HDR, audio, clipboard, and input paths</source>
+            <translation>Client macOS nativo di AlkaidLab con HDR, audio, appunti e percorsi di input migliorati</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Windows x64 / ARM64</source>
+            <translation>Windowsx64/ARM64</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Android Phone</source>
+            <translation>Android Telefono</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Android Tablet</source>
+            <translation>Tavoletta Android</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Android TV / TV Box</source>
+            <translation>Android TV/Scatola TV</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Android Head Unit</source>
+            <translation>Unità principale Android</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>HarmonyOS Phone</source>
+            <translation>HarmonyOS Telefono</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HarmonyOS Tablet</source>
+            <translation>Tavoletta HarmonyOS</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HarmonyOS 2-in-1</source>
+            <translation>HarmonyOS 2 in 1</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <location line="+25"></location>
+            <source>Advanced HDR</source>
+            <translation>HDR avanzato</translation>
+        </message>
+        <message>
+            <location line="-24"></location>
+            <location line="+13"></location>
+            <source>Smart Bitrate</source>
+            <translation>Velocità in bit intelligente</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <source>Desktop Collaboration</source>
+            <translation>Collaborazione sul desktop</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>DualSense Haptics</source>
+            <translation>DualSense Aptica</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Precise Frame Sync</source>
+            <translation>Sincronizzazione precisa dei fotogrammi</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <location line="+8"></location>
+            <source>Audio Haptics</source>
+            <translation>Aptica audio</translation>
+        </message>
+        <message>
+            <location line="-7"></location>
+            <source>Super Menu</source>
+            <translation>Supermenù</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Native Touch</source>
+            <translation>Tocco nativo</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Native Pen</source>
+            <translation>Penna nativa</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>HDR Vivid</source>
+            <translation>HDR Vivid</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Remote Microphone</source>
+            <translation>Microfono remoto</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Gyro Aim</source>
+            <translation>Obiettivo giroscopico</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Touch-oriented Interface</source>
+            <translation>Interfaccia orientata al tocco</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Controller Friendly</source>
+            <translation>Facile da controllare</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>In-stream Widgets</source>
+            <translation>Widget in-stream</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Image Enhancement</source>
+            <translation>Miglioramento dell'immagine</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Immersive Audio</source>
+            <translation>Audio coinvolgente</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Clipboard Sync</source>
+            <translation>Sincronizzazione degli appunti</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Low-latency Input</source>
+            <translation>Ingresso a bassa latenza</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <location line="+4"></location>
+            <location line="+4"></location>
+            <location line="+5"></location>
+            <source>Visit Now</source>
+            <translation>Visita ora</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <location line="+4"></location>
+            <location line="+4"></location>
+            <location line="+2"></location>
+            <location line="+3"></location>
+            <source>Download</source>
+            <translation>Scaricamento</translation>
+        </message>
+        <message>
+            <location line="+135"></location>
+            <source>Supported platforms</source>
+            <translation>Piattaforme supportate</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Featured capabilities</source>
+            <translation>Funzionalità in primo piano</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Official links</source>
+            <translation>Collegamenti ufficiali</translation>
+        </message>
+    </context>
+    <context>
+        <name>EcosystemSettingsPage</name>
+        <message>
+            <location filename="../gui/settings/EcosystemSettingsPage.qml" line="-136"></location>
+            <source>About AlkaidLab Open Source Community</source>
+            <translation>Informazioni sulla comunità open source AlkaidLab</translation>
+        </message>
+        <message>
+            <location line="+41"></location>
+            <source>Built around</source>
+            <translation>Costruito intorno</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>to combine low-latency streaming, precise synchronization, and comprehensive HDR presentation.</source>
+            <translation>per combinare streaming a bassa latenza, sincronizzazione precisa e presentazione HDR completa.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Connect</source>
+            <translation>Collegare</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>into one input path for gaming, creation, and remote control.</source>
+            <translation>in un unico percorso di input per il gioco, la creazione e il controllo remoto.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Bring together</source>
+            <translation>Riunisci</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>to extend streaming from entertainment to creation and collaboration.</source>
+            <translation>per estendere lo streaming dall'intrattenimento alla creazione e alla collaborazione.</translation>
+        </message>
+    </context>
+    <context>
+        <name>FileMappingClient</name>
+        <message>
+            <location filename="../streaming/filemappingclient.cpp" line="+63"></location>
+            <source>Missing host address, HTTPS port, certificate, or UUID</source>
+            <translation>Indirizzo host, porta HTTPS, certificato o UUID mancanti</translation>
+        </message>
+        <message>
+            <location line="+24"></location>
+            <source>Timed out while fetching file mapping capability</source>
+            <translation>Timeout durante il recupero della funzionalità di mappatura dei file</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>File mapping capability redirects are not allowed</source>
+            <translation>I reindirizzamenti della funzionalità di mappatura dei file non sono consentiti</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Capability request failed with HTTP %1: %2</source>
+            <translation>Richiesta di capacità non riuscita con HTTP %1: %2</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source> body=%1</source>
+            <translation> corpo=%1</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <location line="+75"></location>
+            <source>File mapping host certificate mismatch</source>
+            <translation>Mancata corrispondenza del certificato host di mappatura dei file</translation>
+        </message>
+        <message>
+            <location line="-66"></location>
+            <source>Capability response was not valid JSON: %1</source>
+            <translation>La risposta della capacità non era valida JSON: %1</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <source>File mapping capability is unavailable: ok=%1 enabled=%2 listening=%3 port=%4 error=%5</source>
+            <translation>La funzionalità di mappatura file non è disponibile: ok=%1 abilitato=%2 in ascolto=%3 porta=%4 errore=%5</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>File mapping session URL is invalid</source>
+            <translation>L'URL della sessione di mappatura file non è valido</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>Timed out while opening file mapping TLS connection</source>
+            <translation>Timeout durante l'apertura della connessione TLS di mappatura dei file</translation>
+        </message>
+        <message>
+            <location line="+51"></location>
+            <source>Failed to write file mapping WebSocket upgrade request</source>
+            <translation>Impossibile scrivere la richiesta di aggiornamento della mappatura del file WebSocket</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <location line="+20"></location>
+            <source>File mapping WebSocket upgrade response is too large</source>
+            <translation>La risposta all'aggiornamento della mappatura file WebSocket è troppo grande</translation>
+        </message>
+        <message>
+            <location line="-11"></location>
+            <source>Timed out waiting for file mapping WebSocket upgrade</source>
+            <translation>Timeout in attesa dell'aggiornamento della mappatura dei file WebSocket</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <source>File mapping WebSocket upgrade was rejected: %1</source>
+            <translation>L'aggiornamento della mappatura file WebSocket è stato rifiutato: %1</translation>
+        </message>
+        <message>
+            <location line="+35"></location>
+            <source>File mapping WebSocket accept header is invalid</source>
+            <translation>L'intestazione di accettazione della mappatura file WebSocket non è valida</translation>
+        </message>
+        <message>
+            <location line="+101"></location>
+            <source>Unexpected file mapping smoke response: hello=%1 list=%2 read=%3</source>
+            <translation>Risposta fumogena mappatura file imprevista: ciao=%1 lista=%2 lettura=%3</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <location line="+30"></location>
+            <source>File mapping WebSocket session is not connected</source>
+            <translation>La sessione WebSocket di mappatura file non è connessa</translation>
+        </message>
+        <message>
+            <location line="-23"></location>
+            <source>Failed to write file mapping WebSocket message</source>
+            <translation>Impossibile scrivere il messaggio WebSocket di mappatura file</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>A file mapping RPC is already in progress</source>
+            <translation>È già in corso una mappatura del file RPC</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>File mapping RPC response ID does not match the request</source>
+            <translation>L'ID di risposta RPC della mappatura file non corrisponde alla richiesta</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Unexpected file mapping RPC response: %1</source>
+            <translation>Risposta RPC di mappatura file imprevista: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>GamepadKeyboard</name>
+        <message>
+            <location filename="../gui/GamepadKeyboard.qml" line="+27"></location>
+            <source>On-Screen Keyboard</source>
+            <translation>Tastiera su schermo</translation>
+        </message>
+        <message>
+            <location line="+140"></location>
+            <source>Space</source>
+            <translation>Spazio</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>Backspace</source>
+            <translation>Indietro</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>OK</source>
+            <translation>OK</translation>
+        </message>
+    </context>
+    <context>
+        <name>HdrBrightnessCard</name>
+        <message>
+            <location filename="../gui/settings/HdrBrightnessCard.qml" line="+206"></location>
+            <source>HDR brightness profile</source>
+            <translation>Profilo di luminosità HDR</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Controls the display metadata used by Foundation Sunshine's virtual display.</source>
+            <translation>Controlla i metadati di visualizzazione utilizzati dal display virtuale di Foundation Sunshine.</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>HDR active</source>
+            <translation>HDR attivo</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Enable HDR to use</source>
+            <translation>Abilita HDR da utilizzare</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Use host defaults</source>
+            <translation>Utilizza le impostazioni predefinite dell'host</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Detect client display automatically</source>
+            <translation>Rileva automaticamente il display del client</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Set brightness manually</source>
+            <translation>Imposta la luminosità manualmente</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>No brightness values are sent. Foundation Sunshine will use its configured defaults.</source>
+            <translation>Non vengono inviati valori di luminosità. Foundation Sunshine utilizzerà le impostazioni predefinite configurate.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The HDR display is detected when streaming starts. Automatic detection is currently available on Windows.</source>
+            <translation>Il display HDR viene rilevato all'avvio dello streaming. Il rilevamento automatico è attualmente disponibile su Windows.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Use calibrated values when display detection is unavailable or reports inaccurate metadata.</source>
+            <translation>Utilizza valori calibrati quando il rilevamento del display non è disponibile o segnala metadati imprecisi.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <location line="+305"></location>
+            <source>Peak brightness</source>
+            <translation>Luminosità massima</translation>
+        </message>
+        <message>
+            <location line="-260"></location>
+            <location line="+48"></location>
+            <location line="+48"></location>
+            <location line="+126"></location>
+            <location line="+20"></location>
+            <location line="+19"></location>
+            <source>nits</source>
+            <translation>nits</translation>
+        </message>
+        <message>
+            <location line="-257"></location>
+            <location line="+217"></location>
+            <location line="+72"></location>
+            <source>Minimum brightness</source>
+            <translation>Luminosità minima</translation>
+        </message>
+        <message>
+            <location line="-241"></location>
+            <location line="+189"></location>
+            <source>Full-frame brightness</source>
+            <translation>Luminosità a pieno formato</translation>
+        </message>
+        <message>
+            <location line="-135"></location>
+            <source>HDR luminance range</source>
+            <translation>Gamma di luminanza HDR</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Perceptual PQ scale · drag the markers to adjust. Positions show HDR signal levels, not actual screen brightness.</source>
+            <translation>Scala percettiva PQ · trascina i marcatori per regolare. Le posizioni mostrano i livelli del segnale HDR, non la luminosità effettiva dello schermo.</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>SDR white</source>
+            <translation>SDR bianco</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>PQ limit</source>
+            <translation>Limite PQ</translation>
+        </message>
+        <message>
+            <location line="+186"></location>
+            <source>Full frame</source>
+            <translation>Telaio completo</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>Peak</source>
+            <translation>Picco</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Enter values in this order: minimum ≤ full-frame ≤ peak brightness.</source>
+            <translation>Immettere i valori in questo ordine: minimo ≤ full-frame ≤ luminosità di picco.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageUtils</name>
+        <message>
+            <location filename="../imageutils.cpp" line="+138"></location>
+            <location line="+7"></location>
+            <location line="+24"></location>
+            <location line="+42"></location>
+            <location line="+10"></location>
+            <location line="+10"></location>
+            <source>The background image is no longer available. Please refresh it and try again.</source>
+            <translation>L’immagine di sfondo non è più disponibile. Aggiornala e riprova.</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>Unable to create the background export directory</source>
+            <translation>Impossibile creare la cartella di esportazione delle immagini di sfondo</translation>
+        </message>
+        <message>
+            <location line="+261"></location>
+            <location line="+23"></location>
+            <source>Unable to load the background image. Please try another image.</source>
+            <translation>Impossibile caricare l’immagine di sfondo. Prova un’altra immagine.</translation>
+        </message>
+        <message>
+            <location line="-406"></location>
+            <location line="+47"></location>
+            <source>Unable to write file</source>
+            <translation>Impossibile scrivere il file</translation>
+        </message>
+        <message>
+            <location line="+193"></location>
+            <source>Invalid background image URL</source>
+            <translation>URL dell'immagine di sfondo non valido</translation>
+        </message>
+        <message>
+            <location line="+61"></location>
+            <source>Background server returned an empty response</source>
+            <translation>Il server in background ha restituito una risposta vuota</translation>
+        </message>
+        <message>
+            <location line="+85"></location>
+            <source>Unable to decode background image</source>
+            <translation>Impossibile decodificare l'immagine di sfondo</translation>
+        </message>
+        <message>
+            <location line="+196"></location>
+            <source>Only local image files can be used as backgrounds</source>
+            <translation>Solo i file di immagine locali possono essere utilizzati come sfondi</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>The selected image file is unavailable</source>
+            <translation>Il file immagine selezionato non è disponibile</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Unsupported image format</source>
+            <translation>Formato immagine non supportato</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Unable to decode the selected image</source>
+            <translation>Impossibile decodificare l'immagine selezionata</translation>
+        </message>
+    </context>
+    <context>
+        <name>LegacySettingsPage</name>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="+465"></location>
+            <source>Absolute mouse mode</source>
+            <translation>Modalità mouse assoluta</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.</source>
+            <translation>Il mouse assoluto è più reattivo e adatto al desktop; disattivalo per la visuale nei giochi. Cambia con %1 durante lo streaming.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Display remote cursor locally</source>
+            <translation>Mostra il cursore remoto localmente</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Use the local pointer to show the remote cursor. Cursor shape depends on host support. Requires absolute mouse mode.</source>
+            <translation>Usa il puntatore locale per mostrare il cursore remoto. La forma del cursore dipende dal supporto dell'host. Richiede la modalità mouse assoluta.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>Pointer region lock</source>
+            <translation>Blocco regione del puntatore</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
+            <translation>Limita il cursore del mouse alla regione video dello streaming in modalità mouse assoluta. Automatico blocca a schermo intero su configurazioni a schermo singolo o a schermo intero esclusivo.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Use %1 to toggle pointer region lock while streaming.</source>
+            <translation>Puoi attivare o disattivare questa opzione durante la trasmissione usando %1.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Off</source>
+            <translation>Disattivato</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Always</source>
+            <translation>Sempre</translation>
+        </message>
+        <message>
+            <location line="-467"></location>
+            <source>Audio Settings</source>
+            <translation>Impostazioni audio</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Audio configuration</source>
+            <translation>Configurazione audio</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Stereo</source>
+            <translation>Stereo</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>5.1 surround sound</source>
+            <translation>Suono surround 5.1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>7.1 surround sound</source>
+            <translation>Suono surround 7.1</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>7.1.4 surround sound</source>
+            <translation>Suono surround 7.1.4</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Mute host PC speakers while streaming</source>
+            <translation>Silenzia le casse del PC sorgente durante lo streaming</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>You must restart any game currently in progress for this setting to take effect</source>
+            <translation>Devi riavviare i giochi attualmente in eseguzione perché questa impostazione abbia effetto</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Mute audio stream when Moonlight is not the active window</source>
+            <translation>Silenzia il flusso audio quando Moonlight non è la finestra attiva</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Mutes Moonlight's audio when you switch out of the stream with %1 or click on a different window.</source>
+            <translation>Muta l'audio di Moonlight quando fai %1 per uscire dallo stream o fai click su una finestra differente.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Enable microphone streaming (test)</source>
+            <translation>Abilita lo streaming del microfono (test)</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Host Settings</source>
+            <translation>Impostazioni del PC sorgente</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <source>Screen Combination Mode</source>
+            <translation>Modalità di combinazione dello schermo</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Sunshine Foundation display control</source>
+            <translation>Sunshine Controllo display di base</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Optimize game settings for streaming</source>
+            <translation>Ottimizza le impostazioni del gioco per lo streaming</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Quit app on host PC after ending stream</source>
+            <translation>Esci dall'applicazione sul PC sorgente alla fine dello streaming</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>This will close the app or game you are streaming when you end your stream. You will lose any unsaved progress!</source>
+            <translation>Questo chiuderà l'applicazione o il gioco che stai trasmettendo quando concluderai la trasmissione. Qualsiasi progresso non salvato verrà perso!</translation>
+        </message>
+        <message>
+            <location line="+26"></location>
+            <source>Language</source>
+            <translation>Lingua</translation>
+        </message>
+        <message>
+            <location line="+40"></location>
+            <location line="+327"></location>
+            <source>Automatic</source>
+            <translation>Automatico</translation>
+        </message>
+        <message>
+            <location line="-337"></location>
+            <source>You must restart Moonlight for this change to take effect</source>
+            <translation>Devi riavviare Moonlight perché questa modifica abbia effetto</translation>
+        </message>
+        <message>
+            <location line="+49"></location>
+            <source>Windowed</source>
+            <translation>Finestra</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Maximized</source>
+            <translation>Massimizzato</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Fullscreen</source>
+            <translation>Schermo intero</translation>
+        </message>
+        <message>
+            <location line="+192"></location>
+            <source>Show connection quality warnings</source>
+            <translation>Mostra avvertimenti per la qualità della connessione</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Show configuration warnings</source>
+            <translation>Mostra avvisi di configurazione</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Discord Rich Presence integration</source>
+            <translation>Integrazione con Discord Rich Presence</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Updates your Discord status to display the name of the game you're streaming.</source>
+            <translation>Aggiorna il tuo stato su Discord mostrando il nome del gioco che stai trasmettendo.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Keep the display awake while streaming</source>
+            <translation>Mantieni lo schermo acceso durante la trasmissione</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Prevents the screensaver from starting or the display from going to sleep while streaming.</source>
+            <translation>Evita che il salvaschermo si avii o che lo schermo si spenga durante la trasmissione.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Automatically check for updates</source>
+            <translation>Controlla automaticamente gli aggiornamenti</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Check for new versions of Moonlight when the app starts.</source>
+            <translation>Verifica la presenza di nuove versioni di Moonlight all'avvio dell'app.</translation>
+        </message>
+        <message>
+            <location line="+374"></location>
+            <source>Video pipeline</source>
+            <translation>Conduttura video</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <location line="+15"></location>
+            <source>Applies to fallback codecs. PyroWave selects its decoder and renderer automatically.</source>
+            <translation>Si applica ai codec di fallback. PyroWave seleziona automaticamente il decoder e il renderer.</translation>
+        </message>
+        <message>
+            <location line="+31"></location>
+            <source>Network</source>
+            <translation>Rete</translation>
+        </message>
+        <message>
+            <location line="+30"></location>
+            <source>Diagnostics</source>
+            <translation>Diagnostica</translation>
+        </message>
+        <message>
+            <location line="+22"></location>
+            <location line="+3"></location>
+            <source>Overlay menu position</source>
+            <translation>Posizione del menu in sovrapposizione</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Top edge</source>
+            <translation>Bordo superiore</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Right edge</source>
+            <translation>Bordo destro</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Left edge</source>
+            <translation>Bordo sinistro</translation>
+        </message>
+        <message>
+            <location line="-472"></location>
+            <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
+            <translation>NOTA: A causa di un bug in GeForce Experience, questa opzione potrebbe non funzionare correttamente se il tuo computer sorgente ha più di un monitor.</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>You can toggle this while streaming using %1.</source>
+            <translation>Puoi attivare questa opzione durante lo streaming utilizzando %1.</translation>
+        </message>
+        <message>
+            <location line="+61"></location>
+            <source>Capture system keyboard shortcuts</source>
+            <translation>Invia le scorciatoie da tastiera di sistema</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+            <translation>Questa opzione abilita l'intercettazione di scorciatoie da tastiera di sistema come %1 che verrebbero normalmente gestite dal Sistema Operativo su cui ti trovi mentre trasmetti.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
+            <translation>NOTA: Alcune scorciatoie da tastiera come Ctrl+Alt+Canc su Windows non possono essere intercettate da nessuna applicazione, incluso Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+24"></location>
+            <source>in fullscreen</source>
+            <translation>a schermo intero</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>always</source>
+            <translation>sempre</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Use touchscreen as a virtual trackpad</source>
+            <translation>Usa lo schermo touch come trackpad virtuale</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>When checked, the touchscreen acts like a trackpad. When unchecked, the touchscreen will directly control the mouse pointer.</source>
+            <translation>Quando selezionato, lo schermo touch funziona come un trackpad. Quando non selezionato, lo schermo touch controllerà direttamente il cursore del mouse.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Use precision touchpad input when available</source>
+            <translation>Utilizza l'input di precisione del touchpad quando disponibile</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Sends native multi-touch trackpad contacts to compatible Sunshine hosts. Unsupported devices and hosts fall back to pointer input. Changes apply to the next stream.</source>
+            <translation>Invia i contatti nativi del trackpad multi-touch agli host Sunshine compatibili. I dispositivi e gli host non supportati ricadono nell'input del puntatore. Le modifiche si applicano al flusso successivo.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <location line="+4"></location>
+            <source>DualSense haptics</source>
+            <translation>Tattica DualSense</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Physical DualSense (native HD haptics)</source>
+            <translation>Fisico DualSense (tattile HD nativo)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Simulated DualSense (analyzed vibration)</source>
+            <translation>DualSense simulato (vibrazioni analizzate)</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Bluetooth haptics strength</source>
+            <translation>Intensità degli haptics Bluetooth</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Amplifies native haptics for a DualSense connected over Bluetooth, where they are sent as 8-bit samples. Over USB haptics are played unchanged. Changes apply to the next stream.</source>
+            <translation>Amplifica gli haptics nativi di un DualSense connesso via Bluetooth, dove vengono inviati come campioni a 8 bit. Via USB gli haptics vengono riprodotti invariati. Le modifiche si applicano allo stream successivo.</translation>
+        </message>
+        <message>
+            <location line="-21"></location>
+            <source>Sends the original authored PCM to the DualSense: over USB to its audio endpoint, including controller speaker audio; over Bluetooth as HID haptics reports (low-pass filtered, about 2 kHz, 8-bit), haptics only. The controller is checked before connecting. Changes apply to the next stream.</source>
+            <translation>Invia il PCM originale al DualSense: via USB al suo endpoint audio, incluso l'audio dell'altoparlante del controller; via Bluetooth come report haptics HID (filtrati passa-basso, circa 2 kHz, 8 bit), solo haptics. Il controller viene verificato prima della connessione. Le modifiche si applicano allo stream successivo.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Sends the original authored PCM to channels 3 and 4 of a USB-connected DualSense. The endpoint is checked before connecting. Changes apply to the next stream.</source>
+            <translation>Invia il PCM originale creato ai canali 3 e 4 di un DualSense collegato tramite USB. L'endpoint viene controllato prima della connessione. Le modifiche si applicano al flusso successivo.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Receives a compact analyzed haptics signal and renders it through the connected controller's vibration motors. Changes apply to the next stream.</source>
+            <translation>Riceve un segnale tattile analizzato compatto e lo riproduce attraverso i motori di vibrazione del controller collegato. Le modifiche si applicano al flusso successivo.</translation>
+        </message>
+        <message>
+            <location line="-99"></location>
+            <source>Swap left and right mouse buttons</source>
+            <translation>Inverti i bottoni destro e sinistro del mouse</translation>
+        </message>
+        <message>
+            <location line="-390"></location>
+            <source>Download files copied on the host</source>
+            <translation>Scarica i file copiati sull'host</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>When a file is copied on the host PC, download it to this Mac right away so it can be pasted. Turn this off to skip those downloads; text and image clipboard sync keep working. Takes effect from the next streaming session.</source>
+            <translation>Quando un file viene copiato sul PC host, scaricalo subito su questo Mac in modo che possa essere incollato. Disattiva questa opzione per saltare i download; la sincronizzazione degli appunti di testo e immagini continua a funzionare. Ha effetto dalla successiva sessione di streaming.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Software Settings</source>
+            <translation>Impostazioni del software</translation>
+        </message>
+        <message>
+            <location line="+74"></location>
+            <source>Window display mode</source>
+            <translation>Modalità di visualizzazione della finestra</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose how Moonlight opens when the application starts.</source>
+            <translation>Scegli come si apre Moonlight all'avvio dell'applicazione.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>When closing the window</source>
+            <translation>Quando si chiude la finestra</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose whether the close button asks what to do, minimizes Moonlight to the system tray, or exits.</source>
+            <translation>Scegli se il pulsante di chiusura chiede cosa fare, riduce a icona Moonlight nella barra delle applicazioni o esce.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Ask each time</source>
+            <translation>Chiedi ogni volta</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Minimize to tray</source>
+            <translation>Ridurre a icona nel vassoio</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Exit</source>
+            <translation>Uscita</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Remember window position and size</source>
+            <translation>Ricorda la posizione e le dimensioni della finestra</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Restore the previous window position and size the next time Moonlight starts.</source>
+            <translation>Ripristina la posizione e le dimensioni precedenti della finestra al successivo avvio di Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Background image</source>
+            <translation>Immagine di sfondo</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Choose the background shown on the computer list and shared application pages.</source>
+            <translation>Scegli lo sfondo mostrato nell'elenco dei computer e nelle pagine delle applicazioni condivise.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Background source</source>
+            <translation>Fonte di sfondo</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose photography, Anime, a custom API, a local image, or no background.</source>
+            <translation>Scegli fotografia, anime, uno API personalizzato, un'immagine locale o nessuno sfondo.</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <source>Photography (Lorem Picsum)</source>
+            <translation>Fotografia (Lorem Picsum)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Anime (Pipw)</source>
+            <translation>Anime (Pipw)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Custom API</source>
+            <translation>API personalizzato</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Local image</source>
+            <translation>Immagine locale</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>No background</source>
+            <translation>Nessuno sfondo</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Background overlay opacity</source>
+            <translation>Opacità della sovrapposizione dello sfondo</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Adjust the opacity of the dark overlay on background images. 0% keeps the image clear; 100% makes it fully dark.</source>
+            <translation>Regola l'opacità della sovrapposizione scura sulle immagini di sfondo. Lo 0% mantiene l'immagine nitida; Il 100% lo rende completamente scuro.</translation>
+        </message>
+        <message>
+            <location line="+37"></location>
+            <source>Background image API</source>
+            <translation>Immagine di sfondo API</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Enter an image API or a direct image URL. Leaving it empty restores Photography.</source>
+            <translation>Inserisci un'immagine API o un URL diretto dell'immagine. Lasciandolo vuoto ripristina la Fotografia.</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Local background image</source>
+            <translation>Immagine di sfondo locale</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose a JPG, PNG, WebP, or BMP image. You can also drag one image onto the computer list to replace the background.</source>
+            <translation>Scegli un'immagine JPG, PNG, WebP o BMP. Puoi anche trascinare un'immagine nell'elenco dei computer per sostituire lo sfondo.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Choose image</source>
+            <translation>Scegli l'immagine</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Restore default background</source>
+            <translation>Ripristina lo sfondo predefinito</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Clear the custom API and local image, then return to Photography.</source>
+            <translation>Cancella lo API personalizzato e l'immagine locale, quindi torna a Fotografia.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Restore default</source>
+            <translation>Ripristina impostazione predefinita</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Choose a background image</source>
+            <translation>Scegli un'immagine di sfondo</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Image files (*.jpg *.jpeg *.png *.webp *.bmp)</source>
+            <translation>File immagine (*.jpg *.jpeg *.png *.webp *.bmp)</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Notifications and integrations</source>
+            <translation>Notifiche e integrazioni</translation>
+        </message>
+        <message>
+            <location line="+46"></location>
+            <source>Mouse</source>
+            <translation>Mouse</translation>
+        </message>
+        <message>
+            <location line="+65"></location>
+            <source>Swap Alt and Win keys</source>
+            <translation>Scambia i tasti Alt e Win</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Reverse mouse scrolling direction</source>
+            <translation>Inverti la direzione dello scroll del mouse</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Keyboard</source>
+            <translation>Tastiera</translation>
+        </message>
+        <message>
+            <location line="+21"></location>
+            <source>Capture mode</source>
+            <translation>Modalità di cattura</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose when system keyboard shortcuts are captured.</source>
+            <translation>Scegli quando acquisire le scorciatoie da tastiera del sistema.</translation>
+        </message>
+        <message>
+            <location line="+20"></location>
+            <source>Touch input</source>
+            <translation>Tocca l'input</translation>
+        </message>
+        <message>
+            <location line="+91"></location>
+            <source>Gamepad Settings</source>
+            <translation>Impostazioni controller</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Use gamepad to navigate Moonlight UI</source>
+            <translation>Usa il gamepad per navigare nell’interfaccia di Moonlight</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>When disabled, gamepads do not control the Moonlight desktop interface. Gamepad input during streaming is unaffected.</source>
+            <translation>Quando è disattivato, il gamepad non controlla l’interfaccia desktop di Moonlight. L’input del gamepad durante lo streaming non viene modificato.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Swap A/B and X/Y gamepad buttons</source>
+            <translation>Inverti i bottoni A/B e X/Y del controller</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>This switches gamepads into a Nintendo-style button layout</source>
+            <translation>Questa opzione applicherà una configurazione dei bottoni al controller in stile Nintendo</translation>
+        </message>
+        <message>
+            <location line="+46"></location>
+            <source>Force gamepad #1 always connected</source>
+            <translation>Forza il controller #1 sempre connesso</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Forces a single gamepad to always stay connected to the host, even if no gamepads are actually connected to this PC.</source>
+            <translation>Forza un singolo controller ad essere sempre connesso al PS sorgente, anche se non ci sono controller realmente connessi a questo PC.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Only enable this option when streaming a game that doesn't support gamepads being connected after startup.</source>
+            <translation>Abilita questa opzione solo quando trasmetti un gioco che non supporta la connessione di controller dopo l'avvio.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>Process gamepad input when Moonlight is in the background</source>
+            <translation>Processa l'uso del controller quando Moonlight è in background</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Allows Moonlight to capture gamepad inputs even if it's not the current window in focus</source>
+            <translation>Permette a Moonlight di intercettare gli input del controller anche se la finestra non è quella in primo piano</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <location line="+44"></location>
+            <source>Gamepad quit combo</source>
+            <translation>Il gamepad esce dalla combo</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose which button combination exits streaming. Use alternatives if the default doesn't work on your device.</source>
+            <translation>Scegli quale combinazione di pulsanti esce dallo streaming. Utilizza alternative se l'impostazione predefinita non funziona sul tuo dispositivo.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>Video decoder</source>
+            <translation>Decoder video</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml" line="-344"></location>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="+7"></location>
+            <location line="+15"></location>
+            <source>Automatic (Recommended)</source>
+            <translation>Automatico (Consigliato)</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="-14"></location>
+            <source>Force software decoding</source>
+            <translation>Forza decodifica software</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Force hardware decoding</source>
+            <translation>Forza decodifica hardware</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml" line="-13"></location>
+            <source>Video codec</source>
+            <translation>Codec video</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>PyroWave support is not included in this build.</source>
+            <translation>Il supporto PyroWave non è incluso in questa build.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>H.264</source>
+            <translation>H.264</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>HEVC (H.265)</source>
+            <translation>HEVC (H.265)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>AV1</source>
+            <translation>AV1</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="+6"></location>
+            <source>Renderer</source>
+            <translation>Render</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>Enable YUV 4:4:4</source>
+            <translation>Abilita YUV 4:4:4</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Good for streaming desktop and text-heavy games, but not recommended for fast-paced games.</source>
+            <translation>Buono per fare lo streaming del desktop e giochi che comprendono molto testo, ma non raccomandato per giochi frenetici e veloci.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Automatically find PCs on the local network (Recommended)</source>
+            <translation>Trova automaticamente i PC sulla rete locale (Consigliato)</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>Automatically detect blocked connections (Recommended)</source>
+            <translation>Rileva automaticamente connessioni bloccate (Consigliato)</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Show performance stats while streaming</source>
+            <translation>Vedi le statistiche di performance durante la trasmissione</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Display real-time stream performance information while streaming.</source>
+            <translation>Mostra le informazioni di performance sullo stream durante la trasmissione in tempo reale.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>The performance overlay is not supported on Steam Link or Raspberry Pi.</source>
+            <translation>La sovrapposizione sulle performance non è supportato su Steam Link e Raspberry Pi.</translation>
+        </message>
+        <message>
+            <location line="-141"></location>
+            <source>(Default)</source>
+            <translation>(Predefinito)</translation>
+        </message>
+        <message>
+            <location line="+164"></location>
+            <source>Disabled</source>
+            <translation>Disabilitato</translation>
+        </message>
+        <message>
+            <location line="-245"></location>
+            <source>Joystick deadzone</source>
+            <translation>Zona morta del joystick</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Ignores stick deflections below this percentage, e.g. to compensate for a drifting stick. 0% sends stick input unmodified.</source>
+            <translation>Ignora le deviazioni dello stick inferiori a questa percentuale, ad esempio per compensare il drift. A 0% l'input dello stick viene inviato senza modifiche.</translation>
+        </message>
+        <message>
+            <location line="+45"></location>
+            <source>Enable mouse control with gamepads by holding the '%1' button</source>
+            <translation>Tieni premuto il pulsante «%1» per abilitare il controllo del mouse con il gamepad</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>While this is off, holding %1 opens the in-stream overlay menu instead.</source>
+            <translation>Quando è disattivato, tenendo premuto %1 si apre invece il menu in sovrimpressione durante lo streaming.</translation>
+        </message>
+        <message>
+            <location line="+186"></location>
+            <source>With a gamepad connected, holding %1 also opens the menu while this is not Disabled (requires Gamepad Mouse to be off).</source>
+            <translation>Con un gamepad collegato, tenendo premuto %1 si apre anche il menu quando questa opzione non è impostata su «Disabilitato» (è necessario disattivare Mouse gamepad).</translation>
+        </message>
+        <message>
+            <location line="-21"></location>
+            <source>You can toggle it at any time while streaming using %1 or %2.</source>
+            <translation>Puoi attivarlo o disattivarlo in qualsiasi momento durante lo streaming usando %1 o %2.</translation>
+        </message>
+        <message>
+            <location line="+29"></location>
+            <source>Floating button (default)</source>
+            <translation>Pulsante mobile (predefinito)</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="205"></location>
+            <source>UI Settings</source>
+            <translation>Impostazioni interfaccia</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="392"></location>
+            <source>GUI display mode</source>
+            <translation>Modalità di visualizzazione interfaccia</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="569"></location>
+            <source>Input Settings</source>
+            <translation>Impostazioni di input</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="579"></location>
+            <source>Optimize mouse for remote desktop instead of games</source>
+            <translation>Ottimizza il mouse per il desktop remoto invece dei giochi</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="589"></location>
+            <source>This enables seamless mouse control without capturing the client's mouse cursor. It is ideal for remote desktop usage but will not work in most games.</source>
+            <translation>Questo abilita il controllo continuo del mouse senza cattura del cursore. E' ideale per l'uso con remote desktop, ma non funzionerà nella maggior parte dei giochi.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="858"></location>
+            <source>Enable mouse control with gamepads by holding the 'Start' button</source>
+            <translation>Abilita il controllo del mouse con il controller tenendo premuto il bottone 'Start'</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="954"></location>
+            <source>Advanced Settings</source>
+            <translation>Impostazioni avanzate</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="1164"></location>
+            <source>YUV 4:4:4 is not supported on this PC.</source>
+            <translation>YUV 4:4:4 non è supportato su questo PC.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="1213"></location>
+            <source>You can toggle it at any time while streaming using Ctrl+Alt+Shift+S or Select+L1+R1+X.</source>
+            <translation>Puoi alternarlo in ogni momento durante la trasmissione usando Ctrl+Alt+Maiusc+S or Select+L1+R1+X.</translation>
+        </message>
+        <message>
         <source>Controlled by Mac keyboard mapping while enabled.</source>
         <translation>Controllato dalla mappatura della tastiera del Mac quando abilitato.</translation>
     </message>
@@ -1430,1477 +2630,2751 @@
         <translation>Ripristina le impostazioni predefinite</translation>
     </message>
 </context>
-<context>
-    <name>NvHTTP</name>
-    <message>
-        <location filename="../backend/nvhttp.cpp" line="497"/>
-        <source>Missing audio capture device. Reinstalling GeForce Experience should resolve this error.</source>
-        <translation>Dispositivo di cattura audio mancante. Installare nuovamente GeForce Experience dovrebbe risolvere il problema.</translation>
-    </message>
-</context>
-<context>
-    <name>OverlayMenuPanel</name>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="159"/>
-        <source>Overlay Menu</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="162"/>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="227"/>
-        <source>Menu Position</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="228"/>
-        <source>Top edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="230"/>
-        <source>Right edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="232"/>
-        <source>Left edge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="234"/>
-        <source>Floating button</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="236"/>
-        <source>Disabled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="19"/>
-        <source>Checking</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="146"/>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="169"/>
-        <source>Quick Actions</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="148"/>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="190"/>
-        <source>Bitrate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="150"/>
-        <source>Host Files</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="154"/>
-        <source>Toggle Fullscreen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="156"/>
-        <source>Microphone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="160"/>
-        <source>Gamepad Mouse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="163"/>
-        <source>Disconnect</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="170"/>
-        <source>Quit Moonlight</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="172"/>
-        <source>Performance Stats</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="174"/>
-        <source>Mouse Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="176"/>
-        <source>Show/Hide Cursor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="178"/>
-        <source>Minimize</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="180"/>
-        <source>Ungrab Mouse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="182"/>
-        <source>Paste Clipboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="184"/>
-        <source>Pointer Region Lock</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="191"/>
-        <source>1 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="193"/>
-        <source>2 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="195"/>
-        <source>5 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="197"/>
-        <source>10 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="199"/>
-        <source>20 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="201"/>
-        <source>30 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="203"/>
-        <source>50 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/video/overlaymenupanel.cpp" line="205"/>
-        <source>100 Mbps</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>PcView</name>
-    <message>
-        <source>Pipw images (*.avif *.gif *.bmp)</source>
-        <translation>Immagini Pipw (*.avif *.gif *.bmp)</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="39"/>
-        <source>Computers</source>
-        <translation>Lista Computer</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="81"/>
-        <source>Unable to connect to the specified PC.</source>
-        <translation>Impossibile connettersi al PC specificato.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="84"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>La connessione ad Internet di questo PC sta bloccando Moonlight. Lo streaming via Internet potrebbe non funzionare mentre si è connessi a questa rete.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="87"/>
-        <source>Click the Help button for possible solutions.</source>
-        <translation>Fai click sul bottone Aiuto per possibili soluzioni.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="202"/>
-        <source>Automatic PC discovery is disabled. Add your PC manually.</source>
-        <translation>L&apos;individuazione automatica dei PC è disabilitata. Aggiungi il tuo PC manualmente.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="201"/>
-        <source>Searching for compatible hosts on your local network...</source>
-        <translation>Ricerca di host compatibili sulla tua rete in corso...</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="111"/>
-        <source>Unable to open the app list for %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="149"/>
-        <source>No connection IP addresses are available for %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="181"/>
-        <source>Searching</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="181"/>
-        <source>No Computers</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="387"/>
-        <source>Select Connection IP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="392"/>
-        <source>Wake PC</source>
-        <translation>Sveglia PC</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="397"/>
-        <source>Test Network</source>
-        <translation>Test della Rete</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="405"/>
-        <source>Rename PC</source>
-        <translation>Rinomina PC</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="413"/>
-        <source>Delete PC</source>
-        <translation>Rimuovi PC</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="421"/>
-        <source>View Details</source>
-        <translation>Vedi dettagli</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="433"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>La versione di GeForce Experience su %1 non è supportata da questa versione di Moonlight. Aggiorna Moonlight per fare streaming da %1.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="524"/>
-        <source>This may take a few seconds…</source>
-        <translation>Potrebbero volerci alcuni secondi…</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="535"/>
-        <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC&apos;s firewall settings.</source>
-        <translation>Questa rete non sembra bloccare Moonlight. Se hai ancora problemi con il collegamento, controlla le impostazioni del firewall del tuo PC.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="535"/>
-        <source>If you are trying to stream over the Internet, install the Moonlight Internet Hosting Tool on your gaming PC and run the included Internet Streaming Tester to check your gaming PC&apos;s Internet connection.</source>
-        <translation>Se stai cercando di fare streaming attraverso Internet, installa Moonlight Internet Hosting Tool sul tuo PC da gioco e lancia l&apos;Internet Streaming Tester incluso per controllare la connessione ad internet del tuo PC.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="539"/>
-        <source>Your PC&apos;s current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>La connessione di rete attuale del tuo PC sembra bloccare Moonlight. Fare streaming attraverso Internet potrebbe non funzionare mentre sei connesso a questa rete.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="539"/>
-        <source>The following network ports were blocked:</source>
-        <translation>Le seguenti porte di rete sono state bloccate:</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="611"/>
-        <source>Unable to switch the connection IP for %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="167"/>
-        <source>Choose the IP address to connect to %1:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="747"/>
-        <source>Unsupported image format</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="774"/>
-        <source>Drop To Set Wallpaper</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="813"/>
-        <source>Save wallpaper</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="822"/>
-        <source>Refresh wallpaper</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="826"/>
-        <source>Please wait at least 10 seconds between refreshes.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="851"/>
-        <source>Choose where to save</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="852"/>
-        <source>Image files (*.jpg *.jpeg *.png *.webp)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="927"/>
-        <source>Image saved to: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="931"/>
-        <source>Save failed: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="939"/>
-        <source>Save result</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="531"/>
-        <source>The network test could not be performed because none of Moonlight&apos;s connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
-        <translation>Il test di rete non può essere effettuato perché nessuno dei server per il test della connessione di Moonlight è raggiungibile da questo PC. Controlla la tua connessione ad Internet o prova di nuovo più tardi.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="375"/>
-        <source>PC Status: %1</source>
-        <translation>Stato PC: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="375"/>
-        <source>Online</source>
-        <translation>Online</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="375"/>
-        <source>Offline</source>
-        <translation>Offline</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="380"/>
-        <source>View All Apps</source>
-        <translation>Vedi Tutte le Applicazioni</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="497"/>
-        <source>Please enter %1 on your host PC. This dialog will close when pairing is completed.</source>
-        <translation>Inserisci %1 sul tuo PC host. Questa finestra si chiuderà al termine dell&apos;accoppiamento.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="498"/>
-        <source>If your host PC is running Sunshine, navigate to the Sunshine web UI to enter the PIN.</source>
-        <translation>Se il tuo PC host sta eseguendo Sunshine, vai nella interfaccia web di Sunshine ed inserisci il PIN.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="510"/>
-        <source>Are you sure you want to remove &apos;%1&apos;?</source>
-        <translation>Sei sicuro di voler rimuovere &apos;%1&apos;?</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="524"/>
-        <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
-        <translation>Moonlight sta testando la connessione di rete per determinare se le porte richieste sono bloccate.</translation>
-    </message>
-    <message>
-        <location filename="../gui/PcView.qml" line="551"/>
-        <source>Enter the new name for this PC:</source>
-        <translation>Inserisci il nuovo nome per questo PC:</translation>
-    </message>
-</context>
-<context>
-    <name>PendingPairingTask</name>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="609"/>
-        <source>The PIN from the PC didn&apos;t match. Please try again.</source>
-        <translation>Il PIN del PC non corrisponde. Riprova.</translation>
-    </message>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="613"/>
-        <source>You cannot pair while a previous session is still running on the host PC. Quit any running games or reboot the host PC, then try pairing again.</source>
-        <translation>Non puoi effettuare l&apos;accoppiamento mentre una sessione precedente è in esecuzione sul PC. Chiudi i giochi in esecuzione o riavvia il PC, quindi prova nuovamente.</translation>
-    </message>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="616"/>
-        <source>Pairing failed. Please try again.</source>
-        <translation>Accoppiamento non riuscito. Riprova.</translation>
-    </message>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="620"/>
-        <source>Another pairing attempt is already in progress.</source>
-        <translation>Un altro tentativo di accoppiamento è già in corso.</translation>
-    </message>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="630"/>
-        <source>GeForce Experience returned error: %1</source>
-        <translation>GeForce Experience ha restituito un errore: %1</translation>
-    </message>
-</context>
-<context>
-    <name>PendingQuitTask</name>
-    <message>
-        <location filename="../backend/computermanager.cpp" line="680"/>
-        <source>The running game wasn&apos;t started by this PC. You must quit the game on the host PC manually or use the device that originally started the game.</source>
-        <translation>Il gioco in esecuzione non è stato avviato da questo PC. Devi uscire dal gioco sul PC host manualmente o usare il dispositivo con cui il gioco è stato avviato.</translation>
-    </message>
-</context>
-<context>
-    <name>PortableUpdateInstaller</name>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="61"/>
-        <source>The update URL is invalid.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="50"/>
-        <source>In-app update is not supported for this installation.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="55"/>
-        <source>An update is already in progress.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="66"/>
-        <source>The update package was not found for this release.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="78"/>
-        <source>The update package has no valid integrity information. Please install the update manually.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="83"/>
-        <source>The update package has invalid integrity information.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="96"/>
-        <location filename="../backend/portableupdateinstaller.cpp" line="447"/>
-        <source>Unable to create a temporary folder for the update.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="115"/>
-        <source>Unable to create the update package on disk.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="142"/>
-        <source>Downloading update...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="236"/>
-        <source>The current Moonlight folder is not writable. Move Moonlight to a writable location, run it with sufficient permissions, or download and install the update manually.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="245"/>
-        <source>In-app update requires running Moonlight from an app bundle.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="257"/>
-        <source>Moonlight is installed in a folder you can&apos;t write to. Move it to your Applications folder, or download and install the update manually.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="329"/>
-        <source>Unable to determine free disk space for the update.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="334"/>
-        <source>Not enough free disk space for the update. Need about %1 MB free.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="364"/>
-        <location filename="../backend/portableupdateinstaller.cpp" line="372"/>
-        <source>Unable to verify the downloaded update package.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="379"/>
-        <source>The downloaded update package failed its integrity check.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="459"/>
-        <source>Unable to open the downloaded disk image.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="468"/>
-        <source>The downloaded disk image does not contain Moonlight.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="473"/>
-        <source>Unable to extract the update.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="579"/>
-        <source>Downloading update... %1%</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="583"/>
-        <source>Downloading update... %1 MB</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="613"/>
-        <source>Verifying update...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="635"/>
-        <source>Unable to prepare the update installer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="671"/>
-        <source>Unable to launch the updater.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="570"/>
-        <source>Failed while writing the update package to disk.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="595"/>
-        <source>Failed to download the update: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../backend/portableupdateinstaller.cpp" line="675"/>
-        <source>Installing update and restarting Moonlight...</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>QObject</name>
-    <message>
-        <location filename="../cli/pair.cpp" line="80"/>
-        <source>%1 is already paired</source>
-        <translation>%1 è già accoppiato</translation>
-    </message>
-    <message>
-        <location filename="../cli/pair.cpp" line="109"/>
-        <location filename="../cli/quitstream.cpp" line="76"/>
-        <location filename="../cli/startstream.cpp" line="133"/>
-        <source>Failed to connect to %1</source>
-        <translation>Conessione fallita verso %1</translation>
-    </message>
-    <message>
-        <location filename="../cli/quitstream.cpp" line="88"/>
-        <location filename="../cli/startstream.cpp" line="89"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
-        <translation>Il computer %1 non è stato accoppiato. Apri Moonlight per effettuare l&apos;accoppiamento prima dello streaming.</translation>
-    </message>
-    <message>
-        <location filename="../cli/quitstream.cpp" line="102"/>
-        <location filename="../cli/startstream.cpp" line="126"/>
-        <source>Quitting app failed, reason: %1</source>
-        <translation>Uscita dall&apos;applicazione fallita, motivo: %1</translation>
-    </message>
-    <message>
-        <location filename="../cli/startstream.cpp" line="137"/>
-        <source>Failed to find application %1</source>
-        <translation>Impossibile trovare l&apos;applicazione %1</translation>
-    </message>
-    <message>
-        <location filename="../cli/listapps.cpp" line="108"/>
-        <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
-        <translation>Il computer %1 non è stato accoppiato. Apri Moonlight per accoppiarlo prima di recuperare la lista dei giochi.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="31"/>
-        <source>File mapping RPC returned an error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingclient.cpp" line="34"/>
-        <source> (%1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="59"/>
-        <location filename="../streaming/filemappingux.cpp" line="133"/>
-        <source>Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="59"/>
-        <location filename="../streaming/filemappingux.cpp" line="65"/>
-        <location filename="../streaming/filemappingux.cpp" line="159"/>
-        <source>Not shared</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="61"/>
-        <location filename="../streaming/filemappingux.cpp" line="66"/>
-        <location filename="../streaming/filemappingux.cpp" line="160"/>
-        <source>No host folders are shared. On the host PC, right-click a folder and share it with Moonlight.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="62"/>
-        <location filename="../streaming/filemappingux.cpp" line="156"/>
-        <source>Host file sharing could not be checked: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="70"/>
-        <location filename="../streaming/filemappingux.cpp" line="163"/>
-        <source>Starting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="72"/>
-        <location filename="../streaming/filemappingux.cpp" line="164"/>
-        <source>Host file sharing is enabled but not ready yet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="77"/>
-        <location filename="../streaming/filemappingux.cpp" line="167"/>
-        <source>Retry</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="79"/>
-        <location filename="../streaming/filemappingux.cpp" line="168"/>
-        <source>Host file sharing is waiting for a session token. Try again in a moment.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="84"/>
-        <source>Ready</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="85"/>
-        <source>Host files are ready. Shared folders are read-only in this session.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="134"/>
-        <source>Host files could not be opened.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="180"/>
-        <source>Host files could not be connected: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="193"/>
-        <source>Host files root could not be listed: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="218"/>
-        <source>Open</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="222"/>
-        <source>Host files are ready.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="225"/>
-        <source>Host files are ready as a Finder folder.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingux.cpp" line="230"/>
-        <source>Host files could not be prepared.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="74"/>
-        <source>Unsupported WebSocket frame flags</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="100"/>
-        <source>WebSocket frame is too large</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="144"/>
-        <source>WebSocket message is too large</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="148"/>
-        <source>WebSocket closed by host</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="152"/>
-        <source>Invalid WebSocket control frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="161"/>
-        <source>Unexpected WebSocket text frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="168"/>
-        <source>Unexpected WebSocket continuation frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="173"/>
-        <source>Unexpected WebSocket opcode %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="200"/>
-        <source>Failed to write WebSocket pong</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="208"/>
-        <source>Timed out waiting for WebSocket frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/filemappingwebsocket.cpp" line="215"/>
-        <source>WebSocket reply was not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>QPlatformTheme</name>
-    <message>
-        <location filename="../main.cpp" line="928"/>
-        <source>&amp;Yes</source>
-        <translation>&amp;Sì</translation>
-    </message>
-    <message>
-        <location filename="../main.cpp" line="929"/>
-        <source>&amp;No</source>
-        <translation>&amp;No</translation>
-    </message>
-    <message>
-        <location filename="../main.cpp" line="930"/>
-        <source>OK</source>
-        <translation>OK</translation>
-    </message>
-    <message>
-        <location filename="../main.cpp" line="931"/>
-        <source>Help</source>
-        <translation>Aiuto</translation>
-    </message>
-    <message>
-        <location filename="../main.cpp" line="932"/>
-        <source>Cancel</source>
-        <translation>Annulla</translation>
-    </message>
-</context>
-<context>
-    <name>QuitSegue</name>
-    <message>
-        <location filename="../gui/QuitSegue.qml" line="17"/>
-        <source>Quitting %1...</source>
-        <translation>Chiusura %1...</translation>
-    </message>
-</context>
-<context>
-    <name>ScreenCombinationModeSelector</name>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="21"/>
-        <source>Follow host</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="22"/>
-        <source>Use the Sunshine host setting without overriding it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="26"/>
-        <source>No operation mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="27"/>
-        <source>Send no-operation mode and keep the current display layout.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="31"/>
-        <source>Activate mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="32"/>
-        <source>Activate the selected display for streaming.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="36"/>
-        <source>Primary streaming mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="37"/>
-        <source>Activate the selected display and set it as primary.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="41"/>
-        <source>Secondary streaming mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="42"/>
-        <source>Keep the current primary display and use the selected display as secondary.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="46"/>
-        <source>Exclusive display streaming mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="47"/>
-        <source>Use only the selected display and disable other displays.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/ScreenCombinationModeSelector.qml" line="166"/>
-        <source>Selected</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>SelectAddressDialog</name>
-    <message>
-        <location filename="../gui/SelectAddressDialog.qml" line="51"/>
-        <source>Select Connection IP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/SelectAddressDialog.qml" line="107"/>
-        <source>Type: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/SelectAddressDialog.qml" line="121"/>
-        <source>Warning: This address has not been verified by polling yet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/SelectAddressDialog.qml" line="131"/>
-        <source>&quot;Auto&quot; uses the default address selection with automatic fallback. Selecting a specific IP will pin the connection to that address.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>Session</name>
-    <message>
-        <location filename="../streaming/session.cpp" line="363"/>
-        <source>No video received from host.</source>
-        <translation>Nessun video ricevuto dall&apos;host.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="364"/>
-        <source>Check your firewall and port forwarding rules for port(s): %1</source>
-        <translation>Controlla le regole del firewall e inoltro porte per le porte: %1</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="370"/>
-        <source>Your network connection isn&apos;t performing well. Reduce your video bitrate setting or try a faster connection.</source>
-        <translation>La tua connessione di rete non funziona bene. Riduci il bitrate video o prova una connessione più veloce.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="376"/>
-        <source>Something went wrong on your host PC when starting the stream.</source>
-        <translation>Qualcosa non ha funzionato sul tuo PC host all&apos;avvio dello streaming.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="377"/>
-        <source>Make sure you don&apos;t have any DRM-protected content open on your host PC. You can also try restarting your host PC.</source>
-        <translation>Assicurati si non avere nessun contenuto protetto da DRM aperto sul tuo PC host. Puoi anche provare a riavviare il PC host.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="382"/>
-        <source>The host PC reported a fatal video encoding error.</source>
-        <translation>Il PC host ha segnalato un errore fatale di codifica video.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="383"/>
-        <source>Try disabling HDR mode, changing the streaming resolution, or changing your host PC&apos;s display resolution.</source>
-        <translation>Prova a disabilitare la modalità HDR, modificare la risoluzione dello streaming o la risoluzione del display del tuo PC host.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="391"/>
-        <source>Connection terminated</source>
-        <translation>Conessione terminata</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="392"/>
-        <source>Error code: %1</source>
-        <translation>Codice di errore: %1</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1399"/>
-        <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-        <translation>La versione di GeForce Experience su %1 non è supportata da questa versione di Moonlight. Aggiorna Moonlight per fare streaming da %1.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1404"/>
-        <source>Your selection to enable remote desktop mouse mode may cause problems in games.</source>
-        <translation>La tua selezione di modalità del mouse su desktop remoto potrebbe provocare problemi nei giochi.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1408"/>
-        <source>Your settings selection to force software decoding may cause poor streaming performance.</source>
-        <translation>La selezione per forzare la decodifica software potrebbe provocare basse performance con lo streaming.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1444"/>
-        <source>Your host PC doesn&apos;t support encoding HEVC.</source>
-        <translation>Il tuo PC host non supporta la codifica HEVC.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1462"/>
-        <source>Using software decoding due to your selection to force HEVC without GPU support. This may cause poor streaming performance.</source>
-        <translation>Decodifica software in uso per la selezione dell&apos;uso forzato di HEVC senza supporto GPU. Questo potrebbe provocare performance scadenti di streaming.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1414"/>
-        <source>Your host software or GPU doesn&apos;t support encoding AV1.</source>
-        <translation>Il software host o GPU non supporta la codifica AV1.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1432"/>
-        <source>Using software decoding due to your selection to force AV1 without GPU support. This may cause poor streaming performance.</source>
-        <translation>Decodifica software in uso a causa della selezione dell&apos;uso forzato dell&apos;AV1 senza il supporto GPU. Questo può causare prestazioni di streaming scarse.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1509"/>
-        <source>Your host PC doesn&apos;t support HDR streaming.</source>
-        <translation>Il PC host non supporta lo streaming HDR.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1501"/>
-        <source>HDR is not supported using the H.264 codec.</source>
-        <translation>HDR non è supportato utilizzando il codec H.264.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1524"/>
-        <source>This PC&apos;s GPU doesn&apos;t support AV1 Main10 decoding for HDR streaming.</source>
-        <translation>La GPU di questo PC non supporta la decodifica AV1 Main10 per lo streaming HDR.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1505"/>
-        <source>This PC&apos;s GPU doesn&apos;t support 10-bit HEVC or AV1 decoding for HDR streaming.</source>
-        <translation>La GPU di questo PC non supporta la decodifica HEVC a 10 bit o AV1 per lo streaming HDR.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1557"/>
-        <source>Your host PC and client PC don&apos;t support the same HDR video codecs.</source>
-        <translation>Il PC host e il PC client non supportano gli stessi codec video HDR.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1650"/>
-        <source>Video resolutions over 4K are not supported by the H.264 codec.</source>
-        <translation>Le risoluzioni video oltre il 4K non sono supportate dal codec H.264.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="3189"/>
-        <source>Host returned error: %1</source>
-        <translation>L&apos;host ha restituito un errore: %1</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1481"/>
-        <source>Using software decoding due to your selection to force H.264 without GPU support. This may cause poor streaming performance.</source>
-        <translation>Decodifica software in uso per la selezione dell&apos;uso forzato di H.264 senza supporto GPU. Questo potrebbe provocare performance scadenti di streaming.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="966"/>
-        <location filename="../streaming/session.cpp" line="2487"/>
-        <source>Checking</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1491"/>
-        <source>Your host PC and client PC don&apos;t support the same video codecs. This may cause poor streaming performance.</source>
-        <translation>Il tuo PC host e il PC client non supportano gli stessi codificatori video. Questo potrebbe provocare performance scadenti di streaming.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1494"/>
-        <source>Your client GPU doesn&apos;t support H.264 decoding. This may cause poor streaming performance.</source>
-        <translation>La tua scheda video non supporta la decodifica H.264. Questo potrebbe provocare performance scadenti di streaming.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1530"/>
-        <location filename="../streaming/session.cpp" line="1548"/>
-        <source>Using software decoding due to your selection to force HDR without GPU support. This may cause poor streaming performance.</source>
-        <translation>Decoding software in uso secondo la tua preferenza del forzare HDR senza il supporto della GPU. Questo potrebbe causare prestazioni scadenti.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1542"/>
-        <source>This PC&apos;s GPU doesn&apos;t support HEVC Main10 decoding for HDR streaming.</source>
-        <translation>La scheda video di questo PC non supporta la decodifica HEVC Main10 per lo streaming in HDR.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1564"/>
-        <source>Your host PC doesn&apos;t support YUV 4:4:4 streaming.</source>
-        <translation>Il tuo PC host non supporta lo streaming YUV 4:4:4.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1572"/>
-        <source>Your host PC doesn&apos;t support YUV 4:4:4 streaming for selected video codec.</source>
-        <translation>Il tuo pc host non supporta lo streaming YUV 4:4:4 per il codec video selezionato.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1587"/>
-        <source>Using software decoding due to your selection to force YUV 4:4:4 without GPU support. This may cause poor streaming performance.</source>
-        <translation>Il decoding software è in uso in quanto hai scelto di forzare YUV 4:4:4 senza il supporto da parte della GPU. Questo potrebbe causare prestazioni di streaming scadenti.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1593"/>
-        <source>This PC&apos;s GPU doesn&apos;t support YUV 4:4:4 decoding for selected video codec.</source>
-        <translation>La GPU di questo PC non supporta il decoding YUV 4:4:4 per il codec video selezionato.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1602"/>
-        <source>GeForce Experience 3.0 or higher is required for 4K streaming.</source>
-        <translation>Per lo streaming in 4K è richiesta GeForce Experience 3.0 o superiore.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1617"/>
-        <source>Your selected surround sound setting is not supported by the current audio device.</source>
-        <translation>Il tipo di surround selezionato non è supportato dal dispositivo audio attuale.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1623"/>
-        <source>Failed to open audio device. Audio will be unavailable during this session.</source>
-        <translation>Impossibile aprire il dispositivo audio. Per questa sessione non sarà disponibile l&apos;audio.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1628"/>
-        <source>An attached gamepad has no mapping and won&apos;t be usable. Visit the Moonlight help to resolve this.</source>
-        <translation>Un controller connesso non ha mappatura e non sarà utilizzabile. Visita l&apos;aiuto di Moonlight per risolvere.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1646"/>
-        <source>Your host PC&apos;s GPU doesn&apos;t support streaming video resolutions over 4K.</source>
-        <translation>La scheda video del tuo PC host non supporta lo streaming di risoluzioni video oltre i 4K.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1664"/>
-        <source>Your selection to force hardware decoding cannot be satisfied due to missing hardware decoding support on this PC&apos;s GPU.</source>
-        <translation>La selezione di forzare la decodifica hardware non può essere applicata per via del mancato supporto alla decodifica hardare sulla scheda video di questo PC.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="1667"/>
-        <source>Your codec selection and force hardware decoding setting are not compatible. This PC&apos;s GPU lacks support for decoding your chosen codec.</source>
-        <translation>La selezione del codec e della decodifica hardware non sono compatibili. La scheda video di questo PC non supporta la decodifica per il codec scelto.</translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2143"/>
-        <location filename="../streaming/session.cpp" line="2488"/>
-        <source>Checking host file sharing...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2146"/>
-        <location filename="../streaming/session.cpp" line="2574"/>
-        <location filename="../streaming/session.cpp" line="2586"/>
-        <source>Preparing host files...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2151"/>
-        <location filename="../streaming/session.cpp" line="2580"/>
-        <source>Opening host files...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2159"/>
-        <source>Host file sharing is not available. Retrying...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2160"/>
-        <source> Retrying...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2165"/>
-        <location filename="../streaming/session.cpp" line="2495"/>
-        <location filename="../streaming/session.cpp" line="2594"/>
-        <source>Host file sharing is not available.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2494"/>
-        <location filename="../streaming/session.cpp" line="2593"/>
-        <source>Unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2585"/>
-        <source>Preparing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2656"/>
-        <source>Open</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2657"/>
-        <source>Host files are ready.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2662"/>
-        <source>Host files are ready, but the folder did not open. Check %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2668"/>
-        <source>Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2669"/>
-        <source>Host files could not be opened.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2880"/>
-        <source>Connection interrupted. Reconnecting... (%1s)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="2963"/>
-        <source>Reconnected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="3345"/>
-        <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="3348"/>
-        <source>Physical DualSense haptics is only available on Windows in this build.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../streaming/session.cpp" line="4143"/>
-        <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
-        <translation>Impossibile inizializzare il decoder video. Controlla le impostazioni di streaming e prova di nuovo.</translation>
-    </message>
-</context>
-<context>
-    <name>SettingsView</name>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="24"/>
-        <source>Settings</source>
-        <translation>Impostazioni</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="36"/>
-        <source>Basic Settings</source>
-        <translation>Impostazioni di base</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="37"/>
-        <source>Display Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="38"/>
-        <source>Audio Settings</source>
-        <translation>Impostazioni audio</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="40"/>
-        <source>UI Settings</source>
-        <translation>Impostazioni interfaccia</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="41"/>
-        <source>Input Settings</source>
-        <translation>Impostazioni di input</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="42"/>
-        <source>Gamepad Settings</source>
-        <translation>Impostazioni controller</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="39"/>
-        <source>Host Settings</source>
-        <translation>Impostazioni del PC sorgente</translation>
-    </message>
-    <message>
-        <location filename="../gui/SettingsView.qml" line="43"/>
-        <source>Advanced Settings</source>
-        <translation>Impostazioni avanzate</translation>
-    </message>
-</context>
-<context>
-    <name>StreamSegue</name>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="22"/>
-        <source>Resuming %1...</source>
-        <translation>Ripristino %1...</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="23"/>
-        <location filename="../gui/StreamSegue.qml" line="30"/>
-        <source>Starting %1...</source>
-        <translation>Avvio %1...</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="36"/>
-        <source>Starting %1 failed: Error %2</source>
-        <translation>Avvio %1 fallito: Errore %2</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="39"/>
-        <source>Check your firewall and port forwarding rules for port(s): %1</source>
-        <translation>Controlla le regole del tuo firewall e di inoltro porte: %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="84"/>
-        <source>This PC&apos;s Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-        <translation>La connessione ad Internet di questo PC blocca Moonlight. La trasmissione via Internet potrebbe non funzionare mentre sei connesso a questa rete.</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="320"/>
-        <source>Tip:</source>
-        <translation>Consiglio:</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="320"/>
-        <source>Press %1 to disconnect your session</source>
-        <translation>Premi %1 per disconnetterti dalla sessione</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="321"/>
-        <source>Start+Select+L1+R1</source>
-        <translation>Start+Select+L1+R1</translation>
-    </message>
-    <message>
-        <location filename="../gui/StreamSegue.qml" line="321"/>
-        <source>Ctrl+Alt+Shift+Q</source>
-        <translation>Ctrl+Alt+Shift+Q</translation>
-    </message>
-</context>
-<context>
-    <name>main</name>
-    <message>
-        <location filename="../gui/main.qml" line="734"/>
-        <source>Settings</source>
-        <translation>Impostazioni</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="505"/>
-        <source>Version %1</source>
-        <translation>Versione %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="528"/>
-        <source>Join our QQ group</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="547"/>
-        <source>Add PC manually</source>
-        <translation>Aggiungi PC manualmente</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="592"/>
-        <source>Update available for Moonlight: Version %1</source>
-        <translation>Aggiornamento disponibile per Moonlight: Versione %1</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="658"/>
-        <source>Gamepad Mapper</source>
-        <translation>Configurazione Controller</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="800"/>
-        <source>Hardware acceleration doesn&apos;t work on XWayland. Continuing on XWayland may result in poor streaming performance. Try running with QT_QPA_PLATFORM=wayland or switch to X11.</source>
-        <translation>L&apos;accelerazione hardware non funziona su XWayland. Continuando su XWayland potrebbe risultare in performance scadenti della trasmissione. Prova ad avviare con QT_QPA_PLATFORM=wayland o passa a X11.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="809"/>
-        <source>This version of Moonlight isn&apos;t optimized for your PC. Please download the &apos;%1&apos; version of Moonlight for the best streaming performance.</source>
-        <translation>Questa versione di Moonlight non è ottimizzata per il tuo PC. Per piacere scarica la versione &apos;%1&apos; di Moonlight per le migliori performance di trasmissione.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="818"/>
-        <source>Moonlight detected gamepads without a mapping:</source>
-        <translation>Moonlight ha trovato dei controller senza mappatura:</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="635"/>
-        <source>Help</source>
-        <translation>Aiuto</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="679"/>
-        <source>Connection IP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="581"/>
-        <location filename="../gui/main.qml" line="790"/>
-        <source>Preparing update...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="701"/>
-        <source>Display Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="748"/>
-        <source>Minimize</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="756"/>
-        <source>Restore</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="756"/>
-        <source>Maximize</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="770"/>
-        <source>Close</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="779"/>
-        <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
-        <translation>Moonlight non ha trovato nessun decodificatore video accelerato via hardware. Le performance della trasmissione potrebbero essere seriamente diminuite in questa configurazione.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="781"/>
-        <source>Click the Help button for more information on solving this problem.</source>
-        <translation>Premi il bottone Aiuto per avere informazioni su come risolvere questo problema.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="802"/>
-        <source>Click the Help button for more information.</source>
-        <translation>Premi il bottone Aiuto per ulteriori informazioni.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="820"/>
-        <source>Click the Help button for information on how to map your gamepads.</source>
-        <translation>Premi il bottone Aiuto per informazioni su come effettuare la mappatura dei tuoi controller.</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="828"/>
-        <source>Are you sure you want to quit?</source>
-        <translation>Sei sicuro di voler uscire?</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="858"/>
-        <source>Enter the IP address of your host PC:</source>
-        <translation>Inserisci l&apos;indirizzo IP del tuo PC host:</translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="933"/>
-        <source>No host PC of your own?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="942"/>
-        <source>Procriva Cloud rents out cloud hosts that are ready to stream.</source>
-        <extracomment>Procriva Cloud is a product name and must not be translated.</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../gui/main.qml" line="950"/>
-        <source>Learn more</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>PipwBackgroundDownloader</name>
-    <message>
-        <source>Background download timed out</source>
-        <translation>Tempo scaduto per il download dello sfondo</translation>
-    </message>
-    <message>
-        <source>Unable to retrieve a background image. Please try again later.</source>
-        <translation>Impossibile recuperare un’immagine di sfondo. Riprova più tardi.</translation>
-    </message>
-    <message>
-        <source>Invalid Pipw redirect chain</source>
-        <translation>Catena di reindirizzamenti Pipw non valida</translation>
-    </message>
-    <message>
-        <source>Invalid or oversized Pipw image</source>
-        <translation>Immagine Pipw non valida o troppo grande</translation>
-    </message>
-    <message>
-        <source>Pipw image exceeds the 20 MiB limit</source>
-        <translation>L’immagine Pipw supera il limite di 20 MiB</translation>
-    </message>
-    <message>
-        <source>Invalid Pipw redirect</source>
-        <translation>Reindirizzamento Pipw non valido</translation>
-    </message>
-    <message>
-        <source>Pipw API did not return an image redirect</source>
-        <translation>L’API Pipw non ha restituito un reindirizzamento a un’immagine</translation>
-    </message>
-    <message>
-        <source>Pipw image is unavailable</source>
-        <translation>L’immagine Pipw non è disponibile</translation>
-    </message>
-    <message>
-        <source>This background image is unavailable. Please try another image.</source>
-        <translation>Questa immagine di sfondo non è disponibile. Prova un’altra immagine.</translation>
-    </message>
-    <message>
-        <source>Unable to load the background image. Please try another image.</source>
-        <translation>Impossibile caricare l’immagine di sfondo. Prova un’altra immagine.</translation>
-    </message>
-</context>
+    <context>
+        <name>MouseModeStatus</name>
+        <message>
+            <location filename="../streaming/input/mousemodestatus.h" line="+13"></location>
+            <source>Mouse mode: Absolute</source>
+            <translation>Modalità mouse: assoluta</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Mouse mode: Relative</source>
+            <translation>Modalità mouse: relativa</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Absolute mouse mode is on. Press %1 to switch to relative mouse.</source>
+            <translation>La modalità mouse assoluta è attiva. Premi %1 per passare alla modalità relativa.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Relative mouse mode is on. Press %1 to switch to absolute mouse.</source>
+            <translation>La modalità mouse relativa è attiva. Premi %1 per passare alla modalità assoluta.</translation>
+        </message>
+        <message>
+            <location line="+20"></location>
+            <source>Cursor: Local</source>
+            <translation>Puntatore: locale</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Cursor: Host video</source>
+            <translation>Puntatore: video host</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/keyboard.cpp" line="+46"></location>
+            <source>Mouse captured.</source>
+            <translation>Mouse acquisito.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <location filename="../streaming/session.cpp" line="+3248"></location>
+            <source>Mouse released. Click the stream to resume control.</source>
+            <translation>Mouse rilasciato. Fai clic sullo stream per riprendere il controllo.</translation>
+        </message>
+        <message>
+            <location line="+60"></location>
+            <source>Switch to absolute mouse mode to use a local cursor.</source>
+            <translation>Passa alla modalità mouse assoluta per utilizzare un cursore locale.</translation>
+        </message>
+        <message>
+            <location line="+154"></location>
+            <location line="+391"></location>
+            <source>Requested Sunshine video cursor toggle.</source>
+            <translation>Attivazione/disattivazione del cursore video Sunshine richiesta.</translation>
+        </message>
+        <message>
+            <location line="-386"></location>
+            <location line="+388"></location>
+            <source>Failed to send cursor toggle request.</source>
+            <translation>Impossibile inviare la richiesta di attivazione/disattivazione del cursore.</translation>
+        </message>
+        <message>
+            <location line="-390"></location>
+            <source>Release modifier keys before using this action.</source>
+            <translation>Rilascia i tasti di modifica prima di utilizzare questa azione.</translation>
+        </message>
+        <message>
+            <location line="-39"></location>
+            <source>Failed to send cursor mode request.</source>
+            <translation>Impossibile inviare la richiesta di modalità cursore.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>This host does not support cursor shape synchronization.</source>
+            <translation>Questo host non supporta la sincronizzazione della forma del cursore.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml" line="-453"></location>
+            <location filename="../streaming/input/keyboard.cpp" line="+7"></location>
+            <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+            <translation>Se il cursore del desktop non è presente, premi %1 per attivare/disattivare il cursore video di Sunshine.</translation>
+        </message>
+        <message>
+            <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
+            <translation>Premi Ctrl+Alt+Shift+O per aprire il menu in sovrimpressione.</translation>
+        </message>
+    </context>
+    <context>
+        <name>NvHTTP</name>
+        <message>
+            <location filename="../backend/nvhttp.cpp" line="+300"></location>
+            <source>This host does not support the selected physical display mode. To stream using the host settings, open Host physical display on the host card and select Use host setting.</source>
+            <translation>Questo host non supporta la modalità di visualizzazione fisica selezionata. Per eseguire lo streaming utilizzando le impostazioni dell'host, aprire il Display fisico dell'host sulla scheda host e selezionare Usa impostazione dell'host.</translation>
+        </message>
+        <message>
+            <location line="+227"></location>
+            <source>Missing audio capture device. Reinstalling GeForce Experience should resolve this error.</source>
+            <translation>Dispositivo di cattura audio mancante. Installare nuovamente GeForce Experience dovrebbe risolvere il problema.</translation>
+        </message>
+    </context>
+    <context>
+        <name>OverlayMenuPanel</name>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp" line="+1406"></location>
+            <source>Reading system volume…</source>
+            <translation>Lettura del volume di sistema…</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>System volume control unavailable</source>
+            <translation>Impossibile regolare il volume di sistema</translation>
+        </message>
+        <message>
+            <location line="-1301"></location>
+            <source>Unavailable</source>
+            <translation>Non disponibile</translation>
+        </message>
+        <message>
+            <location line="+264"></location>
+            <source>Stream volume</source>
+            <translation>Volume dello streaming</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>System volume</source>
+            <translation>Volume di sistema</translation>
+        </message>
+        <message>
+            <location line="-105"></location>
+            <location line="+96"></location>
+            <source>Playback volume</source>
+            <translation>Volume di riproduzione</translation>
+        </message>
+        <message>
+            <location line="-137"></location>
+            <source>Overlay Menu</source>
+            <translation>Menù in sovrapposizione</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <location line="+103"></location>
+            <source>Menu Position</source>
+            <translation>Posizione del menu</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Top edge</source>
+            <translation>Bordo superiore</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Right edge</source>
+            <translation>Bordo destro</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Left edge</source>
+            <translation>Bordo sinistro</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Floating button</source>
+            <translation>Pulsante mobile</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Disabled</source>
+            <translation>Disabilitato</translation>
+        </message>
+        <message>
+            <location line="-243"></location>
+            <source>Checking</source>
+            <translation>Controllo</translation>
+        </message>
+        <message>
+            <location line="+129"></location>
+            <location line="+61"></location>
+            <source>Quick Actions</source>
+            <translation>Azioni rapide</translation>
+        </message>
+        <message>
+            <location line="-57"></location>
+            <location line="+86"></location>
+            <source>Bitrate</source>
+            <translation>Velocità in bit</translation>
+        </message>
+        <message>
+            <location line="-78"></location>
+            <source>Host Files</source>
+            <translation>File dell'host</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <location line="+139"></location>
+            <location line="+5"></location>
+            <source>USB Devices</source>
+            <translation>Dispositivi USB</translation>
+        </message>
+        <message>
+            <location line="-143"></location>
+            <source>Activate device</source>
+            <translation>Attiva il dispositivo</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Function Tests</source>
+            <translation>Test funzionali</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Developer</source>
+            <translation>Sviluppatore</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Toggle Fullscreen</source>
+            <translation>Attiva/disattiva schermo intero</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Microphone</source>
+            <translation>Microfono</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Gamepad Mouse</source>
+            <translation>Mouse-gamepad</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Disconnect</source>
+            <translation>Disconnetti</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Quit Moonlight</source>
+            <translation>Esci da Moonlight</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Performance Stats</source>
+            <translation>Statistiche sulle prestazioni</translation>
+        </message>
+        <message>
+            <location line="+87"></location>
+            <source>Scanning</source>
+            <translation>Scansione</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>No devices found</source>
+            <translation>Nessun dispositivo trovato</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Connecting — select to cancel</source>
+            <translation>Connessione in corso: selezionare per annullare</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Connected — select to release</source>
+            <translation>Connesso: seleziona per rilasciare</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Releasing</source>
+            <translation>Rilasciando</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Select to activate</source>
+            <translation>Selezionare per attivare</translation>
+        </message>
+        <message>
+            <location line="+1105"></location>
+            <source>Move</source>
+            <translation>Mossa</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Select</source>
+            <translation>Selezionare</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Back</source>
+            <translation>Indietro</translation>
+        </message>
+        <message>
+            <location line="-1227"></location>
+            <source>Minimize</source>
+            <translation>Minimizzare</translation>
+        </message>
+        <message>
+            <location line="+53"></location>
+            <source>Ungrab Mouse</source>
+            <translation>Rilascia mouse</translation>
+        </message>
+        <message>
+            <location line="-50"></location>
+            <source>Paste Clipboard</source>
+            <translation>Incolla Appunti</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Pointer Region Lock</source>
+            <translation>Blocco della regione del puntatore</translation>
+        </message>
+        <message>
+            <location line="+44"></location>
+            <source>Toggle Sunshine cursor</source>
+            <translation>Attiva/disattiva il cursore Sunshine</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Capture Mouse</source>
+            <translation>Cattura il mouse</translation>
+        </message>
+        <message>
+            <location line="-96"></location>
+            <location line="+86"></location>
+            <source>Mouse</source>
+            <translation>Mouse</translation>
+        </message>
+    </context>
+    <context>
+        <name>PcView</name>
+        <message>
+            <location filename="../gui/PcView.qml" line="+1087"></location>
+            <source>Pipw images (*.avif *.gif *.bmp)</source>
+            <translation>Immagini Pipw (*.avif *.gif *.bmp)</translation>
+        </message>
+        <message>
+            <location line="-1029"></location>
+            <source>Computers</source>
+            <translation>Lista Computer</translation>
+        </message>
+        <message>
+            <location line="+52"></location>
+            <source>Unable to connect to the specified PC.</source>
+            <translation>Impossibile connettersi al PC specificato.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+            <translation>La connessione ad Internet di questo PC sta bloccando Moonlight. Lo streaming via Internet potrebbe non funzionare mentre si è connessi a questa rete.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Click the Help button for possible solutions.</source>
+            <translation>Fai click sul bottone Aiuto per possibili soluzioni.</translation>
+        </message>
+        <message>
+            <location line="+115"></location>
+            <source>Automatic PC discovery is disabled. Add your PC manually.</source>
+            <translation>L'individuazione automatica dei PC è disabilitata. Aggiungi il tuo PC manualmente.</translation>
+        </message>
+        <message>
+            <location line="-1"></location>
+            <source>Searching for compatible hosts on your local network...</source>
+            <translation>Ricerca di host compatibili sulla tua rete in corso...</translation>
+        </message>
+        <message>
+            <location line="-90"></location>
+            <source>Unable to open the app list for %1.</source>
+            <translation>Impossibile aprire l'elenco delle app per %1.</translation>
+        </message>
+        <message>
+            <location line="+38"></location>
+            <source>No connection IP addresses are available for %1.</source>
+            <translation>Nessun indirizzo IP di connessione disponibile per %1.</translation>
+        </message>
+        <message>
+            <location line="+32"></location>
+            <source>Searching</source>
+            <translation>Ricerca</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>No Computers</source>
+            <translation>Nessun computer</translation>
+        </message>
+        <message>
+            <location line="+206"></location>
+            <source>Select Connection IP</source>
+            <translation>Seleziona IP di connessione</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <location line="+175"></location>
+            <source>Host physical display</source>
+            <translation>Display fisico dell'host</translation>
+        </message>
+        <message>
+            <location line="-164"></location>
+            <source>Wake PC</source>
+            <translation>Sveglia PC</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Test Network</source>
+            <translation>Test della Rete</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Rename PC</source>
+            <translation>Rinomina PC</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Delete PC</source>
+            <translation>Rimuovi PC</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>View Details</source>
+            <translation>Vedi dettagli</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
+            <translation>La versione di GeForce Experience su %1 non è supportata da questa versione di Moonlight. Aggiorna Moonlight per fare streaming da %1.</translation>
+        </message>
+        <message>
+            <location line="+91"></location>
+            <source>This may take a few seconds…</source>
+            <translation>Potrebbero volerci alcuni secondi…</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>This network does not appear to be blocking Moonlight. If you still have trouble connecting, check your PC's firewall settings.</source>
+            <translation>Questa rete non sembra bloccare Moonlight. Se hai ancora problemi con il collegamento, controlla le impostazioni del firewall del tuo PC.</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>If you are trying to stream over the Internet, install the Moonlight Internet Hosting Tool on your gaming PC and run the included Internet Streaming Tester to check your gaming PC's Internet connection.</source>
+            <translation>Se stai cercando di fare streaming attraverso Internet, installa Moonlight Internet Hosting Tool sul tuo PC da gioco e lancia l'Internet Streaming Tester incluso per controllare la connessione ad internet del tuo PC.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Your PC's current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+            <translation>La connessione di rete attuale del tuo PC sembra bloccare Moonlight. Fare streaming attraverso Internet potrebbe non funzionare mentre sei connesso a questa rete.</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>The following network ports were blocked:</source>
+            <translation>Le seguenti porte di rete sono state bloccate:</translation>
+        </message>
+        <message>
+            <location line="+28"></location>
+            <source>Unable to save the display setting for %1. Check the host connection and try again.</source>
+            <translation>Impossibile salvare l'impostazione del display per %1. Controlla la connessione host e riprova.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Choose what the physical displays on %1 show during your next stream. The privacy image is set on the host.</source>
+            <translation>Scegli cosa mostrare sui display fisici su %1 durante il tuo prossimo streaming. L'immagine della privacy è impostata sull'host.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Display control is unavailable on %1. Choose OK to clear your saved preference.</source>
+            <translation>Il controllo del display non è disponibile su %1. Scegli OK per cancellare la preferenza salvata.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <location line="+1"></location>
+            <source>Use host setting</source>
+            <translation>Usa impostazione dell'host</translation>
+        </message>
+        <message>
+            <location line="-1"></location>
+            <source>Turn off physical displays</source>
+            <translation>Spegni i display fisici</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Show privacy image</source>
+            <translation>Mostra immagine sulla privacy</translation>
+        </message>
+        <message>
+            <location line="+59"></location>
+            <source>No keyboard? Press %1 to open the on-screen keyboard.</source>
+            <translation>Nessuna tastiera? Premere %1 per aprire la tastiera su schermo.</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <source>Unable to switch the connection IP for %1.</source>
+            <translation>Impossibile cambiare l'IP di connessione per %1.</translation>
+        </message>
+        <message>
+            <location line="+56"></location>
+            <source>The local background could not be loaded. Photography has been restored.</source>
+            <translation>Impossibile caricare lo sfondo locale. La fotografia è stata restaurata.</translation>
+        </message>
+        <message>
+            <location line="+106"></location>
+            <source>Photography has been restored.</source>
+            <translation>La fotografia è stata restaurata.</translation>
+        </message>
+        <message>
+            <location line="+98"></location>
+            <source>Drop one local image at a time.</source>
+            <translation>Rilascia un'immagine locale alla volta.</translation>
+        </message>
+        <message>
+            <location line="-783"></location>
+            <source>Choose the IP address to connect to %1:</source>
+            <translation>Scegli l'indirizzo IP per connetterti a %1:</translation>
+        </message>
+        <message>
+            <location line="+812"></location>
+            <source>Drop To Set Wallpaper</source>
+            <translation>Rilascia per impostare lo sfondo</translation>
+        </message>
+        <message>
+            <location line="+39"></location>
+            <source>Save wallpaper</source>
+            <translation>Salva lo sfondo</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Refresh wallpaper</source>
+            <translation>Aggiorna lo sfondo</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Please wait at least 10 seconds between refreshes.</source>
+            <translation>Attendi almeno 10 secondi tra un aggiornamento e l'altro.</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Choose where to save</source>
+            <translation>Scegli dove salvare</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Image files (*.jpg *.jpeg *.png *.webp)</source>
+            <translation>File immagine (*.jpg *.jpeg *.png *.webp)</translation>
+        </message>
+        <message>
+            <location line="+87"></location>
+            <source>Image saved to: %1</source>
+            <translation>Immagine salvata in: %1</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Save failed: %1</source>
+            <translation>Salvataggio non riuscito: %1</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Save result</source>
+            <translation>Salva risultato</translation>
+        </message>
+        <message>
+            <location line="-613"></location>
+            <source>The network test could not be performed because none of Moonlight's connection testing servers were reachable from this PC. Check your Internet connection or try again later.</source>
+            <translation>Il test di rete non può essere effettuato perché nessuno dei server per il test della connessione di Moonlight è raggiungibile da questo PC. Controlla la tua connessione ad Internet o prova di nuovo più tardi.</translation>
+        </message>
+        <message>
+            <location line="-168"></location>
+            <source>PC Status: %1</source>
+            <translation>Stato PC: %1</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Online</source>
+            <translation>Online</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Offline</source>
+            <translation>Offline</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>View All Apps</source>
+            <translation>Vedi Tutte le Applicazioni</translation>
+        </message>
+        <message>
+            <location line="+129"></location>
+            <source>Please enter %1 on your host PC. This dialog will close when pairing is completed.</source>
+            <translation>Inserisci %1 sul tuo PC host. Questa finestra si chiuderà al termine dell'accoppiamento.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>If your host PC is running Sunshine, navigate to the Sunshine web UI to enter the PIN.</source>
+            <translation>Se il tuo PC host sta eseguendo Sunshine, vai nella interfaccia web di Sunshine ed inserisci il PIN.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Are you sure you want to remove '%1'?</source>
+            <translation>Sei sicuro di voler rimuovere '%1'?</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Moonlight is testing your network connection to determine if any required ports are blocked.</source>
+            <translation>Moonlight sta testando la connessione di rete per determinare se le porte richieste sono bloccate.</translation>
+        </message>
+        <message>
+            <location line="+80"></location>
+            <source>Enter the new name for this PC:</source>
+            <translation>Inserisci il nuovo nome per questo PC:</translation>
+        </message>
+    </context>
+    <context>
+        <name>PendingPairingTask</name>
+        <message>
+            <location filename="../backend/computermanager.cpp" line="+609"></location>
+            <source>The PIN from the PC didn't match. Please try again.</source>
+            <translation>Il PIN del PC non corrisponde. Riprova.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>You cannot pair while a previous session is still running on the host PC. Quit any running games or reboot the host PC, then try pairing again.</source>
+            <translation>Non puoi effettuare l'accoppiamento mentre una sessione precedente è in esecuzione sul PC. Chiudi i giochi in esecuzione o riavvia il PC, quindi prova nuovamente.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Pairing failed. Please try again.</source>
+            <translation>Accoppiamento non riuscito. Riprova.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Another pairing attempt is already in progress.</source>
+            <translation>Un altro tentativo di accoppiamento è già in corso.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>GeForce Experience returned error: %1</source>
+            <translation>GeForce Experience ha restituito un errore: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>PendingQuitTask</name>
+        <message>
+            <location line="+50"></location>
+            <source>The running game wasn't started by this PC. You must quit the game on the host PC manually or use the device that originally started the game.</source>
+            <translation>Il gioco in esecuzione non è stato avviato da questo PC. Devi uscire dal gioco sul PC host manualmente o usare il dispositivo con cui il gioco è stato avviato.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PeripheralsSettingsPage</name>
+        <message>
+            <location filename="../gui/settings/PeripheralsSettingsPage.qml" line="+28"></location>
+            <source>USB Device Forwarding</source>
+            <translation>USB Inoltro dispositivo</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Share local gamepads and other peripherals with the streaming host. Forwarding is confirmed per device during a stream and can be stopped at any time.</source>
+            <translation>Condividi gamepad locali e altre periferiche con l'host di streaming. L'inoltro viene confermato per dispositivo durante uno streaming e può essere interrotto in qualsiasi momento.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Enable USB device forwarding</source>
+            <translation>Abilita l'inoltro del dispositivo USB</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>When off, streaming will not discover or start any USB forwarding service.</source>
+            <translation>Quando è disattivato, lo streaming non rileverà né avvierà alcun servizio di inoltro USB.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>USB sharing service</source>
+            <translation>Servizio di condivisione USB</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <location line="+4"></location>
+            <source>Checking environment…</source>
+            <translation>Controllo dell'ambiente…</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The USB/IP kernel module is not loaded. Moonlight loads it automatically when you share a device.</source>
+            <translation>Il modulo del kernel USB/IP non è caricato. Moonlight lo carica automaticamente quando condividi un dispositivo.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>USB driver not running. Start VBoxUSBMon as administrator, or restart Windows.</source>
+            <translation>Il driver USB non è in esecuzione. Avvia VBoxUSBMon come amministratore o riavvia Windows.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Could not verify the bundled USB sharing service. Reinstall Moonlight.</source>
+            <translation>Impossibile verificare il servizio di condivisione USB in bundle. Reinstallare Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Could not verify the USB sharing environment. Check the usbip installation.</source>
+            <translation>Impossibile verificare l'ambiente di condivisione USB. Controllare l'installazione di usbip.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Could not verify the USB service and driver. Check the usbipd-win installation.</source>
+            <translation>Impossibile verificare il servizio e il driver USB. Controlla l'installazione di usbipd-win.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>%1 · Ready</source>
+            <translation>%1 · Pronto</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>v%1 · Service running</source>
+            <translation>v%1 · Servizio in esecuzione</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Installed (v%1). The usbipd daemon is not running; Moonlight starts it when you share a device.</source>
+            <translation>Installato (v%1). Il demone usbipd non è in esecuzione; Moonlight lo avvia quando condividi un dispositivo.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Installed (v%1). The usbipd service is not running.</source>
+            <translation>Installato (v%1). Il servizio usbipd non è in esecuzione.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>The bundled USB sharing service is missing. Reinstall Moonlight.</source>
+            <translation>Manca il servizio di condivisione USB in bundle. Reinstallare Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Not installed. The usbip tool is required to share USB devices. Install the USB/IP package of your distribution (usbip-utils or linux-tools).</source>
+            <translation>Non installato. Per condividere i dispositivi USB è necessario lo strumento usbip. Installa il pacchetto USB/IP della tua distribuzione (usbip-utils o linux-tools).</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Not installed. usbipd-win is required to share USB devices.</source>
+            <translation>Non installato. Per condividere i dispositivi USB è necessario usbipd-win.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Refresh</source>
+            <translation>Aggiorna</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Install / Repair</source>
+            <translation>Installa/Ripara</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Shared devices</source>
+            <translation>Dispositivi condivisi</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Choose which devices can be forwarded to the streaming host. Sharing takes over the device on this computer.</source>
+            <translation>Scegli quali dispositivi possono essere inoltrati all'host di streaming. La condivisione assume il controllo del dispositivo su questo computer.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Manage devices…</source>
+            <translation>Gestisci dispositivi...</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <location line="+8"></location>
+            <source>Device availability</source>
+            <translation>Disponibilità del dispositivo</translation>
+        </message>
+        <message>
+            <location line="-6"></location>
+            <source>Devices managed by macOS itself — keyboards, mice, storage, and cameras — are shown as "In use by macOS" and cannot be shared without administrator access.</source>
+            <translation>I dispositivi gestiti dallo stesso macOS (tastiere, mouse, memoria e fotocamere) vengono visualizzati come "In uso da macOS" e non possono essere condivisi senza l'accesso come amministratore.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>While a device is shared, it is taken over by the USB/IP driver and stops working on this computer until you release it. The first share asks for administrator confirmation; the authorization is remembered for a few minutes.</source>
+            <translation>Mentre un dispositivo è condiviso, viene rilevato dal driver USB/IP e smette di funzionare su questo computer finché non lo rilasci. La prima condivisione richiede la conferma dell'amministratore; l'autorizzazione viene ricordata per alcuni minuti.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Voice input</source>
+            <translation>Ingresso vocale</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Microphone audio does not travel through USB forwarding. Use the in-stream microphone feature for voice.</source>
+            <translation>L'audio del microfono non viene trasmesso tramite l'inoltro USB. Utilizza la funzionalità del microfono in-stream per la voce.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>No external browser is available.</source>
+            <translation>Nessun browser esterno è disponibile.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PipwBackgroundDownloader</name>
+        <message>
+            <location filename="../pipwbackground.cpp" line="+139"></location>
+            <location line="+6"></location>
+            <location line="+46"></location>
+            <source>Background download timed out</source>
+            <translation>Tempo scaduto per il download dello sfondo</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <source>Unable to retrieve a background image. Please try again later.</source>
+            <translation>Impossibile recuperare un’immagine di sfondo. Riprova più tardi.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>Invalid Pipw redirect chain</source>
+            <translation>Catena di reindirizzamenti Pipw non valida</translation>
+        </message>
+        <message>
+            <location line="+54"></location>
+            <source>Invalid or oversized Pipw image</source>
+            <translation>Immagine Pipw non valida o troppo grande</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Pipw image exceeds the 20 MiB limit</source>
+            <translation>L’immagine Pipw supera il limite di 20 MiB</translation>
+        </message>
+        <message>
+            <location line="+37"></location>
+            <location line="+2"></location>
+            <source>Invalid Pipw redirect</source>
+            <translation>Reindirizzamento Pipw non valido</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Pipw API did not return an image redirect</source>
+            <translation>L’API Pipw non ha restituito un reindirizzamento a un’immagine</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Pipw image is unavailable</source>
+            <translation>L’immagine Pipw non è disponibile</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>This background image is unavailable. Please try another image.</source>
+            <translation>Questa immagine di sfondo non è disponibile. Prova un’altra immagine.</translation>
+        </message>
+        <message>
+            <location line="+38"></location>
+            <source>Unable to load the background image. Please try another image.</source>
+            <translation>Impossibile caricare l’immagine di sfondo. Prova un’altra immagine.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PortableUpdateInstaller</name>
+        <message>
+            <location filename="../backend/portableupdateinstaller.cpp" line="+74"></location>
+            <source>The update URL is invalid.</source>
+            <translation>L'URL di aggiornamento non è valido.</translation>
+        </message>
+        <message>
+            <location line="-11"></location>
+            <source>In-app update is not supported for this installation.</source>
+            <translation>L'aggiornamento in-app non è supportato per questa installazione.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>An update is already in progress.</source>
+            <translation>È già in corso un aggiornamento.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>The update package was not found for this release.</source>
+            <translation>Impossibile trovare il pacchetto di aggiornamento per questa versione.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <location line="+353"></location>
+            <source>The update package has no valid integrity information. Please install the update manually.</source>
+            <translation>Il pacchetto di aggiornamento non contiene informazioni sull'integrità valide. Installare l'aggiornamento manualmente.</translation>
+        </message>
+        <message>
+            <location line="-340"></location>
+            <location line="+428"></location>
+            <source>Unable to create a temporary folder for the update.</source>
+            <translation>Impossibile creare una cartella temporanea per l'aggiornamento.</translation>
+        </message>
+        <message>
+            <location line="-409"></location>
+            <source>Unable to create the update package on disk.</source>
+            <translation>Impossibile creare il pacchetto di aggiornamento su disco.</translation>
+        </message>
+        <message>
+            <location line="+26"></location>
+            <source>Downloading update...</source>
+            <translation>Download dell'aggiornamento in corso...</translation>
+        </message>
+        <message>
+            <location line="+95"></location>
+            <source>The current Moonlight folder is not writable. Move Moonlight to a writable location, run it with sufficient permissions, or download and install the update manually.</source>
+            <translation>La cartella Moonlight corrente non è scrivibile. Sposta Moonlight in una posizione scrivibile, eseguilo con autorizzazioni sufficienti o scarica e installa l'aggiornamento manualmente.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>In-app update requires running Moonlight from an app bundle.</source>
+            <translation>L'aggiornamento in-app richiede l'esecuzione di Moonlight da un bundle di app.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Moonlight is installed in a folder you can't write to. Move it to your Applications folder, or download and install the update manually.</source>
+            <translation>Moonlight è installato in una cartella in cui non puoi scrivere. Spostalo nella cartella Applicazioni oppure scarica e installa l'aggiornamento manualmente.</translation>
+        </message>
+        <message>
+            <location line="+146"></location>
+            <source>Unable to determine free disk space for the update.</source>
+            <translation>Impossibile determinare lo spazio libero su disco per l'aggiornamento.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Not enough free disk space for the update. Need about %1 MB free.</source>
+            <translation>Spazio libero su disco insufficiente per l'aggiornamento. Sono necessari circa %1 MB liberi.</translation>
+        </message>
+        <message>
+            <location line="+33"></location>
+            <location line="+8"></location>
+            <source>Unable to verify the downloaded update package.</source>
+            <translation>Impossibile verificare il pacchetto di aggiornamento scaricato.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>The downloaded update package failed its integrity check.</source>
+            <translation>Il pacchetto di aggiornamento scaricato non ha superato il controllo di integrità.</translation>
+        </message>
+        <message>
+            <location line="+77"></location>
+            <source>Unable to open the downloaded disk image.</source>
+            <translation>Impossibile aprire l'immagine del disco scaricata.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>The downloaded disk image does not contain Moonlight.</source>
+            <translation>L'immagine del disco scaricata non contiene Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Unable to extract the update.</source>
+            <translation>Impossibile estrarre l'aggiornamento.</translation>
+        </message>
+        <message>
+            <location line="+108"></location>
+            <source>Downloading update... %1%</source>
+            <translation>Download dell'aggiornamento in corso... %1%</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Downloading update... %1 MB</source>
+            <translation>Download dell'aggiornamento in corso... %1 MB</translation>
+        </message>
+        <message>
+            <location line="+31"></location>
+            <source>Verifying update...</source>
+            <translation>Verifica aggiornamento...</translation>
+        </message>
+        <message>
+            <location line="+22"></location>
+            <source>Unable to prepare the update installer.</source>
+            <translation>Impossibile preparare il programma di installazione dell'aggiornamento.</translation>
+        </message>
+        <message>
+            <location line="+32"></location>
+            <source>Unable to launch the updater.</source>
+            <translation>Impossibile avviare l'aggiornamento.</translation>
+        </message>
+        <message>
+            <location line="-98"></location>
+            <source>Failed while writing the update package to disk.</source>
+            <translation>Errore durante la scrittura del pacchetto di aggiornamento su disco.</translation>
+        </message>
+        <message>
+            <location line="+26"></location>
+            <source>Failed to download the update: %1</source>
+            <translation>Impossibile scaricare l'aggiornamento: %1</translation>
+        </message>
+        <message>
+            <location line="+76"></location>
+            <source>Installing update and restarting Moonlight...</source>
+            <translation>Installazione dell'aggiornamento e riavvio di Moonlight...</translation>
+        </message>
+    </context>
+    <context>
+        <name>QObject</name>
+        <message>
+            <location filename="../cli/pair.cpp" line="+80"></location>
+            <source>%1 is already paired</source>
+            <translation>%1 è già accoppiato</translation>
+        </message>
+        <message>
+            <location line="+29"></location>
+            <location filename="../cli/quitstream.cpp" line="+76"></location>
+            <location filename="../cli/startstream.cpp" line="+133"></location>
+            <source>Failed to connect to %1</source>
+            <translation>Conessione fallita verso %1</translation>
+        </message>
+        <message>
+            <location filename="../cli/quitstream.cpp" line="+12"></location>
+            <location filename="../cli/startstream.cpp" line="-44"></location>
+            <source>Computer %1 has not been paired. Please open Moonlight to pair before streaming.</source>
+            <translation>Il computer %1 non è stato accoppiato. Apri Moonlight per effettuare l'accoppiamento prima dello streaming.</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <location filename="../cli/startstream.cpp" line="+37"></location>
+            <source>Quitting app failed, reason: %1</source>
+            <translation>Uscita dall'applicazione fallita, motivo: %1</translation>
+        </message>
+        <message>
+            <location filename="../cli/startstream.cpp" line="+11"></location>
+            <source>Failed to find application %1</source>
+            <translation>Impossibile trovare l'applicazione %1</translation>
+        </message>
+        <message>
+            <location filename="../cli/listapps.cpp" line="+108"></location>
+            <source>Computer %1 has not been paired. Please open Moonlight to pair before retrieving games list.</source>
+            <translation>Il computer %1 non è stato accoppiato. Apri Moonlight per accoppiarlo prima di recuperare la lista dei giochi.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/filemappingclient.cpp" line="-442"></location>
+            <source>File mapping RPC returned an error</source>
+            <translation>La mappatura dei file RPC ha restituito un errore</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source> (%1)</source>
+            <translation> (%1)</translation>
+        </message>
+        <message>
+            <location filename="../streaming/filemappingux.cpp" line="+59"></location>
+            <location line="+74"></location>
+            <source>Error</source>
+            <translation>Errore</translation>
+        </message>
+        <message>
+            <location line="-74"></location>
+            <location line="+6"></location>
+            <location line="+94"></location>
+            <source>Not shared</source>
+            <translation>Non condiviso</translation>
+        </message>
+        <message>
+            <location line="-98"></location>
+            <location line="+5"></location>
+            <location line="+94"></location>
+            <source>No host folders are shared. On the host PC, right-click a folder and share it with Moonlight.</source>
+            <translation>Nessuna cartella host è condivisa. Sul PC host, fare clic con il pulsante destro del mouse su una cartella e condividerla con Moonlight.</translation>
+        </message>
+        <message>
+            <location line="-98"></location>
+            <location line="+94"></location>
+            <source>Host file sharing could not be checked: %1</source>
+            <translation>Impossibile verificare la condivisione file dell'host: %1</translation>
+        </message>
+        <message>
+            <location line="-86"></location>
+            <location line="+93"></location>
+            <source>Starting</source>
+            <translation>Di partenza</translation>
+        </message>
+        <message>
+            <location line="-91"></location>
+            <location line="+92"></location>
+            <source>Host file sharing is enabled but not ready yet.</source>
+            <translation>La condivisione file dell'host è abilitata ma non è ancora pronta.</translation>
+        </message>
+        <message>
+            <location line="-87"></location>
+            <location line="+90"></location>
+            <source>Retry</source>
+            <translation>Riprova</translation>
+        </message>
+        <message>
+            <location line="-88"></location>
+            <location line="+89"></location>
+            <source>Host file sharing is waiting for a session token. Try again in a moment.</source>
+            <translation>La condivisione file dell'host è in attesa di un token di sessione. Riprova tra un attimo.</translation>
+        </message>
+        <message>
+            <location line="-84"></location>
+            <source>Ready</source>
+            <translation>Pronto</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Host files are ready. Shared folders are read-only in this session.</source>
+            <translation>I file host sono pronti. Le cartelle condivise sono di sola lettura in questa sessione.</translation>
+        </message>
+        <message>
+            <location line="+49"></location>
+            <source>Host files could not be opened.</source>
+            <translation>Impossibile aprire i file host.</translation>
+        </message>
+        <message>
+            <location line="+46"></location>
+            <source>Host files could not be connected: %1</source>
+            <translation>Impossibile connettere i file host: %1</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Host files root could not be listed: %1</source>
+            <translation>Impossibile elencare la radice dei file host: %1</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Open</source>
+            <translation>Aprire</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Host files are ready.</source>
+            <translation>I file host sono pronti.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Host files are ready as a Finder folder.</source>
+            <translation>I file host sono pronti come cartella del Finder.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Host files could not be prepared.</source>
+            <translation>Impossibile preparare i file host.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/filemappingwebsocket.cpp" line="+90"></location>
+            <source>Unsupported WebSocket frame flags</source>
+            <translation>Flag frame WebSocket non supportati</translation>
+        </message>
+        <message>
+            <location line="+39"></location>
+            <source>WebSocket frame is too large</source>
+            <translation>La cornice WebSocket è troppo grande</translation>
+        </message>
+        <message>
+            <location line="+43"></location>
+            <source>WebSocket message is too large</source>
+            <translation>Il messaggio WebSocket è troppo grande</translation>
+        </message>
+        <message>
+            <location line="-10"></location>
+            <source>WebSocket closed by host</source>
+            <translation>WebSocket chiuso dall'host</translation>
+        </message>
+        <message>
+            <location line="-69"></location>
+            <source>Masked WebSocket frame received from host</source>
+            <translation>Frame WebSocket mascherato ricevuto dall'host</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <location line="+14"></location>
+            <source>Invalid WebSocket frame length</source>
+            <translation>Lunghezza frame WebSocket non valida</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Invalid WebSocket control frame</source>
+            <translation>Frame di controllo WebSocket non valido</translation>
+        </message>
+        <message>
+            <location line="+42"></location>
+            <source>Unexpected WebSocket text frame</source>
+            <translation>Cornice di testo WebSocket imprevista</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Unexpected WebSocket continuation frame</source>
+            <translation>Frame di continuazione WebSocket imprevisto</translation>
+        </message>
+        <message>
+            <location line="-86"></location>
+            <location line="+91"></location>
+            <source>Unexpected WebSocket opcode %1</source>
+            <translation>Codice operativo WebSocket imprevisto %1</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>WebSocket text was not valid UTF-8</source>
+            <translation>Il testo WebSocket non era UTF-8 valido</translation>
+        </message>
+        <message>
+            <location line="+29"></location>
+            <source>Failed to write WebSocket pong</source>
+            <translation>Impossibile scrivere il pong WebSocket</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <location line="+20"></location>
+            <source>Timed out waiting for WebSocket frame</source>
+            <translation>Timeout in attesa del frame WebSocket</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>WebSocket reply was not valid JSON: %1</source>
+            <translation>La risposta WebSocket non era valida JSON: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>QPlatformTheme</name>
+        <message>
+            <location filename="../main.cpp" line="+1273"></location>
+            <source>&amp;Yes</source>
+            <translation>&amp;Sì</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>&amp;No</source>
+            <translation>&amp;No</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>OK</source>
+            <translation>OK</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Help</source>
+            <translation>Aiuto</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Cancel</source>
+            <translation>Annulla</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Close</source>
+            <translation>Chiudi</translation>
+        </message>
+    </context>
+    <context>
+        <name>QuitSegue</name>
+        <message>
+            <location filename="../gui/QuitSegue.qml" line="+17"></location>
+            <source>Quitting %1...</source>
+            <translation>Chiusura %1...</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScreenCombinationModeSelector</name>
+        <message>
+            <location filename="../gui/ScreenCombinationModeSelector.qml" line="+22"></location>
+            <source>Follow host</source>
+            <translation>Segui l'ospite</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Use the Sunshine host setting without overriding it.</source>
+            <translation>Utilizzare l'impostazione host Sunshine senza sovrascriverla.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>No operation mode</source>
+            <translation>Nessuna modalità operativa</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Send no-operation mode and keep the current display layout.</source>
+            <translation>Invia la modalità di non funzionamento e mantieni il layout di visualizzazione corrente.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Activate mode</source>
+            <translation>Attiva la modalità</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Activate the selected display for streaming.</source>
+            <translation>Attiva lo schermo selezionato per lo streaming.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Primary streaming mode</source>
+            <translation>Modalità di streaming principale</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Activate the selected display and set it as primary.</source>
+            <translation>Attiva il display selezionato e impostalo come primario.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Secondary streaming mode</source>
+            <translation>Modalità di streaming secondaria</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Keep the current primary display and use the selected display as secondary.</source>
+            <translation>Mantieni il display principale corrente e utilizza il display selezionato come secondario.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Exclusive display streaming mode</source>
+            <translation>Modalità streaming display esclusiva</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Use only the selected display and disable other displays.</source>
+            <translation>Utilizza solo il display selezionato e disabilita gli altri display.</translation>
+        </message>
+        <message>
+            <location line="+119"></location>
+            <source>Selected</source>
+            <translation>Selezionato</translation>
+        </message>
+    </context>
+    <context>
+        <name>SelectAddressDialog</name>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml" line="+51"></location>
+            <source>Select Connection IP</source>
+            <translation>Seleziona IP di connessione</translation>
+        </message>
+        <message>
+            <location line="+56"></location>
+            <source>Type: %1</source>
+            <translation>Tipo: %1</translation>
+        </message>
+        <message>
+            <location line="+14"></location>
+            <source>Warning: This address has not been verified by polling yet.</source>
+            <translation>Attenzione: questo indirizzo non è stato ancora verificato tramite sondaggio.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>"Auto" uses the default address selection with automatic fallback. Selecting a specific IP will pin the connection to that address.</source>
+            <translation>"Auto" utilizza la selezione dell'indirizzo predefinita con fallback automatico. La selezione di un IP specifico bloccherà la connessione a quell'indirizzo.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Session</name>
+        <message>
+            <location filename="../streaming/session.cpp" line="-2569"></location>
+            <source>No video received from host.</source>
+            <translation>Nessun video ricevuto dall'host.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Check your firewall and port forwarding rules for port(s): %1</source>
+            <translation>Controlla le regole del firewall e inoltro porte per le porte: %1</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Your network connection isn't performing well. Reduce your video bitrate setting or try a faster connection.</source>
+            <translation>La tua connessione di rete non funziona bene. Riduci il bitrate video o prova una connessione più veloce.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Something went wrong on your host PC when starting the stream.</source>
+            <translation>Qualcosa non ha funzionato sul tuo PC host all'avvio dello streaming.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Make sure you don't have any DRM-protected content open on your host PC. You can also try restarting your host PC.</source>
+            <translation>Assicurati si non avere nessun contenuto protetto da DRM aperto sul tuo PC host. Puoi anche provare a riavviare il PC host.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>The host PC reported a fatal video encoding error.</source>
+            <translation>Il PC host ha segnalato un errore fatale di codifica video.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Try disabling HDR mode, changing the streaming resolution, or changing your host PC's display resolution.</source>
+            <translation>Prova a disabilitare la modalità HDR, modificare la risoluzione dello streaming o la risoluzione del display del tuo PC host.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Connection terminated</source>
+            <translation>Conessione terminata</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Error code: %1</source>
+            <translation>Codice di errore: %1</translation>
+        </message>
+        <message>
+            <location line="+1426"></location>
+            <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
+            <translation>La versione di GeForce Experience su %1 non è supportata da questa versione di Moonlight. Aggiorna Moonlight per fare streaming da %1.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Your settings selection to force software decoding may cause poor streaming performance.</source>
+            <translation>La selezione per forzare la decodifica software potrebbe provocare basse performance con lo streaming.</translation>
+        </message>
+        <message>
+            <location line="+36"></location>
+            <source>Your host PC doesn't support encoding HEVC.</source>
+            <translation>Il tuo PC host non supporta la codifica HEVC.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Using software decoding due to your selection to force HEVC without GPU support. This may cause poor streaming performance.</source>
+            <translation>Decodifica software in uso per la selezione dell'uso forzato di HEVC senza supporto GPU. Questo potrebbe provocare performance scadenti di streaming.</translation>
+        </message>
+        <message>
+            <location line="-48"></location>
+            <source>Your host software or GPU doesn't support encoding AV1.</source>
+            <translation>Il software host o GPU non supporta la codifica AV1.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Using software decoding due to your selection to force AV1 without GPU support. This may cause poor streaming performance.</source>
+            <translation>Decodifica software in uso a causa della selezione dell'uso forzato dell'AV1 senza il supporto GPU. Questo può causare prestazioni di streaming scarse.</translation>
+        </message>
+        <message>
+            <location line="+84"></location>
+            <source>Your host PC doesn't support HDR streaming.</source>
+            <translation>Il PC host non supporta lo streaming HDR.</translation>
+        </message>
+        <message>
+            <location line="-12"></location>
+            <source>HDR is not supported using the H.264 codec.</source>
+            <translation>HDR non è supportato utilizzando il codec H.264.</translation>
+        </message>
+        <message>
+            <location line="+28"></location>
+            <source>This PC's GPU doesn't support AV1 Main10 decoding for HDR streaming.</source>
+            <translation>La GPU di questo PC non supporta la decodifica AV1 Main10 per lo streaming HDR.</translation>
+        </message>
+        <message>
+            <location line="-24"></location>
+            <source>This PC's GPU doesn't support 10-bit HEVC or AV1 decoding for HDR streaming.</source>
+            <translation>La GPU di questo PC non supporta la decodifica HEVC a 10 bit o AV1 per lo streaming HDR.</translation>
+        </message>
+        <message>
+            <location line="+59"></location>
+            <source>Your host PC and client PC don't support the same HDR video codecs.</source>
+            <translation>Il PC host e il PC client non supportano gli stessi codec video HDR.</translation>
+        </message>
+        <message>
+            <location line="+94"></location>
+            <source>Video resolutions over 4K are not supported by the H.264 codec.</source>
+            <translation>Le risoluzioni video oltre il 4K non sono supportate dal codec H.264.</translation>
+        </message>
+        <message>
+            <location line="+2206"></location>
+            <source>Host returned error: %1</source>
+            <translation>L'host ha restituito un errore: %1</translation>
+        </message>
+        <message>
+            <location line="-2386"></location>
+            <source>Using software decoding due to your selection to force H.264 without GPU support. This may cause poor streaming performance.</source>
+            <translation>Decodifica software in uso per la selezione dell'uso forzato di H.264 senza supporto GPU. Questo potrebbe provocare performance scadenti di streaming.</translation>
+        </message>
+        <message>
+            <location line="-862"></location>
+            <location line="+2369"></location>
+            <source>Checking</source>
+            <translation>Controllo</translation>
+        </message>
+        <message>
+            <location line="-2295"></location>
+            <source>USB device</source>
+            <translation>Dispositivo USB</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>No shared devices</source>
+            <translation>Nessun dispositivo condiviso</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>%1 available</source>
+            <translation>%1 disponibile</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Scanning</source>
+            <translation>Scansione</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>Another USB device is already being forwarded.</source>
+            <translation>Un altro dispositivo USB è già stato inoltrato.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>This USB device cannot be forwarded.</source>
+            <translation>Questo dispositivo USB non può essere inoltrato.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>USB forwarding is unavailable for this host.</source>
+            <translation>L'inoltro USB non è disponibile per questo host.</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>Checking host USB forwarding support</source>
+            <translation>Controllo del supporto di inoltro USB dell'host in corso</translation>
+        </message>
+        <message>
+            <location line="+36"></location>
+            <source>Update Sunshine to use automatic USB forwarding setup.</source>
+            <translation>Aggiorna Sunshine per utilizzare la configurazione di inoltro automatico USB.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Could not check host USB forwarding. Try again.</source>
+            <translation>Impossibile controllare l'inoltro USB dell'host. Riprova.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Enable USB forwarding in Sunshine settings and restart the host.</source>
+            <translation>Abilita l'inoltro USB nelle impostazioni Sunshine e riavvia l'host.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Host USB forwarding is unavailable. Check its driver and settings.</source>
+            <translation>L'inoltro dell'host USB non è disponibile. Controlla il driver e le impostazioni.</translation>
+        </message>
+        <message>
+            <location line="+31"></location>
+            <source>This USB device is in use by macOS and cannot be forwarded.</source>
+            <translation>Questo dispositivo USB è utilizzato da macOS e non può essere inoltrato.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>The USB device was unplugged. Refresh the list and try again.</source>
+            <translation>Il dispositivo USB è stato scollegato. Aggiorna l'elenco e riprova.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Could not start the local USB sharing service.</source>
+            <translation>Impossibile avviare il servizio di condivisione locale USB.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Connecting</source>
+            <translation>Connessione</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Connected</source>
+            <translation>Collegato</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>USB tunnel connected. Check device availability on the host.</source>
+            <translation>Tunnel USB collegato. Controlla la disponibilità del dispositivo sull'host.</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Releasing</source>
+            <translation>Rilasciando</translation>
+        </message>
+        <message>
+            <location line="+357"></location>
+            <source>PyroWave requires full-range 4:2:0 video with BT.709 SDR or BT.2020 HDR10/HLG. Using another codec for this session.</source>
+            <translation>PyroWave richiede video 4:2:0 a gamma completa con BT.709 SDR o BT.2020 HDR10/HLG. Utilizzo di un altro codec per questa sessione.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>PyroWave could not initialize on this device. Using another codec for this session.</source>
+            <translation>Impossibile inizializzare PyroWave su questo dispositivo. Utilizzo di un altro codec per questa sessione.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>PyroWave support is not included in this build. Using another codec for this session.</source>
+            <translation>Il supporto PyroWave non è incluso in questa build. Utilizzo di un altro codec per questa sessione.</translation>
+        </message>
+        <message>
+            <location line="+203"></location>
+            <source>Your host PC and client PC don't support the same video codecs. This may cause poor streaming performance.</source>
+            <translation>Il tuo PC host e il PC client non supportano gli stessi codificatori video. Questo potrebbe provocare performance scadenti di streaming.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Your client GPU doesn't support H.264 decoding. This may cause poor streaming performance.</source>
+            <translation>La tua scheda video non supporta la decodifica H.264. Questo potrebbe provocare performance scadenti di streaming.</translation>
+        </message>
+        <message>
+            <location line="+45"></location>
+            <location line="+18"></location>
+            <source>Using software decoding due to your selection to force HDR without GPU support. This may cause poor streaming performance.</source>
+            <translation>Decoding software in uso secondo la tua preferenza del forzare HDR senza il supporto della GPU. Questo potrebbe causare prestazioni scadenti.</translation>
+        </message>
+        <message>
+            <location line="-6"></location>
+            <source>This PC's GPU doesn't support HEVC Main10 decoding for HDR streaming.</source>
+            <translation>La scheda video di questo PC non supporta la decodifica HEVC Main10 per lo streaming in HDR.</translation>
+        </message>
+        <message>
+            <location line="+25"></location>
+            <source>Your host PC doesn't support YUV 4:4:4 streaming.</source>
+            <translation>Il tuo PC host non supporta lo streaming YUV 4:4:4.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Your host PC doesn't support YUV 4:4:4 streaming for selected video codec.</source>
+            <translation>Il tuo pc host non supporta lo streaming YUV 4:4:4 per il codec video selezionato.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>Using software decoding due to your selection to force YUV 4:4:4 without GPU support. This may cause poor streaming performance.</source>
+            <translation>Il decoding software è in uso in quanto hai scelto di forzare YUV 4:4:4 senza il supporto da parte della GPU. Questo potrebbe causare prestazioni di streaming scadenti.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>This PC's GPU doesn't support YUV 4:4:4 decoding for selected video codec.</source>
+            <translation>La GPU di questo PC non supporta il decoding YUV 4:4:4 per il codec video selezionato.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>GeForce Experience 3.0 or higher is required for 4K streaming.</source>
+            <translation>Per lo streaming in 4K è richiesta GeForce Experience 3.0 o superiore.</translation>
+        </message>
+        <message>
+            <location line="+15"></location>
+            <source>Your selected surround sound setting is not supported by the current audio device.</source>
+            <translation>Il tipo di surround selezionato non è supportato dal dispositivo audio attuale.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Failed to open audio device. Audio will be unavailable during this session.</source>
+            <translation>Impossibile aprire il dispositivo audio. Per questa sessione non sarà disponibile l'audio.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>An attached gamepad has no mapping and won't be usable. Visit the Moonlight help to resolve this.</source>
+            <translation>Un controller connesso non ha mappatura e non sarà utilizzabile. Visita l'aiuto di Moonlight per risolvere.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Your host PC's GPU doesn't support streaming video resolutions over 4K.</source>
+            <translation>La scheda video del tuo PC host non supporta lo streaming di risoluzioni video oltre i 4K.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Your selection to force hardware decoding cannot be satisfied due to missing hardware decoding support on this PC's GPU.</source>
+            <translation>La selezione di forzare la decodifica hardware non può essere applicata per via del mancato supporto alla decodifica hardare sulla scheda video di questo PC.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Your codec selection and force hardware decoding setting are not compatible. This PC's GPU lacks support for decoding your chosen codec.</source>
+            <translation>La selezione del codec e della decodifica hardware non sono compatibili. La scheda video di questo PC non supporta la decodifica per il codec scelto.</translation>
+        </message>
+        <message>
+            <location line="+851"></location>
+            <location line="+461"></location>
+            <source>Checking host file sharing...</source>
+            <translation>Controllo della condivisione file dell'host in corso...</translation>
+        </message>
+        <message>
+            <location line="-458"></location>
+            <location line="+544"></location>
+            <location line="+12"></location>
+            <source>Preparing host files...</source>
+            <translation>Preparazione dei file host...</translation>
+        </message>
+        <message>
+            <location line="-551"></location>
+            <location line="+545"></location>
+            <source>Opening host files...</source>
+            <translation>Apertura dei file host...</translation>
+        </message>
+        <message>
+            <location line="-537"></location>
+            <source>Host file sharing is not available. Retrying...</source>
+            <translation>La condivisione dei file dell'host non è disponibile. Nuovo tentativo...</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source> Retrying...</source>
+            <translation> Nuovo tentativo...</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <location line="+446"></location>
+            <location line="+99"></location>
+            <source>Host file sharing is not available.</source>
+            <translation>La condivisione dei file dell'host non è disponibile.</translation>
+        </message>
+        <message>
+            <location line="+2056"></location>
+            <source>Using PyroWave video</source>
+            <translation>Utilizzando il video PyroWave</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>PyroWave negotiation failed. Using %1 video.</source>
+            <translation>Negoziazione PyroWave non riuscita. Utilizzando il video %1.</translation>
+        </message>
+        <message>
+            <location line="-4452"></location>
+            <location line="+2289"></location>
+            <location line="+99"></location>
+            <source>Unavailable</source>
+            <translation>Non disponibile</translation>
+        </message>
+        <message>
+            <location line="-221"></location>
+            <source>Bitrate: %1</source>
+            <translation>Velocità in bit: %1</translation>
+        </message>
+        <message>
+            <location line="+213"></location>
+            <source>Preparing</source>
+            <translation>Preparazione</translation>
+        </message>
+        <message>
+            <location line="+71"></location>
+            <source>Open</source>
+            <translation>Aprire</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Host files are ready.</source>
+            <translation>I file host sono pronti.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Host files are ready, but the folder did not open. Check %1.</source>
+            <translation>I file host sono pronti, ma la cartella non si è aperta. Controlla %1.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Error</source>
+            <translation>Errore</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Host files could not be opened.</source>
+            <translation>Impossibile aprire i file host.</translation>
+        </message>
+        <message>
+            <location line="+361"></location>
+            <source>Connection interrupted. Reconnecting... (%1s)</source>
+            <translation>Connessione interrotta. Riconnessione... (%1s)</translation>
+        </message>
+        <message>
+            <location line="+93"></location>
+            <source>Reconnected</source>
+            <translation>Ricollegato</translation>
+        </message>
+        <message>
+            <location line="-1936"></location>
+            <source>Physical DualSense haptics was selected, but no DualSense was found yet, neither over USB nor over Bluetooth. Moonlight will keep checking during this stream.</source>
+            <translation>Sono stati selezionati gli haptics fisici del DualSense, ma non è stato ancora trovato alcun DualSense, né via USB né via Bluetooth. Moonlight continuerà a cercare durante questa sessione.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Physical DualSense haptics was selected, but no active USB DualSense four-channel audio endpoint was found yet. Moonlight will keep checking during this stream.</source>
+            <translation>È stato selezionato l'aptico fisico DualSense, ma non è stato ancora trovato alcun endpoint audio a quattro canali USB DualSense attivo. Moonlight continuerà a controllare durante questo streaming.</translation>
+        </message>
+        <message>
+            <location line="+2360"></location>
+            <source>Physical DualSense haptics is only available on Windows in this build.</source>
+            <translation>L'ottica fisica DualSense è disponibile solo su Windows in questa build.</translation>
+        </message>
+        <message>
+            <location line="+1057"></location>
+            <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
+            <translation>Impossibile inizializzare il decoder video. Controlla le impostazioni di streaming e prova di nuovo.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp" line="1404"></location>
+            <source>Your selection to enable remote desktop mouse mode may cause problems in games.</source>
+            <translation>La tua selezione di modalità del mouse su desktop remoto potrebbe provocare problemi nei giochi.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsView</name>
+        <message>
+            <location filename="../gui/SettingsView.qml" line="+23"></location>
+            <source>Settings</source>
+            <translation>Impostazioni</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>Streaming</source>
+            <translation>Streaming</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Display Settings</source>
+            <translation>Impostazioni di visualizzazione</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Audio Settings</source>
+            <translation>Impostazioni audio</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>Peripherals Settings</source>
+            <translation>Impostazioni periferiche</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Compatibility and diagnostics</source>
+            <translation>Compatibilità e diagnostica</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Interface</source>
+            <translation>Interfaccia</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>AlkaidLab Ecosystem</source>
+            <translation>Ecosistema AlkaidLab</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>About</source>
+            <translation>Informazioni</translation>
+        </message>
+        <message>
+            <location line="-6"></location>
+            <source>Input Settings</source>
+            <translation>Impostazioni di input</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Gamepad Settings</source>
+            <translation>Impostazioni controller</translation>
+        </message>
+        <message>
+            <location line="-2"></location>
+            <source>Host Settings</source>
+            <translation>Impostazioni del PC sorgente</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsSearchControl.qml" line="+39"></location>
+            <location line="+29"></location>
+            <source>Search</source>
+            <translation>Ricerca</translation>
+        </message>
+        <message>
+            <location line="-27"></location>
+            <location line="+89"></location>
+            <location line="+1"></location>
+            <source>Search settings...</source>
+            <translation>Cerca impostazioni...</translation>
+        </message>
+        <message>
+            <location line="+55"></location>
+            <source>Clear</source>
+            <translation>Cancella ricerca</translation>
+        </message>
+        <message>
+            <location line="+114"></location>
+            <source>No matching settings</source>
+            <translation>Nessuna impostazione corrispondente</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml" line="36"></location>
+            <source>Basic Settings</source>
+            <translation>Impostazioni di base</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml" line="40"></location>
+            <source>UI Settings</source>
+            <translation>Impostazioni interfaccia</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml" line="43"></location>
+            <source>Advanced Settings</source>
+            <translation>Impostazioni avanzate</translation>
+        </message>
+    </context>
+    <context>
+        <name>StreamSegue</name>
+        <message>
+            <location filename="../gui/StreamSegue.qml" line="+23"></location>
+            <source>Resuming %1...</source>
+            <translation>Ripristino %1...</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <location line="+34"></location>
+            <source>Starting %1...</source>
+            <translation>Avvio %1...</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Starting %1 failed: Error %2</source>
+            <translation>Avvio %1 fallito: Errore %2</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Check your firewall and port forwarding rules for port(s): %1</source>
+            <translation>Controlla le regole del tuo firewall e di inoltro porte: %1</translation>
+        </message>
+        <message>
+            <location line="+45"></location>
+            <source>This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
+            <translation>La connessione ad Internet di questo PC blocca Moonlight. La trasmissione via Internet potrebbe non funzionare mentre sei connesso a questa rete.</translation>
+        </message>
+        <message>
+            <location line="+224"></location>
+            <source>Tip:</source>
+            <translation>Consiglio:</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Press %1 to disconnect your session</source>
+            <translation>Premi %1 per disconnetterti dalla sessione</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamSegue.qml" line="321"></location>
+            <source>Start+Select+L1+R1</source>
+            <translation>Start+Select+L1+R1</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamSegue.qml" line="321"></location>
+            <source>Ctrl+Alt+Shift+Q</source>
+            <translation>Ctrl+Alt+Shift+Q</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayPanel</name>
+        <message>
+            <location filename="../streaming/video/stylusreplaypanel.cpp" line="+35"></location>
+            <source>No recording</source>
+            <translation>Nessuna registrazione</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <location line="+223"></location>
+            <source>Function Tests</source>
+            <translation>Test funzionali</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Stylus Test</source>
+            <translation>Prova dello stilo</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The connected host does not support stylus input.</source>
+            <translation>L'host connesso non supporta l'input tramite stilo.</translation>
+        </message>
+        <message>
+            <location line="+31"></location>
+            <source>Choose Recording</source>
+            <translation>Scegli Registrazione</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Start Replay</source>
+            <translation>Avvia la riproduzione</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Stop Replay</source>
+            <translation>Interrompi la riproduzione</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Playback Speed</source>
+            <translation>Velocità di riproduzione</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>1x</source>
+            <translation>1x</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>2x</source>
+            <translation>2x</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>4x</source>
+            <translation>4x</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>Filter Local Mouse Input During Replay</source>
+            <translation>Filtra l'input del mouse locale durante la riproduzione</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>Press Esc to close</source>
+            <translation>Premi Esc per chiudere</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayTest</name>
+        <message>
+            <location filename="../streaming/input/stylusreplaytest.cpp" line="+223"></location>
+            <source>Stylus replay stopped.</source>
+            <translation>La riproduzione dello stilo è stata interrotta.</translation>
+        </message>
+        <message>
+            <location line="+32"></location>
+            <source>Stop stylus replay before importing another recording.</source>
+            <translation>Interrompe la riproduzione dello stilo prima di importare un'altra registrazione.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <location line="+97"></location>
+            <source>The connected host does not support stylus input.</source>
+            <translation>L'host connesso non supporta l'input tramite stilo.</translation>
+        </message>
+        <message>
+            <location line="-44"></location>
+            <source>Stylus recording files (*.dat)</source>
+            <translation>File di registrazione dello stilo (*.dat)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>All files (*.*)</source>
+            <translation>Tutti i file (*.*)</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Import stylus recording file</source>
+            <translation>Importa il file di registrazione dello stilo</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Stylus recording loaded: %1 samples, %2 seconds</source>
+            <translation>Registrazione con stilo caricata: campioni %1, secondi %2</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <location line="+54"></location>
+            <source> (source recording is truncated)</source>
+            <translation> (la registrazione sorgente viene troncata)</translation>
+        </message>
+        <message>
+            <location line="-49"></location>
+            <source>Unable to import stylus recording: %1</source>
+            <translation>Impossibile importare la registrazione con stilo: %1</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Unable to open the recording picker (error %1)</source>
+            <translation>Impossibile aprire il selettore di registrazione (errore %1)</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>No recording was selected.</source>
+            <translation>Non è stata selezionata alcuna registrazione.</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>Stylus replay is already running.</source>
+            <translation>La riproduzione dello stilo è già in esecuzione.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>The stylus input queue is not available.</source>
+            <translation>La coda di input dello stilo non è disponibile.</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Replaying %1 at %2x: %3 samples, %4 seconds</source>
+            <translation>Riproduzione di %1 a %2x: campioni %3, secondi %4</translation>
+        </message>
+        <message>
+            <location line="+38"></location>
+            <source>Stylus replay completed.</source>
+            <translation>Riproduzione dello stilo completata.</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Stylus replay stopped because the input queue rejected an event.</source>
+            <translation>La riproduzione dello stilo è stata interrotta perché la coda di input ha rifiutato un evento.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>No recording</source>
+            <translation>Nessuna registrazione</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>%1 samples · %2 s</source>
+            <translation>Campioni %1 · %2 s</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>%1% · %2 s left</source>
+            <translation>%1% · %2 s rimanenti</translation>
+        </message>
+    </context>
+    <context>
+        <name>UsbForwarding::Tunnel</name>
+        <message>
+            <location filename="../backend/usbforwardingtunnel.cpp" line="+93"></location>
+            <source>The USB tunnel connection timed out.</source>
+            <translation>La connessione al tunnel USB è scaduta.</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <location line="+275"></location>
+            <source>The USB tunnel configuration is incomplete.</source>
+            <translation>La configurazione del tunnel USB è incompleta.</translation>
+        </message>
+        <message>
+            <location line="-269"></location>
+            <location line="+275"></location>
+            <source>The USB tunnel is already running.</source>
+            <translation>Il tunnel USB è già in funzione.</translation>
+        </message>
+        <message>
+            <location line="-266"></location>
+            <location line="+272"></location>
+            <source>Pair with this host before forwarding USB devices.</source>
+            <translation>Accoppia con questo host prima di inoltrare i dispositivi USB.</translation>
+        </message>
+        <message>
+            <location line="-242"></location>
+            <source>The host certificate was rejected: unexpected certificate</source>
+            <translation>Il certificato host è stato rifiutato: certificato imprevisto</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <location line="+7"></location>
+            <source>The connection to the host was lost: %1</source>
+            <translation>La connessione all'host è stata interrotta: %1</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>The host certificate was rejected: %1</source>
+            <translation>Il certificato host è stato rifiutato: %1</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <location line="+5"></location>
+            <source>The local USB service connection failed: %1</source>
+            <translation>La connessione al servizio locale USB non è riuscita: %1</translation>
+        </message>
+        <message>
+            <location line="+42"></location>
+            <location line="+7"></location>
+            <source>The host sent an invalid USB tunnel response.</source>
+            <translation>L'host ha inviato una risposta al tunnel USB non valida.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>The host could not start USB forwarding.</source>
+            <translation>L'host non è riuscito ad avviare l'inoltro USB.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>The host could not start USB forwarding: %1</source>
+            <translation>L'host non è riuscito ad avviare l'inoltro USB: %1</translation>
+        </message>
+        <message>
+            <location line="+73"></location>
+            <source>The USB tunnel closed before the connection was ready.</source>
+            <translation>Il tunnel USB è stato chiuso prima che la connessione fosse pronta.</translation>
+        </message>
+    </context>
+    <context>
+        <name>UsbForwardingBackend</name>
+        <message>
+            <location filename="../backend/usbforwardingbackend.cpp" line="+372"></location>
+            <source>Could not parse the USB device list.</source>
+            <translation>Impossibile analizzare l'elenco dei dispositivi USB.</translation>
+        </message>
+        <message>
+            <location line="+71"></location>
+            <source>The usbip tool is not installed. Install the USB/IP package of your distribution (usbip-utils or linux-tools).</source>
+            <translation>Lo strumento usbip non è installato. Installa il pacchetto USB/IP della tua distribuzione (usbip-utils o linux-tools).</translation>
+        </message>
+        <message>
+            <location line="+26"></location>
+            <location line="+318"></location>
+            <location line="+52"></location>
+            <source>usbipd-win is not installed.</source>
+            <translation>usbipd-win non è installato.</translation>
+        </message>
+        <message>
+            <location line="-352"></location>
+            <source>usbipd could not be started. Requires usbipd-win 2.2.0+.</source>
+            <translation>Impossibile avviare usbipd. Richiede usbipd-win 2.2.0+.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>usbipd state failed (exit %1). Requires usbipd-win 2.2.0+.</source>
+            <translation>Stato usbipd non riuscito (esci da %1). Richiede usbipd-win 2.2.0+.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Could not parse usbipd state output.</source>
+            <translation>Impossibile analizzare l'output dello stato usbipd.</translation>
+        </message>
+        <message>
+            <location line="+50"></location>
+            <source>The bundled USB sharing component is missing. Reinstall Moonlight.</source>
+            <translation>Manca il componente di condivisione USB in bundle. Reinstallare Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>The USB helper could not be started.</source>
+            <translation>Impossibile avviare l'helper USB.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>The USB device list failed (exit %1).</source>
+            <translation>L'elenco dei dispositivi USB non è riuscito (esci da %1).</translation>
+        </message>
+        <message>
+            <location line="+39"></location>
+            <source>USB device information is unavailable (sysfs is not mounted).</source>
+            <translation>Le informazioni sul dispositivo USB non sono disponibili (sysfs non è montato).</translation>
+        </message>
+        <message>
+            <location line="+141"></location>
+            <location line="+31"></location>
+            <source>Requested sharing. Refreshing device list…</source>
+            <translation>Condivisione richiesta. Aggiornamento dell'elenco dei dispositivi…</translation>
+        </message>
+        <message>
+            <location line="-27"></location>
+            <source>This USB device cannot be shared.</source>
+            <translation>Questo dispositivo USB non può essere condiviso.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>The device list is out of date. Refresh it and try again.</source>
+            <translation>L'elenco dei dispositivi non è aggiornato. Aggiornalo e riprova.</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <location line="+55"></location>
+            <location line="+103"></location>
+            <location line="+23"></location>
+            <location line="+41"></location>
+            <location line="+85"></location>
+            <source>The elevation was cancelled or failed.</source>
+            <translation>L'elevazione è stata annullata o non è riuscita.</translation>
+        </message>
+        <message>
+            <location line="-289"></location>
+            <location line="+34"></location>
+            <source>Requested stop sharing. Refreshing device list…</source>
+            <translation>Richiesto di interrompere la condivisione. Aggiornamento dell'elenco dei dispositivi…</translation>
+        </message>
+        <message>
+            <location line="+45"></location>
+            <location line="+11"></location>
+            <source>Could not create a temporary file for the USB helper.</source>
+            <translation>Impossibile creare un file temporaneo per l'helper USB.</translation>
+        </message>
+        <message>
+            <location line="+17"></location>
+            <source>The install tool is not available on this system.</source>
+            <translation>Lo strumento di installazione non è disponibile su questo sistema.</translation>
+        </message>
+        <message>
+            <location line="+20"></location>
+            <location line="+29"></location>
+            <location line="+31"></location>
+            <location line="+45"></location>
+            <source>pkexec is not available. A polkit authentication agent is required.</source>
+            <translation>pkexec non è disponibile. È richiesto un agente di autenticazione polkit.</translation>
+        </message>
+        <message>
+            <location line="-97"></location>
+            <location line="+64"></location>
+            <source>USB sharing setup could not activate the unplug-cleanup rule. It will be retried on the next share attempt.</source>
+            <translation>La configurazione di condivisione USB non è riuscita ad attivare la regola di disconnessione-pulizia. Verrà effettuato un nuovo tentativo di condivisione.</translation>
+        </message>
+        <message>
+            <location line="-5"></location>
+            <source>USB sharing setup did not finish. Restart the usbipd service and try again.</source>
+            <translation>La configurazione della condivisione USB non è stata completata. Riavvia il servizio usbipd e riprova.</translation>
+        </message>
+        <message>
+            <location line="+48"></location>
+            <source>Device shared. Refreshing device list…</source>
+            <translation>Dispositivo condiviso. Aggiornamento dell'elenco dei dispositivi…</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Sharing stopped. Refreshing device list…</source>
+            <translation>La condivisione è stata interrotta. Aggiornamento dell'elenco dei dispositivi…</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Device shared, but its identity could not be recorded. Replacement detection is unavailable for this device.</source>
+            <translation>Dispositivo condiviso, ma non è stato possibile registrarne l'identità. Il rilevamento della sostituzione non è disponibile per questo dispositivo.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>The USB device changed while the authorization was pending. Refresh the device list and share again.</source>
+            <translation>Il dispositivo USB è cambiato mentre l'autorizzazione era in sospeso. Aggiorna l'elenco dei dispositivi e condividi di nuovo.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>The USB sharing operation did not finish. Restart the usbipd service and try again.</source>
+            <translation>L'operazione di condivisione USB non è terminata. Riavvia il servizio usbipd e riprova.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>The previous USB forwarding connection could not be released. Restart the usbipd service and reconnect the USB device before trying again.</source>
+            <translation>Non è stato possibile rilasciare la precedente connessione di inoltro USB. Riavviare il servizio usbipd e ricollegare il dispositivo USB prima di riprovare.</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Device is already shared.</source>
+            <translation>Il dispositivo è già condiviso.</translation>
+        </message>
+        <message>
+            <location line="+13"></location>
+            <source>The USB sharing operation failed (exit %1).</source>
+            <translation>L'operazione di condivisione USB non è riuscita (uscire da %1).</translation>
+        </message>
+    </context>
+    <context>
+        <name>UsbForwardingBindDialog</name>
+        <message>
+            <location filename="../gui/settings/UsbForwardingBindDialog.qml" line="+23"></location>
+            <source>Share USB devices</source>
+            <translation>Condividi i dispositivi USB</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>In a stream, open USB Devices in the overlay and select this device to activate forwarding.</source>
+            <translation>In uno stream, apri Dispositivi USB nell'overlay e seleziona questo dispositivo per attivare l'inoltro.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>If sharing succeeds, open USB Devices in the overlay and select this device to activate forwarding.</source>
+            <translation>Se la condivisione ha esito positivo, apri Dispositivi USB nell'overlay e seleziona questo dispositivo per attivare l'inoltro.</translation>
+        </message>
+        <message>
+            <location line="+11"></location>
+            <source>Device changed — release and share again</source>
+            <translation>Dispositivo cambiato: rilascia e condividi di nuovo</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>In use by macOS</source>
+            <translation>Utilizzato da macOS</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Not connected</source>
+            <translation>Non connesso</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Unsupported</source>
+            <translation>Non supportato</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>In use</source>
+            <translation>In uso</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Shared</source>
+            <translation>Condiviso</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Not shared</source>
+            <translation>Non condiviso</translation>
+        </message>
+        <message>
+            <location line="+40"></location>
+            <source>A shared device is taken over by the forwarding service and becomes unavailable on this computer.</source>
+            <translation>Un dispositivo condiviso viene preso in carico dal servizio di inoltro e diventa non disponibile su questo computer.</translation>
+        </message>
+        <message>
+            <location line="+10"></location>
+            <source>To restore a device during a stream, release it from the USB Devices menu in the stream overlay or end the stream. Sharing is remembered by Moonlight and needs no administrator confirmation.</source>
+            <translation>Per ripristinare un dispositivo durante uno streaming, rilascialo dal menu Dispositivi USB nella sovrapposizione dello streaming o termina lo streaming. La condivisione viene ricordata da Moonlight e non richiede la conferma dell'amministratore.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Stop sharing to restore it locally. Sharing takes over the device and asks for administrator confirmation; the authorization is remembered for a few minutes.</source>
+            <translation>Interrompi la condivisione per ripristinarla localmente. La condivisione prende il controllo del dispositivo e richiede la conferma dell'amministratore; l'autorizzazione viene ricordata per alcuni minuti.</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Stop sharing to restore it. Sharing needs administrator confirmation, once per device.</source>
+            <translation>Interrompi la condivisione per ripristinarla. La condivisione richiede la conferma dell'amministratore, una volta per dispositivo.</translation>
+        </message>
+        <message>
+            <location line="+36"></location>
+            <source>No USB devices found.</source>
+            <translation>Nessun dispositivo USB trovato.</translation>
+        </message>
+        <message>
+            <location line="+55"></location>
+            <source>USB device</source>
+            <translation>Dispositivo USB</translation>
+        </message>
+        <message>
+            <location line="+29"></location>
+            <source>Stop sharing</source>
+            <translation>Smetti di condividere</translation>
+        </message>
+        <message>
+            <location line="+1"></location>
+            <source>Share</source>
+            <translation>Condividere</translation>
+        </message>
+    </context>
+    <context>
+        <name>UsbForwardingEnvironment</name>
+        <message>
+            <location filename="../backend/usbforwardingenvironment.cpp" line="+258"></location>
+            <source>The USB/IP kernel module (usbip_host) is not loaded. Moonlight loads it automatically when you share a device.</source>
+            <translation>Il modulo del kernel USB/IP (usbip_host) non è caricato. Moonlight lo carica automaticamente quando condividi un dispositivo.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The USB forwarding driver is not running. Start VBoxUSBMon as administrator, or restart Windows.</source>
+            <translation>Il driver di inoltro USB non è in esecuzione. Avvia VBoxUSBMon come amministratore o riavvia Windows.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>The usbipd daemon is not running. Moonlight starts it automatically when you share a device.</source>
+            <translation>Il demone usbipd non è in esecuzione. Moonlight lo avvia automaticamente quando condividi un dispositivo.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The usbipd service is not running. Start the service and retry.</source>
+            <translation>Il servizio usbipd non è in esecuzione. Avviare il servizio e riprovare.</translation>
+        </message>
+        <message>
+            <location line="+4"></location>
+            <source>The bundled USB sharing component is missing. Reinstall Moonlight.</source>
+            <translation>Manca il componente di condivisione USB in bundle. Reinstallare Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Could not verify the bundled USB sharing component. Reinstall Moonlight.</source>
+            <translation>Impossibile verificare il componente di condivisione USB in bundle. Reinstallare Moonlight.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>The usbip tool is not installed. Install the USB/IP package of your distribution (usbip-utils or linux-tools).</source>
+            <translation>Lo strumento usbip non è installato. Installa il pacchetto USB/IP della tua distribuzione (usbip-utils o linux-tools).</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Could not verify the USB sharing environment. Check the usbip installation.</source>
+            <translation>Impossibile verificare l'ambiente di condivisione USB. Controllare l'installazione di usbip.</translation>
+        </message>
+        <message>
+            <location line="+3"></location>
+            <source>Could not verify the local USB service and driver. Check the usbipd-win installation.</source>
+            <translation>Impossibile verificare il servizio e il driver USB locali. Controlla l'installazione di usbipd-win.</translation>
+        </message>
+    </context>
+    <context>
+        <name>main</name>
+        <message>
+            <location filename="../gui/main.qml" line="+936"></location>
+            <source>Settings</source>
+            <translation>Impostazioni</translation>
+        </message>
+        <message>
+            <location line="-216"></location>
+            <source>Version %1</source>
+            <translation>Versione %1</translation>
+        </message>
+        <message>
+            <location line="+23"></location>
+            <source>Join our QQ group</source>
+            <translation>Unisciti al nostro gruppo QQ</translation>
+        </message>
+        <message>
+            <location line="+19"></location>
+            <source>Add PC manually</source>
+            <translation>Aggiungi PC manualmente</translation>
+        </message>
+        <message>
+            <location line="+46"></location>
+            <source>Update available for Moonlight: Version %1</source>
+            <translation>Aggiornamento disponibile per Moonlight: Versione %1</translation>
+        </message>
+        <message>
+            <location line="+207"></location>
+            <source>Hardware acceleration doesn't work on XWayland. Continuing on XWayland may result in poor streaming performance. Try running with QT_QPA_PLATFORM=wayland or switch to X11.</source>
+            <translation>L'accelerazione hardware non funziona su XWayland. Continuando su XWayland potrebbe risultare in performance scadenti della trasmissione. Prova ad avviare con QT_QPA_PLATFORM=wayland o passa a X11.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>This version of Moonlight isn't optimized for your PC. Please download the '%1' version of Moonlight for the best streaming performance.</source>
+            <translation>Questa versione di Moonlight non è ottimizzata per il tuo PC. Per piacere scarica la versione '%1' di Moonlight per le migliori performance di trasmissione.</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Moonlight detected gamepads without a mapping:</source>
+            <translation>Moonlight ha trovato dei controller senza mappatura:</translation>
+        </message>
+        <message>
+            <location line="-182"></location>
+            <source>Help</source>
+            <translation>Aiuto</translation>
+        </message>
+        <message>
+            <location line="+26"></location>
+            <source>Connection IP</source>
+            <translation>IP di connessione</translation>
+        </message>
+        <message>
+            <location line="-80"></location>
+            <location line="+188"></location>
+            <source>Preparing update...</source>
+            <translation>Preparazione aggiornamento...</translation>
+        </message>
+        <message>
+            <location line="-86"></location>
+            <source>Display Settings</source>
+            <translation>Impostazioni di visualizzazione</translation>
+        </message>
+        <message>
+            <location line="+51"></location>
+            <source>Minimize</source>
+            <translation>Minimizzare</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Restore</source>
+            <translation>Ripristinare</translation>
+        </message>
+        <message>
+            <location line="+0"></location>
+            <source>Maximize</source>
+            <translation>Massimizzare</translation>
+        </message>
+        <message>
+            <location line="+7"></location>
+            <source>Close</source>
+            <translation>Chiudi</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>No functioning hardware accelerated video decoder was detected by Moonlight. Your streaming performance may be severely degraded in this configuration.</source>
+            <translation>Moonlight non ha trovato nessun decodificatore video accelerato via hardware. Le performance della trasmissione potrebbero essere seriamente diminuite in questa configurazione.</translation>
+        </message>
+        <message>
+            <location line="+2"></location>
+            <source>Click the Help button for more information on solving this problem.</source>
+            <translation>Premi il bottone Aiuto per avere informazioni su come risolvere questo problema.</translation>
+        </message>
+        <message>
+            <location line="+41"></location>
+            <source>Click the Help button for more information.</source>
+            <translation>Premi il bottone Aiuto per ulteriori informazioni.</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Click the Help button for information on how to map your gamepads.</source>
+            <translation>Premi il bottone Aiuto per informazioni su come effettuare la mappatura dei tuoi controller.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Are you sure you want to quit?</source>
+            <translation>Sei sicuro di voler uscire?</translation>
+        </message>
+        <message>
+            <location line="+34"></location>
+            <source>Enter the IP address of your host PC:</source>
+            <translation>Inserisci l'indirizzo IP del tuo PC host:</translation>
+        </message>
+        <message>
+            <location line="+53"></location>
+            <source>No keyboard? Press %1 to open the on-screen keyboard.</source>
+            <translation>Nessuna tastiera? Premere %1 per aprire la tastiera su schermo.</translation>
+        </message>
+        <message>
+            <location line="+35"></location>
+            <source>No host PC of your own?</source>
+            <translation>Non hai un PC host?</translation>
+        </message>
+        <message>
+            <location line="+9"></location>
+            <source>Procriva Cloud rents out cloud hosts that are ready to stream.</source>
+            <extracomment>Procriva Cloud is a product name and must not be translated.</extracomment>
+            <translation>Procriva Cloud noleggia host cloud pronti per lo streaming.</translation>
+        </message>
+        <message>
+            <location line="+8"></location>
+            <source>Learn more</source>
+            <translation>Saperne di più</translation>
+        </message>
+        <message>
+            <location filename="../gui/CloseActionDialog.qml" line="+20"></location>
+            <source>Close Moonlight</source>
+            <translation>Chiudere Moonlight</translation>
+        </message>
+        <message>
+            <location line="+48"></location>
+            <source>Do you want to minimize Moonlight to the system tray or exit the application?</source>
+            <translation>Vuoi ridurre a icona Moonlight nella barra delle applicazioni o uscire dall'applicazione?</translation>
+        </message>
+        <message>
+            <location line="+6"></location>
+            <source>Remember my choice</source>
+            <translation>Ricorda la mia scelta</translation>
+        </message>
+        <message>
+            <location line="+18"></location>
+            <source>Cancel</source>
+            <translation>Annulla</translation>
+        </message>
+        <message>
+            <location line="+12"></location>
+            <source>Minimize to tray</source>
+            <translation>Ridurre a icona nel vassoio</translation>
+        </message>
+        <message>
+            <location line="+16"></location>
+            <source>Exit</source>
+            <translation>Uscita</translation>
+        </message>
+        <message>
+            <location filename="../gui/TrayIcon.qml" line="+23"></location>
+            <source>Show Moonlight</source>
+            <translation>Mostra Moonlight</translation>
+        </message>
+        <message>
+            <location line="+5"></location>
+            <source>Exit Moonlight</source>
+            <translation>Esci da Moonlight</translation>
+        </message>
+        <message>
+            <location filename="../gui/main.qml" line="658"></location>
+            <source>Gamepad Mapper</source>
+            <translation>Configurazione Controller</translation>
+        </message>
+    </context>
+    <context>
+        <name>GamepadMapper</name>
+        <message>
+            <location filename="../gui/GamepadMapper.qml" line="4"></location>
+            <source>Gamepad Mapping</source>
+            <translation>Mappatura Controller</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShortcutReference</name>
+        <message>
+            <source>Shortcuts</source>
+            <translation>Scorciatoie</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts while streaming</source>
+            <translation>Scorciatoie da tastiera durante lo streaming</translation>
+        </message>
+        <message>
+            <source>Gamepad shortcuts while streaming</source>
+            <translation>Scorciatoie del controller durante lo streaming</translation>
+        </message>
+        <message>
+            <source>Keyboard shortcuts in the main window</source>
+            <translation>Scorciatoie da tastiera nella finestra principale</translation>
+        </message>
+        <message>
+            <source>Disconnect stream</source>
+            <translation>Disconnetti lo streaming</translation>
+        </message>
+        <message>
+            <source>Toggle mouse capture</source>
+            <translation>Attiva o disattiva la cattura del mouse</translation>
+        </message>
+        <message>
+            <source>Toggle fullscreen</source>
+            <translation>Attiva o disattiva lo schermo intero</translation>
+        </message>
+        <message>
+            <source>Toggle performance stats</source>
+            <translation>Attiva o disattiva le statistiche sulle prestazioni</translation>
+        </message>
+        <message>
+            <source>Switch relative and absolute mouse modes</source>
+            <translation>Passa tra la modalità mouse relativa e assoluta</translation>
+        </message>
+        <message>
+            <source>Toggle local rendering of the host cursor</source>
+            <translation>Attiva o disattiva la visualizzazione locale del cursore dell’host</translation>
+        </message>
+        <message>
+            <source>Requires absolute mouse mode.</source>
+            <translation>Richiede la modalità mouse assoluta.</translation>
+        </message>
+        <message>
+            <source>Minimize stream window</source>
+            <translation>Riduci a icona la finestra dello streaming</translation>
+        </message>
+        <message>
+            <source>Type clipboard text on the host</source>
+            <translation>Digita il testo degli appunti sull’host</translation>
+        </message>
+        <message>
+            <source>Toggle pointer region lock</source>
+            <translation>Attiva o disattiva il blocco dell’area del puntatore</translation>
+        </message>
+        <message>
+            <source>Disconnect and quit Moonlight</source>
+            <translation>Disconnetti ed esci da Moonlight</translation>
+        </message>
+        <message>
+            <source>Toggle system shortcut capture</source>
+            <translation>Attiva o disattiva la cattura delle scorciatoie di sistema</translation>
+        </message>
+        <message>
+            <source>Toggle overlay menu</source>
+            <translation>Attiva o disattiva il menu in sovrimpressione</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled.</source>
+            <translation>Richiede che il menu in sovrimpressione sia attivo.</translation>
+        </message>
+        <message>
+            <source>Toggle Sunshine video cursor</source>
+            <translation>Attiva o disattiva il cursore video di Sunshine</translation>
+        </message>
+        <message>
+            <source>Requires a compatible Sunshine host.</source>
+            <translation>Richiede un host Sunshine compatibile.</translation>
+        </message>
+        <message>
+            <source>Open overlay menu</source>
+            <translation>Apri il menu in sovrimpressione</translation>
+        </message>
+        <message>
+            <source>Hold %1</source>
+            <translation>Tieni premuto %1</translation>
+        </message>
+        <message>
+            <source>Requires the overlay menu to be enabled and Gamepad Mouse to be off.</source>
+            <translation>Richiede il menu in sovrimpressione attivo e Gamepad Mouse disattivato.</translation>
+        </message>
+        <message>
+            <source>Toggle Gamepad Mouse</source>
+            <translation>Attiva o disattiva Gamepad Mouse</translation>
+        </message>
+        <message>
+            <source>Requires Gamepad Mouse to be enabled.</source>
+            <translation>Richiede che Gamepad Mouse sia attivo.</translation>
+        </message>
+        <message>
+            <source>On the host list.</source>
+            <translation>Nell’elenco degli host.</translation>
+        </message>
+        <message>
+            <source>While settings are open.</source>
+            <translation>Quando le impostazioni sono aperte.</translation>
+        </message>
+    </context>
 </TS>

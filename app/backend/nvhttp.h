@@ -1,6 +1,7 @@
 #pragma once
 
 #include "identitymanager.h"
+#include "hostphysicaldisplaymode.h"
 #include "nvapp.h"
 #include "nvaddress.h"
 #include "remotecomputer.h"
@@ -17,6 +18,7 @@
 #include <optional>
 
 class NvComputer;
+class ReconnectBudget;
 
 class NvDisplayMode
 {
@@ -128,6 +130,8 @@ public:
     QString
     getServerInfo(NvLogLevel logLevel, bool fastFail = false);
 
+    static bool supportsPhysicalDisplayMode(const QString& serverInfo);
+
     static
     void
     verifyResponseStatus(QString xml);
@@ -170,6 +174,7 @@ public:
                     int timeoutMs = 2000);
 
     void setServerCert(QSslCertificate serverCert);
+    void setReconnectBudget(const ReconnectBudget* budget) { m_ReconnectBudget = budget; }
     void setAddress(NvAddress address);
     void setHttpsPort(uint16_t port);
     void setTrueUid(bool useTrueUid);
@@ -191,19 +196,11 @@ public:
     quitApp();
 
     void
-    startApp(QString verb,
-             bool isGfe,
-             int appId,
-             PSTREAM_CONFIGURATION streamConfig,
-             bool sops,
-             bool localAudio,
-             int gamepadMask,
-             bool persistGameControllersOnDisconnect,
-             QString& rtspSessionUrl,
-             int screenCombinationMode,
-             const std::optional<bool>& useVdd,
-             const QString& displayName,
-             RemoteStreamConfig &remoteStreamConfig);
+    startApp(QString verb, bool isGfe, int appId, PSTREAM_CONFIGURATION streamConfig, bool sops,
+             bool localAudio, int gamepadMask, bool persistGameControllersOnDisconnect,
+             QString& rtspSessionUrl, int screenCombinationMode, const std::optional<bool>& useVdd,
+             const QString& displayName, RemoteStreamConfig& remoteStreamConfig,
+             HostPhysicalDisplayMode physicalDisplayMode = HostPhysicalDisplayMode::FollowHost);
 
     QVector<NvApp>
     getAppList();
@@ -220,6 +217,9 @@ public:
 
     QUrl m_BaseUrlHttp;
     QUrl m_BaseUrlHttps;
+    QNetworkReply* postEnrollment(QString action, QJsonObject body);
+    QString getPairedServerInfo(NvLogLevel logLevel, int timeoutMs);
+
 private:
     void
     handleSslErrors(QNetworkReply* reply, const QList<QSslError>& errors);
@@ -249,6 +249,7 @@ private:
                                NvLogLevel logLevel = NvLogLevel::NVLL_VERBOSE);
 
     NvAddress m_Address;
+    const ReconnectBudget* m_ReconnectBudget = nullptr;
     QNetworkAccessManager* m_Nam;
     QSslCertificate m_ServerCert;
     bool m_UseTrueUid;

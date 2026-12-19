@@ -20,14 +20,36 @@ ApplicationWindow {
     property bool revealAfterFirstFrame: false
     property bool configurationChecksStarted: false
     property bool initialBackgroundChoiceHandled: false
+    property bool exiting: false
+    property Component trayIconComponent: null
+    // Only idle desktop pages may use tray close. Stream/QuitSegue own
+    // the main window's visibility during session transitions.
+    readonly property bool trayCloseAllowed: runConfigChecks && SystemProperties.hasDesktopEnvironment &&
+                                             !window.exiting &&
+                                             (stackView.currentItem instanceof PcView ||
+                                              stackView.currentItem instanceof AppView ||
+                                              stackView.currentItem instanceof SettingsView)
+    readonly property bool trayIntegrationAvailable: trayState.available
     readonly property var settingsItem: stackView.currentItem instanceof SettingsView
                                          ? stackView.currentItem : null
+    readonly property string settingsSearchShortcutText: settingsSearchShortcut.nativeText
+    // StandardKey.Preferences 在 macOS 上是 ⌘,；在 Windows/Linux 上只是单独的
+    // Settings 键，普通键盘没有这个键，不值得列进快捷键表。
+    readonly property bool settingsShortcutHasModifiers: settingsShortcut.nativeText !== qsTranslate("QShortcut", "Settings")
+    readonly property var mainWindowShortcuts: [
+        { title: qsTr("Add PC manually"), keys: newPcShortcut.nativeText,
+          description: qsTranslate("ShortcutReference", "On the host list.") },
+        { title: qsTr("Help"), keys: SystemProperties.hasBrowser ? helpShortcut.nativeText : "" },
+        { title: qsTr("Settings"), keys: settingsShortcutHasModifiers ? settingsShortcut.nativeText : "" },
+        { title: qsTranslate("SettingsView", "Search settings..."), keys: settingsSearchShortcut.nativeText,
+          description: qsTranslate("ShortcutReference", "While settings are open.") }
+    ]
 
     // 搜索快捷键属于主窗口级别，避免焦点落在设置控件或文本框时失效。
     // Windows/Linux 使用 Ctrl+K，macOS 使用 Cmd+K，并且只在设置页注册。
     Shortcut {
         id: settingsSearchShortcut
-        sequence: Qt.platform.os === "osx" ? "Meta+K" : "Ctrl+K"
+        sequence: "Ctrl+K"
         enabled: window.settingsItem !== null
         onActivated: window.settingsItem.openSearch()
     }
@@ -145,6 +167,7 @@ ApplicationWindow {
         windowsWindowChrome.activate()
         var startMaximized = windowPlacement.restore(
                     StreamingPreferences.uiDisplayMode === StreamingPreferences.UI_MAXIMIZED)
+        SystemProperties.observeDisplayWindow(window)
 
         // Show the window according to the user's preferences
         if (SystemProperties.hasDesktopEnvironment) {
@@ -176,7 +199,119 @@ ApplicationWindow {
         }
     }
 
-    onClosing: windowPlacement.flush()
+    function exitApplication() {
+        exiting = true
+        windowPlacement.flush()
+        trayState.releaseTray()
+        Qt.quit()
+    }
+
+    function minimizeToTray(previousFocus) {
+        if (!trayCloseAllowed || trayState.minimizedToTray || SystemProperties.isApplicationQuitRequested()) {
+            return
+        }
+
+        windowPlacement.flush()
+        // Query again immediately before registering the tray and hiding the window.
+        trayState.rememberFocus(previousFocus, window.Overlay.overlay)
+        if (!trayState.beginMinimize()) {
+            trayState.restoreFocus(window.activeFocusItem, window.Overlay.overlay, stackView)
+            return
+        }
+        window.hide()
+    }
+
+    function restoreFromTray() {
+        if (!trayCloseAllowed || !trayState.minimizedToTray || SystemProperties.isApplicationQuitRequested()) {
+            return
+        }
+
+        trayState.restoreWindow(window)
+        window.raise()
+        window.requestActivate()
+        trayState.restoreFocus(window.activeFocusItem, window.Overlay.overlay, stackView)
+    }
+
+    function chooseCloseAction(action, remember, previousFocus) {
+        if (remember) {
+            StreamingPreferences.closeAction = action
+            StreamingPreferences.save()
+        }
+        if (action === StreamingPreferences.CA_MINIMIZE_TO_TRAY) {
+            Qt.callLater(window.minimizeToTray, previousFocus)
+        }
+        else if (action === StreamingPreferences.CA_EXIT) {
+            Qt.callLater(window.exitApplication)
+        }
+    }
+
+    onClosing: function(close) {
+        // Application-level quit requests must not be turned into tray close.
+        // CLI, streaming transitions and desktops without a tray retain the
+        // original close behavior.
+        if (SystemProperties.isApplicationQuitRequested() || !trayCloseAllowed || portableUpdateDialog.visible ||
+                StreamingPreferences.closeAction === StreamingPreferences.CA_EXIT ||
+                !trayState.refreshAvailability()) {
+            windowPlacement.flush()
+            return
+        }
+
+        close.accepted = false
+        if (StreamingPreferences.closeAction === StreamingPreferences.CA_MINIMIZE_TO_TRAY) {
+            Qt.callLater(window.minimizeToTray, window.activeFocusItem)
+        }
+        else if (!closeActionDialog.visible) {
+            closeActionDialog.openWithFocus(window.activeFocusItem)
+        }
+    }
+
+    onSettingsItemChanged: {
+        if (settingsItem) {
+            trayState.refreshAvailability()
+        }
+    }
+
+    TrayCloseState {
+        id: trayState
+        enabled: window.trayCloseAllowed
+        // Track all visibility changes, including StreamSegue.sessionFinished().
+        windowVisible: window.visible
+        windowVisibility: window.visibility
+        queryBackend: function() { return SystemProperties.systemTrayBackend() }
+        createTrayIcon: function(parent) {
+            // Steam Link and other embedded builds may not ship Qt.labs.platform.
+            // Load the optional module only after desktop tray availability is checked.
+            if (!window.trayIconComponent) {
+                window.trayIconComponent = Qt.createComponent(Qt.resolvedUrl("TrayIcon.qml"))
+            }
+            if (window.trayIconComponent.status !== Component.Ready) {
+                return null
+            }
+            return window.trayIconComponent.createObject(parent, {
+                restoreWindow: window.restoreFromTray,
+                exitMoonlight: window.exitApplication
+            })
+        }
+        onRecoveryRequested: window.restoreFromTray()
+    }
+
+    CloseActionDialog {
+        id: closeActionDialog
+        onMinimizeRequested: function(remember, previousFocus) {
+            window.chooseCloseAction(StreamingPreferences.CA_MINIMIZE_TO_TRAY, remember, previousFocus)
+        }
+        onExitRequested: function(remember) {
+            window.chooseCloseAction(StreamingPreferences.CA_EXIT, remember)
+        }
+        onCancelRequested: function(previousFocus) {
+            Qt.callLater(function() {
+                if (window.trayCloseAllowed && !closeActionDialog.visible) {
+                    trayState.rememberFocus(previousFocus, window.Overlay.overlay)
+                    trayState.restoreFocus(window.activeFocusItem, window.Overlay.overlay, stackView)
+                }
+            })
+        }
+    }
 
     function hasHardwareAccelerationChanged() {
         if (!SystemProperties.hasHardwareAcceleration && StreamingPreferences.videoDecoderSelection !== StreamingPreferences.VDS_FORCE_SOFTWARE) {
@@ -381,6 +516,9 @@ ApplicationWindow {
 
     onActiveChanged: {
         if (active) {
+            if (settingsItem) {
+                trayState.refreshAvailability()
+            }
             // Stop the inactivity timer
             inactivityTimer.stop()
 
@@ -637,7 +775,9 @@ ApplicationWindow {
 
                 Shortcut {
                     id: newPcShortcut
-                    sequence: StandardKey.New
+                    sequences: [StandardKey.New]
+                    // 与 settingsShortcut 一致：按钮隐藏时同步停用，避免在其他页面弹出添加对话框。
+                    enabled: addPcButton.visible
                     onActivated: addPcButton.clicked()
                 }
 
@@ -666,7 +806,8 @@ ApplicationWindow {
                 visible: false
 
                 onClicked: {
-                    if (AutoUpdateChecker.supportsInAppUpdate()) {
+                    // 发布页兜底（没有摘要的 URL）交给浏览器，安装器只接安装包
+                    if (AutoUpdateChecker.canInstallUpdate(browserUrl)) {
                         portableUpdateDialog.text = qsTr("Preparing update...")
                         portableUpdateDialog.open()
                         AutoUpdateChecker.installUpdate(browserUrl)
@@ -725,7 +866,7 @@ ApplicationWindow {
 
                 Shortcut {
                     id: helpShortcut
-                    sequence: StandardKey.HelpContents
+                    sequences: [StandardKey.HelpContents]
                     onActivated: helpButton.clicked()
                 }
 
@@ -797,7 +938,7 @@ ApplicationWindow {
 
                 Shortcut {
                     id: settingsShortcut
-                    sequence: StandardKey.Preferences
+                    sequences: [StandardKey.Preferences]
                     // 设置页隐藏入口时同步停用快捷键，避免重复压入 SettingsView。
                     enabled: settingsButton.visible
                     onActivated: settingsButton.clicked()
@@ -915,7 +1056,7 @@ ApplicationWindow {
         standardButtons: Dialog.Yes | Dialog.No
         text: qsTr("Are you sure you want to quit?")
         // For keyboard/gamepad navigation
-        onAccepted: Qt.quit()
+        onAccepted: window.exitApplication()
     }
 
     // HACK: This belongs in StreamSegue but keeping a dialog around after the parent
@@ -932,7 +1073,7 @@ ApplicationWindow {
 
         onClosed: {
             if (quitAfter) {
-                Qt.quit()
+                window.exitApplication()
             }
 
             // StreamSegue assumes its dialog will be re-created each time we

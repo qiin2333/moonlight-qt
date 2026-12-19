@@ -1,0 +1,20 @@
+--- a/third_party/Granite/util/timer.cpp
++++ b/third_party/Granite/util/timer.cpp
+@@ -138,6 +138,17 @@
+ 		_mm_pause();
+ #endif
+ 	}
++#elif defined(__APPLE__)
++	// Darwin does not provide clock_nanosleep or TIMER_ABSTIME. Sleep using
++	// relative nanosleep intervals derived from the monotonic clock instead.
++	while (get_current_time_nsecs() < timepoint)
++	{
++		int64_t remaining = timepoint - get_current_time_nsecs();
++		struct timespec req = {};
++		req.tv_sec = remaining / 1000000000ll;
++		req.tv_nsec = remaining % 1000000000ll;
++		while (nanosleep(&req, &req) < 0 && errno == EINTR) {}
++	}
+ #else
+ 	constexpr auto timebase = CLOCK_MONOTONIC;
+ 	struct timespec ts = {};

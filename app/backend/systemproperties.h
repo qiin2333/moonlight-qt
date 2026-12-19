@@ -1,15 +1,20 @@
 #pragma once
 
 #include <QObject>
-#include <QRect>
+#include <QPointer>
+#include <QSize>
+#include <QTimer>
+#include <QVariantList>
+#include <QWindow>
 
 #include "SDL_compat.h"
+
+class QScreen;
+class SystemPropertyQueryThread;
 
 class SystemProperties : public QObject
 {
     Q_OBJECT
-
-    friend class SystemPropertyQueryThread;
 
 public:
     SystemProperties();
@@ -38,16 +43,26 @@ public:
     Q_PROPERTY(QSize maximumResolution MEMBER maximumResolution NOTIFY maximumResolutionChanged)
     Q_PROPERTY(bool supportsHdr MEMBER supportsHdr NOTIFY supportsHdrChanged)
 
-    // Either startAsyncLoad()+waitForAsyncLoad() or refreshDisplays() must be invoked first
-    Q_INVOKABLE QRect getNativeResolution(int displayIndex);
-    Q_INVOKABLE QRect getSafeAreaResolution(int displayIndex);
-    Q_INVOKABLE int getRefreshRate(int displayIndex);
+    Q_PROPERTY(
+        QSize currentScreenResolution READ currentScreenResolution NOTIFY currentDisplayModeChanged)
+    Q_PROPERTY(
+        QSize currentScreenSafeArea READ currentScreenSafeArea NOTIFY currentDisplayModeChanged)
+    Q_PROPERTY(int currentScreenFps READ currentScreenFps NOTIFY currentDisplayModeChanged)
+
+    QSize currentScreenResolution() const { return m_CurrentScreenResolution; }
+    QSize currentScreenSafeArea() const { return m_CurrentScreenSafeArea; }
+    int currentScreenFps() const { return m_CurrentScreenFps; }
+    Q_INVOKABLE void observeDisplayWindow(QWindow* window);
     Q_INVOKABLE bool isVideoEnhancementCapable();
     Q_INVOKABLE bool isVideoEnhancementExperimental();
+    Q_INVOKABLE QString systemTrayBackend() const;
+    Q_INVOKABLE bool isApplicationQuitRequested() const;
+    Q_INVOKABLE QString streamingShortcutText(Qt::Key key) const;
+    Q_INVOKABLE QVariantList streamingKeyboardShortcuts() const;
+    Q_INVOKABLE QString appSwitchShortcutText() const;
 
     Q_INVOKABLE void startAsyncLoad();
-    Q_INVOKABLE void waitForAsyncLoad();
-    Q_INVOKABLE void refreshDisplays();
+    Q_INVOKABLE void prepareDecoderForStream(bool followScreenResolution);
 
 signals:
     void unmappedGamepadsChanged();
@@ -55,12 +70,14 @@ signals:
     void rendererAlwaysFullScreenChanged();
     void maximumResolutionChanged();
     void supportsHdrChanged();
-
-private slots:
-    void updateDecoderProperties(bool hasHardwareAcceleration, bool rendererAlwaysFullScreen, QSize maximumResolution, bool supportsHdr);
+    void currentDisplayModeChanged();
 
 private:
-    QThread* systemPropertyQueryThread = nullptr;
+    void startDecoderProbe();
+    void finishDecoderProbe();
+    void releaseDecoderProbeWindow();
+
+    SystemPropertyQueryThread* systemPropertyQueryThread = nullptr;
     SDL_Window* testWindow = nullptr;
 
     // Properties set by the constructor
@@ -86,9 +103,12 @@ private:
     bool supportsHdr;
     QString unmappedGamepads;
 
-    // Properties set by refreshDisplays()
-    QList<QRect> monitorNativeResolutions;
-    QList<QRect> monitorSafeAreaResolutions;
-    QList<int> monitorRefreshRates;
+    void refreshCurrentDisplayMode();
+    QPointer<QWindow> m_DisplayWindow;
+    QPointer<QScreen> m_DisplayScreen;
+    QTimer m_DisplayRefreshTimer;
+    QSize m_CurrentScreenResolution;
+    QSize m_CurrentScreenSafeArea;
+    int m_CurrentScreenFps = 0;
 };
 

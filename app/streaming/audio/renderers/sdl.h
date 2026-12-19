@@ -16,10 +16,14 @@ public:
 
     virtual bool submitAudio(int bytesWritten);
 
+    virtual void setSuspended(bool suspended);
+
     virtual AudioFormat getAudioBufferFormat();
 
 private:
+    bool m_AudioInitialized;
     SDL_AudioDeviceID m_AudioDevice;
+    SDL_AudioSpec m_AudioSpec;
     void* m_AudioBuffer;
     Uint32 m_FrameSize;
     Uint32 m_FrameDurationMs;

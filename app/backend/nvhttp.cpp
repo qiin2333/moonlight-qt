@@ -1,5 +1,6 @@
 #include "nvcomputer.h"
 #include "pairedcertificate.h"
+#include "reconnectbudget.h"
 #include <Limelight.h>
 
 #include <QHostInfo>
@@ -142,6 +143,20 @@ NvHTTP::getCurrentGame(QString serverInfo)
     }
 }
 
+bool NvHTTP::supportsPhysicalDisplayMode(const QString& serverInfo)
+{
+    return getXmlString(serverInfo, QStringLiteral("FoundationPhysicalScreenModes")) ==
+           QStringLiteral("1");
+}
+
+QString NvHTTP::getPairedServerInfo(NvLogLevel logLevel, int timeoutMs)
+{
+    const QString serverInfo =
+        openConnectionToString(m_BaseUrlHttps, "serverinfo", nullptr, timeoutMs, logLevel);
+    verifyResponseStatus(serverInfo);
+    return serverInfo;
+}
+
 QString
 NvHTTP::getServerInfo(NvLogLevel logLevel, bool fastFail)
 {
@@ -154,13 +169,8 @@ NvHTTP::getServerInfo(NvLogLevel logLevel, bool fastFail)
         {
             // Always try HTTPS first, since it properly reports
             // pairing status (and a few other attributes).
-            serverInfo = openConnectionToString(m_BaseUrlHttps,
-                                                "serverinfo",
-                                                nullptr,
-                                                fastFail ? FAST_FAIL_TIMEOUT_MS : REQUEST_TIMEOUT_MS,
-                                                logLevel);
-            // Throws if the request failed
-            verifyResponseStatus(serverInfo);
+            serverInfo =
+                getPairedServerInfo(logLevel, fastFail ? FAST_FAIL_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
         }
         catch (const GfeHttpResponseException& e)
         {
@@ -209,20 +219,12 @@ NvHTTP::getServerInfo(NvLogLevel logLevel, bool fastFail)
     return serverInfo;
 }
 
-void
-NvHTTP::startApp(QString verb,
-                 bool isGfe,
-                 int appId,
-                 PSTREAM_CONFIGURATION streamConfig,
-                 bool sops,
-                 bool localAudio,
-                 int gamepadMask,
-                 bool persistGameControllersOnDisconnect,
-                 QString& rtspSessionUrl,
-                 int screenCombinationMode,
-                 const std::optional<bool>& useVdd,
-                 const QString& displayName,
-                 RemoteStreamConfig &remoteStreamConfig)
+void NvHTTP::startApp(QString verb, bool isGfe, int appId, PSTREAM_CONFIGURATION streamConfig,
+                      bool sops, bool localAudio, int gamepadMask,
+                      bool persistGameControllersOnDisconnect, QString& rtspSessionUrl,
+                      int screenCombinationMode, const std::optional<bool>& useVdd,
+                      const QString& displayName, RemoteStreamConfig& remoteStreamConfig,
+                      HostPhysicalDisplayMode physicalDisplayMode)
 {
     int riKeyId;
 
@@ -259,31 +261,49 @@ NvHTTP::startApp(QString verb,
     }
 
     QString query =
-            "appid="+QString::number(appId)+
-            "&mode="+appWidth+"x"+
-            appHeight+"x"+
-            appFps+
-            "&additionalStates=1&sops="+QString::number(sops ? 1 : 0)+
-            "&rikey="+QByteArray(streamConfig->remoteInputAesKey, sizeof(streamConfig->remoteInputAesKey)).toHex()+
-            "&rikeyid="+QString::number(riKeyId)+
-            ((streamConfig->supportedVideoFormats & VIDEO_FORMAT_MASK_10BIT) ?
-                "&hdrMode="+QString::number(streamConfig->hdrMode)+
-                "&clientHdrCapVersion=0&clientHdrCapSupportedFlagsInUint32=0&clientHdrCapMetaDataId=NV_STATIC_METADATA_TYPE_1&clientHdrCapDisplayData=0x0x0x0x0x0x0x0x0x0x0" :
-                 "")+
-            "&localAudioPlayMode="+QString::number(localAudio ? 1 : 0)+
-            "&surroundAudioInfo="+QString::number(SURROUNDAUDIOINFO_FROM_AUDIO_CONFIGURATION(streamConfig->audioConfiguration))+
-            "&remoteControllersBitmap="+QString::number(gamepadMask)+
-            "&gcmap="+QString::number(gamepadMask)+
-            "&gcpersist="+QString::number(persistGameControllersOnDisconnect ? 1 : 0);
+        "appid=" + QString::number(appId) + "&mode=" + appWidth + "x" + appHeight + "x" + appFps +
+        "&additionalStates=1&sops=" + QString::number(sops ? 1 : 0) + "&rikey=" +
+        QByteArray(streamConfig->remoteInputAesKey, sizeof(streamConfig->remoteInputAesKey))
+            .toHex() +
+        "&rikeyid=" + QString::number(riKeyId) +
+        (((streamConfig->supportedVideoFormats & VIDEO_FORMAT_MASK_10BIT) ||
+          (streamConfig->hdrMode != 0 &&
+           (streamConfig->supportedVideoFormats & VIDEO_FORMAT_PYROWAVE)))
+             ? "&hdrMode=" + QString::number(streamConfig->hdrMode) +
+                   "&clientHdrCapVersion=0&clientHdrCapSupportedFlagsInUint32=0&"
+                   "clientHdrCapMetaDataId=NV_STATIC_METADATA_TYPE_1&clientHdrCapDisplayData="
+                   "0x0x0x0x0x0x0x0x0x0x0"
+             : "") +
+        "&localAudioPlayMode=" + QString::number(localAudio ? 1 : 0) + "&surroundAudioInfo=" +
+        QString::number(
+            SURROUNDAUDIOINFO_FROM_AUDIO_CONFIGURATION(streamConfig->audioConfiguration)) +
+        "&remoteControllersBitmap=" + QString::number(gamepadMask) +
+        "&gcmap=" + QString::number(gamepadMask) +
+        "&gcpersist=" + QString::number(persistGameControllersOnDisconnect ? 1 : 0);
 
-    if (screenCombinationMode != -1) {
-        query += "&customScreenMode="+QString::number(screenCombinationMode);
-    }
-    if (useVdd.has_value()) {
-        query += "&useVdd="+QString::number(*useVdd ? 1 : 0);
-    }
-    if (!displayName.isEmpty()) {
-        query += "&display_name="+QString::fromLatin1(QUrl::toPercentEncoding(displayName));
+    if (physicalDisplayMode == HostPhysicalDisplayMode::FollowHost) {
+        if (screenCombinationMode != -1) {
+            query += "&customScreenMode=" + QString::number(screenCombinationMode);
+        }
+        if (useVdd.has_value()) {
+            query += "&useVdd=" + QString::number(*useVdd ? 1 : 0);
+        }
+        if (!displayName.isEmpty()) {
+            query += "&display_name=" + QString::fromLatin1(QUrl::toPercentEncoding(displayName));
+        }
+    } else {
+        // An older host silently ignores unknown launch parameters. Recheck the paired
+        // host before starting or resuming a stream that depends on this extension.
+        if (!supportsPhysicalDisplayMode(getPairedServerInfo(NVLL_ERROR, REQUEST_TIMEOUT_MS))) {
+            throw QtNetworkReplyException(
+                QNetworkReply::ProtocolInvalidOperationError,
+                tr("This host does not support the selected physical display mode. To stream using "
+                   "the host settings, open Host physical display on the host card and select Use "
+                   "host setting."));
+        }
+        query += physicalDisplayMode == HostPhysicalDisplayMode::ScreenOff
+                     ? QStringLiteral("&physicalScreenMode=off")
+                     : QStringLiteral("&physicalScreenMode=artwork");
     }
     if (remoteStreamConfig.maxBrightness > 0) {
         query += "&maxBrightness="+QString::number(remoteStreamConfig.maxBrightness, 'f', 3)+
@@ -466,7 +486,6 @@ NvHTTP::getDisplays()
             display["name"] = friendlyName;
             display["id"] = QStringLiteral("physical:%1:%2").arg(i).arg(displayTarget);
             display["target"] = displayTarget;
-            display["index"] = i;
             displays.append(display);
         }
     } catch (...) {
@@ -681,6 +700,9 @@ NvHTTP::openConnection(QUrl baseUrl,
                        NvLogLevel logLevel,
                        qint64 maxResponseBytes)
 {
+    if (m_ReconnectBudget && m_ReconnectBudget->stopped()) {
+        throw QtNetworkReplyException(QNetworkReply::OperationCanceledError, "Reconnect stopped");
+    }
     // Port must be set
     Q_ASSERT(baseUrl.port(0) != 0);
 
@@ -719,10 +741,13 @@ NvHTTP::openConnection(QUrl baseUrl,
     request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
 #endif
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 3, 0)
+
     // Use fine-grained idle timeouts to avoid calling QNetworkAccessManager::clearAccessCache(),
     // which tears down the NAM's global thread each time. We must not keep persistent connections
     // or GFE will puke.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+    request.setAttribute(QNetworkRequest::ConnectionCacheExpiryTimeoutSecondsAttribute, -1);
+#elif QT_VERSION >= QT_VERSION_CHECK(6, 3, 0)
     request.setAttribute(QNetworkRequest::ConnectionCacheExpiryTimeoutSecondsAttribute, 0);
 #endif
 
@@ -750,7 +775,13 @@ NvHTTP::openConnection(QUrl baseUrl,
     if (logLevel >= NvLogLevel::NVLL_VERBOSE) {
         qInfo() << "Executing request:" << url.toString();
     }
-    loop.exec(QEventLoop::ExcludeUserInputEvents);
+    if (!reply->isFinished()) {
+        if (m_ReconnectBudget) {
+            m_ReconnectBudget->waitForRequest(loop);
+        } else {
+            loop.exec(QEventLoop::ExcludeUserInputEvents);
+        }
+    }
 
     // Abort the request if it timed out
     if (!reply->isFinished())
@@ -828,6 +859,12 @@ NvHTTP::openJsonConnectionToObject(QUrl baseUrl,
     return document.object();
 }
 
+QNetworkReply* NvHTTP::postEnrollment(QString action, QJsonObject body)
+{
+    return openJsonConnection(m_BaseUrlHttps, "api/v1/easytier-enrollment/" + action, body, true,
+                              REQUEST_TIMEOUT_MS, NVLL_NONE);
+}
+
 QNetworkReply*
 NvHTTP::openJsonConnection(QUrl baseUrl,
                            QString command,
@@ -836,6 +873,9 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
                            int timeoutMs,
                            NvLogLevel logLevel)
 {
+    if (m_ReconnectBudget && m_ReconnectBudget->stopped()) {
+        throw QtNetworkReplyException(QNetworkReply::OperationCanceledError, "Reconnect stopped");
+    }
     // Port must be set
     Q_ASSERT(baseUrl.port(0) != 0);
 
@@ -867,6 +907,13 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
                 m_Nam->get(request);
 
     QEventLoop loop;
+    if (command.startsWith(QStringLiteral("api/v1/easytier-enrollment/"))) {
+        reply->setReadBufferSize(4097);
+        connect(reply, &QNetworkReply::readyRead, &loop, [reply] {
+            if (reply->bytesAvailable() > 4096)
+                reply->abort();
+        });
+    }
     connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, &loop, &QEventLoop::quit);
     if (timeoutMs) {
@@ -875,7 +922,13 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
     if (logLevel >= NvLogLevel::NVLL_VERBOSE) {
         qInfo() << "Executing JSON request:" << url.toString();
     }
-    loop.exec(QEventLoop::ExcludeUserInputEvents);
+    if (!reply->isFinished()) {
+        if (m_ReconnectBudget) {
+            m_ReconnectBudget->waitForRequest(loop);
+        } else {
+            loop.exec(QEventLoop::ExcludeUserInputEvents);
+        }
+    }
 
     if (!reply->isFinished())
     {
@@ -899,6 +952,13 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
                                       "Server certificate mismatch");
     }
 
+    if (command.startsWith(QStringLiteral("api/v1/easytier-enrollment/")) &&
+        PairedCertificate::matches(m_ServerCert, reply->sslConfiguration().peerCertificate())) {
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (status == 403 || status == 404 || status == 503 ||
+            (status == 409 && command.endsWith(QStringLiteral("/complete"))))
+            return reply;
+    }
     if (reply->error() != QNetworkReply::NoError)
     {
         if (logLevel >= NvLogLevel::NVLL_ERROR) {

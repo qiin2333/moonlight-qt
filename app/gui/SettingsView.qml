@@ -45,6 +45,7 @@ FocusScope {
         { key: "gamepad",  icon: "qrc:/res/fluent/cat-gamepad.svg",  title: qsTr("Gamepad Settings") },
         { key: "peripherals", icon: "qrc:/res/fluent/cat-peripherals.svg", title: qsTr("Peripherals Settings") },
         { key: "advanced", icon: "qrc:/res/fluent/cat-advanced.svg", title: qsTr("Compatibility and diagnostics") },
+        { key: "shortcuts", icon: "qrc:/res/fluent/cat-shortcuts.svg", title: qsTr("Shortcuts") },
         { key: "ui",       icon: "qrc:/res/fluent/cat-ui.svg",       title: qsTr("Interface") },
         { key: "ecosystem",icon: "qrc:/res/fluent/cat-ecosystem.svg",title: qsTr("AlkaidLab Ecosystem") },
         { key: "about",    icon: "qrc:/res/fluent/cat-about.svg",    title: qsTr("About") }
@@ -123,6 +124,7 @@ FocusScope {
         walk(basicPage, "basic")
         walk(displayPage, "display")
         walk(legacyPage, "")
+        walk(shortcutPage, "shortcuts")
         walk(ecosystemPage, "ecosystem")
         walk(aboutPage, "about")
         walk(peripheralsPage, "peripherals")
@@ -136,8 +138,10 @@ FocusScope {
             searchResults = []
             return
         }
+        var direct = []
         var results = []
-        for (var i = 0; i < searchIndex.length && results.length < 30; ++i) {
+        var normalized = query.toLocaleLowerCase()
+        for (var i = 0; i < searchIndex.length; ++i) {
             var entry = searchIndex[i]
             var title = entry.row && entry.row.title !== undefined
                     ? entry.row.title : entry.title
@@ -145,11 +149,16 @@ FocusScope {
                     ? entry.row.description : entry.description
             var haystack = title + " " + description + " " +
                     entry.searchKeywords + " " + entry.categoryTitle
-            if (fuzzyMatch(query, haystack)) {
+            var aliases = entry.row && entry.row.searchAliases || []
+            if (title.toLocaleLowerCase() === normalized ||
+                    entry.searchKeywords.toLocaleLowerCase() === normalized ||
+                    aliases.some(function(name) { return name.toLocaleLowerCase().indexOf(normalized) >= 0 })) {
+                direct.push(entry)
+            } else if (results.length < 30 && fuzzyMatch(query, haystack)) {
                 results.push(entry)
             }
         }
-        searchResults = results
+        searchResults = direct.concat(results).slice(0, 30)
     }
 
     function openSearch() {
@@ -201,6 +210,20 @@ FocusScope {
 
         function onEnableGamepadUiNavigationChanged() {
             SdlGamepadKeyNavigation.setUiNavMode(StreamingPreferences.enableGamepadUiNavigation)
+        }
+
+        function onDualSenseHapticsModeChanged() {
+            Qt.callLater(settingsPage.rebuildSearchIndex)
+        }
+    }
+
+    Connections {
+        target: SdlGamepadKeyNavigation
+
+        // 手柄连接变化会改变按键名（LB/L1 之类），设置搜索的关键词
+        // 快照需要跟着重建，否则新风格的按键名搜不到对应行。
+        function onGamepadUiStyleChanged() {
+            settingsPage.rebuildSearchIndex()
         }
     }
 
@@ -331,7 +354,16 @@ FocusScope {
                     settingsPage.category = category
                     scrollArea.contentY = 0
                 }
-                onContentRequested: settingsPage.focusContent()
+                // 快捷键页只有只读列表：确认分类时把焦点交到卡片上，
+                // 上下键滚动内容（Esc 回到分类栏）；其余分类维持原行为。
+                onContentRequested: {
+                    if (settingsPage.category === "shortcuts") {
+                        shortcutPage.forceActiveFocus(Qt.TabFocusReason)
+                    }
+                    else {
+                        settingsPage.focusContent()
+                    }
+                }
             }
 
             SettingsSearchControl {
@@ -344,6 +376,8 @@ FocusScope {
                 }
                 width: parent.width - Theme.spaceXs * 2
                 page: settingsPage
+                shortcutText: settingsPage.ApplicationWindow.window
+                              ? settingsPage.ApplicationWindow.window.settingsSearchShortcutText : ""
                 z: 10
             }
         }
@@ -385,9 +419,19 @@ FocusScope {
                 onLanguageChanged: settingsPage.languageChanged()
             }
 
+            ShortcutReference {
+                id: shortcutPage
+                y: basicPage.height + displayPage.height + legacyPage.height
+                width: parent.width
+                visible: settingsPage.category === "shortcuts" && hasVisibleContent
+                mainWindowShortcuts: settingsPage.ApplicationWindow.window
+                                     ? settingsPage.ApplicationWindow.window.mainWindowShortcuts || [] : []
+                onScrollByRequested: (pixels) => scrollArea.scrollByPixels(pixels)
+            }
+
             EcosystemSettingsPage {
                 id: ecosystemPage
-                y: basicPage.height + displayPage.height + legacyPage.height
+                y: basicPage.height + displayPage.height + legacyPage.height + shortcutPage.height
                 width: parent.width
                 visible: settingsPage.category === "ecosystem"
                 height: visible ? implicitHeight : 0
@@ -400,7 +444,8 @@ FocusScope {
 
             AboutSettingsPage {
                 id: aboutPage
-                y: basicPage.height + displayPage.height + legacyPage.height + ecosystemPage.height
+                y: basicPage.height + displayPage.height + legacyPage.height + shortcutPage.height
+                   + ecosystemPage.height
                 width: parent.width
                 visible: settingsPage.category === "about"
                 height: visible ? implicitHeight : 0
@@ -409,7 +454,7 @@ FocusScope {
 
             PeripheralsSettingsPage {
                 id: peripheralsPage
-                y: basicPage.height + displayPage.height + legacyPage.height
+                y: basicPage.height + displayPage.height + legacyPage.height + shortcutPage.height
                    + ecosystemPage.height + aboutPage.height
                 width: parent.width
                 visible: settingsPage.category === "peripherals"

@@ -1,0 +1,38 @@
+name: Prepare macOS dependencies
+description: Restore or build the native dependencies for the current macOS toolchain
+inputs:
+  arch:
+    description: Target architecture of the installed libraries
+    required: true
+outputs:
+  toolchain-id:
+    description: Fingerprint of Xcode, the macOS SDK, and the checkout path
+    value: ${{ steps.toolchain.outputs.id }}
+runs:
+  using: composite
+  steps:
+    - name: Identify macOS dependency toolchain
+      id: toolchain
+      shell: bash
+      run: |
+        fingerprint=$({ xcodebuild -version && xcrun --sdk macosx --show-sdk-build-version && pwd; } | shasum -a 256)
+        echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore macOS dependencies
+      id: deps
+      uses: actions/cache/restore@v4
+      with:
+        path: libs/mac
+        key: macos-${{ inputs.arch }}-${{ steps.toolchain.outputs.id }}-${{ hashFiles('setup-deps.py', 'scripts/build-pyrowave-runtime.sh', 'scripts/pyrowave-granite-darwin.patch', 'app/Info.plist') }}
+
+    - name: Build macOS dependencies
+      if: steps.deps.outputs.cache-hit != 'true'
+      shell: bash
+      run: python3 setup-deps.py
+
+    - name: Save macOS dependencies
+      if: steps.deps.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: libs/mac
+        key: ${{ steps.deps.outputs.cache-primary-key }}

@@ -1,0 +1,349 @@
+name: Build universal macOS DMG
+
+on:
+  workflow_call:
+    inputs:
+      ci_version:
+        type: string
+        required: true
+      fetch_depth:
+        description: Set to zero for callers that allow deriving the build version from Git tags
+        type: number
+        default: 1
+      qt_version:
+        type: string
+        default: '6.11.1'
+      arm_runner:
+        description: Runner for the ARM64 target (Intel can cross-compile)
+        type: string
+        default: macos-15-intel
+      arm64_only:
+        description: Build and execute only the native ARM64 slice; do not package a universal DMG
+        type: boolean
+        default: false
+      upload_symbols:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CI_VERSION: ${{ inputs.ci_version }}
+
+jobs:
+  native:
+    name: Build ${{ matrix.arch }} app (${{ matrix.arch == 'arm64' && inputs.arm_runner || 'macos-15-intel' }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(inputs.arm64_only && '["arm64"]' || '["arm64","x86_64"]') }}
+    runs-on: ${{ matrix.arch == 'arm64' && inputs.arm_runner || 'macos-15-intel' }}
+    # 构建曾在 Intel runner 上挂到 6 小时默认超时，把整条流水线拖死；75 分钟足以
+    # 覆盖冷缓存全量构建，超时即失败并释放 runner。
+    timeout-minutes: 75
+    env:
+      MOONLIGHT_ARCH: ${{ matrix.arch }}
+      # 300M 时两个架构的缓存都打到 97-99%，每轮有 46-60 个编译单元被挤出重编。
+      CCACHE_MAXSIZE: 1G
+      CCACHE_COMPILERCHECK: content
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        fetch-depth: ${{ inputs.fetch_depth }}
+
+    - name: Report macOS validation mode
+      env:
+        NATIVE_ARM_ONLY: ${{ inputs.arm64_only }}
+      run: |
+        host_arch=$(uname -m)
+        if [[ "$NATIVE_ARM_ONLY" == "true" && "$host_arch" != "arm64" ]]; then
+          echo "::error::Native ARM64 validation requires an Apple Silicon runner."
+          exit 1
+        fi
+        if [[ "$host_arch" == "$MOONLIGHT_ARCH" ]]; then
+          mode="Native build and runtime tests"
+        else
+          mode="Cross-build and architecture checks only (target runtime tests not executed)"
+          echo "::notice::$mode"
+        fi
+        echo "macOS target: $MOONLIGHT_ARCH; runner: $host_arch; $mode" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Checkout macOS submodules
+      run: |
+        # AMF is Windows-only.
+        git submodule update --init --recursive --depth 1 --jobs 6 -- . ':(exclude)third-party/AMF'
+
+    - name: Set up ccache
+      timeout-minutes: 10
+      run: |
+        # Homebrew no longer builds bottles for Intel macOS. `brew install ccache` on the
+        # macos-*-intel image now compiles python, z3 and llvm from source for hours and
+        # the job dies at the timeout. conda-forge ships the same ccache for both hosts.
+        mamba="$RUNNER_TEMP/micromamba"
+        mkdir -p "$mamba"
+        case "$(uname -m)" in
+          arm64) mamba_arch=osx-arm64 ;;
+          x86_64) mamba_arch=osx-64 ;;
+          *) echo "Unsupported macOS host architecture: $(uname -m)" >&2; exit 1 ;;
+        esac
+        curl --fail --silent --show-error --location --retry 3 \
+          "https://micro.mamba.pm/api/micromamba/$mamba_arch/latest" | tar -xj -C "$mamba" bin/micromamba
+        "$mamba/bin/micromamba" create --yes --root-prefix "$mamba/root" \
+          --prefix "$mamba/env" --channel conda-forge ccache
+        echo "$mamba/env/bin" >> "$GITHUB_PATH"
+        "$mamba/env/bin/ccache" --version
+        echo "CCACHE_DIR=$RUNNER_TEMP/moonlight-ccache" >> "$GITHUB_ENV"
+
+    - name: Install Qt
+      uses: jdpurcell/install-qt-action@fc3306610123da3a5880d5c62e60debadcde18aa # v5
+      with:
+        version: ${{ inputs.qt_version }}
+        modules: 'qtmultimedia qtimageformats'
+        cache: true
+        aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@073e34d7c2ab4ae6961ed7cca690b3abd5ba5a7e'
+
+    - name: Test close-to-tray state and dialog
+      run: QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests/close_to_tray
+
+    - name: Test remote direct connection dialog
+      run: QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Basic qmltestrunner -input tests/easytier_dialog
+
+    - name: Prepare macOS dependencies
+      id: deps
+      uses: ./.github/actions/prepare-macos-dependencies
+      with:
+        arch: ${{ matrix.arch }}
+
+    - name: Restore macOS compiler and linker caches
+      uses: actions/cache@v4
+      with:
+        path: |
+          ${{ runner.temp }}/moonlight-ccache
+          ${{ runner.temp }}/moonlight-thinlto
+        key: macos-build-${{ matrix.arch }}-${{ steps.deps.outputs.toolchain-id }}-${{ github.sha }}
+        restore-keys: |
+          macos-build-${{ matrix.arch }}-${{ steps.deps.outputs.toolchain-id }}-
+
+    - name: Test macOS overlay event wakeups
+      run: |
+        pushd tests/overlay_button_native_wake
+        ccache --zero-stats
+        qmake overlay_button_native_wake.pro QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH" -after 'QMAKE_CC~=s/^/ccache /' 'QMAKE_CXX~=s/^/ccache /'
+        make -j"$(sysctl -n hw.ncpu)"
+        lipo ./overlay_button_native_wake -verify_arch "$MOONLIGHT_ARCH"
+        if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+          DYLD_LIBRARY_PATH="$PWD/../../libs/mac/lib" ./overlay_button_native_wake
+        fi
+        popd
+
+    - name: Test macOS clipboard file transfers
+      run: |
+        for test in clipboard_payload_routing file_materializer; do
+          mkdir -p "$RUNNER_TEMP/$test"
+          pushd "$RUNNER_TEMP/$test"
+          qmake "$GITHUB_WORKSPACE/tests/$test/$test.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+          make -j"$(sysctl -n hw.ncpu)"
+          lipo "./$test" -verify_arch "$MOONLIGHT_ARCH"
+          if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+            "./$test"
+          fi
+          popd
+        done
+        for test in clipboard_helper_finder_mock clipboard_helper_inbound_mock; do
+          mkdir -p "$RUNNER_TEMP/$test"
+          pushd "$RUNNER_TEMP/$test"
+          qmake "$GITHUB_WORKSPACE/tests/$test/$test.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+          make -j"$(sysctl -n hw.ncpu)"
+          lipo "./$test" -verify_arch "$MOONLIGHT_ARCH"
+          if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+            python3 "$GITHUB_WORKSPACE/tests/$test/smoke.py" "$PWD/$test"
+          fi
+          popd
+        done
+
+    - name: Test update manifest and feed logic
+      run: |
+        # 清单验签直接链接 OpenSSL；取流测试只连本机随机端口，不访问外网。
+        # 仓库自带 OpenSSL dylib 的 install_name 是 @loader_path/../Frameworks，
+        # 测试二进制独立于 .app 运行，按相同的相对位置放一份。
+        mkdir -p "$RUNNER_TEMP/Frameworks"
+        cp "$GITHUB_WORKSPACE/libs/mac/lib/libssl.3.dylib" \
+           "$GITHUB_WORKSPACE/libs/mac/lib/libcrypto.3.dylib" \
+           "$RUNNER_TEMP/Frameworks/"
+        for test in update_manifest update_feed; do
+          mkdir -p "$RUNNER_TEMP/$test"
+          pushd "$RUNNER_TEMP/$test"
+          qmake "$GITHUB_WORKSPACE/tests/$test/$test.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+          make -j"$(sysctl -n hw.ncpu)"
+          lipo "./$test" -verify_arch "$MOONLIGHT_ARCH"
+          if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+            "./$test"
+          fi
+          popd
+        done
+
+    - name: Build macOS app
+      id: build
+      env:
+        MOONLIGHT_BUILD_DSYM: ${{ inputs.upload_symbols && '1' || '0' }}
+        MOONLIGHT_SKIP_DEPS: '1'
+        MOONLIGHT_USE_CCACHE: '1'
+        MOONLIGHT_THINLTO_CACHE: ${{ runner.temp }}/moonlight-thinlto
+      run: |
+        version=$(python3 scripts/derive-version.py --field artifact)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        scripts/generate-dmg.sh Release --prepare-app
+        lipo build/build-Release/app/Moonlight.app/Contents/MacOS/Moonlight -verify_arch "$MOONLIGHT_ARCH"
+        ccache --show-stats
+
+    - name: Test bundled EasyTier route lifecycle
+      run: |
+        bundle="$GITHUB_WORKSPACE/build/build-Release/app/Moonlight.app"
+        mkdir -p "$RUNNER_TEMP/easytier-test/MacOS"
+        ln -s "$bundle/Contents/Frameworks" "$RUNNER_TEMP/easytier-test/Frameworks"
+        cd "$RUNNER_TEMP/easytier-test/MacOS"
+        qmake "$GITHUB_WORKSPACE/tests/easytier_macos/easytier_macos.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+        make -j"$(sysctl -n hw.ncpu)"
+        if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+          ./easytier_macos
+        fi
+
+    - name: Smoke test USB forwarding helper
+      run: |
+        HELPER="build/build-Release/app/Moonlight.app/Contents/MacOS/moonlight-usbd"
+        test -x "$HELPER"
+        # helper 必须静态链 libusb/usbipdcpp：一旦解析到 Homebrew 的
+        # libusb dylib，CI 上能跑、用户机器上必挂。
+        if otool -L "$HELPER" | grep -q "libusb"; then
+          otool -L "$HELPER"
+          echo "helper dynamically links libusb!" >&2
+          exit 1
+        fi
+        lipo "$HELPER" -verify_arch "$MOONLIGHT_ARCH"
+        if [[ "$MOONLIGHT_ARCH" == "$(uname -m)" ]]; then
+          codesign --verify "$HELPER" 2>/dev/null || codesign --force --sign - "$HELPER"
+          "$HELPER" --version
+          "$HELPER" list --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d, list)'
+        fi
+
+    - name: Archive app slice
+      shell: bash
+      run: tar -cf - -C build/build-Release/app Moonlight.app | zstd -T2 -3 -o "$RUNNER_TEMP/Moonlight.app.tar.zst"
+
+    - name: Upload app slice for universal packaging
+      uses: actions/upload-artifact@v4
+      with:
+        name: macos-app-${{ matrix.arch }}
+        path: ${{ runner.temp }}/Moonlight.app.tar.zst
+        compression-level: 0
+        retention-days: 30
+        if-no-files-found: error
+        overwrite: true
+
+    - name: Upload native debug symbols
+      if: inputs.upload_symbols
+      uses: actions/upload-artifact@v4
+      with:
+        name: zDevDbgSyms-macOS-${{ matrix.arch }}-${{ steps.build.outputs.version }}
+        path: build/installer-Release/*.dsym
+        if-no-files-found: error
+        overwrite: true
+
+  package:
+    name: Universal DMG
+    if: ${{ !inputs.arm64_only }}
+    needs: native
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    env:
+      CREATE_DMG_VERSION: 8.1.0
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        fetch-depth: ${{ inputs.fetch_depth }}
+
+    - name: Download app slices
+      uses: actions/download-artifact@v4
+      with:
+        pattern: macos-app-*
+        path: ${{ runner.temp }}/macos-apps
+
+    - name: Merge app slices
+      shell: bash
+      run: |
+        for arch in arm64 x86_64; do
+          slice="$RUNNER_TEMP/macos-apps/macos-app-$arch"
+          zstd -dc "$slice/Moonlight.app.tar.zst" | tar -xf - -C "$slice"
+        done
+        python3 scripts/macos-universal.py merge \
+          --arm64 "$RUNNER_TEMP/macos-apps/macos-app-arm64/Moonlight.app" \
+          --x86_64 "$RUNNER_TEMP/macos-apps/macos-app-x86_64/Moonlight.app" \
+          --output build/build-Release/app/Moonlight.app
+
+    - name: Identify Node version
+      id: node
+      run: echo "major=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_OUTPUT"
+
+    - name: Cache DMG tools
+      id: dmg-tools
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/dmg-tools
+        key: macos-15-${{ runner.arch }}-node${{ steps.node.outputs.major }}-create-dmg-${{ env.CREATE_DMG_VERSION }}
+
+    - name: Install DMG tools
+      if: steps.dmg-tools.outputs.cache-hit != 'true'
+      run: npm install --prefix "$RUNNER_TEMP/dmg-tools" --no-audit --no-fund "create-dmg@$CREATE_DMG_VERSION"
+
+    - name: Sign and package universal DMG
+      run: |
+        export PATH="$RUNNER_TEMP/dmg-tools/node_modules/.bin:$PATH"
+        scripts/generate-dmg.sh Release --package-universal
+
+    - name: Verify and run the app from the universal DMG
+      run: |
+        # qiin2333/moonlight-qt#285: 防止再次发布签名 Identifier 与 Bundle ID
+        # 不一致、或整包校验不通过的产物。generate-dmg.sh 里已有同样校验,
+        # 这里针对最终 DMG 里的 app 再验一遍。
+        dmg=(build/installer-Release/*-universal.dmg)
+        [[ ${#dmg[@]} -eq 1 && -f "${dmg[0]}" ]]
+        MNT=$(mktemp -d "$RUNNER_TEMP/dmgverify.XXXXXX")
+        hdiutil attach "${dmg[0]}" -readonly -nobrowse -mountpoint "$MNT"
+        trap 'hdiutil detach "$MNT"' EXIT
+        APP="$MNT/Moonlight.app"
+        python3 scripts/macos-universal.py verify "$APP"
+        codesign --verify --deep --strict --all-architectures "$APP"
+        BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")
+        SIGNED_ID=$(codesign -dv "$APP" 2>&1 | sed -n 's/^Identifier=\(.*\)$/\1/p')
+        echo "CFBundleIdentifier=$BUNDLE_ID"
+        echo "Signature identifier=$SIGNED_ID"
+        test "$BUNDLE_ID" = "$SIGNED_ID"
+        numeric=$(python3 scripts/derive-version.py --field numeric)
+        test "$(plutil -extract CFBundleVersion raw "$APP/Contents/Info.plist")" = "$numeric"
+        version=$(python3 scripts/derive-version.py --field display)
+        "$APP/Contents/MacOS/Moonlight" --version | grep -Fx "Moonlight $version"
+        "$APP/Contents/MacOS/moonlight-usbd" --version
+        # The clipboard helper must ship as its own LSUIElement bundle; a bare
+        # executable under Contents/MacOS gets a second Dock icon while streaming.
+        test "$(plutil -extract LSUIElement raw "$APP/Contents/Helpers/moonlight-clipboard-helper.app/Contents/Info.plist")" = "true"
+        test -x "$APP/Contents/Helpers/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper"
+        # The packaged helper must load Qt entirely from the bundle: outer
+        # Frameworks via its rpath, and plugins via the outer PlugIns pinned by
+        # the helper's qt.conf. Launch it without environment overrides; EOF
+        # stdin makes it wind down with exit 0, while a broken reference aborts
+        # in dyld. Stderr stays visible so CI can tell a missing plugin apart
+        # from a link failure.
+        "$APP/Contents/Helpers/moonlight-clipboard-helper.app/Contents/MacOS/moonlight-clipboard-helper" </dev/null >/dev/null || { echo "Packaged clipboard helper failed to launch" >&2; exit 1; }
+
+    - name: Upload DMG artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Moonlight-VPlus-r${{ github.run_number }}-universal.dmg
+        path: build/installer-Release/Moonlight-VPlus-*-universal.dmg
+        compression-level: 0
+        overwrite: true
+        if-no-files-found: error

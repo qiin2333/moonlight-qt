@@ -2,6 +2,7 @@
 
 #include "nvhttp.h"
 #include "nvaddress.h"
+#include "hostphysicaldisplaymode.h"
 
 #include <QThread>
 #include <QReadWriteLock>
@@ -47,8 +48,7 @@ public:
     void
     setRemoteAddress(QHostAddress);
 
-    bool
-    update(const NvComputer& that);
+    bool update(const NvComputer& that, bool updateEasyTierAddress = false);
 
     bool
     wake() const;
@@ -108,6 +108,17 @@ public:
     // uniqueAddresses() 把它排在最前，所以轮询每次都先试它 —— 固定地址
     // 短暂掉线回退到别的地址后，恢复可达时会自动固定回来。
     NvAddress pinnedAddress;
+    NvAddress easyTierAddress; // Temporary endpoint owned by the direct-route runtime.
+    QString directApprovalCode;
+    qint64 directApprovalDeadline = 0;
+    bool directCredentialStoreError = false;
+    bool directDiscoveryRefreshError = false;
+    quint64 directEnrollmentGeneration = 0;
+    bool directRetryRequested = false;
+    bool directPortsInUse = false;
+    bool directRetryWaiting = false;
+    bool directConnecting = false; // A direct-route attempt is in progress
+    int directFailures = 0;        // Consecutive direct-route attempts without success
     uint16_t activeHttpsPort;
     int currentGameId;
     QString gfeVersion;
@@ -115,10 +126,12 @@ public:
     QVector<NvDisplayMode> displayModes;
     int maxLumaPixelsHEVC;
     int serverCodecModeSupport;
+    bool supportsPhysicalDisplayMode = false;
     QString gpuModel;
     bool isSupportedServerVersion;
 
     // Persisted traits
+    HostPhysicalDisplayMode physicalDisplayMode = HostPhysicalDisplayMode::FollowHost;
     NvAddress localAddress;
     NvAddress remoteAddress;
     NvAddress ipv6Address;

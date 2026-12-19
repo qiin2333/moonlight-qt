@@ -1,6 +1,7 @@
 #include <Limelight.h>
 #include "SDL_compat.h"
 #include "streaming/session.h"
+#include "streaming/streamutils.h"
 #include "settings/mappingmanager.h"
 #include "path.h"
 #include "utils.h"
@@ -100,17 +101,21 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
       m_GamepadQuitEnabled(qgetenv("NO_GAMEPAD_QUIT") != "1"),
       m_GamepadDeadzone(qBound(0, prefs.gamepadDeadzone, 30)), m_MouseWasInVideoRegion(false),
       m_PendingMouseButtonsAllUpOnVideoRegionLeave(false), m_PointerRegionLockActive(false),
-      m_PointerRegionLockToggledByUser(false), m_FakeMouseCaptureActive(false),
-      m_KeyboardCaptureActive(false), m_CaptureSystemKeysMode(prefs.captureSysKeysMode),
-      m_MouseCursorCapturedVisibilityState(prefs.showLocalCursor ? SDL_ENABLE : SDL_DISABLE),
-      m_LocalCursorMode(prefs.absoluteMouseMode && prefs.showLocalCursor ? LI_CURSOR_MODE_LOCAL
-                                                                         : LI_CURSOR_MODE_VIDEO),
+      m_PointerRegionLockToggledByUser(false), m_PointerRegionLockMode(prefs.pointerRegionLockMode),
+      m_FakeMouseCaptureActive(false), m_KeyboardCaptureActive(false),
+      m_CaptureSystemKeysMode(prefs.captureSysKeysMode), m_MouseMode(prefs.mouseMode),
+      m_LastAbsoluteMouseMode(prefs.mouseMode == StreamingPreferences::MM_ABSOLUTE_VIDEO
+                                  ? StreamingPreferences::MM_ABSOLUTE_VIDEO
+                                  : StreamingPreferences::MM_ABSOLUTE_LOCAL),
+      m_LocalCursorMode(prefs.mouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL
+                            ? LI_CURSOR_MODE_LOCAL
+                            : LI_CURSOR_MODE_VIDEO),
       m_RemoteCursorVisible(true), m_RemoteCursor(nullptr),
       m_LastCursorClass(NativeCursorShape::Unknown), m_HasLastCursorShape(false),
-      m_RemoteCursorScale(1.0), m_RemoteCursorHideTimer(0), m_LongPressTimer(0),
+      m_RemoteCursorScale(1.0), m_RemoteCursorHideTimer(0),
+      m_HasDesktopEnvironment(WMUtils::isRunningDesktopEnvironment()), m_LongPressTimer(0),
       m_StreamWidth(streamWidth), m_StreamHeight(streamHeight),
-      m_AbsoluteMouseMode(prefs.absoluteMouseMode), m_AbsoluteTouchMode(prefs.absoluteTouchMode),
-      m_DisabledTouchFeedback(false),
+      m_AbsoluteTouchMode(prefs.absoluteTouchMode), m_DisabledTouchFeedback(false),
 #ifdef HAVE_WINDOWS_PEN_INPUT
       m_WindowsPenWindow(nullptr), m_WindowsPenSubclassContext(nullptr), m_WindowsPenPointerId(0),
       m_WindowsPenFallbackPointerId(UINT32_MAX), m_WindowsPenSuppressedPointerId(UINT32_MAX),
@@ -141,7 +146,7 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
       m_NumFingersDown(0)
 {
     // System keys are always captured when running without a DE
-    if (!WMUtils::isRunningDesktopEnvironment()) {
+    if (!m_HasDesktopEnvironment) {
         m_CaptureSystemKeysMode = StreamingPreferences::CSK_ALWAYS;
     }
 
@@ -189,62 +194,6 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
     // want this behavior, they can override it with the environment variable.
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS4_RUMBLE, "1");
     SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE, "1");
-
-    // Populate special key combo configuration
-    m_SpecialKeyCombos[KeyComboQuit].keyCombo = KeyComboQuit;
-    m_SpecialKeyCombos[KeyComboQuit].keyCode = SDLK_q;
-    m_SpecialKeyCombos[KeyComboQuit].scanCode = SDL_SCANCODE_Q;
-    m_SpecialKeyCombos[KeyComboQuit].enabled = true;
-
-    m_SpecialKeyCombos[KeyComboUngrabInput].keyCombo = KeyComboUngrabInput;
-    m_SpecialKeyCombos[KeyComboUngrabInput].keyCode = SDLK_z;
-    m_SpecialKeyCombos[KeyComboUngrabInput].scanCode = SDL_SCANCODE_Z;
-    m_SpecialKeyCombos[KeyComboUngrabInput].enabled = WMUtils::isRunningDesktopEnvironment();
-
-    m_SpecialKeyCombos[KeyComboToggleFullScreen].keyCombo = KeyComboToggleFullScreen;
-    m_SpecialKeyCombos[KeyComboToggleFullScreen].keyCode = SDLK_x;
-    m_SpecialKeyCombos[KeyComboToggleFullScreen].scanCode = SDL_SCANCODE_X;
-    m_SpecialKeyCombos[KeyComboToggleFullScreen].enabled = WMUtils::isRunningDesktopEnvironment();
-
-    m_SpecialKeyCombos[KeyComboToggleStatsOverlay].keyCombo = KeyComboToggleStatsOverlay;
-    m_SpecialKeyCombos[KeyComboToggleStatsOverlay].keyCode = SDLK_s;
-    m_SpecialKeyCombos[KeyComboToggleStatsOverlay].scanCode = SDL_SCANCODE_S;
-    m_SpecialKeyCombos[KeyComboToggleStatsOverlay].enabled = true;
-
-    m_SpecialKeyCombos[KeyComboToggleMouseMode].keyCombo = KeyComboToggleMouseMode;
-    m_SpecialKeyCombos[KeyComboToggleMouseMode].keyCode = SDLK_m;
-    m_SpecialKeyCombos[KeyComboToggleMouseMode].scanCode = SDL_SCANCODE_M;
-    m_SpecialKeyCombos[KeyComboToggleMouseMode].enabled = true;
-
-    m_SpecialKeyCombos[KeyComboToggleCursorHide].keyCombo = KeyComboToggleCursorHide;
-    m_SpecialKeyCombos[KeyComboToggleCursorHide].keyCode = SDLK_c;
-    m_SpecialKeyCombos[KeyComboToggleCursorHide].scanCode = SDL_SCANCODE_C;
-    m_SpecialKeyCombos[KeyComboToggleCursorHide].enabled = true;
-
-    m_SpecialKeyCombos[KeyComboToggleMinimize].keyCombo = KeyComboToggleMinimize;
-    m_SpecialKeyCombos[KeyComboToggleMinimize].keyCode = SDLK_d;
-    m_SpecialKeyCombos[KeyComboToggleMinimize].scanCode = SDL_SCANCODE_D;
-    m_SpecialKeyCombos[KeyComboToggleMinimize].enabled = WMUtils::isRunningDesktopEnvironment();
-
-    m_SpecialKeyCombos[KeyComboPasteText].keyCombo = KeyComboPasteText;
-    m_SpecialKeyCombos[KeyComboPasteText].keyCode = SDLK_v;
-    m_SpecialKeyCombos[KeyComboPasteText].scanCode = SDL_SCANCODE_V;
-    m_SpecialKeyCombos[KeyComboPasteText].enabled = true;
-
-    m_SpecialKeyCombos[KeyComboTogglePointerRegionLock].keyCombo = KeyComboTogglePointerRegionLock;
-    m_SpecialKeyCombos[KeyComboTogglePointerRegionLock].keyCode = SDLK_l;
-    m_SpecialKeyCombos[KeyComboTogglePointerRegionLock].scanCode = SDL_SCANCODE_L;
-    m_SpecialKeyCombos[KeyComboTogglePointerRegionLock].enabled = true;
-
-    m_SpecialKeyCombos[KeyComboQuitAndExit].keyCombo = KeyComboQuitAndExit;
-    m_SpecialKeyCombos[KeyComboQuitAndExit].keyCode = SDLK_e;
-    m_SpecialKeyCombos[KeyComboQuitAndExit].scanCode = SDL_SCANCODE_E;
-    m_SpecialKeyCombos[KeyComboQuitAndExit].enabled = true;
-
-    m_SpecialKeyCombos[KeyComboToggleKeyboardGrab].keyCombo = KeyComboToggleKeyboardGrab;
-    m_SpecialKeyCombos[KeyComboToggleKeyboardGrab].keyCode = SDLK_k;
-    m_SpecialKeyCombos[KeyComboToggleKeyboardGrab].scanCode = SDL_SCANCODE_K;
-    m_SpecialKeyCombos[KeyComboToggleKeyboardGrab].enabled = WMUtils::isRunningDesktopEnvironment();
 
     m_OldIgnoreDevices = SDL_GetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES);
     m_OldIgnoreDevicesExcept = SDL_GetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT);
@@ -394,9 +343,10 @@ SdlInputHandler::~SdlInputHandler()
 #endif
 }
 
-void SdlInputHandler::setWindow(SDL_Window *window)
+void SdlInputHandler::setWindow(SDL_Window* window, bool videoStretched)
 {
     m_Window = window;
+    m_VideoStretched = videoStretched;
     m_DisabledTouchFeedback = false;
 
 #ifdef HAVE_WINDOWS_PEN_INPUT
@@ -445,6 +395,23 @@ void SdlInputHandler::getWindowCoordinateSize(int* width, int* height) const
     SDL_GetWindowSize(m_Window, width, height);
 }
 
+SDL_Rect SdlInputHandler::getVideoRegion() const
+{
+    int width, height;
+    getWindowCoordinateSize(&width, &height);
+    return getVideoRegion(width, height);
+}
+
+SDL_Rect SdlInputHandler::getVideoRegion(int windowWidth, int windowHeight) const
+{
+    SDL_Rect region = { 0, 0, windowWidth, windowHeight };
+    if (!m_VideoStretched) {
+        SDL_Rect source = { 0, 0, m_StreamWidth, m_StreamHeight };
+        StreamUtils::scaleSourceToDestinationSurface(&source, &region);
+    }
+    return region;
+}
+
 int SdlInputHandler::getLocalCursorMode() const
 {
     return m_LocalCursorMode.load(std::memory_order_relaxed);
@@ -452,16 +419,13 @@ int SdlInputHandler::getLocalCursorMode() const
 
 int SdlInputHandler::getCapturedCursorVisibilityState() const
 {
-    if (m_MouseCursorCapturedVisibilityState == SDL_DISABLE) {
-        return SDL_DISABLE;
-    }
-
-    if (getLocalCursorMode() == LI_CURSOR_MODE_LOCAL &&
-        (LiGetHostFeatureFlags() & LI_FF_CURSOR_SHAPE) != 0) {
-        return m_RemoteCursorVisible ? SDL_ENABLE : SDL_DISABLE;
-    }
-
-    return SDL_ENABLE;
+    // Older hosts may not send cursor shapes. Preserve the existing fallback
+    // that displays a generic local pointer when local cursor mode is selected.
+    return StreamingPreferences::showHostCursorLocally(
+               m_MouseMode, (LiGetHostFeatureFlags() & LI_FF_CURSOR_SHAPE) != 0,
+               m_RemoteCursorVisible)
+               ? SDL_ENABLE
+               : SDL_DISABLE;
 }
 
 void SdlInputHandler::applyCapturedCursorState()
@@ -623,11 +587,11 @@ bool SdlInputHandler::tryUseNativeRemoteCursor(const RemoteCursorUpdate& update)
     return true;
 }
 
-void SdlInputHandler::synchronizeLocalCursorMode()
+int SdlInputHandler::synchronizeLocalCursorMode()
 {
-    const int cursorMode = m_AbsoluteMouseMode &&
-                           m_MouseCursorCapturedVisibilityState == SDL_ENABLE ?
-                               LI_CURSOR_MODE_LOCAL : LI_CURSOR_MODE_VIDEO;
+    const int cursorMode = m_MouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL
+                               ? LI_CURSOR_MODE_LOCAL
+                               : LI_CURSOR_MODE_VIDEO;
     m_LocalCursorMode.store(cursorMode, std::memory_order_relaxed);
     const int result = LiSetCursorMode(cursorMode);
     if (result != LI_CURSOR_MODE_OK &&
@@ -647,6 +611,7 @@ void SdlInputHandler::synchronizeLocalCursorMode()
         cancelPendingRemoteCursorHide();
         m_RemoteCursorVisible = true;
     }
+    return result;
 }
 
 qreal SdlInputHandler::getRemoteCursorScale() const
@@ -812,7 +777,7 @@ void SdlInputHandler::notifyFocusLost()
     // This lets user to interact with our window's title bar and with the buttons in it.
     // Doing this while the window is full-screen breaks the transition out of FS
     // (desktop and exclusive), so we must check for that before releasing mouse capture.
-    if (!isStreamWindowFullscreen(m_Window) && !m_AbsoluteMouseMode) {
+    if (!isStreamWindowFullscreen(m_Window) && !isAbsoluteMouseMode()) {
         setCaptureActive(false);
     }
 
@@ -893,7 +858,7 @@ void SdlInputHandler::setCaptureActive(bool active)
 {
     if (active) {
         // If we're in relative mode, try to activate SDL's relative mouse mode
-        if (m_AbsoluteMouseMode || SDL_SetRelativeMouseMode(SDL_TRUE) < 0) {
+        if (isAbsoluteMouseMode() || SDL_SetRelativeMouseMode(SDL_TRUE) < 0) {
             m_FakeMouseCaptureActive = true;
             // Relative mouse mode didn't work or was disabled, so apply the
             // cursor shape and visibility directly.
@@ -901,7 +866,7 @@ void SdlInputHandler::setCaptureActive(bool active)
         }
 
         // Synchronize the client and host cursor when activating absolute capture
-        if (m_AbsoluteMouseMode) {
+        if (isAbsoluteMouseMode()) {
             int mouseX, mouseY;
             int windowX, windowY;
 
@@ -914,7 +879,7 @@ void SdlInputHandler::setCaptureActive(bool active)
             mouseX -= windowX;
             mouseY -= windowY;
 
-            if (isMouseInVideoRegion(mouseX, mouseY)) {
+            if (isMouseInVideoRegion(mouseX, mouseY, getVideoRegion())) {
                 // Synthesize a mouse event to synchronize the cursor
                 SDL_MouseMotionEvent motionEvent = {};
                 motionEvent.type = SDL_MOUSEMOTION;

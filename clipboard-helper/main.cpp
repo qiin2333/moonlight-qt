@@ -1,5 +1,8 @@
 #include "streaming/clipboardsync.h"
 #include "streaming/clipboardipc.h"
+#ifdef Q_OS_WIN
+#include "streaming/filetransfer/virtualfileclipboard_win.h"
+#endif
 
 #include <QByteArray>
 #include <QCoreApplication>
@@ -39,7 +42,17 @@ protected:
             if (!line.empty() && line.back() == '\r') {
                 line.pop_back();
             }
-            emit lineReceived(QByteArray(line.data(), static_cast<int>(line.size())));
+            const QByteArray input(line.data(), static_cast<int>(line.size()));
+            ClipboardIpc::Message message;
+            QString error;
+            const bool stopping = ClipboardIpc::decodeLine(input, message, error) &&
+                                  message.type == ClipboardIpc::MessageType::Stop;
+            emit lineReceived(input);
+            if (stopping) {
+                // The GUI event loop quits while delivering stop. Reading again
+                // can either block forever or queue a second stop after EOF.
+                return;
+            }
         }
         emit lineReceived(ClipboardIpc::encodeStop(0));
     }
@@ -237,6 +250,8 @@ private:
             // clipboard writes happen there, so pasteboard contention can
             // never wedge the GUI thread (which only runs the event loop).
             auto* engine = new ClipboardSync(context);
+            // Plain member assignment before the engine moves to its thread.
+            engine->setFileClipboardSyncEnabled(config.fileSyncEnabled);
             adoptEngine(engine, m_WorkerThread);
             connect(m_WorkerThread, &QThread::finished, engine, &QObject::deleteLater);
             // Outbound frames are produced on the engine thread and enqueued
@@ -246,8 +261,11 @@ private:
             postToEngine([engine] { engine->start(); });
         }
         else {
-            postToEngine(
-                [engine = m_ClipboardEngine, context] { engine->setHostContext(context); });
+            const bool fileSyncEnabled = config.fileSyncEnabled;
+            postToEngine([engine = m_ClipboardEngine, context, fileSyncEnabled] {
+                engine->setHostContext(context);
+                engine->setFileClipboardSyncEnabled(fileSyncEnabled);
+            });
         }
 
         writeProtocolLine(ClipboardIpc::encodeReady(sequence));
@@ -301,8 +319,18 @@ private:
 
 int main(int argc, char* argv[])
 {
+#ifdef Q_OS_MACOS
+    // Set the background policy before QGuiApplication creates NSApplication:
+    // the Dock check-in must never see this process as a foreground app,
+    // which would give it a second app-bundle icon.
+    ClipboardHelperSetBackgroundActivationPolicy();
+#endif
     QGuiApplication app(argc, argv);
 #ifdef Q_OS_MACOS
+    // Qt's Cocoa integration resets the activation policy to Regular during
+    // construction unless the main bundle declares LSUIElement or
+    // LSBackgroundOnly. Reapply Accessory so the bare-executable fallback
+    // (which has no bundle metadata) also stays out of the Dock.
     ClipboardHelperSetBackgroundActivationPolicy();
 #endif
     QCoreApplication::setApplicationName(QStringLiteral("Moonlight Clipboard Helper"));
@@ -319,6 +347,11 @@ int main(int argc, char* argv[])
 
     stdinThread.start();
     int rc = app.exec();
+#ifdef Q_OS_WIN
+    // Files the host offered can no longer be fetched once the session ends;
+    // take them off the clipboard while this GUI thread still owns OLE.
+    VirtualFileClipboard::clearIfOwned();
+#endif
     // Flush any protocol lines still queued, stop the writer, then wind the
     // engine thread down (the queued engine stop is best-effort at exit).
     writer.stopAndDrain();
@@ -334,6 +367,7 @@ int main(int argc, char* argv[])
         }
     }
     if (!stdinThread.wait(1000)) {
+        std::fputs("ClipboardHelper: forcing stdin reader termination\n", stderr);
         stdinThread.terminate();
         stdinThread.wait();
     }

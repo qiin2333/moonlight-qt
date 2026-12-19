@@ -2,7 +2,9 @@ import QtQuick 2.9
 import QtQuick.Controls
 import QtQuick.Layouts 1.3
 import QtQuick.Window 2.2
-import Qt.labs.platform 1.1
+// 必须带命名空间：不带的话下面的 MenuItem 会解析成 labs.platform 的原生菜单项
+// （它从不显示），右键菜单第一行的「PC 状态」就整行消失了。
+import Qt.labs.platform 1.1 as Platform
 import QtCore
 
 import ComputerModel 1.0
@@ -87,6 +89,24 @@ CenteredGridView {
 
     StackView.onDeactivating: {
         ComputerManager.computerAddCompleted.disconnect(addComplete)
+    }
+
+    Connections {
+        target: ComputerManager
+        function onDirectApproval(uuid) {
+            if (pcGrid.StackView.status !== StackView.Active)
+                return
+            if (directDialog.visible && directDialog.hostUuid !== uuid)
+                return
+            // A request may have been cancelled since the worker emitted the signal.
+            if (ComputerManager.directConnectionStatus(uuid).code)
+                directDialog.showHost(uuid)
+        }
+    }
+
+    DirectConnectionDialog {
+        id: directDialog
+        manager: ComputerManager
     }
 
     function pairingComplete(error)
@@ -179,10 +199,8 @@ CenteredGridView {
             return
         }
 
-        if (realAddressCount === 1) {
-            if (openAppAfterSelection === true) {
-                openAppView(computerIndex, computerName, false)
-            }
+        if (realAddressCount === 1 && openAppAfterSelection === true) {
+            openAppView(computerIndex, computerName, false)
             return
         }
 
@@ -327,7 +345,8 @@ CenteredGridView {
                 rightMargin: 5
                 bottomMargin: 5
             }
-            visible: !model.statusUnknown && (!model.online || !model.paired)
+            visible: !model.statusUnknown && !model.directConnecting &&
+                     (!model.online || !model.paired)
             source: !model.online ? "qrc:/res/warning_FILL1_wght300_GRAD200_opsz24.svg" : "qrc:/res/baseline-lock-24px.svg"
             sourceSize {
                 width: !model.online ? 32 : 28
@@ -344,7 +363,8 @@ CenteredGridView {
             width: 160
             height: 160
             color: "transparent"
-            visible: model.statusUnknown
+            // 「状态未知」和「正在尝试异地直连」都是“客户端正在处理”，共用这个转圈。
+            visible: model.statusUnknown || (!model.online && model.directConnecting)
 
             Image {
                 id: spinnerImage
@@ -365,18 +385,35 @@ CenteredGridView {
             }
         }
 
-        Label {
-            id: pcNameText
-            text: model.name
-
+        // 直连尝试可能持续几十秒：头像上的转圈表示“在处理”，这里再补一句说明，
+        // 免得用户以为主机真的离线了。
+        Column {
             width: parent.width
             anchors.top: pcIcon.bottom
             anchors.topMargin: 20
             anchors.bottom: parent.bottom
-            font.pointSize: 16
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            elide: Text.ElideRight
+            spacing: 4
+
+            Label {
+                id: pcNameText
+                text: model.name
+
+                width: parent.width
+                font.pointSize: 16
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                elide: Text.ElideRight
+            }
+
+            Label {
+                visible: !model.online && model.directConnecting
+                width: parent.width
+                text: qsTr("Trying remote direct connection…")
+                font.pointSize: Theme.fontBody
+                color: Theme.textDim
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+            }
         }
 
         Loader {
@@ -397,6 +434,8 @@ CenteredGridView {
             }
             sourceComponent: NavigableMenu {
                 id: pcContextMenu
+                property string directState: ""
+                onAboutToShow: directState = ComputerManager.directConnectionStatus(model.hostUuid).state || ""
                 initiator: pcContextMenuLoader.parent
                 MenuItem {
                     text: qsTr("PC Status: %1").arg(model.online ? qsTr("Online") : qsTr("Offline"))
@@ -411,9 +450,34 @@ CenteredGridView {
                     visible: model.online && model.paired
                 }
                 NavigableMenuItem {
+                    visible: pcContextMenu.directState !== ""
+                    text: qsTr("Remote direct connection")
+                    onTriggered: directDialog.showHost(model.hostUuid)
+                }
+                // 离线且已授权的主机：从卡片直接重试，不用先打开面板再点一次。
+                NavigableMenuItem {
+                    visible: !model.online && ["searching", "retrying", "portConflict"].indexOf(
+                                                          pcContextMenu.directState) >= 0
+                    text: qsTr("Retry direct connection")
+                    onTriggered: ComputerManager.retryDirectConnection(model.hostUuid)
+                }
+                NavigableMenuItem {
                     text: qsTr("Select Connection IP")
                     onTriggered: showAddressSelectionForComputer(index, model.name, false)
-                    visible: model.online && model.paired && computerModel.hasMultipleConnectionAddresses(index)
+                    visible: pcContextMenu.directState === "pinned" ||
+                             (model.online && model.paired && computerModel.hasMultipleConnectionAddresses(index))
+                }
+                NavigableMenuItem {
+                    readonly property bool canOverride: model.online && model.paired && model.supportsPhysicalDisplayMode
+                    text: qsTr("Host physical display")
+                    visible: canOverride || model.physicalDisplayMode !== 0
+                    onTriggered: {
+                        physicalDisplayDialog.hostUuid = model.hostUuid
+                        physicalDisplayDialog.hostName = model.name
+                        physicalDisplayDialog.canOverride = canOverride
+                        physicalDisplayDialog.savedMode = model.physicalDisplayMode
+                        physicalDisplayDialog.open()
+                    }
                 }
                 NavigableMenuItem {
                     text: qsTr("Wake PC")
@@ -570,6 +634,59 @@ CenteredGridView {
 
             // Stop showing the spinner and show the image instead
             showSpinner = false
+        }
+    }
+
+    NavigableDialog {
+        id: physicalDisplayDialog
+        property string hostUuid
+        property string hostName
+        property bool canOverride
+        property int savedMode
+
+        title: qsTr("Host physical display")
+        standardButtons: DialogButtonBox.Ok | DialogButtonBox.Cancel
+        width: Math.max(300, Math.min(520, parent ? parent.width - 48 : 480))
+
+        onOpened: {
+            physicalDisplayCombo.currentIndex = canOverride ? savedMode : 0
+            physicalDisplayCombo.navDownItem = standardButton(DialogButtonBox.Ok)
+            physicalDisplayCombo.forceActiveFocus(Qt.TabFocusReason)
+        }
+        onAccepted: {
+            if (!computerModel.setPhysicalDisplayMode(hostUuid, physicalDisplayCombo.currentIndex)) {
+                errorDialog.text = qsTr("Unable to save the display setting for %1. Check the host connection and try again.").arg(hostName)
+                errorDialog.helpText = ""
+                errorDialog.open()
+            }
+        }
+
+        Column {
+            width: physicalDisplayDialog.availableWidth
+            spacing: Theme.spaceMd
+
+            Text {
+                width: parent.width
+                text: physicalDisplayDialog.canOverride
+                      ? qsTr("Choose what the physical displays on %1 show during your next stream. The privacy image is set on the host.").arg(physicalDisplayDialog.hostName)
+                      : qsTr("Display control is unavailable on %1. Choose OK to clear your saved preference.").arg(physicalDisplayDialog.hostName)
+                wrapMode: Text.Wrap
+                color: Theme.text
+                font.family: Theme.fontSans
+                font.pointSize: Theme.fontRowTitle
+            }
+
+            AutoResizingComboBox {
+                id: physicalDisplayCombo
+                Accessible.name: physicalDisplayDialog.title
+                width: parent.width
+                maximumWidth: parent.width
+                popup.width: width
+                // Order matches the stored HostPhysicalDisplayMode values.
+                model: physicalDisplayDialog.canOverride
+                       ? [qsTr("Use host setting"), qsTr("Turn off physical displays"), qsTr("Show privacy image")]
+                       : [qsTr("Use host setting")]
+            }
         }
     }
 
@@ -1013,12 +1130,12 @@ CenteredGridView {
     }
 
     // 文件保存对话框
-    FileDialog {
+    Platform.FileDialog {
         id: saveFileDialog
         title: qsTr("Choose where to save")
         nameFilters: [qsTr("Image files (*.jpg *.jpeg *.png *.webp)"),
                       qsTr("Pipw images (*.avif *.gif *.bmp)")]
-        fileMode: FileDialog.SaveFile
+        fileMode: Platform.FileDialog.SaveFile
         property string exportSource: ""
 
         function openForBackground() {

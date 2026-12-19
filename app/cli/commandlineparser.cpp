@@ -283,7 +283,7 @@ void PairCommandLineParser::parse(const QStringList &args)
     }
     m_Host = parser.positionalArguments().at(1);
     m_PredefinedPin = parser.value("pin");
-    if (!m_PredefinedPin.isEmpty() && m_PredefinedPin.length() != 4) {
+    if (!m_PredefinedPin.isEmpty() && !QRegularExpression("^\\d{4}$").match(m_PredefinedPin).hasMatch()) {
         parser.showError("PIN must be 4 digits");
     }
 }
@@ -300,6 +300,11 @@ QString PairCommandLineParser::getPredefinedPin() const
 
 StreamCommandLineParser::StreamCommandLineParser()
 {
+    m_MouseModeMap = {
+        { "relative", StreamingPreferences::MM_RELATIVE },
+        { "absolute-video", StreamingPreferences::MM_ABSOLUTE_VIDEO },
+        { "absolute-local", StreamingPreferences::MM_ABSOLUTE_LOCAL },
+    };
     m_WindowModeMap = {
         {"fullscreen", StreamingPreferences::WM_FULLSCREEN},
         {"windowed",   StreamingPreferences::WM_WINDOWED},
@@ -312,10 +317,11 @@ StreamCommandLineParser::StreamCommandLineParser()
         {"7.1.4-surround", StreamingPreferences::AC_714_SURROUND},
     };
     m_VideoCodecMap = {
-        {"auto",  StreamingPreferences::VCC_AUTO},
-        {"H.264", StreamingPreferences::VCC_FORCE_H264},
-        {"HEVC",  StreamingPreferences::VCC_FORCE_HEVC},
-        {"AV1", StreamingPreferences::VCC_FORCE_AV1},
+        { "auto", StreamingPreferences::VCC_AUTO },
+        { "H.264", StreamingPreferences::VCC_FORCE_H264 },
+        { "HEVC", StreamingPreferences::VCC_FORCE_HEVC },
+        { "AV1", StreamingPreferences::VCC_FORCE_AV1 },
+        { "PyroWave", StreamingPreferences::VCC_FORCE_PYROWAVE },
     };
     m_VideoDecoderMap = {
         {"auto",     StreamingPreferences::VDS_AUTO},
@@ -339,8 +345,11 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     parser.setupCommonOptions();
     parser.setApplicationDescription(
         "\n"
-        "Starts directly streaming a given app."
-    );
+        "Starts directly streaming a given app.\n"
+        "\n"
+        "Mouse compatibility options cannot be combined with --mouse-mode.\n"
+        "For repeated legacy toggles the last value wins.\n"
+        "--no-absolute-mouse cannot be combined with --show-local-cursor.");
     parser.addPositionalArgument("stream", "Start stream");
 
     // Add other arguments and options
@@ -361,7 +370,19 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     parser.addChoiceOption("audio-config", "audio config", m_AudioConfigMap.keys());
     parser.addToggleOption("multi-controller", "multiple controller support");
     parser.addToggleOption("quit-after", "quit app after session");
-    parser.addToggleOption("absolute-mouse", "remote desktop optimized mouse control");
+    parser.addChoiceOption("mouse-mode", "mouse mode", m_MouseModeMap.keys());
+    parser.addOption(QCommandLineOption(
+        "absolute-mouse",
+        "Compatibility alias: enable absolute mouse, preserving an absolute cursor mode; "
+        "relative becomes absolute-local. Prefer --mouse-mode."));
+    parser.addOption(QCommandLineOption(
+        "no-absolute-mouse",
+        "Compatibility alias: select relative mouse mode. Prefer --mouse-mode."));
+    parser.addOption(QCommandLineOption(
+        "show-local-cursor", "Compatibility alias: select absolute-local. Prefer --mouse-mode."));
+    parser.addOption(QCommandLineOption("no-show-local-cursor",
+                                        "Compatibility alias: select absolute-video when using "
+                                        "absolute mouse. Prefer --mouse-mode."));
     parser.addToggleOption("mouse-buttons-swap", "left and right mouse buttons swap");
     parser.addToggleOption("win-alt-swap", "win and alt keys swap");
     parser.addToggleOption("touchscreen-trackpad", "touchscreen in trackpad mode");
@@ -391,45 +412,29 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     // Resolve display's width and height
     static QRegularExpression resolutionRexExp("^(720|1080|1440|4K|resolution)$");
     QStringList resoOptions = parser.optionNames().filter(resolutionRexExp);
-    bool displaySet = !resoOptions.isEmpty();
-    if (displaySet) {
+    if (!resoOptions.isEmpty()) {
         QString name = resoOptions.last();
         if (name == "720") {
-            preferences->width  = 1280;
-            preferences->height = 720;
+            preferences->cliResolutionOverride = QSize(1280, 720);
         } else if (name == "1080") {
-            preferences->width  = 1920;
-            preferences->height = 1080;
+            preferences->cliResolutionOverride = QSize(1920, 1080);
         } else if (name == "1440") {
-            preferences->width  = 2560;
-            preferences->height = 1440;
+            preferences->cliResolutionOverride = QSize(2560, 1440);
         } else if (name == "4K") {
-            preferences->width  = 3840;
-            preferences->height = 2160;
+            preferences->cliResolutionOverride = QSize(3840, 2160);
         } else if (name == "resolution") {
             auto resolution = parser.getResolutionOptionValue(name);
-            preferences->width  = resolution.first;
-            preferences->height = resolution.second;
+            preferences->cliResolutionOverride = QSize(resolution.first, resolution.second);
         }
     }
 
     // Resolve --fps option
     if (parser.isSet("fps")) {
-        preferences->fps = parser.getIntOption("fps");
-        if (!inRange(preferences->fps, 10, 480)) {
+        const int fps = parser.getIntOption("fps");
+        preferences->cliFpsOverride = fps;
+        if (!inRange(fps, 10, 480)) {
             fprintf(stderr, "Warning: FPS is out of the supported range (10 - 480 FPS). Performance may suffer!\n");
         }
-    }
-
-    // Resolve --bitrate option
-    if (parser.isSet("bitrate")) {
-        preferences->bitrateKbps = parser.getIntOption("bitrate");
-        if (!inRange(preferences->bitrateKbps, 500, 800000)) {
-            parser.showError("Bitrate must be in range: 500 - 800000");
-        }
-    } else if (displaySet || parser.isSet("fps")) {
-        preferences->bitrateKbps = preferences->getDefaultBitrate(
-            preferences->width, preferences->height, preferences->fps, preferences->enableYUV444);
     }
 
     // Resolve --packet-size option
@@ -462,11 +467,44 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     // Resolve --quit-after and --no-quit-after options
     preferences->quitAppAfter = parser.getToggleOptionValue("quit-after", preferences->quitAppAfter);
 
-    // Resolve --absolute-mouse and --no-absolute-mouse options
-    preferences->absoluteMouseMode = parser.getToggleOptionValue("absolute-mouse", preferences->absoluteMouseMode);
+    // Resolve --mouse-mode and the legacy mouse options.
+    const bool hasAbsoluteMouse =
+        parser.isSet("absolute-mouse") || parser.isSet("no-absolute-mouse");
+    const bool hasLocalCursor =
+        parser.isSet("show-local-cursor") || parser.isSet("no-show-local-cursor");
+    const bool absoluteMouse =
+        hasAbsoluteMouse && parser.getToggleOptionValue("absolute-mouse", false);
+    const bool noAbsoluteMouse = hasAbsoluteMouse && !absoluteMouse;
+    const bool showLocalCursor =
+        hasLocalCursor && parser.getToggleOptionValue("show-local-cursor", false);
+    const bool noShowLocalCursor = hasLocalCursor && !showLocalCursor;
+    const bool legacyMouseOption = hasAbsoluteMouse || hasLocalCursor;
+    if (parser.isSet("mouse-mode") && legacyMouseOption) {
+        parser.showError("--mouse-mode cannot be combined with mouse compatibility options");
+    }
+    if (noAbsoluteMouse && showLocalCursor) {
+        parser.showError("--no-absolute-mouse conflicts with --show-local-cursor");
+    }
 
-    // Resolve --show-local-cursor and --no-show-local-cursor options
-    preferences->showLocalCursor = parser.getToggleOptionValue("show-local-cursor", preferences->showLocalCursor);
+    auto selectedMouseMode = preferences->mouseMode;
+    if (parser.isSet("mouse-mode")) {
+        selectedMouseMode = mapValue(m_MouseModeMap, parser.getChoiceOptionValue("mouse-mode"));
+    } else {
+        if (noAbsoluteMouse) {
+            selectedMouseMode = StreamingPreferences::MM_RELATIVE;
+        } else if (absoluteMouse && selectedMouseMode == StreamingPreferences::MM_RELATIVE) {
+            selectedMouseMode = StreamingPreferences::MM_ABSOLUTE_LOCAL;
+        }
+
+        if (showLocalCursor) {
+            selectedMouseMode = StreamingPreferences::MM_ABSOLUTE_LOCAL;
+        } else if (noShowLocalCursor && selectedMouseMode != StreamingPreferences::MM_RELATIVE) {
+            selectedMouseMode = StreamingPreferences::MM_ABSOLUTE_VIDEO;
+        }
+    }
+    if (parser.isSet("mouse-mode") || legacyMouseOption) {
+        preferences->setMouseModeLaunchOverride(selectedMouseMode);
+    }
 
     // Resolve --mouse-buttons-swap and --no-mouse-buttons-swap options
     preferences->swapMouseButtons = parser.getToggleOptionValue("mouse-buttons-swap", preferences->swapMouseButtons);
@@ -526,7 +564,16 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
 
     // Resolve --video-codec option
     if (parser.isSet("video-codec")) {
-        preferences->videoCodecConfig = mapValue(m_VideoCodecMap, parser.getChoiceOptionValue("video-codec"));
+        preferences->setVideoCodecConfig(
+            mapValue(m_VideoCodecMap, parser.getChoiceOptionValue("video-codec")));
+    }
+
+    if (parser.isSet("bitrate")) {
+        const int bitrate = parser.getIntOption("bitrate");
+        if (!inRange(bitrate, 500, 800000)) {
+            parser.showError("Bitrate must be in range: 500 - 800000");
+        }
+        preferences->setBitrateLaunchOverride(bitrate);
     }
 
     // Resolve --video-decoder option

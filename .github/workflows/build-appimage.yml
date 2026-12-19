@@ -47,6 +47,22 @@ jobs:
           echo "DEP_ROOT=$PWD/dep_root" >> "${GITHUB_ENV}"
           echo "$PWD/dep_root/bin" >> "${GITHUB_PATH}"
 
+      - name: Fetch pinned PyroWave runtime source
+        uses: actions/checkout@v5
+        with:
+          repository: AlkaidLab/pyrowave
+          ref: cc91cbf6363721d19d135d05ca8e3d8665ea6afd
+          path: deps/pyrowave
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Build and install PyroWave runtime
+        run: |
+          scripts/build-pyrowave-runtime.sh "$GITHUB_WORKSPACE/deps/pyrowave" "$PWD/dep_root" OFF
+          export PKG_CONFIG_PATH="$PWD/dep_root/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
+          pkg-config --modversion pyrowave-shared
+
       - name: Checkout SDL3
         uses: actions/checkout@v5
         with:

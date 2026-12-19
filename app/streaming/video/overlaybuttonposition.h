@@ -11,6 +11,8 @@
 class OverlayButtonPlacement
 {
 public:
+    static QPoint mapWindowPoint(const QPoint& point, const QSize& windowSize,
+                                 const QRect& logicalWindow);
     static QPoint defaultPosition(const QRect& parentGeometry,
                                   const QSize& buttonSize,
                                   int margin);

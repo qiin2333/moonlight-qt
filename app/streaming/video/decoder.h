@@ -39,6 +39,9 @@ typedef struct _DECODER_PARAMETERS {
     StreamingPreferences::RendererSelection renderer;
 
     int videoFormat;
+    // Signal transfer: 0 = SDR, 1 = HDR10/PQ, 2 = HLG. PyroWave has no
+    // separate 10-bit format ID, so its signal mode must be carried explicitly.
+    int hdrMode;
     int width;
     int height;
     int frameRate;
@@ -70,7 +73,9 @@ public:
     virtual bool initialize(PDECODER_PARAMETERS params) = 0;
     virtual bool isHardwareAccelerated() = 0;
     virtual bool isAlwaysFullScreen() = 0;
+    virtual bool isVideoStretched() { return false; }
     virtual bool isHdrSupported() = 0;
+    virtual bool supportsHdr10Plus() { return false; }
     virtual int getDecoderCapabilities() = 0;
     virtual int getDecoderColorspace() = 0;
     virtual int getDecoderColorRange() = 0;

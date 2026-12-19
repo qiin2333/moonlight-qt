@@ -8,6 +8,7 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QJsonDocument>
+#include <QMutex>
 #include <QSettings>
 #include <QSslSocket>
 #include <QTcpServer>
@@ -15,6 +16,7 @@
 #include <QTextStream>
 #include <QThread>
 #include <QTimer>
+#include <QUrlQuery>
 
 #include <atomic>
 #include <future>
@@ -51,6 +53,36 @@ enum class RpcReplyMode
     Stale
 };
 
+enum class HdrCapabilities
+{
+    Missing,
+    Complete,
+    Invalid
+};
+
+HdrCapabilities readHdrCapabilities(const QUrlQuery& query)
+{
+    const QUrlQuery expected(
+        QStringLiteral("clientHdrCapVersion=0&clientHdrCapSupportedFlagsInUint32=0&"
+                       "clientHdrCapMetaDataId=NV_STATIC_METADATA_TYPE_1&"
+                       "clientHdrCapDisplayData=0x0x0x0x0x0x0x0x0x0x0"));
+    int present = 0;
+    for (const auto& field : expected.queryItems()) {
+        const auto values = query.allQueryItemValues(field.first);
+        if (!values.isEmpty()) {
+            if (values.size() != 1 || values.first() != field.second) {
+                return HdrCapabilities::Invalid;
+            }
+            ++present;
+        }
+    }
+    if (present == 0) {
+        return HdrCapabilities::Missing;
+    }
+    return present == expected.queryItems().size() ? HdrCapabilities::Complete
+                                                   : HdrCapabilities::Invalid;
+}
+
 struct ServerState
 {
     std::atomic<int> requests{ 0 };
@@ -62,6 +94,12 @@ struct ServerState
     std::atomic<int> redirectStatus{ 302 };
     std::atomic<bool> plaintext{ false };
     std::atomic<int> serverInfoStatus{ 200 };
+    std::atomic<int> physicalScreenModes{ -1 };
+    std::atomic<int> launchStatus{ 200 };
+    QMutex launchMutex;
+    QUrl lastLaunch;
+    std::atomic<int> launchHdrMode{ -1 };
+    std::atomic<HdrCapabilities> launchHdrCapabilities{ HdrCapabilities::Invalid };
     std::atomic<quint16> advertisedHttpsPort{ 0 };
     std::atomic<RpcReplyMode> rpcReplyMode{ RpcReplyMode::None };
 };
@@ -209,7 +247,30 @@ protected:
                            QByteArray::number(m_State.advertisedHttpsPort.load() != 0
                                                   ? m_State.advertisedHttpsPort.load()
                                                   : serverPort()) +
-                           "</HttpsPort></root>";
+                           "</HttpsPort>";
+                    const int modes = m_State.physicalScreenModes.load();
+                    if (modes >= 0) {
+                        body += "<FoundationPhysicalScreenModes>" + QByteArray::number(modes) +
+                                "</FoundationPhysicalScreenModes>";
+                    }
+                    body += "</root>";
+                }
+                if (headers.startsWith("GET /launch?") || headers.startsWith("GET /resume?")) {
+                    const QUrl request = QUrl::fromEncoded(headers.split(' ').at(1));
+                    {
+                        QMutexLocker lock(&m_State.launchMutex);
+                        m_State.lastLaunch = request;
+                    }
+                    const QUrlQuery query(request);
+                    const auto modes = query.allQueryItemValues(QStringLiteral("hdrMode"));
+                    bool parsed = false;
+                    const int mode = modes.size() == 1 ? modes.first().toInt(&parsed) : -2;
+                    m_State.launchHdrMode = modes.isEmpty() ? -1 : parsed ? mode : -2;
+                    m_State.launchHdrCapabilities = readHdrCapabilities(query);
+                    body = "<root status_code=\"" +
+                           QByteArray::number(m_State.launchStatus.load()) +
+                           "\" status_message=\"test "
+                           "status\"><sessionUrl0>rtsp://example</sessionUrl0></root>";
                 }
                 const bool keepAlive = m_State.keepAlive.load();
                 socket->write(
@@ -269,9 +330,17 @@ int main(int argc, char* argv[])
     QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, settingsDirectory.path());
     QSettings settings;
     settings.setValue("certificate", fixture("server.pem"));
-    settings.setValue("key", fixture("server-key.pem"));
+    // The certificate is cached before the unreadable key triggers regeneration.
+    settings.setValue("key", QByteArray("invalid private key"));
     settings.setValue("uniqueid", "test-client");
-    IdentityManager::get();
+    const auto sslConfig = IdentityManager::get()->getSslConfig();
+    const QSslCertificate storedCert(settings.value("certificate").toByteArray());
+    if (!require(!storedCert.isNull() && storedCert != QSslCertificate(fixture("server.pem")) &&
+                     sslConfig.localCertificate() == storedCert && !sslConfig.privateKey().isNull(),
+                 QStringLiteral("regenerated client credentials replace the cached certificate"),
+                 err)) {
+        return 1;
+    }
 
     ServerThread server;
     auto listeningPort = server.port.get_future();
@@ -286,6 +355,161 @@ int main(int argc, char* argv[])
     host.serverCert = QSslCertificate(fixture("server.pem"));
     host.uuid = QStringLiteral("test-host");
     bool ok = true;
+    {
+        NvHTTP http(host.activeAddress, port, host.serverCert);
+        STREAM_CONFIGURATION stream = {};
+        stream.width = 1920;
+        stream.height = 1080;
+        stream.fps = 60;
+        stream.audioConfiguration = AUDIO_CONFIGURATION_STEREO;
+        RemoteStreamConfig remote(false, 0, 0, false, 0, 0, 0);
+        const QString displayName = QStringLiteral("Desk & TV");
+        auto request = [&](const QString& verb, HostPhysicalDisplayMode mode) {
+            QString sessionUrl;
+            http.startApp(verb, false, 1, &stream, false, false, 0, false, sessionUrl, 3, false,
+                          displayName, remote, mode);
+            return sessionUrl;
+        };
+        ok &= require(hostPhysicalDisplayModeFromInt(1) == HostPhysicalDisplayMode::ScreenOff &&
+                          hostPhysicalDisplayModeFromInt(2) ==
+                              HostPhysicalDisplayMode::PrivacyImage &&
+                          hostPhysicalDisplayModeFromInt(99) == HostPhysicalDisplayMode::FollowHost,
+                      QStringLiteral("physical display settings decode stored values"), err);
+        try {
+            server.state.physicalScreenModes = 1;
+            NvComputer polled(http, http.getServerInfo(NvHTTP::NVLL_NONE));
+            ok &= require(polled.supportsPhysicalDisplayMode,
+                          QStringLiteral("host advertises display control"), err);
+            polled.physicalDisplayMode = HostPhysicalDisplayMode::PrivacyImage;
+            server.state.physicalScreenModes = -1;
+            polled.update(NvComputer(http, http.getServerInfo(NvHTTP::NVLL_NONE)));
+            ok &= require(
+                !polled.supportsPhysicalDisplayMode &&
+                    polled.physicalDisplayMode == HostPhysicalDisplayMode::PrivacyImage,
+                QStringLiteral("poll removes stale capability and retains user preference"), err);
+            for (const QString& verb : { QStringLiteral("launch"), QStringLiteral("resume") }) {
+                for (auto mode :
+                     { HostPhysicalDisplayMode::FollowHost, HostPhysicalDisplayMode::ScreenOff,
+                       HostPhysicalDisplayMode::PrivacyImage }) {
+                    const bool follow = mode == HostPhysicalDisplayMode::FollowHost;
+                    server.state.physicalScreenModes = follow ? -1 : 1;
+                    const int before = server.state.requests;
+                    const QString url = request(verb, mode);
+                    QMutexLocker lock(&server.state.launchMutex);
+                    const QUrlQuery query(server.state.lastLaunch);
+                    ok &= require(url == QStringLiteral("rtsp://example") &&
+                                      server.state.lastLaunch.path() == "/" + verb &&
+                                      server.state.requests == before + (follow ? 1 : 2),
+                                  verb +
+                                      QStringLiteral(
+                                          " uses a paired capability preflight only for overrides"),
+                                  err);
+                    if (follow) {
+                        ok &= require(
+                            !query.hasQueryItem("physicalScreenMode") &&
+                                query.queryItemValue("customScreenMode") == "3" &&
+                                query.queryItemValue("useVdd") == "0" &&
+                                query.queryItemValue("display_name", QUrl::FullyDecoded) ==
+                                    displayName,
+                            verb + QStringLiteral(" preserves legacy display fields on old hosts"),
+                            err);
+                    } else {
+                        const QString value =
+                            mode == HostPhysicalDisplayMode::ScreenOff ? "off" : "artwork";
+                        ok &= require(query.allQueryItemValues("physicalScreenMode") ==
+                                              QStringList{ value } &&
+                                          !query.hasQueryItem("customScreenMode") &&
+                                          !query.hasQueryItem("useVdd") &&
+                                          !query.hasQueryItem("display_name"),
+                                      verb + QStringLiteral(" sends one physical display mode: ") +
+                                          value,
+                                      err);
+                    }
+                }
+                for (int unsupported : { -1, 0, 2 }) {
+                    server.state.physicalScreenModes = unsupported;
+                    const int before = server.state.requests;
+                    bool rejected = false;
+                    try {
+                        request(verb, HostPhysicalDisplayMode::PrivacyImage);
+                    } catch (const QtNetworkReplyException& error) {
+                        rejected = error.getError() == QNetworkReply::ProtocolInvalidOperationError;
+                    }
+                    ok &= require(
+                        rejected && server.state.requests == before + 1,
+                        verb + QStringLiteral(" stops after serverinfo on unsupported hosts"), err);
+                }
+                server.state.physicalScreenModes = 1;
+                server.state.serverInfoStatus = 401;
+                const int before = server.state.requests;
+                ok &= require(
+                    throwsHttpStatus([&] { request(verb, HostPhysicalDisplayMode::ScreenOff); },
+                                     401) &&
+                        server.state.requests == before + 1,
+                    verb + QStringLiteral(" requires authenticated capability information"), err);
+                server.state.serverInfoStatus = 200;
+                server.state.launchStatus = 409;
+                ok &= require(
+                    throwsHttpStatus([&] { request(verb, HostPhysicalDisplayMode::PrivacyImage); },
+                                     409),
+                    verb + QStringLiteral(" propagates an active session display conflict"), err);
+                server.state.launchStatus = 200;
+            }
+        } catch (const std::exception& error) {
+            ok &= require(false, QString::fromUtf8(error.what()), err);
+        }
+        server.state.physicalScreenModes = -1;
+    }
+    {
+        NvHTTP http(host.activeAddress, port, host.serverCert);
+        STREAM_CONFIGURATION stream = {};
+        stream.width = 1920;
+        stream.height = 1080;
+        stream.fps = 60;
+        stream.audioConfiguration = AUDIO_CONFIGURATION_STEREO;
+        RemoteStreamConfig remote(false, 0, 0, false, 0, 0, 0);
+        QString sessionUrl;
+        auto checkLaunch = [&](const QString& verb, int formats, int hdrMode, int expectedMode) {
+            stream.supportedVideoFormats = formats;
+            stream.hdrMode = hdrMode;
+            server.state.launchHdrMode = -2;
+            server.state.launchHdrCapabilities = HdrCapabilities::Invalid;
+            sessionUrl.clear();
+            try {
+                http.startApp(verb, false, 1, &stream, false, false, 0, false, sessionUrl, -1,
+                              std::nullopt, QString(), remote);
+                return sessionUrl == QStringLiteral("rtsp://example") &&
+                       server.state.launchHdrMode == expectedMode &&
+                       server.state.launchHdrCapabilities == (expectedMode >= 0
+                                                                  ? HdrCapabilities::Complete
+                                                                  : HdrCapabilities::Missing);
+            } catch (const std::exception&) {
+                return false;
+            }
+        };
+        for (const QString& verb : { QStringLiteral("launch"), QStringLiteral("resume") }) {
+            ok &=
+                require(checkLaunch(verb, VIDEO_FORMAT_PYROWAVE | VIDEO_FORMAT_H264, 1, 1),
+                        verb + QStringLiteral(" sends HDR10 for PyroWave with SDR fallback"), err);
+            ok &= require(checkLaunch(verb, VIDEO_FORMAT_PYROWAVE | VIDEO_FORMAT_H264, 2, 2),
+                          verb + QStringLiteral(" sends HLG for PyroWave with SDR fallback"), err);
+            ok &= require(checkLaunch(verb, VIDEO_FORMAT_PYROWAVE | VIDEO_FORMAT_H264, 0, -1),
+                          verb + QStringLiteral(" leaves HDR fields out for SDR PyroWave"), err);
+            ok &= require(checkLaunch(verb, VIDEO_FORMAT_PYROWAVE, 2, 2),
+                          verb + QStringLiteral(" sends HDR fields without a legacy format"), err);
+            ok &= require(checkLaunch(verb, VIDEO_FORMAT_PYROWAVE | VIDEO_FORMAT_H265_MAIN10, 2, 2),
+                          verb + QStringLiteral(" sends each HDR field once with Main10 fallback"),
+                          err);
+            ok &= require(checkLaunch(verb, VIDEO_FORMAT_H265_MAIN10, 1, 1),
+                          verb + QStringLiteral(" retains HDR fields for legacy Main10"), err);
+            ok &=
+                require(checkLaunch(verb, VIDEO_FORMAT_H265_MAIN10, 0, 0),
+                        verb + QStringLiteral(" retains existing Main10 mode-zero behavior"), err);
+            ok &=
+                require(checkLaunch(verb, VIDEO_FORMAT_H264, 1, -1),
+                        verb + QStringLiteral(" leaves HDR fields out for SDR-only fallback"), err);
+        }
+    }
     FileMappingClient::Capability capability;
     {
         FileMappingClient client(&host);

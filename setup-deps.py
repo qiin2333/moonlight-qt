@@ -4,6 +4,11 @@ import platform
 import urllib.request
 import zipfile
 import shutil
+import subprocess
+import tempfile
+
+PYROWAVE_REPOSITORY = "https://github.com/AlkaidLab/pyrowave.git"
+PYROWAVE_REVISION = "cc91cbf6363721d19d135d05ca8e3d8665ea6afd"
 
 ORGANIZATION = "moonlight-stream"
 PREBUILT_REPO = "moonlight-qt-deps"
@@ -20,6 +25,7 @@ def get_platform_config():
     sys.exit(1)
 
 def download_and_extract():
+    system = platform.system()
     subfolder, asset_name = get_platform_config()
     
     target_dir = os.path.join(os.getcwd(), "libs", subfolder)
@@ -46,6 +52,30 @@ def download_and_extract():
 
     os.remove(archive_path)
     print(f"Dependencies successfully deployed")
+
+    if system == "Darwin":
+        with tempfile.TemporaryDirectory(prefix="pyrowave-build-") as temp_dir:
+            source_dir = os.path.join(temp_dir, "pyrowave")
+            prefix = os.path.join(os.getcwd(), "libs", "mac")
+            script_root = os.path.dirname(os.path.abspath(__file__))
+            print(f"Building pinned PyroWave runtime {PYROWAVE_REVISION}...")
+            subprocess.run(["git", "init", "--quiet", source_dir], check=True)
+            git = ["git", "-C", source_dir]
+            subprocess.run([*git, "remote", "add", "origin", PYROWAVE_REPOSITORY], check=True)
+            subprocess.run([*git, "fetch", "--depth", "1", "--no-tags", "origin", PYROWAVE_REVISION], check=True)
+            subprocess.run([*git, "checkout", "--detach", PYROWAVE_REVISION], check=True)
+            subprocess.run(
+                [*git, "submodule", "update", "--init", "--recursive", "--depth", "1", "--jobs", "4"],
+                check=True,
+            )
+            build_env = os.environ.copy()
+            build_env["PYROWAVE_BUILD_DIR"] = os.path.join(temp_dir, "pyrowave-build")
+            build_env.setdefault("PYROWAVE_ARCH", build_env.get("MOONLIGHT_ARCH", platform.machine()))
+            subprocess.run(
+                [os.path.join(script_root, "scripts", "build-pyrowave-runtime.sh"), source_dir, prefix],
+                check=True,
+                env=build_env,
+            )
 
 if __name__ == "__main__":
     download_and_extract()

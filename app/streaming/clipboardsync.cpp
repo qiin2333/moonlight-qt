@@ -1,8 +1,11 @@
 #include "clipboardsync.h"
 #include "clipboardlogging.h"
+#include "filetransfer/fileoffer.h"
 #include "backend/pairedcertificate.h"
 
 #include <QBuffer>
+#include <QDir>
+#include <QFile>
 #include <QClipboard>
 #include <QGuiApplication>
 #include <QImage>
@@ -22,18 +25,27 @@
 #include <QSslError>
 #include <QTimer>
 #include <QUrl>
+#include <QUuid>
 #include <QtEndian>
 
 #include <cstring>
 #include <memory>
 #include <cmath>
 
+#ifdef Q_OS_WIN
+#include "filetransfer/virtualfileclipboard_win.h"
+#endif
+
 #ifdef Q_OS_MACOS
+#include "filetransfer/filematerializer.h"
 extern "C" int ClipboardHelperPasteboardChangeCount();
 extern "C" bool ClipboardHelperWritePasteboardCompound(const char* utf8Text,
                                                        const unsigned char* pngBytes,
                                                        int pngLength);
 extern "C" bool ClipboardHelperIsFinderPasteboard();
+bool ClipboardHelperWriteFilePasteboard(const QList<QUrl>& urls, const QByteArray& token,
+                                        int expectedChangeCount);
+bool ClipboardHelperOwnsFilePasteboard(const QByteArray& token);
 #endif
 
 namespace {
@@ -142,8 +154,8 @@ bool looksLikePngBytes(const QByteArray& bytes)
 }
 
 ClipboardSync::ClipboardSync(const ClipboardSyncHostContext& hostContext, QObject* parent)
-    : QObject(parent),
-      m_HostContext(hostContext)
+    : QObject(parent), m_HostContext(hostContext),
+      m_LocalFileOffers(std::make_unique<LocalFileOffers>())
 {
     qRegisterMetaType<QByteArray>("QByteArray");
 #ifndef Q_OS_MACOS
@@ -251,9 +263,33 @@ QMimeData* ClipboardBridge::cloneClipboard()
 
 bool ClipboardBridge::hasFileReferences()
 {
+#ifdef Q_OS_WIN
+    // Files the host offered are no local paste to protect: newer host content replaces them.
+    if (VirtualFileClipboard::ownsClipboard()) {
+        return false;
+    }
+#endif
     QClipboard* cb = QGuiApplication::clipboard();
     return cb != nullptr && ClipboardSync::hasFileReferences(cb->mimeData());
 }
+
+#ifdef Q_OS_WIN
+bool ClipboardBridge::ownsVirtualFiles()
+{
+    return VirtualFileClipboard::ownsClipboard();
+}
+
+bool ClipboardBridge::writeVirtualFiles(std::vector<VirtualFiles::Entry> entries,
+                                        std::shared_ptr<VirtualFiles::Source> source)
+{
+    return VirtualFileClipboard::set(std::move(entries), std::move(source));
+}
+
+void ClipboardBridge::clearVirtualFiles()
+{
+    VirtualFileClipboard::clearIfOwned();
+}
+#endif
 
 bool ClipboardBridge::writeClipboard(const QString& text, const QImage& image,
                                      const QByteArray& pngBytes)
@@ -266,7 +302,7 @@ bool ClipboardBridge::writeClipboard(const QString& text, const QImage& image,
     // The earlier worker-side guard can race with a user copying a file while
     // the decoded inbound image is waiting for this GUI-thread invocation.
     // Recheck immediately before replacing the native clipboard.
-    if (ClipboardSync::hasFileReferences(cb->mimeData())) {
+    if (hasFileReferences()) {
         ClipboardLog::debug(
             "ClipboardSync: preserving local file clipboard; inbound write ignored");
         return true;
@@ -314,6 +350,29 @@ QMimeData* ClipboardSync::clipboardBridgeClone()
         },
         Qt::BlockingQueuedConnection, &snapshot);
     return snapshot;
+}
+
+bool ClipboardSync::hostFilesOnClipboard()
+{
+#ifdef Q_OS_WIN
+    // The OLE clipboard object belongs to the bridge's thread.
+    bool owned = false;
+    if (clipboardBridgeNeeded()) {
+        QMetaObject::invokeMethod(
+            m_Bridge,
+            [bridge = QPointer<ClipboardBridge>(m_Bridge), &owned]() {
+                if (bridge != nullptr) {
+                    owned = bridge->ownsVirtualFiles();
+                }
+            },
+            Qt::BlockingQueuedConnection);
+    } else if (m_Bridge != nullptr) {
+        owned = m_Bridge->ownsVirtualFiles();
+    }
+    return owned;
+#else
+    return false;
+#endif
 }
 
 bool ClipboardSync::clipboardBridgeFileGuard(const char* context)
@@ -406,6 +465,22 @@ void ClipboardSync::setHostContext(const ClipboardSyncHostContext& hostContext)
     m_HostContext = hostContext;
 }
 
+void ClipboardSync::setFileClipboardSyncEnabled(bool enabled)
+{
+    if (m_FileSyncEnabled == enabled) {
+        return;
+    }
+    m_FileSyncEnabled = enabled;
+    ClipboardLog::info(enabled ? "ClipboardSync: host file clipboard sync enabled"
+                               : "ClipboardSync: host file clipboard sync disabled; "
+                                 "host file copies will not be downloaded");
+    // A download already in flight belongs to a clipboard state the user just
+    // opted out of. Cancel it; later text/image sync is untouched.
+    if (!enabled) {
+        beginClipboardChange();
+    }
+}
+
 void ClipboardSync::start()
 {
     if (m_Active) {
@@ -481,6 +556,10 @@ void ClipboardSync::stop(bool waitForBridge)
                 [bridge = QPointer<ClipboardBridge>(m_Bridge)]() {
                     if (bridge != nullptr) {
                         bridge->detachForwarding();
+#ifdef Q_OS_WIN
+                        // A paste after the session could not be served.
+                        bridge->clearVirtualFiles();
+#endif
                     }
                 },
                 Qt::BlockingQueuedConnection);
@@ -493,6 +572,9 @@ void ClipboardSync::stop(bool waitForBridge)
                 [bridge = QPointer<ClipboardBridge>(m_Bridge)]() {
                     if (bridge != nullptr) {
                         bridge->detachForwarding();
+#ifdef Q_OS_WIN
+                        bridge->clearVirtualFiles();
+#endif
                     }
                 },
                 Qt::QueuedConnection);
@@ -503,10 +585,22 @@ void ClipboardSync::stop(bool waitForBridge)
     m_Active = false;
     beginClipboardChange();
     m_RetiredTokens.clear();
+    // The host cannot paste them after the session.
+    m_LocalFileOffers->clear();
+    m_LastOfferedPaths.clear();
     m_HaveClipboardSnapshot = false;
 #ifdef Q_OS_MACOS
     if (m_PasteboardPollTimer != nullptr) {
         m_PasteboardPollTimer->stop();
+    }
+    // beginClipboardChange() has cancelled the network read. Join before
+    // leaving the helper so unpublished staging files are removed.
+    if (m_MacFileWorker != nullptr) {
+        QThread* worker = m_MacFileWorker;
+        m_MacFileWorker = nullptr;
+        worker->wait();
+        delete worker;
+        m_MacFileResult.reset();
     }
     m_LastPasteboardChangeCount = -1;
 #endif
@@ -577,6 +671,19 @@ void ClipboardSync::onIncomingFrame(QByteArray frame)
         return;
     }
 
+    if (kind == KIND_FILE_OFFER) {
+        if (!m_FileSyncEnabled) {
+            ClipboardLog::info("ClipboardSync: file clipboard sync disabled; "
+                               "dropping host file offer without downloading");
+            return;
+        }
+        applyInboundFileOffer(payload);
+        return;
+    }
+    if (kind == KIND_FILE_PULL) {
+        serveFilePull(payload);
+        return;
+    }
     if (kind != KIND_TEXT && kind != KIND_PNG && kind != KIND_REF) {
         return;
     }
@@ -604,7 +711,8 @@ void ClipboardSync::onIncomingFrame(QByteArray frame)
             ClipboardLog::warn("ClipboardSync: dropping inbound REF with invalid blob id");
             return;
         }
-        if (mime != QStringLiteral("image/png") && !mime.startsWith(QStringLiteral("text/"))) {
+        if (mime != QStringLiteral("image/png") && !mime.startsWith(QStringLiteral("text/")) &&
+            mime != QLatin1String(FILE_OFFER_MIME)) {
             return;
         }
     }
@@ -633,6 +741,14 @@ void ClipboardSync::onIncomingFrame(QByteArray frame)
             return;
         }
     }
+    // Drop a disabled file offer before the shared transition below: that
+    // transition would cancel an in-flight text/image download, and the file
+    // setting must not affect them. Everything up to here is read-only.
+    if (kind == KIND_REF && mime == QLatin1String(FILE_OFFER_MIME) && !m_FileSyncEnabled) {
+        ClipboardLog::info("ClipboardSync: file clipboard sync disabled; "
+                           "dropping file-offer REF without fetching the blob");
+        return;
+    }
     if (token == 0 || token != m_CurrentToken) {
         beginClipboardChange(token);
     }
@@ -656,7 +772,9 @@ void ClipboardSync::onIncomingFrame(QByteArray frame)
     }
 
     if (kind == KIND_REF) {
-        if (token == 0) {
+        // A file offer is never part of a text/image burst, whatever its token
+        // (the host's agent numbers every offer it sends).
+        if (token == 0 || mime == QLatin1String(FILE_OFFER_MIME)) {
             fetchRefAndApply(id, mime, size);
             return;
         }
@@ -674,6 +792,269 @@ void ClipboardSync::onIncomingFrame(QByteArray frame)
     }
 
     // Unknown kind — ignore.
+}
+
+void ClipboardSync::applyInboundFileOffer(const QByteArray& payload)
+{
+    if (!m_FileSyncEnabled) {
+        // Defensive: the inbound dispatch already drops disabled offers before
+        // any blob fetch. Keep the guarantee local to this function too.
+        ClipboardLog::info("ClipboardSync: file clipboard sync disabled; "
+                           "ignoring host file offer");
+        return;
+    }
+    FileOffer offer;
+    QString error;
+    if (!FileOffer::parse(payload, offer, &error)) {
+        ClipboardLog::warn("ClipboardSync: dropping inbound file offer (%s)",
+                           error.toUtf8().constData());
+        return;
+    }
+    // Some hosts broadcast the sender's offer back to it. It describes our
+    // own local files and must not replace the original clipboard.
+    if (m_LocalFileOffers->contains(offer.id)) {
+        return;
+    }
+    m_LastInboundOfferId = offer.id;
+
+#ifdef Q_OS_WIN
+    // Newer clipboard content than anything still in flight.
+    beginClipboardChange();
+    m_HaveClipboardSnapshot = false;
+
+    auto source = std::make_shared<FileOfferDownloader>(m_HostContext, offer);
+    const auto count = static_cast<int>(offer.entries.size());
+    bool ok = false;
+    if (clipboardBridgeNeeded()) {
+        QMetaObject::invokeMethod(
+            m_Bridge,
+            [bridge = QPointer<ClipboardBridge>(m_Bridge), entries = offer.entries, source,
+             &ok]() mutable {
+                if (bridge != nullptr) {
+                    ok = bridge->writeVirtualFiles(std::move(entries), std::move(source));
+                }
+            },
+            Qt::BlockingQueuedConnection);
+    } else if (m_Bridge != nullptr) {
+        ok = m_Bridge->writeVirtualFiles(offer.entries, source);
+    }
+    if (ok) {
+        ClipboardLog::info("ClipboardSync: host files on the clipboard (%d entries, %llu bytes)",
+                           count, static_cast<unsigned long long>(offer.totalSize));
+    } else {
+        ClipboardLog::warn("ClipboardSync: could not put the host's files on the clipboard");
+    }
+#elif defined(Q_OS_MACOS)
+    // Finder needs real file URLs on its pasteboard. Download in a separate
+    // thread so the clipboard engine remains responsive while files arrive.
+    beginClipboardChange();
+    m_HaveClipboardSnapshot = false;
+    const quint64 revision = m_Revision;
+    const int changeCount = ClipboardHelperPasteboardChangeCount();
+    if (m_MacFileWorker != nullptr) {
+        // A blocking read can take time to stop. Keep only the newest offer,
+        // and do not spawn unbounded threads while the old one unwinds.
+        m_MacPendingFileOffer = payload;
+        m_MacPendingChangeCount = changeCount;
+        return;
+    }
+    auto cancelled = std::make_shared<std::atomic_bool>(false);
+    m_MacFileCancel = cancelled;
+    auto source = std::make_shared<FileOfferDownloader>(m_HostContext, offer);
+    m_MacFileSource = source;
+    m_MacFileResult = std::make_shared<MaterializedFiles>();
+    // The engine owns the result until the worker finishes or stop() joins it.
+    auto* result = m_MacFileResult.get();
+    QClipboard* currentClipboard = QGuiApplication::clipboard();
+    const QList<QUrl> protectedUrls = currentClipboard != nullptr && currentClipboard->mimeData()
+                                          ? currentClipboard->mimeData()->urls()
+                                          : QList<QUrl>();
+    QThread* thread = QThread::create([offer, source, cancelled, result, protectedUrls]() {
+        cleanupMaterializedFiles(protectedUrls, materializedFileCacheRoot());
+        *result = materializeFiles(offer, *source, *cancelled);
+    });
+    thread->setParent(this);
+    m_MacFileWorker = thread;
+    const QPointer<QThread> worker(thread);
+    connect(thread, &QThread::finished, this, [this, worker, cancelled, revision, changeCount]() {
+        if (!worker || m_MacFileWorker != worker.data()) {
+            return;
+        }
+        m_MacFileWorker = nullptr;
+        worker->deleteLater();
+        auto result = std::move(m_MacFileResult);
+        if (m_MacFileCancel == cancelled) {
+            m_MacFileCancel.reset();
+            m_MacFileSource.reset();
+        }
+        if (!m_MacPendingFileOffer.isEmpty()) {
+            const QByteArray pending = std::move(m_MacPendingFileOffer);
+            m_MacPendingFileOffer.clear();
+            if (m_Active && ClipboardHelperPasteboardChangeCount() == m_MacPendingChangeCount) {
+                applyInboundFileOffer(pending);
+            }
+            return;
+        }
+        if (cancelled->load() || !m_Active || m_Revision != revision ||
+            ClipboardHelperPasteboardChangeCount() != changeCount) {
+            return;
+        }
+        if (!result->error.isEmpty() || result->roots.isEmpty()) {
+            ClipboardLog::warn("ClipboardSync: host file download failed (%s)",
+                               result->error.toUtf8().constData());
+            return;
+        }
+        QFile marker(result->directory->filePath(QStringLiteral(".moonlight-complete")));
+        if (!marker.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+            ClipboardLog::warn("ClipboardSync: cannot mark completed host file cache");
+            return;
+        }
+        marker.close();
+        // A change-count read after writing can belong to a concurrent Finder
+        // copy. Tag our actual pasteboard items instead of claiming that count.
+        m_HostFilePasteboardToken = QUuid::createUuid().toByteArray(QUuid::WithoutBraces);
+        if (!ClipboardHelperWriteFilePasteboard(result->roots, m_HostFilePasteboardToken,
+                                                changeCount)) {
+            m_HostFilePasteboardToken.clear();
+            return;
+        }
+        // A paste may continue after the helper exits. Leave published files in
+        // the OS temporary directory. Later sessions clean completed caches
+        // older than seven days, except those on the current clipboard.
+        result->directory->setAutoRemove(false);
+        ClipboardLog::info("ClipboardSync: host files downloaded to clipboard (%d roots)",
+                           static_cast<int>(result->roots.size()));
+    });
+    thread->start();
+#else
+    ClipboardLog::info(
+        "ClipboardSync: host offered %d files; pasting them is supported on Windows and macOS only",
+        static_cast<int>(offer.entries.size()));
+#endif
+}
+
+QStringList ClipboardSync::localFilePaths(const QMimeData* mime)
+{
+    QStringList paths;
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    if (mime != nullptr && mime->hasUrls()) {
+        for (const QUrl& url : mime->urls()) {
+            if (url.isLocalFile()) {
+                paths.append(QDir::toNativeSeparators(url.toLocalFile()));
+            }
+        }
+    }
+#else
+    Q_UNUSED(mime);
+#endif
+    return paths;
+}
+
+bool ClipboardSync::isRepeatedFileCopy(const QStringList& paths) const
+{
+    // Explorer can announce one copy more than once. Any other clipboard change
+    // in between (beginClipboardChange) forgets the last offer, so a later copy
+    // of the same files is offered again.
+    return !paths.isEmpty() && paths == m_LastOfferedPaths && m_LastOfferedAtMs >= 0 &&
+           m_Clock.elapsed() - m_LastOfferedAtMs < 2000;
+}
+
+bool ClipboardSync::offerLocalFiles(const QStringList& paths)
+{
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    if (paths.isEmpty()) {
+        return false;
+    }
+    m_LastOfferedPaths = paths;
+    m_LastOfferedAtMs = m_Clock.elapsed();
+
+    QByteArray json;
+    QString error;
+    if (!m_LocalFileOffers->add(paths, json, &error)) {
+        ClipboardLog::warn("ClipboardSync: copied files not offered to the host (%s)",
+                           error.toUtf8().constData());
+        return true;
+    }
+    ClipboardLog::info("ClipboardSync: offering %d copied path(s) to the host",
+                       static_cast<int>(paths.size()));
+    if (shouldTransferOutOfBand(json.size())) {
+        uploadAndSendRef(json, QLatin1String(FILE_OFFER_MIME));
+        return true;
+    }
+    QByteArray frame;
+    if (encodeFrame(KIND_FILE_OFFER, 0, json, frame)) {
+        emit outboundFrame(frame);
+    }
+    return true;
+#else
+    Q_UNUSED(paths);
+    return false;
+#endif
+}
+
+void ClipboardSync::serveFilePull(const QByteArray& payload)
+{
+    FilePull pull;
+    if (!FilePull::parse(payload, pull)) {
+        ClipboardLog::warn("ClipboardSync: dropping a malformed file chunk request");
+        return;
+    }
+    QUrl url;
+    if (m_HostContext.address.isEmpty() || m_HostContext.httpsPort == 0 ||
+        m_HostContext.serverCertificate.isNull()) {
+        return;
+    }
+    url.setScheme(QStringLiteral("https"));
+    url.setHost(m_HostContext.address);
+    url.setPort(m_HostContext.httpsPort);
+    url.setPath(QStringLiteral("/api/v1/file-transfer/chunk/") + pull.ticket);
+
+    const LocalFileOffers::Chunk chunk =
+        m_LocalFileOffers->read(pull.id, pull.index, pull.offset, pull.length);
+    QNetworkRequest req(url);
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                     QNetworkRequest::ManualRedirectPolicy);
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/octet-stream"));
+    if (!chunk.error.isEmpty()) {
+        req.setRawHeader("X-File-Transfer-Error", chunk.error);
+        ClipboardLog::warn(
+            "ClipboardSync: the host asked for a copied file that cannot be read (%s)",
+            chunk.error.constData());
+    }
+    QSslConfiguration sslConfig(QSslConfiguration::defaultConfiguration());
+    sslConfig.setLocalCertificate(m_HostContext.clientCertificate);
+    sslConfig.setPrivateKey(m_HostContext.clientPrivateKey);
+    req.setSslConfiguration(sslConfig);
+
+    QNetworkReply* reply = nam()->post(req, chunk.bytes);
+    // Give up on a stalled upload, not a slow one: the host's ticket lasts
+    // 30 s plus the chunk at 64 KiB/s and turns away a chunk that is too late.
+    auto* stall = new QTimer(reply);
+    stall->setSingleShot(true);
+    stall->setInterval(30000);
+    connect(stall, &QTimer::timeout, reply, &QNetworkReply::abort);
+    connect(reply, &QNetworkReply::uploadProgress, stall, qOverload<>(&QTimer::start));
+    connect(reply, &QNetworkReply::downloadProgress, stall, qOverload<>(&QTimer::start));
+    stall->start();
+    connect(reply, &QNetworkReply::finished, this, [reply]() {
+        reply->deleteLater();
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() != QNetworkReply::NoError || status < 200 || status >= 300) {
+            ClipboardLog::warn(
+                "ClipboardSync: sending a file chunk to the host failed (HTTP %d, %s)", status,
+                reply->errorString().toUtf8().constData());
+        }
+    });
+}
+
+bool ClipboardSync::hasProtectedLocalFiles(const QMimeData* mime) const
+{
+#ifdef Q_OS_MACOS
+    if (ClipboardHelperOwnsFilePasteboard(m_HostFilePasteboardToken)) {
+        return false;
+    }
+#endif
+    return hasFileReferences(mime);
 }
 
 void ClipboardSync::applyInboundText(const QByteArray& payload)
@@ -700,7 +1081,7 @@ void ClipboardSync::applyInboundText(const QByteArray& payload)
         return;
     }
 
-    if (hasFileReferences(cb->mimeData())) {
+    if (hasProtectedLocalFiles(cb->mimeData())) {
         ClipboardLog::debug("ClipboardSync: preserving local file clipboard; inbound text ignored");
         return;
     }
@@ -735,7 +1116,7 @@ void ClipboardSync::applyInboundPng(const QByteArray& payload)
         return;
     }
 
-    if (hasFileReferences(cb->mimeData())) {
+    if (hasProtectedLocalFiles(cb->mimeData())) {
         ClipboardLog::debug("ClipboardSync: preserving local file clipboard; inbound PNG ignored");
         return;
     }
@@ -1021,6 +1402,11 @@ bool ClipboardSync::extractClipboardPng(const QMimeData* mime,
 
 void ClipboardSync::onLocalClipboardChanged()
 {
+#ifdef Q_OS_MACOS
+    if (ClipboardHelperOwnsFilePasteboard(m_HostFilePasteboardToken)) {
+        return;
+    }
+#endif
     if (!m_Active) {
         return;
     }
@@ -1076,10 +1462,25 @@ void ClipboardSync::onLocalClipboardChanged()
             }
         }
     }
+    const QStringList filePaths = localFilePaths(mime);
     if (finderOrigin) {
+        // Our own write of the host's files (applyInboundFileOffer) is no new
+        // local copy: it must not abort a later offer still downloading.
+#ifdef Q_OS_WIN
+        if (hostFilesOnClipboard()) {
+            return;
+        }
+#endif
+        // A repeated announcement of the same copy must not cancel its offer
+        // while that is still uploading (a long list goes as a blob).
+        if (isRepeatedFileCopy(filePaths)) {
+            return;
+        }
         beginClipboardChange();
         m_HaveClipboardSnapshot = false;
-        ClipboardLog::debug("ClipboardSync: Finder file clipboard detected; sync skipped");
+        if (!offerLocalFiles(filePaths)) {
+            ClipboardLog::debug("ClipboardSync: Finder file clipboard detected; sync skipped");
+        }
         return;
     }
 
@@ -1091,10 +1492,15 @@ void ClipboardSync::onLocalClipboardChanged()
     QString imageSourceDescription;
     const bool havePng = extractClipboardPng(mime, png, &imageSourceDescription);
     if (hasFileReferences(mime) && !havePng) {
+        if (isRepeatedFileCopy(filePaths)) {
+            return;
+        }
         beginClipboardChange();
         m_HaveClipboardSnapshot = false;
-        ClipboardLog::debug(
-            "ClipboardSync: file clipboard without transferable image; sync skipped");
+        if (!offerLocalFiles(filePaths)) {
+            ClipboardLog::debug(
+                "ClipboardSync: file clipboard without transferable image; sync skipped");
+        }
         return;
     }
 
@@ -1299,6 +1705,17 @@ void ClipboardSync::rememberClipboard(const QByteArray& text, const QImage& imag
 
 void ClipboardSync::beginClipboardChange(quint32 token)
 {
+#ifdef Q_OS_MACOS
+    m_MacPendingFileOffer.clear();
+    if (m_MacFileCancel) {
+        m_MacFileCancel->store(true);
+        m_MacFileCancel.reset();
+    }
+    if (m_MacFileSource) {
+        m_MacFileSource->cancel();
+        m_MacFileSource.reset();
+    }
+#endif
     ++m_Revision;
     if (m_CurrentToken != 0) {
         m_RetiredTokens.enqueue(qMakePair(m_CurrentToken, m_Clock.elapsed()));
@@ -1309,6 +1726,9 @@ void ClipboardSync::beginClipboardChange(quint32 token)
     m_CurrentToken = token;
     m_OutgoingToken = 0;
     m_LastOutboundRef.clear();
+    // Newer clipboard content: a copy of the same files after it is a new copy.
+    m_LastOfferedPaths.clear();
+    m_LastOfferedAtMs = -1;
     const auto replies = m_BlobReplies.values();
     for (QNetworkReply* reply : replies) {
         reply->abort();
@@ -1460,6 +1880,9 @@ void ClipboardSync::fetchRefAndApply(const QString& id, const QString& mime, qin
             applyInboundPng(bytes);
         } else if (mime.startsWith(QStringLiteral("text/"))) {
             applyInboundText(bytes);
+        } else if (mime == QLatin1String(FILE_OFFER_MIME)) {
+            // A newer clipboard change while this was downloading discards it (readBlobReply).
+            applyInboundFileOffer(bytes);
         } else {
             ClipboardLog::info("ClipboardSync: dropping fetched blob with unsupported mime '%s'",
                         mime.toUtf8().constData());
@@ -1592,7 +2015,7 @@ void ClipboardSync::applyCompound(const QByteArray& text, const QByteArray& png)
             return;
         }
 
-        if (hasFileReferences(cb->mimeData())) {
+        if (hasProtectedLocalFiles(cb->mimeData())) {
             ClipboardLog::debug(
                 "ClipboardSync: preserving local file clipboard; inbound compound ignored");
             return;

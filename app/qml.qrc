@@ -1,8 +1,12 @@
 <RCC>
     <qresource prefix="/">
         <file>gui/main.qml</file>
+        <file>gui/TrayCloseState.qml</file>
+        <file>gui/TrayIcon.qml</file>
+        <file>gui/CloseActionDialog.qml</file>
         <file>gui/Brand.js</file>
         <file>gui/PcView.qml</file>
+        <file>gui/DirectConnectionDialog.qml</file>
         <file>gui/AppView.qml</file>
         <file>gui/SettingsView.qml</file>
         <file>gui/SettingsSearchControl.qml</file>
@@ -43,6 +47,7 @@
         <file>gui/settings/qmldir</file>
         <file>gui/settings/SettingsCard.qml</file>
         <file>gui/settings/SettingsRow.qml</file>
+        <file>gui/settings/ShortcutReference.qml</file>
         <file>gui/settings/ToggleRow.qml</file>
         <file>gui/settings/ChoiceRow.qml</file>
         <file>gui/settings/CategoryRail.qml</file>

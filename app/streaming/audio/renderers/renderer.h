@@ -15,6 +15,10 @@ public:
     // Return false if an unrecoverable error has occurred and the renderer must be reinitialized
     virtual bool submitAudio(int bytesWritten) = 0;
 
+    // Release the local audio output while retaining the renderer so playback
+    // can resume without recreating the decoder.
+    virtual void setSuspended(bool suspended) { Q_UNUSED(suspended); }
+
     virtual void remapChannels(POPUS_MULTISTREAM_CONFIGURATION) {
         // Use default channel mapping:
         // 0 - Front Left

@@ -21,7 +21,9 @@ public:
     virtual bool initialize(PDECODER_PARAMETERS params) override;
     virtual bool isHardwareAccelerated() override;
     virtual bool isAlwaysFullScreen() override;
+    virtual bool isVideoStretched() override;
     virtual bool isHdrSupported() override;
+    bool supportsHdr10Plus() override;
     virtual int getDecoderCapabilities() override;
     virtual int getDecoderColorspace() override;
     virtual int getDecoderColorRange() override;
