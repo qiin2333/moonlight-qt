@@ -1,9 +1,7 @@
 #pragma once
 
 #include <QKeySequence>
-#if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
 #include "settings/streamingpreferences.h"
-#endif
 
 namespace ShortcutText {
 inline QString streaming(Qt::Key key)
@@ -19,18 +17,29 @@ inline QString streaming(Qt::Key key)
 }
 
 // Shortcuts that the host interprets, such as the Sunshine video cursor
-// toggle. Sunshine reads the modifiers that actually reach it, so with Mac key
-// mapping enabled the hint must name the physical keys that are forwarded as
-// Ctrl and Alt rather than the physical Ctrl and Alt keys themselves.
+// toggle. Sunshine reads the modifiers that actually reach it, so the hint
+// must name the physical keys that are forwarded as Ctrl and Alt. Mac key
+// mapping (Apple Silicon) and "Swap Alt and Win keys" both change which
+// physical keys those are.
 inline QString streamingForwarded(Qt::Key key)
 {
-#if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
     const StreamingPreferences* prefs = StreamingPreferences::get();
+
+    // Qt reports the physical Control key as Meta on macOS and the Command
+    // key as Control; Option is Alt. These are the physical Control, Win and
+    // Alt keys in Qt's vocabulary.
+#ifdef Q_OS_MACOS
+    constexpr auto controlKey = Qt::MetaModifier;
+    constexpr auto winKey = Qt::ControlModifier;
+#else
+    constexpr auto controlKey = Qt::ControlModifier;
+    constexpr auto winKey = Qt::MetaModifier;
+#endif
+
+#if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
     if (prefs->macKeyMappingEnabled) {
-        // Qt reports the physical Control key as Meta on macOS and the Command
-        // key as Control, so the display modifier for each physical key in the
-        // mapping string is: 0 = Command, 1 = Option, 2 = Control.
-        const int physical[] = { Qt::ControlModifier, Qt::AltModifier, Qt::MetaModifier };
+        // Index 0 = Command, 1 = Option, 2 = Control in the mapping string.
+        const int physical[] = { winKey, Qt::AltModifier, controlKey };
         const QString mapping = prefs->macWindowsKeys;
         const int ctrl = mapping.left(3).indexOf('C');
         const int alt = mapping.left(3).indexOf('A');
@@ -40,6 +49,13 @@ inline QString streamingForwarded(Qt::Key key)
         }
     }
 #endif
+
+    if (prefs->swapWinAltKeys) {
+        // With the swap on, Alt reaches the host from the physical Win key
+        // instead of the Alt key (while system key capture is active).
+        return QKeySequence(int(controlKey | winKey | Qt::ShiftModifier) | int(key))
+            .toString(QKeySequence::NativeText);
+    }
     return streaming(key);
 }
 

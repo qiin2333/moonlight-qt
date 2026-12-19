@@ -488,7 +488,7 @@ Column {
             description: qsTr("Use the local pointer to show the remote cursor. Cursor shape depends on host support. Requires absolute mouse mode.") + " " +
                          qsTr("You can toggle this while streaming using %1.").arg(SystemProperties.streamingShortcutText(Qt.Key_C)) + "\n\n" +
                          qsTranslate("MouseModeStatus", "If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.")
-                             .arg(SystemProperties.streamingForwardedShortcutText(Qt.Key_N))
+                             .arg(SystemProperties.sunshineCursorShortcutText)
             controlEnabled: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
             checked: StreamingPreferences.mouseMode === StreamingPreferences.MM_ABSOLUTE_LOCAL
             onToggled: function(value) {
