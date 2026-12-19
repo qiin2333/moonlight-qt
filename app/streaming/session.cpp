@@ -2596,11 +2596,13 @@ void Session::getWindowDimensions(int& x, int& y,
     // 的拖拽边框落在屏幕外，客户区仍然完整可见，标题栏也不受影响。所以余量只需
     // 留给高度，宽度允许用满可用区域；否则 2560x1080 的串流在 2560 宽的屏幕上
     // 会被无谓地缩到 80%（#347）。
+    bool exactFit = false;
     if (usableBounds.w != 0 && WMUtils::hasDisplayUsableBounds() &&
         m_StreamConfig.width <= usableBounds.w &&
         m_StreamConfig.height <= ((int)(usableBounds.h * 0.95f))) {
         // We fit pixel-perfect in the usable area and the title bar stays on
         // screen, so don't scale at all
+        exactFit = true;
         width = m_StreamConfig.width;
         height = m_StreamConfig.height;
     } else if (usableBounds.w != 0 || SDL_GetDisplayBounds(displayIndex, &usableBounds) == 0) {
@@ -2629,7 +2631,14 @@ void Session::getWindowDimensions(int& x, int& y,
         height = m_StreamConfig.height;
     }
 
-    x = y = SDL_WINDOWPOS_CENTERED_DISPLAY(displayIndex);
+    if (exactFit) {
+        // 窗口宽度可以用满可用区域，若仍按整个显示器居中，单侧的保留区域
+        // （dock、侧边面板）会被盖住一截，所以精确匹配时在可用区域内居中。
+        x = usableBounds.x + (usableBounds.w - width) / 2;
+        y = usableBounds.y + (usableBounds.h - height) / 2;
+    } else {
+        x = y = SDL_WINDOWPOS_CENTERED_DISPLAY(displayIndex);
+    }
 }
 
 void Session::updateOptimalWindowDisplayMode()
