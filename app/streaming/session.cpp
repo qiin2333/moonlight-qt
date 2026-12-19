@@ -2589,10 +2589,25 @@ void Session::getWindowDimensions(int& x, int& y,
     }
 
     // Use the usable display bounds if they are valid
+    //
+    // 上游给两个方向都留了 5% 的窗口边框余量（moonlight-qt#2103：串流分辨率
+    // 等于显示器分辨率且任务栏自动隐藏时，窗口铺满整个屏幕，标题栏被顶到屏幕外，
+    // 看起来和全屏没有区别）。但窗口边框只占高度：宽度等于可用区域时，两侧透明
+    // 的拖拽边框落在屏幕外，客户区仍然完整可见，标题栏也不受影响。所以余量只需
+    // 留给高度，宽度允许用满可用区域；否则 2560x1080 的串流在 2560 宽的屏幕上
+    // 会被无谓地缩到 80%（#347）。
+    //
+    // hasDisplayUsableBounds() 是平台级判断：任一显示器的可用区域与整个显示器
+    // 不同，就说明后端会上报保留区域（Wayland 不上报）。它不按显示器判断，目标
+    // 显示器没有保留区域时可用区域就是整个显示器，精确匹配同样成立，不该因为它
+    // 没有任务栏而缩到 80%。
+    bool exactFit = false;
     if (usableBounds.w != 0 && WMUtils::hasDisplayUsableBounds() &&
-        m_StreamConfig.width <= ((int)(usableBounds.w * 0.95f)) &&
+        m_StreamConfig.width <= usableBounds.w &&
         m_StreamConfig.height <= ((int)(usableBounds.h * 0.95f))) {
-        // We fit pixel-perfect in the usable area, so don't scale at all
+        // We fit pixel-perfect in the usable area and the title bar stays on
+        // screen, so don't scale at all
+        exactFit = true;
         width = m_StreamConfig.width;
         height = m_StreamConfig.height;
     } else if (usableBounds.w != 0 || SDL_GetDisplayBounds(displayIndex, &usableBounds) == 0) {
@@ -2621,7 +2636,14 @@ void Session::getWindowDimensions(int& x, int& y,
         height = m_StreamConfig.height;
     }
 
-    x = y = SDL_WINDOWPOS_CENTERED_DISPLAY(displayIndex);
+    if (exactFit) {
+        // 窗口宽度可以用满可用区域，若仍按整个显示器居中，单侧的保留区域
+        // （dock、侧边面板）会被盖住一截，所以精确匹配时在可用区域内居中。
+        x = usableBounds.x + (usableBounds.w - width) / 2;
+        y = usableBounds.y + (usableBounds.h - height) / 2;
+    } else {
+        x = y = SDL_WINDOWPOS_CENTERED_DISPLAY(displayIndex);
+    }
 }
 
 void Session::updateOptimalWindowDisplayMode()
