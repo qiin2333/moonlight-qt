@@ -268,7 +268,7 @@ void OverlayMenuPanel::buildMenuLevels()
                           4, true, false, false });
     top.items.push_back(
         { tr("Toggle Fullscreen"),
-          m_FullscreenShortcutEnabled ? QStringLiteral("Ctrl+Alt+Shift+X") : QString(),
+          m_FullscreenShortcutEnabled ? ShortcutText::streaming(Qt::Key_X) : QString(),
           MenuItemType::Action, MenuAction::ToggleFullScreen, 0, true, false, false });
     top.items.push_back({ tr("Playback volume"),
                           {},
