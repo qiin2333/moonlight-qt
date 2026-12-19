@@ -1318,9 +1318,9 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
       m_ShouldExit(false), m_ConnectionInterrupted(false), m_HasReceivedVideo(false),
       m_LastTerminationErrorCode(0), m_AsyncConnectionSuccess(false),
       m_LastClientSdrWhiteNits(0.0f), m_PortTestResults(0), m_OpusDecoder(nullptr),
-      m_AudioRenderer(nullptr), m_DualSenseHapticsRenderer(nullptr), m_AudioSampleCount(0),
-      m_DropAudioEndTime(0), m_MenuPanel(nullptr), m_DeferCaptureRestore(false),
-      m_PendingMicToggle(false),
+      m_AudioRenderer(nullptr), m_AudioRendererSuspended(false),
+      m_DualSenseHapticsRenderer(nullptr), m_AudioSampleCount(0), m_DropAudioEndTime(0),
+      m_MenuPanel(nullptr), m_DeferCaptureRestore(false), m_PendingMicToggle(false),
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
       m_StylusReplayTest(nullptr), m_WasCapturedBeforeStylusReplayPanel(false),
 #endif

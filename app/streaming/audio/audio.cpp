@@ -77,7 +77,8 @@ bool Session::initializeAudioRenderer()
         return false;
     }
 
-    if (m_AudioMuted) {
+    m_AudioRendererSuspended = m_AudioMuted.load(std::memory_order_relaxed);
+    if (m_AudioRendererSuspended) {
         m_AudioRenderer->setSuspended(true);
     }
 
@@ -96,6 +97,7 @@ bool Session::initializeAudioRenderer()
     if (m_OpusDecoder == nullptr) {
         delete m_AudioRenderer;
         m_AudioRenderer = nullptr;
+        m_AudioRendererSuspended = false;
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "Failed to create decoder: %d",
                      error);
@@ -159,6 +161,7 @@ void Session::arCleanup()
     AudioLock lock(s_ActiveSession->m_AudioLock);
     delete s_ActiveSession->m_AudioRenderer;
     s_ActiveSession->m_AudioRenderer = nullptr;
+    s_ActiveSession->m_AudioRendererSuspended = false;
 
     opus_multistream_decoder_destroy(s_ActiveSession->m_OpusDecoder);
     s_ActiveSession->m_OpusDecoder = nullptr;
@@ -168,6 +171,13 @@ void Session::arDecodeAndPlaySample(char* sampleData, int sampleLength)
 {
     AudioLock lock(s_ActiveSession->m_AudioLock);
     int samplesDecoded;
+
+    const bool audioMuted = s_ActiveSession->m_AudioMuted.load(std::memory_order_relaxed);
+    if (s_ActiveSession->m_AudioRenderer != nullptr &&
+        s_ActiveSession->m_AudioRendererSuspended != audioMuted) {
+        s_ActiveSession->m_AudioRenderer->setSuspended(audioMuted);
+        s_ActiveSession->m_AudioRendererSuspended = audioMuted;
+    }
 
 #ifndef STEAM_LINK
     // Set this thread to high priority to reduce the chance of missing
@@ -201,7 +211,7 @@ void Session::arDecodeAndPlaySample(char* sampleData, int sampleLength)
     s_ActiveSession->m_AudioSampleCount++;
 
     // If audio is muted, don't decode or play the audio
-    if (s_ActiveSession->m_AudioMuted) {
+    if (audioMuted) {
         return;
     }
 
@@ -256,6 +266,7 @@ void Session::arDecodeAndPlaySample(char* sampleData, int sampleLength)
 
             delete s_ActiveSession->m_AudioRenderer;
             s_ActiveSession->m_AudioRenderer = nullptr;
+            s_ActiveSession->m_AudioRendererSuspended = false;
         }
     }
 
@@ -281,9 +292,5 @@ void Session::arDecodeAndPlaySample(char* sampleData, int sampleLength)
 
 void Session::setAudioMuted(bool muted)
 {
-    AudioLock lock(m_AudioLock);
-    m_AudioMuted = muted;
-    if (m_AudioRenderer != nullptr) {
-        m_AudioRenderer->setSuspended(muted);
-    }
+    m_AudioMuted.store(muted, std::memory_order_relaxed);
 }
