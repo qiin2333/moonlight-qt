@@ -1310,7 +1310,7 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
                      !WMUtils::isRunningDesktopEnvironment()),
       m_Computer(computer), m_App(app), m_LaunchDisplayName(std::move(launchDisplayName)),
       m_LaunchUseVdd(launchUseVdd), m_Window(nullptr), m_VideoDecoder(nullptr),
-      m_DecoderLock(SDL_CreateMutex()), m_AudioMuted(false),
+      m_DecoderLock(SDL_CreateMutex()), m_AudioLock(SDL_CreateMutex()), m_AudioMuted(false),
       m_PlaybackVolume(m_Preferences->playbackVolume), m_QtWindow(nullptr),
       m_WaylandStreamWindow(nullptr), m_WaylandOverlayShortcutPressed(false),
       m_UnexpectedTermination(true), // Failure prior to streaming is unexpected
@@ -1318,9 +1318,9 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
       m_ShouldExit(false), m_ConnectionInterrupted(false), m_HasReceivedVideo(false),
       m_LastTerminationErrorCode(0), m_AsyncConnectionSuccess(false),
       m_LastClientSdrWhiteNits(0.0f), m_PortTestResults(0), m_OpusDecoder(nullptr),
-      m_AudioRenderer(nullptr), m_DualSenseHapticsRenderer(nullptr), m_AudioSampleCount(0),
-      m_DropAudioEndTime(0), m_MenuPanel(nullptr), m_DeferCaptureRestore(false),
-      m_PendingMicToggle(false),
+      m_AudioRenderer(nullptr), m_AudioRendererSuspended(false),
+      m_DualSenseHapticsRenderer(nullptr), m_AudioSampleCount(0), m_DropAudioEndTime(0),
+      m_MenuPanel(nullptr), m_DeferCaptureRestore(false), m_PendingMicToggle(false),
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
       m_StylusReplayTest(nullptr), m_WasCapturedBeforeStylusReplayPanel(false),
 #endif
@@ -1368,6 +1368,7 @@ Session::~Session()
     m_DualSenseHapticsRenderer = nullptr;
 
     SDL_DestroyMutex(m_DecoderLock);
+    SDL_DestroyMutex(m_AudioLock);
 }
 
 void Session::updateRemoteUsbMenuState()
@@ -5670,7 +5671,7 @@ void Session::exec()
             case SDL_WINDOWEVENT_FOCUS_LOST:
                 m_WaylandOverlayShortcutPressed = false;
                 if (m_Preferences->muteOnFocusLoss) {
-                    m_AudioMuted = true;
+                    setAudioMuted(true);
                 }
                 m_InputHandler->notifyFocusLost();
                 // Close overlay menu when main window loses focus
@@ -5681,7 +5682,7 @@ void Session::exec()
                 break;
             case SDL_WINDOWEVENT_FOCUS_GAINED:
                 if (m_Preferences->muteOnFocusLoss) {
-                    m_AudioMuted = false;
+                    setAudioMuted(false);
                 }
                 m_InputHandler->notifyFocusGained();
                 syncQtOverlayWindowsWithSdlWindowState();
