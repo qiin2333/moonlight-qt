@@ -357,9 +357,10 @@ void OverlayMenuPanel::buildMenuLevels()
     mouse.items.push_back({ MouseModeStatus::cursorMode(m_LocalCursor),
                             ShortcutText::streaming(Qt::Key_C), MenuItemType::Action,
                             MenuAction::ToggleCursorHide, 0, true, false, false });
-    mouse.items.push_back({ tr("Toggle Sunshine cursor"), ShortcutText::streaming(Qt::Key_N),
-                            MenuItemType::Action, MenuAction::ToggleHostCursor, 0,
-                            m_SunshineCursorShortcut, false, false });
+    mouse.items.push_back({ tr("Toggle Sunshine cursor"),
+                            ShortcutText::streamingForwarded(Qt::Key_N), MenuItemType::Action,
+                            MenuAction::ToggleHostCursor, 0, m_SunshineCursorShortcut, false,
+                            false });
     mouse.items.push_back({ m_MouseCaptured ? tr("Ungrab Mouse") : tr("Capture Mouse"),
                             ShortcutText::streaming(Qt::Key_Z), MenuItemType::Action,
                             MenuAction::UngrabInput, 0, true, false, false });

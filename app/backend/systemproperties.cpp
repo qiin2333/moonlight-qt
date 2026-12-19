@@ -252,6 +252,11 @@ QString SystemProperties::streamingShortcutText(Qt::Key key) const
     return ShortcutText::streaming(key);
 }
 
+QString SystemProperties::streamingForwardedShortcutText(Qt::Key key) const
+{
+    return ShortcutText::streamingForwarded(key);
+}
+
 QVariantList SystemProperties::streamingKeyboardShortcuts() const
 {
     return SdlInputHandler::streamingKeyboardShortcuts(hasDesktopEnvironment);

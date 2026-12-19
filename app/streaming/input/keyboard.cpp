@@ -300,7 +300,7 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
             QCoreApplication::translate(
                 "MouseModeStatus",
                 "If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.")
-                .arg(ShortcutText::streaming(Qt::Key_N));
+                .arg(ShortcutText::streamingForwarded(Qt::Key_N));
         duration = 5000;
     }
     session->showStreamingToast(message, duration);
@@ -768,10 +768,13 @@ void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
                                   keyState, event->state == SDL_PRESSED, rc);
     }
 #endif
+    // Sunshine recognises the shortcut from the modifiers that actually reach
+    // the host, so check the forwarded modifiers rather than the physical
+    // ones: with Mac key mapping or "Swap Alt and Win keys" enabled, the
+    // physical chord that produces Ctrl+Alt+Shift+N is a different one.
     if (event->state == SDL_PRESSED && event->keysym.scancode == SDL_SCANCODE_N &&
-        (event->keysym.mod & KMOD_CTRL) && (event->keysym.mod & KMOD_ALT) &&
-        (event->keysym.mod & KMOD_SHIFT) && Session::get() != nullptr &&
-        Session::get()->supportsSunshineCursorShortcut() &&
+        (modifiers & MODIFIER_CTRL) && (modifiers & MODIFIER_ALT) && (modifiers & MODIFIER_SHIFT) &&
+        Session::get() != nullptr && Session::get()->supportsSunshineCursorShortcut() &&
         !Session::get()->m_ConnectionInterrupted && !Session::get()->isReconnecting()) {
         const QString message =
             rc == 0 ? QCoreApplication::translate("MouseModeStatus",

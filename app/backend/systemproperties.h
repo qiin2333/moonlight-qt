@@ -58,6 +58,7 @@ public:
     Q_INVOKABLE QString systemTrayBackend() const;
     Q_INVOKABLE bool isApplicationQuitRequested() const;
     Q_INVOKABLE QString streamingShortcutText(Qt::Key key) const;
+    Q_INVOKABLE QString streamingForwardedShortcutText(Qt::Key key) const;
     Q_INVOKABLE QVariantList streamingKeyboardShortcuts() const;
     Q_INVOKABLE QString appSwitchShortcutText() const;
 
