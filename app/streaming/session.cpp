@@ -2589,10 +2589,18 @@ void Session::getWindowDimensions(int& x, int& y,
     }
 
     // Use the usable display bounds if they are valid
+    //
+    // 上游给两个方向都留了 5% 的窗口边框余量（moonlight-qt#2103：串流分辨率
+    // 等于显示器分辨率且任务栏自动隐藏时，窗口铺满整个屏幕，标题栏被顶到屏幕外，
+    // 看起来和全屏没有区别）。但窗口边框只占高度：宽度等于可用区域时，两侧透明
+    // 的拖拽边框落在屏幕外，客户区仍然完整可见，标题栏也不受影响。所以余量只需
+    // 留给高度，宽度允许用满可用区域；否则 2560x1080 的串流在 2560 宽的屏幕上
+    // 会被无谓地缩到 80%（#347）。
     if (usableBounds.w != 0 && WMUtils::hasDisplayUsableBounds() &&
-        m_StreamConfig.width <= ((int)(usableBounds.w * 0.95f)) &&
+        m_StreamConfig.width <= usableBounds.w &&
         m_StreamConfig.height <= ((int)(usableBounds.h * 0.95f))) {
-        // We fit pixel-perfect in the usable area, so don't scale at all
+        // We fit pixel-perfect in the usable area and the title bar stays on
+        // screen, so don't scale at all
         width = m_StreamConfig.width;
         height = m_StreamConfig.height;
     } else if (usableBounds.w != 0 || SDL_GetDisplayBounds(displayIndex, &usableBounds) == 0) {
