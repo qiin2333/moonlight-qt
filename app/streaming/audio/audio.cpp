@@ -18,6 +18,16 @@
     delete __renderer;                                 \
 }
 
+class AudioLock
+{
+public:
+    explicit AudioLock(SDL_mutex* mutex) : m_Mutex(mutex) { SDL_LockMutex(m_Mutex); }
+    ~AudioLock() { SDL_UnlockMutex(m_Mutex); }
+
+private:
+    SDL_mutex* m_Mutex;
+};
+
 IAudioRenderer* Session::createAudioRenderer(const POPUS_MULTISTREAM_CONFIGURATION opusConfig)
 {
     // Handle explicit ML_AUDIO setting and fail if the requested backend fails
@@ -65,6 +75,10 @@ bool Session::initializeAudioRenderer()
     // We may be unable to create an audio renderer right now
     if (m_AudioRenderer == nullptr) {
         return false;
+    }
+
+    if (m_AudioMuted) {
+        m_AudioRenderer->setSuspended(true);
     }
 
     // Allow the chosen renderer to remap Opus channels as needed to ensure proper output
@@ -134,6 +148,7 @@ int Session::arInit(int /* audioConfiguration */,
                     const POPUS_MULTISTREAM_CONFIGURATION opusConfig,
                     void* /* arContext */, int /* arFlags */)
 {
+    AudioLock lock(s_ActiveSession->m_AudioLock);
     SDL_memcpy(&s_ActiveSession->m_OriginalAudioConfig, opusConfig, sizeof(*opusConfig));
     s_ActiveSession->initializeAudioRenderer();
     return 0;
@@ -141,6 +156,7 @@ int Session::arInit(int /* audioConfiguration */,
 
 void Session::arCleanup()
 {
+    AudioLock lock(s_ActiveSession->m_AudioLock);
     delete s_ActiveSession->m_AudioRenderer;
     s_ActiveSession->m_AudioRenderer = nullptr;
 
@@ -150,6 +166,7 @@ void Session::arCleanup()
 
 void Session::arDecodeAndPlaySample(char* sampleData, int sampleLength)
 {
+    AudioLock lock(s_ActiveSession->m_AudioLock);
     int samplesDecoded;
 
 #ifndef STEAM_LINK
@@ -259,5 +276,14 @@ void Session::arDecodeAndPlaySample(char* sampleData, int sampleLength)
                         "Audio reinitialization took %d ms - starting drop window",
                         audioReinitStopTime - audioReinitStartTime);
         }
+    }
+}
+
+void Session::setAudioMuted(bool muted)
+{
+    AudioLock lock(m_AudioLock);
+    m_AudioMuted = muted;
+    if (m_AudioRenderer != nullptr) {
+        m_AudioRenderer->setSuspended(muted);
     }
 }

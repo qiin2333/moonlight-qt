@@ -236,6 +236,8 @@ private:
 
     bool testAudio(int audioConfiguration);
 
+    void setAudioMuted(bool muted);
+
     int getAudioRendererCapabilities(int audioConfiguration);
 
     void getWindowDimensions(int& x, int& y,
@@ -411,6 +413,7 @@ private:
     SDL_Window* m_Window;
     IVideoDecoder* m_VideoDecoder;
     SDL_mutex* m_DecoderLock;
+    SDL_mutex* m_AudioLock;
     bool m_AudioDisabled;
     std::atomic_bool m_AudioMuted;
     std::atomic_int m_PlaybackVolume;
