@@ -99,7 +99,8 @@ Column {
             applicable: SystemProperties.hasDesktopEnvironment
             title: Brand.text(qsTr("Mute audio stream when Moonlight is not the active window"))
             searchKeywords: "Mute audio stream when Moonlight is not the active window"
-            description: Brand.text(qsTr("Mutes Moonlight's audio when you Alt+Tab out of the stream or click on a different window."))
+            description: Brand.text(qsTr("Mutes Moonlight's audio when you switch out of the stream with %1 or click on a different window.")
+                                     .arg(SystemProperties.appSwitchShortcutText()))
             checked: StreamingPreferences.muteOnFocusLoss
             onToggled: function(value) { StreamingPreferences.muteOnFocusLoss = value }
         }
@@ -489,8 +490,8 @@ Column {
         ToggleRow {
             title: qsTr("Absolute mouse mode")
             searchKeywords: "Absolute mouse mode relative mouse mode remote desktop games"
-            description: qsTr("Send mouse position instead of movement. Best for remote desktop; relative mode is better for most games.") + " " +
-                         qsTr("You can toggle this while streaming using Ctrl+Alt+Shift+M.") + "\n\n" +
+            description: qsTr("Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.")
+                             .arg(SystemProperties.streamingShortcutText(Qt.Key_M)) + "\n\n" +
                          qsTr("NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.")
             checked: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
             onToggled: function(value) {
@@ -510,8 +511,9 @@ Column {
             title: qsTr("Display remote cursor locally")
             searchKeywords: "Display remote cursor locally show local cursor pointer"
             description: qsTr("Use the local pointer to show the remote cursor. Cursor shape depends on host support. Requires absolute mouse mode.") + " " +
-                         qsTr("You can toggle this while streaming using Ctrl+Alt+Shift+C.") + "\n\n" +
-                         qsTranslate("MouseModeStatus", "If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.")
+                         qsTr("You can toggle this while streaming using %1.").arg(SystemProperties.streamingShortcutText(Qt.Key_C)) + "\n\n" +
+                         qsTranslate("MouseModeStatus", "If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.")
+                             .arg(SystemProperties.streamingShortcutText(Qt.Key_N))
             controlEnabled: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
             checked: StreamingPreferences.mouseMode === StreamingPreferences.MM_ABSOLUTE_LOCAL
             onToggled: function(value) {
@@ -526,7 +528,7 @@ Column {
             title: qsTr("Pointer region lock")
             searchKeywords: "Pointer region lock confine cursor mouse free multi monitor"
             description: qsTr("Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.") + " " +
-                         qsTr("You can toggle this while streaming using Ctrl+Alt+Shift+L.")
+                         qsTr("Use %1 to toggle pointer region lock while streaming.").arg(SystemProperties.streamingShortcutText(Qt.Key_L))
             controlEnabled: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
             selectedValue: StreamingPreferences.pointerRegionLockMode
             onValueActivated: function(value) {
@@ -572,8 +574,10 @@ Column {
             applicable: SystemProperties.hasDesktopEnvironment
             title: qsTr("Capture system keyboard shortcuts")
             searchKeywords: "Capture system keyboard shortcuts"
-            description: qsTr("This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.") + "\n\n" +
-                         Brand.text(qsTr("NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight."))
+            description: qsTr("This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.")
+                             .arg(SystemProperties.appSwitchShortcutText()) +
+                         (Qt.platform.os === "windows" ? "\n\n" +
+                          Brand.text(qsTr("NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.")) : "")
             checked: StreamingPreferences.captureSysKeysMode !== StreamingPreferences.CSK_OFF
             onToggled: function(value) {
                 StreamingPreferences.captureSysKeysMode = value
@@ -921,6 +925,22 @@ Column {
             checked: StreamingPreferences.detectNetworkBlocking
             onToggled: function(value) { StreamingPreferences.detectNetworkBlocking = value }
         }
+
+        ChoiceRow {
+            title: qsTr("Video packet size")
+            searchKeywords: "Video packet size packetSize MTU VPN"
+            description: qsTr("Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.") + "\n\n" +
+                         qsTr("Takes effect the next time a stream starts.")
+            selectedValue: StreamingPreferences.packetSize
+            onValueActivated: function(value) { StreamingPreferences.packetSize = value }
+
+            model: ListModel {
+                ListElement { text: qsTr("Automatic (Recommended)"); val: 0 }
+                ListElement { text: qsTr("1024 bytes"); val: 1024 }
+                ListElement { text: qsTr("1200 bytes"); val: 1200 }
+                ListElement { text: qsTr("1392 bytes"); val: 1392 }
+            }
+        }
     }
 
     SettingsCard {
@@ -933,7 +953,7 @@ Column {
             searchKeywords: "Show performance stats while streaming"
             description: qsTr("Display real-time stream performance information while streaming.") + "\n\n" +
                          qsTr("You can toggle it at any time while streaming using %1 or %2.")
-                             .arg("Ctrl+Alt+Shift+S")
+                             .arg(SystemProperties.streamingShortcutText(Qt.Key_S))
                              .arg(SdlGamepadKeyNavigation.selectButtonName() + "+" +
                                   SdlGamepadKeyNavigation.leftShoulderName() + "+" +
                                   SdlGamepadKeyNavigation.rightShoulderName() + "+" +

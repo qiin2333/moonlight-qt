@@ -99,7 +99,15 @@ jobs:
     - name: Fetch protocol headers
       run: git submodule update --init moonlight-common-c/moonlight-common-c
 
+    - name: Restore cached PyroWave runtime
+      id: pyrowave-runtime
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/pyrowave-prefix
+        key: pyrowave-runtime-${{ runner.arch }}-cc91cbf6363721d19d135d05ca8e3d8665ea6afd-${{ hashFiles('scripts/build-pyrowave-runtime.sh') }}
+
     - name: Fetch pinned AlkaidLab PyroWave runtime source
+      if: steps.pyrowave-runtime.outputs.cache-hit != 'true'
       uses: actions/checkout@v4
       with:
         repository: AlkaidLab/pyrowave
@@ -114,9 +122,14 @@ jobs:
         sudo apt-get install -y --no-install-recommends qt6-base-dev qt6-declarative-dev libavutil-dev libvulkan-dev mesa-vulkan-drivers pkg-config cmake ninja-build
 
     - name: Build and install the pinned PyroWave runtime
+      if: steps.pyrowave-runtime.outputs.cache-hit != 'true'
       run: |
         PREFIX="$RUNNER_TEMP/pyrowave-prefix"
         scripts/build-pyrowave-runtime.sh "$GITHUB_WORKSPACE/pyrowave-test-dependency" "$PREFIX" ON
+
+    - name: Export PyroWave runtime paths
+      run: |
+        PREFIX="$RUNNER_TEMP/pyrowave-prefix"
         echo "PKG_CONFIG_PATH=$PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
         echo "LD_LIBRARY_PATH=$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
 
@@ -219,8 +232,10 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-      with:
-        submodules: recursive
+
+    # 子模块浅克隆：默认的 recursive 克隆会拉每个子模块的完整历史。
+    - name: Checkout Windows submodules
+      run: git submodule update --init --recursive --depth 1 --jobs 4
 
     - name: Set up Windows build environment
       uses: ./.github/actions/setup-windows
@@ -466,8 +481,12 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
-        submodules: recursive
         fetch-depth: 0
+
+    # 主仓库保留完整历史：build-appimage.sh 用 git describe 推导版本号。
+    # 子模块浅克隆；AMF 仅 Windows 使用（app.pro 里 win32:!winrt），排除。
+    - name: Checkout Linux submodules
+      run: git submodule update --init --recursive --depth 1 --jobs 4 -- . ':(exclude)third-party/AMF'
 
     - name: Get version
       run: |
@@ -921,8 +940,12 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
-        submodules: recursive
         fetch-depth: 0
+
+    # 主仓库保留完整历史：build-steamlink-app.sh 用 git describe 推导版本号。
+    # 子模块浅克隆；AMF 仅 Windows 使用，排除。
+    - name: Checkout SteamLink submodules
+      run: git submodule update --init --recursive --depth 1 --jobs 4 -- . ':(exclude)third-party/AMF'
 
     - name: Install dependencies
       run: |
@@ -930,31 +953,10 @@ jobs:
         sudo apt update
         sudo apt install -y libc6:i386 libstdc++6:i386
 
-    - name: Derive weekly cache key
-      run: echo "WEEK=$(date +%G-W%V)" >> $GITHUB_ENV
-
-    - name: Restore SteamLink SDK
-      id: steamlink-sdk
-      uses: actions/cache@v4
-      with:
-        path: ~/steamlink-sdk
-        key: steamlink-sdk-${{ env.WEEK }}
-        restore-keys: |
-          steamlink-sdk-
-
+    # 不缓存 SDK：恢复 1.5GB 缓存与一次浅克隆耗时相当（37s），而按周 key
+    # 每周新增一份 1.5GB，曾同时存下 3 份共 4.7GB，挤占全仓库缓存预算。
     - name: Download SteamLink SDK
-      if: steps.steamlink-sdk.outputs.cache-hit != 'true'
-      run: |
-        # restore-keys 命中上周缓存时目录已存在——不能直接沿用,否则旧 SDK 会被
-        # cache post-step 打上本周的新 key 无限传递。fetch + reset 到远端 HEAD,
-        # 让 SDK 始终跟住上游默认分支(变更不频繁,fetch 增量很小)。
-        if [ -d "$HOME/steamlink-sdk/.git" ]; then
-          git -C "$HOME/steamlink-sdk" fetch --depth=1 origin
-          git -C "$HOME/steamlink-sdk" remote set-head origin --auto
-          git -C "$HOME/steamlink-sdk" reset --hard origin/HEAD
-        else
-          git clone --depth=1 https://github.com/ValveSoftware/steamlink-sdk.git "$HOME/steamlink-sdk"
-        fi
+      run: git clone --depth=1 https://github.com/ValveSoftware/steamlink-sdk.git "$HOME/steamlink-sdk"
 
     - name: Get version
       run: |

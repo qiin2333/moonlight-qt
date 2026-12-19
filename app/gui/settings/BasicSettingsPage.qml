@@ -15,11 +15,49 @@ Column {
 
     signal languageChanged()
 
+    function rebuildDisplayChoices() {
+        resolutionComboBox.rebuild()
+        fpsComboBox.rebuild()
+    }
+
+    onLanguageChanged: Qt.callLater(rebuildDisplayChoices)
+
+    Connections {
+        target: SystemProperties
+        function onCurrentDisplayModeChanged() { Qt.callLater(basicPage.rebuildDisplayChoices) }
+        function onMaximumResolutionChanged() { Qt.callLater(basicPage.rebuildDisplayChoices) }
+    }
+
+    Connections {
+        target: StreamingPreferences
+        function onDisplayModeChanged() { Qt.callLater(basicPage.rebuildDisplayChoices) }
+    }
+
     readonly property bool pyrowaveSelected: StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_FORCE_PYROWAVE
     readonly property bool pyrowavePreferred: pyrowaveSelected ||
         (StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_AUTO && StreamingPreferences.pyrowaveForcedByEnvironment)
     readonly property bool pyrowaveCompatible: StreamingPreferences.pyrowaveAvailable &&
         !StreamingPreferences.enableYUV444 && StreamingPreferences.pyrowaveColorOverridesCompatible
+
+    readonly property bool nativeResolutionAvailable: StreamingPreferences.canFollowScreenResolution(
+        SystemProperties.currentScreenResolution, SystemProperties.maximumResolution,
+        StreamingPreferences.streamResolutionScale ? StreamingPreferences.streamResolutionScaleRatio : 100)
+
+    onNativeResolutionAvailableChanged: Qt.callLater(rebuildDisplayChoices)
+
+    readonly property int displayRecommendedBitrate: {
+        const fallback = StreamingPreferences.recommendedBitrateKbps
+        const native = SystemProperties.currentScreenResolution
+        const nativeFps = SystemProperties.currentScreenFps
+        const useNative = StreamingPreferences.followScreenResolution && nativeResolutionAvailable
+        const useNativeFps = StreamingPreferences.followScreenFps && nativeFps > 0
+        if (!useNative && !useNativeFps)
+            return fallback
+        return StreamingPreferences.recommendedBitrateForDisplayMode(
+            useNative ? native.width : StreamingPreferences.width,
+            useNative ? native.height : StreamingPreferences.height,
+            useNativeFps ? nativeFps : StreamingPreferences.fps)
+    }
 
     // Piecewise-linear bitrate scale. Values are Kbps.
     readonly property int bitrateMinKbps: 500
@@ -83,169 +121,97 @@ Column {
                 AutoResizingComboBox {
                     id: resolutionComboBox
 
-                    property int lastIndexValue
-
                     maximumWidth: 300
                     textRole: "text"
 
-                    function addDetectedResolution(friendlyNamePrefix, rect) {
-                        var indexToAdd = 0
-                        for (var j = 0; j < resolutionComboBox.count; j++) {
-                            var existing_width = parseInt(resolutionListModel.get(j).video_width);
-                            var existing_height = parseInt(resolutionListModel.get(j).video_height);
+                    function rebuild() {
+                        if (popup.visible || customResolutionDialog.visible)
+                            return
 
-                            if (rect.width === existing_width && rect.height === existing_height) {
-                                // Duplicate entry, skip
-                                indexToAdd = -1
-                                break
-                            }
-                            else if (rect.width * rect.height > existing_width * existing_height) {
-                                // Candidate entrypoint after this entry
-                                indexToAdd = j + 1
-                            }
+                        const native = SystemProperties.currentScreenResolution
+                        const safe = SystemProperties.currentScreenSafeArea
+                        const follow = StreamingPreferences.followScreenResolution
+                        const savedWidth = StreamingPreferences.width
+                        const savedHeight = StreamingPreferences.height
+                        const max = SystemProperties.maximumResolution
+                        const maxPixels = max.width > 0 && max.height > 0 ? max.width * max.height : 0
+                        const presets = [
+                            [qsTr("720p"), 1280, 720],
+                            [qsTr("1080p"), 1920, 1080],
+                            [qsTr("1440p"), 2560, 1440],
+                            [qsTr("4K"), 3840, 2160]
+                        ]
+                        if (safe.width > 0) {
+                            presets.push([formatResolution(qsTr("Native (Excluding Notch)"), safe.width, safe.height),
+                                          safe.width, safe.height])
                         }
 
-                        // Insert this display's resolution if it's not a duplicate
-                        if (indexToAdd >= 0) {
-                            resolutionListModel.insert(indexToAdd,
-                                                       {
-                                                           "text": friendlyNamePrefix+" ("+rect.width+"x"+rect.height+")",
-                                                           "video_width": ""+rect.width,
-                                                           "video_height": ""+rect.height,
-                                                           "is_custom": false
-                                                       })
-                        }
-                    }
-
-                    // ignore setting the index at first, and actually set it when the component is loaded
-                    Component.onCompleted: {
-                        // Refresh display data before using it to build the list
-                        SystemProperties.refreshDisplays()
-
-                        // Add native and safe area resolutions for all attached displays
-                        var done = false
-                        for (var displayIndex = 0; !done; displayIndex++) {
-                            var screenRect = SystemProperties.getNativeResolution(displayIndex);
-                            var safeAreaRect = SystemProperties.getSafeAreaResolution(displayIndex);
-
-                            if (screenRect.width === 0) {
-                                // Exceeded max count of displays
-                                done = true
-                                break
-                            }
-
-                            addDetectedResolution(qsTr("Native"), screenRect)
-                            addDetectedResolution(qsTr("Native (Excluding Notch)"), safeAreaRect)
+                        resolutionListModel.clear()
+                        if (basicPage.nativeResolutionAvailable) {
+                            addResolution(formatResolution(qsTr("Native"), native.width, native.height),
+                                          native.width, native.height, true, false)
+                        } else if (follow) {
+                            const text = qsTr("Native") + " → " + savedWidth + "x" + savedHeight
+                            addResolution(text, savedWidth, savedHeight, true, false)
                         }
 
-                        // Prune resolutions that are over the decoder's maximum
-                        var max_pixels = SystemProperties.maximumResolution.width * SystemProperties.maximumResolution.height;
-                        if (max_pixels > 0) {
-                            for (var j = 0; j < resolutionComboBox.count; j++) {
-                                var existing_width = parseInt(resolutionListModel.get(j).video_width);
-                                var existing_height = parseInt(resolutionListModel.get(j).video_height);
-
-                                if (existing_width * existing_height > max_pixels) {
-                                    resolutionListModel.remove(j)
-                                    j--
-                                }
-                            }
+                        let selected = follow ? 0 : -1
+                        for (const preset of presets) {
+                            const [label, width, height] = preset
+                            if (maxPixels > 0 && width * height > maxPixels)
+                                continue
+                            if (!follow && width === savedWidth && height === savedHeight && selected < 0)
+                                selected = resolutionListModel.count
+                            addResolution(label, width, height, false, false)
                         }
 
-                        // load the saved width/height, and iterate through the ComboBox until a match is found
-                        // and set it to that index.
-                        var saved_width = StreamingPreferences.width
-                        var saved_height = StreamingPreferences.height
-                        var index_set = false
-                        for (var i = 0; i < resolutionListModel.count; i++) {
-                            var el_width = parseInt(resolutionListModel.get(i).video_width);
-                            var el_height = parseInt(resolutionListModel.get(i).video_height);
-
-                            if (saved_width === el_width && saved_height === el_height) {
-                                currentIndex = i
-                                index_set = true
-                                break
-                            }
-                        }
-
-                        if (!index_set) {
-                            // We did not find a match. This must be a custom resolution.
-                            resolutionListModel.append({
-                                                           "text": qsTr("Custom")+" ("+StreamingPreferences.width+"x"+StreamingPreferences.height+")",
-                                                           "video_width": ""+StreamingPreferences.width,
-                                                           "video_height": ""+StreamingPreferences.height,
-                                                           "is_custom": true
-                                                       })
-                            currentIndex = resolutionListModel.count - 1
-                        }
-                        else {
-                            resolutionListModel.append({
-                                                           "text": qsTr("Custom"),
-                                                           "video_width": "",
-                                                           "video_height": "",
-                                                           "is_custom": true
-                                                       })
-                        }
-
-                        // Since we don't call activate() here, we need to trigger
-                        // width calculation manually
+                        const isCustom = selected < 0
+                        if (isCustom)
+                            selected = resolutionListModel.count
+                        addResolution(isCustom ? formatResolution(qsTr("Custom"), savedWidth, savedHeight) : qsTr("Custom"),
+                                      savedWidth, savedHeight, false, true)
+                        currentIndex = selected
                         recalculateWidth()
-
-                        lastIndexValue = currentIndex
                     }
 
-                    model: ListModel {
-                        id: resolutionListModel
-                        // Other elements may be added at runtime
-                        // based on attached display resolution
-                        ListElement {
-                            text: qsTr("720p")
-                            video_width: "1280"
-                            video_height: "720"
-                            is_custom: false
-                        }
-                        ListElement {
-                            text: qsTr("1080p")
-                            video_width: "1920"
-                            video_height: "1080"
-                            is_custom: false
-                        }
-                        ListElement {
-                            text: qsTr("1440p")
-                            video_width: "2560"
-                            video_height: "1440"
-                            is_custom: false
-                        }
-                        ListElement {
-                            text: qsTr("4K")
-                            video_width: "3840"
-                            video_height: "2160"
-                            is_custom: false
-                        }
+                    function formatResolution(label, width, height) {
+                        return label + " (" + width + "x" + height + ")"
                     }
 
-                    function updateBitrateForSelection() {
-                        var selectedWidth = parseInt(resolutionListModel.get(currentIndex).video_width)
-                        var selectedHeight = parseInt(resolutionListModel.get(currentIndex).video_height)
-
-                        // Only modify the bitrate if the values actually changed
-                        if (StreamingPreferences.width !== selectedWidth || StreamingPreferences.height !== selectedHeight) {
-                            StreamingPreferences.width = selectedWidth
-                            StreamingPreferences.height = selectedHeight
-
-                        }
-
-                        lastIndexValue = currentIndex
+                    function addResolution(text, width, height, follow, custom) {
+                        resolutionListModel.append({
+                            "text": text,
+                            "video_width": width,
+                            "video_height": height,
+                            "follow": follow,
+                            "is_custom": custom
+                        })
                     }
 
-                    // ::onActivated must be used, as it only listens for when the index is changed by a human
-                    onActivated : {
-                        if (resolutionListModel.get(currentIndex).is_custom) {
+                    model: ListModel { id: resolutionListModel }
+
+                    Component.onCompleted: rebuild()
+
+                    Connections {
+                        target: resolutionComboBox.popup
+                        function onClosed() { Qt.callLater(resolutionComboBox.rebuild) }
+                    }
+
+                    onActivated: {
+                        const entry = resolutionListModel.get(currentIndex)
+                        if (entry.is_custom) {
                             customResolutionDialog.open()
+                        } else if (entry.follow) {
+                            StreamingPreferences.followScreenResolution = true
+                        } else {
+                            setFixedResolution(entry.video_width, entry.video_height)
                         }
-                        else {
-                            updateBitrateForSelection()
-                        }
+                    }
+
+                    function setFixedResolution(width, height) {
+                        StreamingPreferences.width = width
+                        StreamingPreferences.height = height
+                        StreamingPreferences.followScreenResolution = false
                     }
 
                     NavigableDialog {
@@ -264,10 +230,7 @@ Column {
                         onClosed: {
                             widthField.clear()
                             heightField.clear()
-                        }
-
-                        onRejected: {
-                            resolutionComboBox.currentIndex = resolutionComboBox.lastIndexValue
+                            Qt.callLater(resolutionComboBox.rebuild)
                         }
 
                         function isInputValid() {
@@ -294,25 +257,9 @@ Column {
                                 return
                             }
 
-                            var width = widthField.text ? widthField.text : widthField.placeholderText
-                            var height = heightField.text ? heightField.text : heightField.placeholderText
-
-                            // Find and update the custom entry
-                            for (var i = 0; i < resolutionListModel.count; i++) {
-                                if (resolutionListModel.get(i).is_custom) {
-                                    resolutionListModel.setProperty(i, "video_width", width)
-                                    resolutionListModel.setProperty(i, "video_height", height)
-                                    resolutionListModel.setProperty(i, "text", qsTr("Custom")+" ("+width+"x"+height+")")
-
-                                    // Now update the bitrate using the custom resolution
-                                    resolutionComboBox.currentIndex = i
-                                    resolutionComboBox.updateBitrateForSelection()
-
-                                    // Update the combobox width too
-                                    resolutionComboBox.recalculateWidth()
-                                    break
-                                }
-                            }
+                            resolutionComboBox.setFixedResolution(
+                                parseInt(widthField.text || widthField.placeholderText),
+                                parseInt(heightField.text || heightField.placeholderText))
                         }
 
                         ColumnLayout {
@@ -333,7 +280,7 @@ Column {
                                     id: widthField
                                     maximumLength: 5
                                     inputMethodHints: Qt.ImhDigitsOnly
-                                    placeholderText: resolutionListModel.get(resolutionComboBox.currentIndex).video_width
+                                    placeholderText: String(StreamingPreferences.width)
                                     validator: IntValidator{bottom:256; top:8192}
                                     focus: true
 
@@ -362,7 +309,7 @@ Column {
                                     id: heightField
                                     maximumLength: 5
                                     inputMethodHints: Qt.ImhDigitsOnly
-                                    placeholderText: resolutionListModel.get(resolutionComboBox.currentIndex).video_height
+                                    placeholderText: String(StreamingPreferences.height)
                                     validator: IntValidator{bottom:256; top:8192}
 
                                     onTextChanged: {
@@ -388,21 +335,8 @@ Column {
                 AutoResizingComboBox {
                     id: fpsComboBox
 
-                    property int lastIndexValue
-
                     maximumWidth: 180
                     textRole: "text"
-
-                    function updateBitrateForSelection() {
-                        // Only modify the bitrate if the values actually changed
-                        var selectedFps = parseInt(model.get(fpsComboBox.currentIndex).video_fps)
-                        if (StreamingPreferences.fps !== selectedFps) {
-                            StreamingPreferences.fps = selectedFps
-
-                        }
-
-                        lastIndexValue = currentIndex
-                    }
 
                     NavigableDialog {
                         id: customFpsDialog
@@ -434,10 +368,7 @@ Column {
 
                         onClosed: {
                             fpsField.clear()
-                        }
-
-                        onRejected: {
-                            fpsComboBox.currentIndex = fpsComboBox.lastIndexValue
+                            Qt.callLater(fpsComboBox.rebuild)
                         }
 
                         onAccepted: {
@@ -447,23 +378,7 @@ Column {
                                 return
                             }
 
-                            var fps = fpsField.text ? fpsField.text : fpsField.placeholderText
-
-                            // Find and update the custom entry
-                            for (var i = 0; i < fpsListModel.count; i++) {
-                                if (fpsListModel.get(i).is_custom) {
-                                    fpsListModel.setProperty(i, "video_fps", fps)
-                                    fpsListModel.setProperty(i, "text", qsTr("Custom (%1 FPS)").arg(fps))
-
-                                    // Now update the bitrate using the custom resolution
-                                    fpsComboBox.currentIndex = i
-                                    fpsComboBox.updateBitrateForSelection()
-
-                                    // Update the combobox width too
-                                    fpsComboBox.recalculateWidth()
-                                    break
-                                }
-                            }
+                            fpsComboBox.setFixedFps(parseInt(fpsField.text || fpsField.placeholderText))
                         }
 
                         ColumnLayout {
@@ -477,7 +392,7 @@ Column {
                                     id: fpsField
                                     maximumLength: 4
                                     inputMethodHints: Qt.ImhDigitsOnly
-                                    placeholderText: fpsListModel.get(fpsComboBox.currentIndex).video_fps
+                                    placeholderText: String(StreamingPreferences.fps)
                                     validator: IntValidator{bottom:10; top:9999}
                                     focus: true
 
@@ -500,108 +415,66 @@ Column {
                         }
                     }
 
-                    function addRefreshRateOrdered(fpsListModel, refreshRate, description, custom) {
-                        var indexToAdd = 0
-                        for (var j = 0; j < fpsListModel.count; j++) {
-                            var existing_fps = parseInt(fpsListModel.get(j).video_fps);
+                    function rebuild() {
+                        if (popup.visible || customFpsDialog.visible)
+                            return
 
-                            if (refreshRate === existing_fps || (custom && fpsListModel.get(j).is_custom)) {
-                                // Duplicate entry, skip
-                                indexToAdd = -1
-                                break
-                            }
-                            else if (refreshRate > existing_fps) {
-                                // Candidate entrypoint after this entry
-                                indexToAdd = j + 1
-                            }
+                        const native = SystemProperties.currentScreenFps
+                        const follow = StreamingPreferences.followScreenFps
+                        const saved = StreamingPreferences.fps
+                        fpsListModel.clear()
+                        if (native > 0 || follow) {
+                            const rate = native > 0 ? native : saved
+                            const text = native > 0 ? qsTr("Native") + " (" + qsTr("%1 FPS").arg(rate) + ")" : qsTr("Native")
+                            addFps(text, rate, true, false)
                         }
 
-                        // Insert this frame rate if it's not a duplicate
-                        if (indexToAdd >= 0) {
-                            // Custom values always go at the end of the list
-                            if (custom) {
-                                indexToAdd = fpsListModel.count
-                            }
-
-                            fpsListModel.insert(indexToAdd,
-                                                {
-                                                    "text": description,
-                                                    "video_fps": ""+refreshRate,
-                                                    "is_custom": custom
-                                                })
+                        let selected = follow ? 0 : -1
+                        for (const rate of [30, 60]) {
+                            if (!follow && saved === rate)
+                                selected = fpsListModel.count
+                            addFps(rate === 30 ? qsTr("30 FPS") : qsTr("60 FPS"), rate, false, false)
                         }
 
-                        return indexToAdd
-                    }
-
-                    function reinitialize() {
-                        // Add native refresh rate for all attached displays
-                        var done = false
-                        for (var displayIndex = 0; !done; displayIndex++) {
-                            var refreshRate = SystemProperties.getRefreshRate(displayIndex);
-                            if (refreshRate === 0) {
-                                // Exceeded max count of displays
-                                done = true
-                                break
-                            }
-
-                            addRefreshRateOrdered(fpsListModel, refreshRate, qsTr("%1 FPS").arg(refreshRate), false)
-                        }
-
-                        var saved_fps = StreamingPreferences.fps
-                        var found = false
-                        for (var i = 0; i < model.count; i++) {
-                            var el_fps = parseInt(model.get(i).video_fps);
-
-                            // Look for a matching frame rate
-                            if (saved_fps === el_fps) {
-                                currentIndex = i
-                                found = true
-                                break
-                            }
-                        }
-
-                        // If we didn't find one, add a custom frame rate for the current value
-                        if (!found) {
-                            currentIndex = addRefreshRateOrdered(model, saved_fps, qsTr("Custom (%1 FPS)").arg(saved_fps), true)
-                        }
-                        else {
-                            addRefreshRateOrdered(model, "", qsTr("Custom"), true)
-                        }
-
+                        const isCustom = selected < 0
+                        if (isCustom)
+                            selected = fpsListModel.count
+                        addFps(isCustom ? qsTr("Custom (%1 FPS)").arg(saved) : qsTr("Custom"), saved, false, true)
+                        currentIndex = selected
                         recalculateWidth()
-
-                        lastIndexValue = currentIndex
                     }
 
-                    // ignore setting the index at first, and actually set it when the component is loaded
-                    Component.onCompleted: {
-                        reinitialize()
-                        basicPage.languageChanged.connect(reinitialize)
+                    function addFps(text, fps, follow, custom) {
+                        fpsListModel.append({
+                            "text": text,
+                            "video_fps": fps,
+                            "follow": follow,
+                            "is_custom": custom
+                        })
                     }
 
-                    model: ListModel {
-                        id: fpsListModel
-                        // Other elements may be added at runtime
-                        ListElement {
-                            text: qsTr("30 FPS")
-                            video_fps: "30"
-                            is_custom: false
-                        }
-                        ListElement {
-                            text: qsTr("60 FPS")
-                            video_fps: "60"
-                            is_custom: false
-                        }
+                    model: ListModel { id: fpsListModel }
+
+                    Component.onCompleted: rebuild()
+
+                    Connections {
+                        target: fpsComboBox.popup
+                        function onClosed() { Qt.callLater(fpsComboBox.rebuild) }
                     }
 
-                    // ::onActivated must be used, as it only listens for when the index is changed by a human
-                    onActivated : {
-                        if (model.get(currentIndex).is_custom) {
+                    function setFixedFps(fps) {
+                        StreamingPreferences.fps = fps
+                        StreamingPreferences.followScreenFps = false
+                    }
+
+                    onActivated: {
+                        const entry = fpsListModel.get(currentIndex)
+                        if (entry.is_custom) {
                             customFpsDialog.open()
-                        }
-                        else {
-                            updateBitrateForSelection()
+                        } else if (entry.follow) {
+                            StreamingPreferences.followScreenFps = true
+                        } else {
+                            setFixedFps(entry.video_fps)
                         }
                     }
                 }
@@ -637,13 +510,11 @@ Column {
             description: (basicPage.pyrowaveSelected
                           ? qsTr("Recommended PyroWave bitrate scales with resolution and frame rate. Actual encoder bitrate may be limited by the host.") + "\n" +
                             qsTr("Estimated video bandwidth: %1 Mbps with PyroWave FEC, before packet headers and audio.").arg(Math.ceil(StreamingPreferences.bitrateKbps * 17 / 16000)) +
-                            (StreamingPreferences.bitrateKbps < StreamingPreferences.recommendedBitrateKbps ? "\n" + qsTr("Below the recommended bitrate, fine detail may be lost.") : "")
+                            (StreamingPreferences.bitrateKbps < basicPage.displayRecommendedBitrate ? "\n" + qsTr("Below the recommended bitrate, fine detail may be lost.") : "")
                           : StreamingPreferences.enableSunshineAbr
                           ? qsTr("The highest video bitrate ABR may select. FEC adds extra bandwidth.")
                           : qsTr("Lower the bitrate on slower connections. Raise the bitrate to increase image quality.")) + "\n" +
-                         (StreamingPreferences.autoAdjustBitrate
-                          ? qsTr("Recommended bitrate follows resolution and frame rate. Entering a value keeps it fixed.")
-                          : qsTr("Your selected value is kept when resolution or frame rate changes."))
+                         qsTr("Your selected value is kept when resolution or frame rate changes.")
 
             Row {
                 spacing: Theme.spaceSm
@@ -671,10 +542,7 @@ Column {
                     valueFromText: function(text, locale) {
                         return Math.round(Number.fromLocaleString(locale, text) * 1000)
                     }
-                    onValueModified: {
-                        StreamingPreferences.autoAdjustBitrate = false
-                        StreamingPreferences.bitrateKbps = value
-                    }
+                    onValueModified: StreamingPreferences.bitrateKbps = value
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
@@ -699,21 +567,15 @@ Column {
                 snapMode: Slider.SnapOnRelease
                 Accessible.name: bitrateRow.title
                 Accessible.description: bitrateRow.description
-                onMoved: {
-                    StreamingPreferences.autoAdjustBitrate = false
-                    StreamingPreferences.bitrateKbps = sliderValueToBitrate(value)
-                }
+                onMoved: StreamingPreferences.bitrateKbps = sliderValueToBitrate(value)
             }
             HardButton {
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.spaceMd
-                text: qsTr("Use recommended bitrate (%1 Mbps)").arg(Number(defaultBitrate / 1000).toLocaleString(Qt.locale(), "f", defaultBitrate % 1000 === 0 ? 0 : 1))
-                readonly property int defaultBitrate: StreamingPreferences.recommendedBitrateKbps
-                enabled: !StreamingPreferences.autoAdjustBitrate || StreamingPreferences.bitrateKbps !== defaultBitrate
-                onClicked: {
-                    StreamingPreferences.autoAdjustBitrate = true
-                    StreamingPreferences.bitrateKbps = defaultBitrate
-                }
+                text: qsTr("Use recommended bitrate (%1 Mbps)").arg(bitrateInput.textFromValue(defaultBitrate, bitrateInput.locale))
+                readonly property int defaultBitrate: basicPage.displayRecommendedBitrate
+                enabled: StreamingPreferences.bitrateKbps !== defaultBitrate
+                onClicked: StreamingPreferences.bitrateKbps = defaultBitrate
             }
         }
 

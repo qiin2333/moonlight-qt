@@ -1,4 +1,5 @@
 #include "overlaymenupanel.h"
+#include "gui/shortcuttext.h"
 #include "uifont.h"
 #include "streaming/input/mousemodestatus.h"
 
@@ -95,15 +96,17 @@ constexpr int kBitrateCommitDelayMs = 450;
 constexpr int kGamepadHintBarHeight = 30;
 }
 
-OverlayMenuPanel::OverlayMenuPanel(QWindow* parent, OverlayWindowMode windowMode)
+OverlayMenuPanel::OverlayMenuPanel(QWindow* parent, OverlayWindowMode windowMode,
+                                   bool fullscreenShortcutEnabled)
     : OverlayRasterWindow(parent, windowMode), m_CurrentLevel(0), m_HoveredIndex(-1),
-      m_Visible(false), m_HasGamepads(false), m_GamepadUiStyle(GamepadUiStyleXbox),
-      m_SwapFaceButtons(false), m_FileMappingState(FileMappingState::Unknown),
-      m_FileMappingDetail(tr("Checking")), m_RemoteUsbAvailable(false),
-      m_RemoteUsbState(RemoteUsbState::Unavailable), m_RemoteUsbDetail(tr("Unavailable")),
-      m_ParentX(0), m_ParentY(0), m_ParentW(0), m_ParentH(0), m_WindowMode(windowMode),
-      m_CloseWhenPointerOutside(false), m_ContentOffset(0), m_Closing(false), m_TargetPosition(),
-      m_AnchorMode(AnchorMode::RightEdge), m_TriggerPosition(std::nullopt)
+      m_Visible(false), m_FullscreenShortcutEnabled(fullscreenShortcutEnabled),
+      m_HasGamepads(false), m_GamepadUiStyle(GamepadUiStyleXbox), m_SwapFaceButtons(false),
+      m_FileMappingState(FileMappingState::Unknown), m_FileMappingDetail(tr("Checking")),
+      m_RemoteUsbAvailable(false), m_RemoteUsbState(RemoteUsbState::Unavailable),
+      m_RemoteUsbDetail(tr("Unavailable")), m_ParentX(0), m_ParentY(0), m_ParentW(0), m_ParentH(0),
+      m_WindowMode(windowMode), m_CloseWhenPointerOutside(false), m_ContentOffset(0),
+      m_Closing(false), m_TargetPosition(), m_AnchorMode(AnchorMode::RightEdge),
+      m_TriggerPosition(std::nullopt)
 {
     Q_ASSERT(m_WindowMode != OverlayWindowMode::WaylandSubsurface || parent != nullptr);
     setFlags(OverlayWindowPolicy::flags(m_WindowMode));
@@ -263,8 +266,10 @@ void OverlayMenuPanel::buildMenuLevels()
 #endif
     top.items.push_back({ tr("Mouse"), QString(), MenuItemType::SubMenu, MenuAction::MenuActionMax,
                           4, true, false, false });
-    top.items.push_back({tr("Toggle Fullscreen"), QString(), MenuItemType::Action,
-                         MenuAction::ToggleFullScreen, 0, true, false, false});
+    top.items.push_back(
+        { tr("Toggle Fullscreen"),
+          m_FullscreenShortcutEnabled ? QStringLiteral("Ctrl+Alt+Shift+X") : QString(),
+          MenuItemType::Action, MenuAction::ToggleFullScreen, 0, true, false, false });
     top.items.push_back({ tr("Playback volume"),
                           {},
                           MenuItemType::SubMenu,
@@ -287,9 +292,10 @@ void OverlayMenuPanel::buildMenuLevels()
     // === Level 1: Quick Actions (keyboard shortcuts) ===
     MenuLevel shortcuts;
     shortcuts.title = tr("Quick Actions");
-    shortcuts.items.push_back({tr("Quit Moonlight"),      "Ctrl+Alt+Shift+E", MenuItemType::Action,
-                               MenuAction::QuitAndExit,           0, true, false, true});
-    QString statsDetail = QStringLiteral("Ctrl+Alt+Shift+S");
+    shortcuts.items.push_back({ tr("Quit Moonlight"), ShortcutText::streaming(Qt::Key_E),
+                                MenuItemType::Action, MenuAction::QuitAndExit, 0, true, false,
+                                true });
+    QString statsDetail = ShortcutText::streaming(Qt::Key_S);
     if (m_HasGamepads) {
         // 手柄组合键与键盘快捷键并列展示,按键名按实体手柄风格显示;
         // swapFaceButtons 时同样补偿到实际要按的物理键
@@ -301,12 +307,15 @@ void OverlayMenuPanel::buildMenuLevels()
     }
     shortcuts.items.push_back({ tr("Performance Stats"), statsDetail, MenuItemType::Action,
                                 MenuAction::ToggleStatsOverlay, 0, true, false, true });
-    shortcuts.items.push_back({ tr("Minimize"), "Ctrl+Alt+Shift+D", MenuItemType::Action,
-                                MenuAction::ToggleMinimize, 0, true, false, true });
-    shortcuts.items.push_back({tr("Paste Clipboard"),     "Ctrl+Alt+Shift+V", MenuItemType::Action,
-                               MenuAction::PasteText,             0, true, false, false});
-    shortcuts.items.push_back({tr("Pointer Region Lock"), "Ctrl+Alt+Shift+L", MenuItemType::Action,
-                               MenuAction::TogglePointerRegionLock, 0, true, false, false});
+    shortcuts.items.push_back({ tr("Minimize"), ShortcutText::streaming(Qt::Key_D),
+                                MenuItemType::Action, MenuAction::ToggleMinimize, 0, true, false,
+                                true });
+    shortcuts.items.push_back({ tr("Paste Clipboard"), ShortcutText::streaming(Qt::Key_V),
+                                MenuItemType::Action, MenuAction::PasteText, 0, true, false,
+                                false });
+    shortcuts.items.push_back({ tr("Pointer Region Lock"), ShortcutText::streaming(Qt::Key_L),
+                                MenuItemType::Action, MenuAction::TogglePointerRegionLock, 0, true,
+                                false, false });
     m_MenuLevels.push_back(shortcuts);
 
     // === Level 2: Bitrate (piecewise-linear scrubber row + presets) ===
@@ -342,18 +351,18 @@ void OverlayMenuPanel::buildMenuLevels()
     // === Level 4: Mouse actions. Shortcut details are rendered as a second line. ===
     MenuLevel mouse;
     mouse.title = tr("Mouse");
-    mouse.items.push_back({ MouseModeStatus::mouseMode(m_AbsoluteMouse), "Ctrl+Alt+Shift+M",
-                            MenuItemType::Action, MenuAction::ToggleMouseMode, 0, true, false,
-                            false });
-    mouse.items.push_back({ MouseModeStatus::cursorMode(m_LocalCursor), "Ctrl+Alt+Shift+C",
-                            MenuItemType::Action, MenuAction::ToggleCursorHide, 0, true, false,
-                            false });
-    mouse.items.push_back({ tr("Toggle Sunshine cursor"), "Ctrl+Alt+Shift+N", MenuItemType::Action,
-                            MenuAction::ToggleHostCursor, 0, m_SunshineCursorShortcut, false,
-                            false });
+    mouse.items.push_back({ MouseModeStatus::mouseMode(m_AbsoluteMouse),
+                            ShortcutText::streaming(Qt::Key_M), MenuItemType::Action,
+                            MenuAction::ToggleMouseMode, 0, true, false, false });
+    mouse.items.push_back({ MouseModeStatus::cursorMode(m_LocalCursor),
+                            ShortcutText::streaming(Qt::Key_C), MenuItemType::Action,
+                            MenuAction::ToggleCursorHide, 0, true, false, false });
+    mouse.items.push_back({ tr("Toggle Sunshine cursor"), ShortcutText::streaming(Qt::Key_N),
+                            MenuItemType::Action, MenuAction::ToggleHostCursor, 0,
+                            m_SunshineCursorShortcut, false, false });
     mouse.items.push_back({ m_MouseCaptured ? tr("Ungrab Mouse") : tr("Capture Mouse"),
-                            "Ctrl+Alt+Shift+Z", MenuItemType::Action, MenuAction::UngrabInput, 0,
-                            true, false, false });
+                            ShortcutText::streaming(Qt::Key_Z), MenuItemType::Action,
+                            MenuAction::UngrabInput, 0, true, false, false });
     m_MenuLevels.push_back(std::move(mouse));
 
     MenuLevel volume;

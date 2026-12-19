@@ -1,15 +1,27 @@
 #pragma once
 
 #include "SDL_compat.h"
+#include <QSize>
 #include <QtGlobal>
 #ifdef Q_OS_DARWIN
-#include <QSize>
 #include <CoreGraphics/CGDirectDisplay.h>
 #endif
+
+class QScreen;
 
 class StreamUtils
 {
 public:
+    struct DisplayMode
+    {
+        QSize resolution;
+        QSize safeArea;
+        int fps = 0;
+    };
+
+    // Read on the Qt GUI thread. An unavailable mode has empty dimensions or zero FPS.
+    static DisplayMode displayModeForScreen(QScreen* screen);
+
     static
     Uint32 getPlatformWindowFlags();
 

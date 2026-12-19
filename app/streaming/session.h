@@ -7,6 +7,9 @@
 
 #include <atomic>
 #include <memory>
+#ifdef HAVE_EASYTIER
+#include "backend/easytier.h"
+#endif
 #include <mutex>
 #include <optional>
 
@@ -136,7 +139,8 @@ public:
                      std::optional<bool> launchUseVdd = std::nullopt);
     virtual ~Session();
 
-    Q_INVOKABLE bool initialize(QQuickWindow* qtWindow);
+    Q_INVOKABLE bool initialize(QQuickWindow* qtWindow, const QSize& decoderLimit);
+    Q_INVOKABLE bool followsScreenResolution() const;
     Q_INVOKABLE void start();
     Q_INVOKABLE void interrupt();
     Q_PROPERTY(QStringList launchWarnings MEMBER m_LaunchWarnings NOTIFY launchWarningsChanged);
@@ -220,7 +224,9 @@ private:
 
     bool validateLaunch(SDL_Window* testWindow);
 
-    void emitLaunchWarning(QString text);
+    // Returns false when configuration warnings are disabled and nothing was queued.
+    bool emitLaunchWarning(QString text);
+    void markMouseModeShortcutHintShown();
 
     bool populateDecoderProperties(SDL_Window* window);
 
@@ -391,9 +397,13 @@ private:
     bool m_IsFullScreen;
     SupportedVideoFormatList m_SupportedVideoFormats; // Sorted in order of descending priority
     STREAM_CONFIGURATION m_StreamConfig;
+    QSize m_BaseStreamResolution;
     DECODER_RENDERER_CALLBACKS m_VideoCallbacks;
     AUDIO_RENDERER_CALLBACKS m_AudioCallbacks;
     NvComputer* m_Computer;
+#ifdef HAVE_EASYTIER
+    std::shared_ptr<EasyTier::Route> m_DirectRoute;
+#endif
     NvApp m_App;
     QString m_LaunchDisplayName;
     QString m_ClientDisplayName;
@@ -414,6 +424,7 @@ private:
     int m_MouseEmulationRefCount;
     int m_FlushingWindowEventsRef;
     QStringList m_LaunchWarnings;
+    bool m_MouseModeLaunchHintShown = false;
     std::atomic_bool m_ShouldExit;
 
     // Graceful reconnect state
@@ -470,6 +481,7 @@ private:
     OverlayMenuPanel* m_MenuPanel; // Qt-based overlay menu window
     OverlayMenuButton* m_MenuButton = nullptr; // Qt-based floating menu button
     OverlayToast* m_Toast;           // Qt-based toast notification
+    QVector<QPair<QString, int>> m_PendingStreamingToasts;
 #ifdef Q_OS_DARWIN
     std::unique_ptr<MacNotchSpace> m_MacNotchSpace;
     std::unique_ptr<MacQtEventPumpInputGuard> m_MacQtEventPumpInputGuard;

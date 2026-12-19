@@ -32,12 +32,24 @@ ApplicationWindow {
     readonly property bool trayIntegrationAvailable: trayState.available
     readonly property var settingsItem: stackView.currentItem instanceof SettingsView
                                          ? stackView.currentItem : null
+    readonly property string settingsSearchShortcutText: settingsSearchShortcut.nativeText
+    // StandardKey.Preferences 在 macOS 上是 ⌘,；在 Windows/Linux 上只是单独的
+    // Settings 键，普通键盘没有这个键，不值得列进快捷键表。
+    readonly property bool settingsShortcutHasModifiers: settingsShortcut.nativeText !== qsTranslate("QShortcut", "Settings")
+    readonly property var mainWindowShortcuts: [
+        { title: qsTr("Add PC manually"), keys: newPcShortcut.nativeText,
+          description: qsTranslate("ShortcutReference", "On the host list.") },
+        { title: qsTr("Help"), keys: SystemProperties.hasBrowser ? helpShortcut.nativeText : "" },
+        { title: qsTr("Settings"), keys: settingsShortcutHasModifiers ? settingsShortcut.nativeText : "" },
+        { title: qsTranslate("SettingsView", "Search settings..."), keys: settingsSearchShortcut.nativeText,
+          description: qsTranslate("ShortcutReference", "While settings are open.") }
+    ]
 
     // 搜索快捷键属于主窗口级别，避免焦点落在设置控件或文本框时失效。
     // Windows/Linux 使用 Ctrl+K，macOS 使用 Cmd+K，并且只在设置页注册。
     Shortcut {
         id: settingsSearchShortcut
-        sequence: Qt.platform.os === "osx" ? "Meta+K" : "Ctrl+K"
+        sequence: "Ctrl+K"
         enabled: window.settingsItem !== null
         onActivated: window.settingsItem.openSearch()
     }
@@ -155,6 +167,7 @@ ApplicationWindow {
         windowsWindowChrome.activate()
         var startMaximized = windowPlacement.restore(
                     StreamingPreferences.uiDisplayMode === StreamingPreferences.UI_MAXIMIZED)
+        SystemProperties.observeDisplayWindow(window)
 
         // Show the window according to the user's preferences
         if (SystemProperties.hasDesktopEnvironment) {
@@ -762,7 +775,9 @@ ApplicationWindow {
 
                 Shortcut {
                     id: newPcShortcut
-                    sequence: StandardKey.New
+                    sequences: [StandardKey.New]
+                    // 与 settingsShortcut 一致：按钮隐藏时同步停用，避免在其他页面弹出添加对话框。
+                    enabled: addPcButton.visible
                     onActivated: addPcButton.clicked()
                 }
 
@@ -851,7 +866,7 @@ ApplicationWindow {
 
                 Shortcut {
                     id: helpShortcut
-                    sequence: StandardKey.HelpContents
+                    sequences: [StandardKey.HelpContents]
                     onActivated: helpButton.clicked()
                 }
 
@@ -923,7 +938,7 @@ ApplicationWindow {
 
                 Shortcut {
                     id: settingsShortcut
-                    sequence: StandardKey.Preferences
+                    sequences: [StandardKey.Preferences]
                     // 设置页隐藏入口时同步停用快捷键，避免重复压入 SettingsView。
                     enabled: settingsButton.visible
                     onActivated: settingsButton.clicked()

@@ -91,6 +91,24 @@ CenteredGridView {
         ComputerManager.computerAddCompleted.disconnect(addComplete)
     }
 
+    Connections {
+        target: ComputerManager
+        function onDirectApproval(uuid) {
+            if (pcGrid.StackView.status !== StackView.Active)
+                return
+            if (directDialog.visible && directDialog.hostUuid !== uuid)
+                return
+            // A request may have been cancelled since the worker emitted the signal.
+            if (ComputerManager.directConnectionStatus(uuid).code)
+                directDialog.showHost(uuid)
+        }
+    }
+
+    DirectConnectionDialog {
+        id: directDialog
+        manager: ComputerManager
+    }
+
     function pairingComplete(error)
     {
         // Close the PIN dialog
@@ -181,10 +199,8 @@ CenteredGridView {
             return
         }
 
-        if (realAddressCount === 1) {
-            if (openAppAfterSelection === true) {
-                openAppView(computerIndex, computerName, false)
-            }
+        if (realAddressCount === 1 && openAppAfterSelection === true) {
+            openAppView(computerIndex, computerName, false)
             return
         }
 
@@ -329,7 +345,8 @@ CenteredGridView {
                 rightMargin: 5
                 bottomMargin: 5
             }
-            visible: !model.statusUnknown && (!model.online || !model.paired)
+            visible: !model.statusUnknown && !model.directConnecting &&
+                     (!model.online || !model.paired)
             source: !model.online ? "qrc:/res/warning_FILL1_wght300_GRAD200_opsz24.svg" : "qrc:/res/baseline-lock-24px.svg"
             sourceSize {
                 width: !model.online ? 32 : 28
@@ -346,7 +363,8 @@ CenteredGridView {
             width: 160
             height: 160
             color: "transparent"
-            visible: model.statusUnknown
+            // 「状态未知」和「正在尝试异地直连」都是“客户端正在处理”，共用这个转圈。
+            visible: model.statusUnknown || (!model.online && model.directConnecting)
 
             Image {
                 id: spinnerImage
@@ -367,18 +385,35 @@ CenteredGridView {
             }
         }
 
-        Label {
-            id: pcNameText
-            text: model.name
-
+        // 直连尝试可能持续几十秒：头像上的转圈表示“在处理”，这里再补一句说明，
+        // 免得用户以为主机真的离线了。
+        Column {
             width: parent.width
             anchors.top: pcIcon.bottom
             anchors.topMargin: 20
             anchors.bottom: parent.bottom
-            font.pointSize: 16
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            elide: Text.ElideRight
+            spacing: 4
+
+            Label {
+                id: pcNameText
+                text: model.name
+
+                width: parent.width
+                font.pointSize: 16
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                elide: Text.ElideRight
+            }
+
+            Label {
+                visible: !model.online && model.directConnecting
+                width: parent.width
+                text: qsTr("Trying remote direct connection…")
+                font.pointSize: Theme.fontBody
+                color: Theme.textDim
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+            }
         }
 
         Loader {
@@ -399,6 +434,8 @@ CenteredGridView {
             }
             sourceComponent: NavigableMenu {
                 id: pcContextMenu
+                property string directState: ""
+                onAboutToShow: directState = ComputerManager.directConnectionStatus(model.hostUuid).state || ""
                 initiator: pcContextMenuLoader.parent
                 MenuItem {
                     text: qsTr("PC Status: %1").arg(model.online ? qsTr("Online") : qsTr("Offline"))
@@ -413,9 +450,22 @@ CenteredGridView {
                     visible: model.online && model.paired
                 }
                 NavigableMenuItem {
+                    visible: pcContextMenu.directState !== ""
+                    text: qsTr("Remote direct connection")
+                    onTriggered: directDialog.showHost(model.hostUuid)
+                }
+                // 离线且已授权的主机：从卡片直接重试，不用先打开面板再点一次。
+                NavigableMenuItem {
+                    visible: !model.online && ["searching", "retrying", "portConflict"].indexOf(
+                                                          pcContextMenu.directState) >= 0
+                    text: qsTr("Retry direct connection")
+                    onTriggered: ComputerManager.retryDirectConnection(model.hostUuid)
+                }
+                NavigableMenuItem {
                     text: qsTr("Select Connection IP")
                     onTriggered: showAddressSelectionForComputer(index, model.name, false)
-                    visible: model.online && model.paired && computerModel.hasMultipleConnectionAddresses(index)
+                    visible: pcContextMenu.directState === "pinned" ||
+                             (model.online && model.paired && computerModel.hasMultipleConnectionAddresses(index))
                 }
                 NavigableMenuItem {
                     readonly property bool canOverride: model.online && model.paired && model.supportsPhysicalDisplayMode

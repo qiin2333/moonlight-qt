@@ -145,6 +145,7 @@ scripts\generate-bundle.bat release
 - Qt 6 SDK，建议使用与 CI 接近的 Qt 6.11.x。
 - Xcode 14 或更新版本。
 - 生成 DMG 时需要 `create-dmg`。
+- 打包时会下载并校验 EasyTier strict 发布版中的 macOS 异地直连运行库，需要网络访问。
 
 在本机架构上构建并打包：
 

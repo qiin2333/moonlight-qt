@@ -2,6 +2,7 @@
 
 #include <Limelight.h>
 #include "SDL_compat.h"
+#include "gui/shortcuttext.h"
 #include "keyboardstate.h"
 #include "mousemodestatus.h"
 
@@ -14,6 +15,65 @@
 #define VK_F13 0x7C
 #define VK_NUMPAD0 0x60
 #endif
+
+namespace {
+struct StreamingShortcut
+{
+    SdlInputHandler::KeyCombo action;
+    Qt::Key letter;
+    const char* title;
+    const char* description = nullptr;
+    bool requiresDesktop = false;
+
+    // The streaming bindings use A–Z, with a US key position as a fallback.
+    SDL_Keycode keyCode() const { return SDLK_a + (letter - Qt::Key_A); }
+    SDL_Scancode scanCode() const { return SDL_Scancode(SDL_SCANCODE_A + (letter - Qt::Key_A)); }
+};
+
+using Input = SdlInputHandler;
+constexpr StreamingShortcut k_StreamingShortcuts[] = {
+    { Input::KeyComboQuit, Qt::Key_Q, QT_TRANSLATE_NOOP("ShortcutReference", "Disconnect stream") },
+    { Input::KeyComboUngrabInput, Qt::Key_Z,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle mouse capture"), nullptr, true },
+    { Input::KeyComboToggleFullScreen, Qt::Key_X,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle fullscreen"), nullptr, true },
+    { Input::KeyComboToggleStatsOverlay, Qt::Key_S,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle performance stats") },
+    { Input::KeyComboToggleMouseMode, Qt::Key_M,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Switch relative and absolute mouse modes") },
+    { Input::KeyComboToggleCursorHide, Qt::Key_C,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle local rendering of the host cursor"),
+      QT_TRANSLATE_NOOP("ShortcutReference", "Requires absolute mouse mode.") },
+    { Input::KeyComboToggleMinimize, Qt::Key_D,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Minimize stream window"), nullptr, true },
+    { Input::KeyComboPasteText, Qt::Key_V,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Type clipboard text on the host") },
+    { Input::KeyComboTogglePointerRegionLock, Qt::Key_L,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle pointer region lock"),
+      QT_TRANSLATE_NOOP("ShortcutReference", "Requires absolute mouse mode.") },
+    { Input::KeyComboQuitAndExit, Qt::Key_E,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Disconnect and quit Moonlight") },
+    { Input::KeyComboToggleKeyboardGrab, Qt::Key_K,
+      QT_TRANSLATE_NOOP("ShortcutReference", "Toggle system shortcut capture"), nullptr, true },
+};
+static_assert(sizeof(k_StreamingShortcuts) / sizeof(k_StreamingShortcuts[0]) == Input::KeyComboMax);
+}
+
+QVariantList SdlInputHandler::streamingKeyboardShortcuts(bool hasDesktopEnvironment)
+{
+    QVariantList rows;
+    for (const auto& shortcut : k_StreamingShortcuts) {
+        if (shortcut.requiresDesktop && !hasDesktopEnvironment) {
+            continue;
+        }
+        rows.append(QVariantMap{
+            { QStringLiteral("title"), QString::fromLatin1(shortcut.title) },
+            { QStringLiteral("description"), QString::fromLatin1(shortcut.description) },
+            { QStringLiteral("keys"), ShortcutText::streaming(shortcut.letter) },
+        });
+    }
+    return rows;
+}
 
 void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
 {
@@ -46,8 +106,7 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
                     ? QCoreApplication::translate("MouseModeStatus", "Mouse captured.")
                     : QCoreApplication::translate(
                           "MouseModeStatus", "Mouse released. Click the stream to resume control.");
-            const bool showHint = captured && appendRelativeOverlayHint(message);
-            Session::get()->showStreamingToast(message, showHint ? 5000 : 2000);
+            Session::get()->showStreamingToast(message);
         }
         break;
 
@@ -210,15 +269,21 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
     const bool local = m_MouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL;
     QString message = MouseModeStatus::cursorMode(local);
     if (includeMouseMode) {
-        message = MouseModeStatus::mouseMode(absolute) + QStringLiteral(" · ") + message;
+        // The condensed notice is a single line naming the mode; the cursor
+        // line only accompanies the full notice and cursor toggles.
+        const bool condensed = m_MouseModeShortcutHintShown;
+        if (!condensed) {
+            session->markMouseModeShortcutHintShown();
+        }
+        message = MouseModeStatus::mouseModeNotice(absolute, m_MouseModeShortcutHintShown) +
+                  (condensed ? QString() : QStringLiteral("\n") + message);
     }
-    const bool showOverlayHint = appendRelativeOverlayHint(message);
-    int duration = showOverlayHint ? 5000 : 2000;
+    int duration = 1500;
     if (cursorResult != LI_CURSOR_MODE_OK && cursorResult != LI_CURSOR_MODE_ERR_UNSUPPORTED) {
         message +=
             QStringLiteral("\n") +
             QCoreApplication::translate("MouseModeStatus", "Failed to send cursor mode request.");
-        duration = showOverlayHint ? 5000 : 4000;
+        duration = 4000;
     } else if (local && cursorResult == LI_CURSOR_MODE_ERR_UNSUPPORTED &&
                !m_CursorFallbackHintShown) {
         m_CursorFallbackHintShown = true;
@@ -227,46 +292,17 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
             QCoreApplication::translate("MouseModeStatus",
                                         "This host does not support cursor shape synchronization.");
         duration = 4000;
-    } else if (!local && !showOverlayHint && session->supportsSunshineCursorShortcut() &&
-               !m_HostCursorHintShown) {
+    } else if (!local && session->supportsSunshineCursorShortcut() && !m_HostCursorHintShown) {
         m_HostCursorHintShown = true;
-        message += QStringLiteral("\n") +
-                   QCoreApplication::translate(
-                       "MouseModeStatus", "If the desktop cursor is missing, press "
-                                          "Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.");
+        message +=
+            QStringLiteral("\n") +
+            QCoreApplication::translate(
+                "MouseModeStatus",
+                "If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.")
+                .arg(ShortcutText::streaming(Qt::Key_N));
         duration = 5000;
     }
     session->showStreamingToast(message, duration);
-}
-
-bool SdlInputHandler::appendRelativeOverlayHint(QString& message)
-{
-    Session* session = Session::get();
-    if (session == nullptr || session->m_Toast == nullptr || !session->isStreamingWindowVisible() ||
-        !session->isStreamingWindowFocused() || !session->qtOverlayParentGeometry().isValid()) {
-        return false;
-    }
-    if (!MouseModeStatus::takeOverlayShortcutHint(!isAbsoluteMouseMode(),
-                                                  session->m_Preferences->overlayMenuPosition !=
-                                                      StreamingPreferences::OMP_DISABLED,
-                                                  m_OverlayShortcutHintShown)) {
-        return false;
-    }
-    message += QStringLiteral("\n") + MouseModeStatus::overlayShortcutHint();
-    return true;
-}
-
-void SdlInputHandler::showRelativeOverlayHintIfNeeded()
-{
-    Session* session = Session::get();
-    if (session == nullptr || session->m_ConnectionInterrupted || session->isReconnecting() ||
-        !isCaptureActive()) {
-        return;
-    }
-    QString message = MouseModeStatus::mouseMode(false);
-    if (appendRelativeOverlayHint(message)) {
-        session->showStreamingToast(message, 5000);
-    }
 }
 
 void SdlInputHandler::requestHostCursorToggle()
@@ -310,17 +346,17 @@ SdlInputHandler::matchSpecialKeyCombo(const SDL_KeyboardEvent& event) const
         // where the SDLK for one shortcut collides with
         // the scancode of another.
 
-        for (int i = 0; i < KeyComboMax; i++) {
-            if (m_SpecialKeyCombos[i].enabled &&
-                event.keysym.sym == m_SpecialKeyCombos[i].keyCode) {
-                return m_SpecialKeyCombos[i].keyCombo;
+        for (const auto& shortcut : k_StreamingShortcuts) {
+            if ((!shortcut.requiresDesktop || m_HasDesktopEnvironment) &&
+                event.keysym.sym == shortcut.keyCode()) {
+                return shortcut.action;
             }
         }
 
-        for (int i = 0; i < KeyComboMax; i++) {
-            if (m_SpecialKeyCombos[i].enabled &&
-                event.keysym.scancode == m_SpecialKeyCombos[i].scanCode) {
-                return m_SpecialKeyCombos[i].keyCombo;
+        for (const auto& shortcut : k_StreamingShortcuts) {
+            if ((!shortcut.requiresDesktop || m_HasDesktopEnvironment) &&
+                event.keysym.scancode == shortcut.scanCode()) {
+                return shortcut.action;
             }
         }
     }

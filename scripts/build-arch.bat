@@ -326,6 +326,11 @@ if "%ML_SYMBOL_STORE%" NEQ "" (
     if !ERRORLEVEL! NEQ 0 goto Error
 )
 
+if /I "%ARCH%"=="x64" (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%SOURCE_ROOT%\scripts\stage-easytier.ps1" -Destination "%DEPLOY_FOLDER%\EasyTier-Strict"
+    if !ERRORLEVEL! NEQ 0 goto Error
+)
+
 echo Building MSI
 cmd /c "set VERSION= && msbuild -Restore %SOURCE_ROOT%\wix\Moonlight\Moonlight.wixproj /p:Configuration=%BUILD_CONFIG% /p:Platform=%ARCH% /p:MSBuildProjectExtensionsPath=%BUILD_FOLDER%\"
 if !ERRORLEVEL! NEQ 0 goto Error

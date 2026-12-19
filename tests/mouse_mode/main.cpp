@@ -102,17 +102,46 @@ int main(int argc, char** argv)
     require(!P::shouldLockPointerRegion(P::MM_RELATIVE, P::PRL_ALWAYS, false),
             "pointer region lock mode must not affect relative mouse mode (false)");
 
-    bool hintShown = false;
-    require(!MouseModeStatus::takeOverlayShortcutHint(false, true, hintShown) && !hintShown,
-            "absolute mode must not consume the relative overlay hint");
-    require(!MouseModeStatus::takeOverlayShortcutHint(true, false, hintShown) && !hintShown,
-            "a disabled overlay must not consume or show the shortcut hint");
-    require(MouseModeStatus::takeOverlayShortcutHint(true, true, hintShown) && hintShown,
-            "first relative capture with an enabled overlay must show the hint");
-    require(!MouseModeStatus::takeOverlayShortcutHint(true, true, hintShown),
-            "the overlay shortcut hint must be shown only once per session");
-    require(MouseModeStatus::overlayShortcutHint().contains(QStringLiteral("Ctrl+Alt+Shift+O")),
-            "the overlay hint must name the menu shortcut");
+#ifdef Q_OS_MACOS
+    const auto shortcutPrefix = QStringLiteral("\u2303\u2325\u21E7");
+    const auto switchApplications = QStringLiteral("\u2318\u21E5");
+#else
+    const auto shortcutPrefix = QStringLiteral("Ctrl+Alt+Shift+");
+    const auto switchApplications = QStringLiteral("Alt+Tab");
+#endif
+    require(ShortcutText::switchApplications() == switchApplications,
+            "the app-switch hint must use the system shortcut");
+    const auto mouseModeShortcut = shortcutPrefix + QLatin1Char('M');
+    bool mouseModeHintShown = false;
+    require(
+        MouseModeStatus::mouseModeNotice(true, mouseModeHintShown).contains(mouseModeShortcut) &&
+            mouseModeHintShown,
+        "the first mouse mode notice must teach the toggle shortcut");
+    const QString condensedNotice = MouseModeStatus::mouseModeNotice(false, mouseModeHintShown);
+    require(condensedNotice == MouseModeStatus::mouseMode(false) &&
+                !condensedNotice.contains(mouseModeShortcut),
+            "later mouse mode notices must only name the active mode");
+    bool relativeHintShown = false;
+    require(
+        MouseModeStatus::mouseModeNotice(false, relativeHintShown).contains(mouseModeShortcut) &&
+            relativeHintShown,
+        "the first relative notice must teach the toggle shortcut");
+    const QString condensedAbsoluteNotice =
+        MouseModeStatus::mouseModeNotice(true, relativeHintShown);
+    require(condensedAbsoluteNotice == MouseModeStatus::mouseMode(true) &&
+                !condensedAbsoluteNotice.contains(mouseModeShortcut),
+            "the full notice must be shared across modes: a relative notice "
+            "must condense the following absolute notice");
+    require(MouseModeStatus::mouseModeToast(true).contains(mouseModeShortcut) &&
+                MouseModeStatus::mouseModeToast(false).contains(mouseModeShortcut),
+            "both mouse mode hints must use the native streaming shortcut");
+    require(!P::loadMouseModeShortcutHintShown(settings),
+            "the shortcut hint must default to not shown");
+    P::saveMouseModeShortcutHintShown(settings, true);
+    require(P::loadMouseModeShortcutHintShown(settings), "the shown shortcut hint must round-trip");
+    P::saveMouseModeShortcutHintShown(settings, false);
+    require(!P::loadMouseModeShortcutHintShown(settings),
+            "the shortcut hint must round-trip back to false");
 
     RemoteCursorUpdate shape;
     shape.hasShape = true;
