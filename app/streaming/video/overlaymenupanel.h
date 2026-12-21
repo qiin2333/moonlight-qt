@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "streaming/input/gamepadglyphs.h"
+#include "gui/shortcuttext.h"
 #include "overlaywindowpolicy.h"
 
 /**
@@ -180,7 +181,9 @@ public:
     bool volumePageVisible() const;
     void updateMenuPositionState(MenuAction activePlacementAction);
     void updateGamepadMouseState(bool enabled);
-    void updateMouseState(bool absolute, bool localCursor, bool sunshineHost, bool captured);
+    void updateMouseState(
+        bool absolute, bool localCursor, bool sunshineHost, bool captured,
+        const QString& sunshineCursorShortcutText = ShortcutText::streaming(Qt::Key_N));
     void updateFileMappingState(FileMappingState state, const QString& detail);
     void updateRemoteUsbState(bool available,
                               RemoteUsbState state,
@@ -309,6 +312,7 @@ private:
     bool m_AbsoluteMouse = true;
     bool m_LocalCursor = true;
     bool m_SunshineCursorShortcut = false;
+    QString m_SunshineCursorShortcutText = ShortcutText::streaming(Qt::Key_N);
     bool m_MouseCaptured = true;
     bool m_HasGamepads;
     GamepadUiStyle m_GamepadUiStyle;
