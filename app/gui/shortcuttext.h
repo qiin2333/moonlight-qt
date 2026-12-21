@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QKeySequence>
-#include "settings/streamingpreferences.h"
+#include <QString>
 
 namespace ShortcutText {
 inline QString streaming(Qt::Key key)
@@ -21,10 +21,10 @@ inline QString streaming(Qt::Key key)
 // must name the physical keys that are forwarded as Ctrl and Alt. Mac key
 // mapping (Apple Silicon) and "Swap Alt and Win keys" both change which
 // physical keys those are.
-inline QString streamingForwarded(Qt::Key key)
+inline QString streamingForwarded(Qt::Key key, bool swapWinAltKeys,
+                                  bool macKeyMappingEnabled = false,
+                                  const QString& macWindowsKeys = QString())
 {
-    const StreamingPreferences* prefs = StreamingPreferences::get();
-
     // Qt reports the physical Control key as Meta on macOS and the Command
     // key as Control; Option is Alt. These are the physical Control, Win and
     // Alt keys in Qt's vocabulary.
@@ -37,20 +37,22 @@ inline QString streamingForwarded(Qt::Key key)
 #endif
 
 #if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
-    if (prefs->macKeyMappingEnabled) {
+    if (macKeyMappingEnabled) {
         // Index 0 = Command, 1 = Option, 2 = Control in the mapping string.
         const int physical[] = { winKey, Qt::AltModifier, controlKey };
-        const QString mapping = prefs->macWindowsKeys;
-        const int ctrl = mapping.left(3).indexOf('C');
-        const int alt = mapping.left(3).indexOf('A');
+        const int ctrl = macWindowsKeys.left(3).indexOf('C');
+        const int alt = macWindowsKeys.left(3).indexOf('A');
         if (ctrl >= 0 && alt >= 0) {
             return QKeySequence(physical[ctrl] | physical[alt] | Qt::ShiftModifier | int(key))
                 .toString(QKeySequence::NativeText);
         }
     }
+#else
+    Q_UNUSED(macKeyMappingEnabled)
+    Q_UNUSED(macWindowsKeys)
 #endif
 
-    if (prefs->swapWinAltKeys) {
+    if (swapWinAltKeys) {
         // With the swap on, Alt reaches the host from the physical Win key
         // instead of the Alt key (while system key capture is active).
         return QKeySequence(int(controlKey | winKey | Qt::ShiftModifier) | int(key))
@@ -58,6 +60,10 @@ inline QString streamingForwarded(Qt::Key key)
     }
     return streaming(key);
 }
+
+// Same, using the current streaming preferences. Defined in shortcuttext.cpp so
+// that this header stays free of the preferences (and QQmlEngine) dependency.
+QString streamingForwarded(Qt::Key key);
 
 inline QString switchApplications()
 {

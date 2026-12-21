@@ -278,12 +278,14 @@ void OverlayMenuPanel::buildMenuLevels()
                           true,
                           false,
                           false });
-    top.items.push_back({tr("Microphone"),    QString(),  MenuItemType::Toggle,
-                         MenuAction::ToggleMicrophone, 0, true, false, !m_HasGamepads}); // separator if no gamepad item follows
+    top.items.push_back({ tr("Microphone"), QString(), MenuItemType::Toggle,
+                          MenuAction::ToggleMicrophone, 0, true, m_MicrophoneEnabled,
+                          !m_HasGamepads }); // separator if no gamepad item follows
     // Only show Gamepad Mouse toggle when a gamepad is actually connected
     if (m_HasGamepads) {
-        top.items.push_back({tr("Gamepad Mouse"), QString(),  MenuItemType::Toggle,
-                             MenuAction::ToggleGamepadMouse, 0, true, false, true}); // separator
+        top.items.push_back({ tr("Gamepad Mouse"), QString(), MenuItemType::Toggle,
+                              MenuAction::ToggleGamepadMouse, 0, true, m_GamepadMouseActive,
+                              true }); // separator
     }
     top.items.push_back({ tr("Disconnect"), m_HasGamepads ? m_QuitComboGlyphs : QString(),
                           MenuItemType::Action, MenuAction::Quit, 0, true, false, false });
@@ -357,10 +359,9 @@ void OverlayMenuPanel::buildMenuLevels()
     mouse.items.push_back({ MouseModeStatus::cursorMode(m_LocalCursor),
                             ShortcutText::streaming(Qt::Key_C), MenuItemType::Action,
                             MenuAction::ToggleCursorHide, 0, true, false, false });
-    mouse.items.push_back({ tr("Toggle Sunshine cursor"),
-                            ShortcutText::streamingForwarded(Qt::Key_N), MenuItemType::Action,
-                            MenuAction::ToggleHostCursor, 0, m_SunshineCursorShortcut, false,
-                            false });
+    mouse.items.push_back({ tr("Toggle Sunshine cursor"), m_SunshineCursorShortcutText,
+                            MenuItemType::Action, MenuAction::ToggleHostCursor, 0,
+                            m_SunshineCursorShortcut, false, false });
     mouse.items.push_back({ m_MouseCaptured ? tr("Ungrab Mouse") : tr("Capture Mouse"),
                             ShortcutText::streaming(Qt::Key_Z), MenuItemType::Action,
                             MenuAction::UngrabInput, 0, true, false, false });
@@ -456,7 +457,9 @@ void OverlayMenuPanel::buildMenuLevels()
     }
 
     // Rebuilds (gamepad set / USB refresh) wipe derived details; re-stamp
-    // the bitrate state so the scrubber row and preset checkmarks survive.
+    // the bitrate and placement state so the scrubber row and checkmarks
+    // survive.
+    applyPlacementMarks();
     refreshBitrateDetails();
     if (m_Visible || m_Closing) {
         repositionWindow();
@@ -464,16 +467,18 @@ void OverlayMenuPanel::buildMenuLevels()
 }
 
 void OverlayMenuPanel::updateMouseState(bool absolute, bool localCursor, bool sunshineHost,
-                                        bool captured)
+                                        bool captured, const QString& sunshineCursorShortcutText)
 {
     if (m_AbsoluteMouse == absolute && m_LocalCursor == localCursor &&
-        m_SunshineCursorShortcut == sunshineHost && m_MouseCaptured == captured) {
+        m_SunshineCursorShortcut == sunshineHost && m_MouseCaptured == captured &&
+        m_SunshineCursorShortcutText == sunshineCursorShortcutText) {
         return;
     }
     m_AbsoluteMouse = absolute;
     m_LocalCursor = localCursor;
     m_SunshineCursorShortcut = sunshineHost;
     m_MouseCaptured = captured;
+    m_SunshineCursorShortcutText = sunshineCursorShortcutText;
     buildMenuLevels();
     if (m_Visible) {
         forceRepaint();
@@ -486,6 +491,7 @@ void OverlayMenuPanel::updateMouseState(bool absolute, bool localCursor, bool su
 
 void OverlayMenuPanel::updateMicrophoneState(bool enabled)
 {
+    m_MicrophoneEnabled = enabled;
     if (m_MenuLevels.empty()) return;
     for (auto& item : m_MenuLevels[0].items) {
         if (item.action == MenuAction::ToggleMicrophone) {
@@ -498,6 +504,7 @@ void OverlayMenuPanel::updateMicrophoneState(bool enabled)
 
 void OverlayMenuPanel::updateGamepadMouseState(bool enabled)
 {
+    m_GamepadMouseActive = enabled;
     if (m_MenuLevels.empty()) return;
     for (auto& item : m_MenuLevels[0].items) {
         if (item.action == MenuAction::ToggleGamepadMouse) {
@@ -751,13 +758,19 @@ void OverlayMenuPanel::gamepadAdjustSlider(int direction)
 
 void OverlayMenuPanel::updateMenuPositionState(MenuAction activePlacementAction)
 {
+    m_ActivePlacementAction = activePlacementAction;
+    applyPlacementMarks();
+    forceRepaint();
+}
+
+void OverlayMenuPanel::applyPlacementMarks()
+{
     if (m_MenuLevels.size() <= 3) {
         return;
     }
-
     QString activeLabel;
     for (auto& item : m_MenuLevels[3].items) {
-        const bool active = item.action == activePlacementAction;
+        const bool active = item.action == m_ActivePlacementAction;
         item.detail = active ? QString::fromUtf8("\342\234\223") : QString();
         if (active) {
             activeLabel = item.label;
@@ -770,7 +783,30 @@ void OverlayMenuPanel::updateMenuPositionState(MenuAction activePlacementAction)
             break;
         }
     }
-    forceRepaint();
+}
+
+bool OverlayMenuPanel::toggleStateOf(MenuAction action) const
+{
+    for (const auto& level : m_MenuLevels) {
+        for (const auto& item : level.items) {
+            if (item.action == action) {
+                return item.toggleState;
+            }
+        }
+    }
+    return false;
+}
+
+QString OverlayMenuPanel::detailOf(MenuAction action) const
+{
+    for (const auto& level : m_MenuLevels) {
+        for (const auto& item : level.items) {
+            if (item.action == action) {
+                return item.detail;
+            }
+        }
+    }
+    return QString();
 }
 
 void OverlayMenuPanel::updateFileMappingState(FileMappingState state, const QString& detail)

@@ -25,6 +25,7 @@
 #include "backend/usbforwardingenvironment.h"
 #include "backend/usbforwardinglocalserver.h"
 #include "gui/windowsdisplaygeometry.h"
+#include "gui/shortcuttext.h"
 
 #include <Limelight.h>
 #include <DynamicHdr.h>
@@ -3051,7 +3052,8 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
     const auto mouseMode = m_InputHandler->getMouseMode();
     m_MenuPanel->updateMouseState(mouseMode != StreamingPreferences::MM_RELATIVE,
                                   mouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL,
-                                  supportsSunshineCursorShortcut(), m_WasCapturedBeforeMenu);
+                                  supportsSunshineCursorShortcut(), m_WasCapturedBeforeMenu,
+                                  ShortcutText::streamingForwarded(Qt::Key_N));
 
     // Show menu based on user preference
     switch (m_Preferences->overlayMenuPosition) {
