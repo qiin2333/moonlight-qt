@@ -3041,6 +3041,17 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
     }
 
     // Update dynamic state before showing
+    //
+    // 远程 USB 和鼠标状态的 updater 会整体重建菜单层级，而麦克风、手柄鼠标、
+    // 菜单位置的 updater 只是给已构建的菜单项打标记，重建会把它们重置。
+    // 所以先跑会重建的两个，再跑只做标记的，否则每次打开菜单麦克风开关都会
+    // 显示为关、菜单位置的勾选标记会丢失。
+    updateRemoteUsbMenuState();
+    const auto mouseMode = m_InputHandler->getMouseMode();
+    m_MenuPanel->updateMouseState(mouseMode != StreamingPreferences::MM_RELATIVE,
+                                  mouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL,
+                                  supportsSunshineCursorShortcut(), m_WasCapturedBeforeMenu,
+                                  ShortcutText::streamingForwarded(Qt::Key_N));
     m_MenuPanel->updateMicrophoneState(m_MicStream != nullptr);
     const int currentBitrate = m_AbrCurrentBitrateKbps->load();
     m_MenuPanel->updateBitrateState(currentBitrate > 0 ? currentBitrate : negotiatedBitrateKbps());
@@ -3048,12 +3059,6 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
     m_MenuPanel->updateMenuPositionState(
             menuPlacementActionForPreference(m_Preferences->overlayMenuPosition));
     updateFileMappingMenuState();
-    updateRemoteUsbMenuState();
-    const auto mouseMode = m_InputHandler->getMouseMode();
-    m_MenuPanel->updateMouseState(mouseMode != StreamingPreferences::MM_RELATIVE,
-                                  mouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL,
-                                  supportsSunshineCursorShortcut(), m_WasCapturedBeforeMenu,
-                                  ShortcutText::streamingForwarded(Qt::Key_N));
 
     // Show menu based on user preference
     switch (m_Preferences->overlayMenuPosition) {
