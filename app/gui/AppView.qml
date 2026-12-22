@@ -455,7 +455,7 @@ CenteredGridView {
             Image {
                 property bool isPlaceholder: false
                 readonly property real requestedDpr:
-                    Window.window ? Window.window.devicePixelRatio : 1
+                    Math.max(1, Screen.devicePixelRatio || 1)
 
                 id: appIcon
 
