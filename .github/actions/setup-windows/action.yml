@@ -34,7 +34,7 @@ runs:
         arch: ${{ inputs.arch == 'arm64' && 'win64_msvc2022_arm64_cross_compiled' || 'win64_msvc2022_64' }}
         host: windows
         target: desktop
-        version: '6.12.0'
+        version: '6.12.1'
         modules: 'qtmultimedia qtimageformats'
         use-naqt: true
         cache: true
