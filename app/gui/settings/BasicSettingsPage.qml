@@ -47,15 +47,15 @@ Column {
 
     readonly property int displayRecommendedBitrate: {
         const fallback = StreamingPreferences.recommendedBitrateKbps
-        const native = SystemProperties.currentScreenResolution
+        const nativeValue = SystemProperties.currentScreenResolution
         const nativeFps = SystemProperties.currentScreenFps
         const useNative = StreamingPreferences.followScreenResolution && nativeResolutionAvailable
         const useNativeFps = StreamingPreferences.followScreenFps && nativeFps > 0
         if (!useNative && !useNativeFps)
             return fallback
         return StreamingPreferences.recommendedBitrateForDisplayMode(
-            useNative ? native.width : StreamingPreferences.width,
-            useNative ? native.height : StreamingPreferences.height,
+            useNative ? nativeValue.width : StreamingPreferences.width,
+            useNative ? nativeValue.height : StreamingPreferences.height,
             useNativeFps ? nativeFps : StreamingPreferences.fps)
     }
 
@@ -128,7 +128,7 @@ Column {
                         if (popup.visible || customResolutionDialog.visible)
                             return
 
-                        const native = SystemProperties.currentScreenResolution
+                        const nativeValue = SystemProperties.currentScreenResolution
                         const safe = SystemProperties.currentScreenSafeArea
                         const follow = StreamingPreferences.followScreenResolution
                         const savedWidth = StreamingPreferences.width
@@ -148,8 +148,8 @@ Column {
 
                         resolutionListModel.clear()
                         if (basicPage.nativeResolutionAvailable) {
-                            addResolution(formatResolution(qsTr("Native"), native.width, native.height),
-                                          native.width, native.height, true, false)
+                            addResolution(formatResolution(qsTr("Native"), nativeValue.width, nativeValue.height),
+                                          nativeValue.width, nativeValue.height, true, false)
                         } else if (follow) {
                             const text = qsTr("Native") + " → " + savedWidth + "x" + savedHeight
                             addResolution(text, savedWidth, savedHeight, true, false)
@@ -419,13 +419,13 @@ Column {
                         if (popup.visible || customFpsDialog.visible)
                             return
 
-                        const native = SystemProperties.currentScreenFps
+                        const nativeValue = SystemProperties.currentScreenFps
                         const follow = StreamingPreferences.followScreenFps
                         const saved = StreamingPreferences.fps
                         fpsListModel.clear()
-                        if (native > 0 || follow) {
-                            const rate = native > 0 ? native : saved
-                            const text = native > 0 ? qsTr("Native") + " (" + qsTr("%1 FPS").arg(rate) + ")" : qsTr("Native")
+                        if (nativeValue > 0 || follow) {
+                            const rate = nativeValue > 0 ? nativeValue : saved
+                            const text = nativeValue > 0 ? qsTr("Native") + " (" + qsTr("%1 FPS").arg(rate) + ")" : qsTr("Native")
                             addFps(text, rate, true, false)
                         }
 
