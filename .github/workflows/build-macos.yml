@@ -12,7 +12,7 @@ on:
         default: 1
       qt_version:
         type: string
-        default: '6.11.1'
+        default: '6.11.3'
       arm_runner:
         description: Runner for the ARM64 target (Intel can cross-compile)
         type: string
