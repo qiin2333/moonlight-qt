@@ -48,10 +48,13 @@ public:
     Q_PROPERTY(
         QSize currentScreenSafeArea READ currentScreenSafeArea NOTIFY currentDisplayModeChanged)
     Q_PROPERTY(int currentScreenFps READ currentScreenFps NOTIFY currentDisplayModeChanged)
+    Q_PROPERTY(QString sunshineCursorShortcutText READ sunshineCursorShortcutText NOTIFY
+                   sunshineCursorShortcutTextChanged)
 
     QSize currentScreenResolution() const { return m_CurrentScreenResolution; }
     QSize currentScreenSafeArea() const { return m_CurrentScreenSafeArea; }
     int currentScreenFps() const { return m_CurrentScreenFps; }
+    QString sunshineCursorShortcutText() const;
     Q_INVOKABLE void observeDisplayWindow(QWindow* window);
     Q_INVOKABLE bool isVideoEnhancementCapable();
     Q_INVOKABLE bool isVideoEnhancementExperimental();
@@ -71,6 +74,7 @@ signals:
     void maximumResolutionChanged();
     void supportsHdrChanged();
     void currentDisplayModeChanged();
+    void sunshineCursorShortcutTextChanged();
 
 private:
     void startDecoderProbe();

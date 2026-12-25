@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "streaming/input/gamepadglyphs.h"
+#include "gui/shortcuttext.h"
 #include "overlaywindowpolicy.h"
 
 /**
@@ -180,13 +181,18 @@ public:
     bool volumePageVisible() const;
     void updateMenuPositionState(MenuAction activePlacementAction);
     void updateGamepadMouseState(bool enabled);
-    void updateMouseState(bool absolute, bool localCursor, bool sunshineHost, bool captured);
+    void updateMouseState(
+        bool absolute, bool localCursor, bool sunshineHost, bool captured,
+        const QString& sunshineCursorShortcutText = ShortcutText::streaming(Qt::Key_N));
     void updateFileMappingState(FileMappingState state, const QString& detail);
     void updateRemoteUsbState(bool available,
                               RemoteUsbState state,
                               std::vector<RemoteUsbDevice> devices,
                               const QString& activeDeviceId,
                               const QString& detail);
+    // Read-only item state for diagnostics and regression tests.
+    bool toggleStateOf(MenuAction action) const;
+    QString detailOf(MenuAction action) const;
     // 手柄在位状态、UI 风格、swapFaceButtons 与退出组合键 glyph 文案：菜单
     // 打开前由 Session 推送，任一变化即重建菜单级（手柄专属条目与按键提示
     // 跟着变）
@@ -277,6 +283,7 @@ private:
     };
 
     void buildMenuLevels();
+    void applyPlacementMarks();
     void navigateToLevel(int level);
     void repositionWindow();
     int rowY(int index) const;
@@ -309,7 +316,12 @@ private:
     bool m_AbsoluteMouse = true;
     bool m_LocalCursor = true;
     bool m_SunshineCursorShortcut = false;
+    QString m_SunshineCursorShortcutText = ShortcutText::streaming(Qt::Key_N);
     bool m_MouseCaptured = true;
+    // Kept as members so the rebuilds in buildMenuLevels() can restore them.
+    bool m_MicrophoneEnabled = false;
+    bool m_GamepadMouseActive = false;
+    MenuAction m_ActivePlacementAction = MenuAction::MenuActionMax;
     bool m_HasGamepads;
     GamepadUiStyle m_GamepadUiStyle;
     bool m_SwapFaceButtons;

@@ -20,6 +20,7 @@
 
 #include "gui/quitawareapplication.h"
 #include "gui/shortcuttext.h"
+#include "settings/streamingpreferences.h"
 #include "streaming/session.h"
 #include "streaming/streamutils.h"
 #include "streaming/video/videoenhancement.h"
@@ -62,6 +63,18 @@ SystemProperties::SystemProperties()
     // Keep in sync with the style selection in main.cpp
     usesFluentTheme = QLibraryInfo::version() >= QVersionNumber(6, 8, 0);
     usesMaterial3Theme = !usesFluentTheme && QLibraryInfo::version() >= QVersionNumber(6, 5, 0);
+
+    // The Sunshine cursor shortcut text names the physical keys that reach the
+    // host as Ctrl and Alt, so it changes with these preferences.
+    StreamingPreferences* prefs = StreamingPreferences::get();
+    connect(prefs, &StreamingPreferences::swapWinAltKeysChanged, this,
+            &SystemProperties::sunshineCursorShortcutTextChanged);
+#if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
+    connect(prefs, &StreamingPreferences::macKeyMappingEnabledChanged, this,
+            &SystemProperties::sunshineCursorShortcutTextChanged);
+    connect(prefs, &StreamingPreferences::macWindowsKeysChanged, this,
+            &SystemProperties::sunshineCursorShortcutTextChanged);
+#endif
 
 #ifdef Q_OS_DARWIN
     isDarwin = true;
@@ -250,6 +263,11 @@ void SystemProperties::refreshCurrentDisplayMode()
 QString SystemProperties::streamingShortcutText(Qt::Key key) const
 {
     return ShortcutText::streaming(key);
+}
+
+QString SystemProperties::sunshineCursorShortcutText() const
+{
+    return ShortcutText::streamingForwarded(Qt::Key_N);
 }
 
 QVariantList SystemProperties::streamingKeyboardShortcuts() const

@@ -124,7 +124,7 @@ AlkaidLab PyroWave revision `cc91cbf6363721d19d135d05ca8e3d8665ea6afd`，分别�
 
 要求：
 
-- Qt 6 SDK，建议使用与 Windows CI 一致的 Qt 6.12.0。
+- Qt 6 SDK，建议使用与 Windows CI 一致的 Qt 6.12.1。
 - Visual Studio 2022，使用 MSVC 工具链。
 - 生成面向普通用户的安装包时需要 7-Zip。
 - 调试 DirectX 相关问题时可安装 Windows Graphics Tools。

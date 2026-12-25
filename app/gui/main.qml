@@ -341,6 +341,15 @@ ApplicationWindow {
         text: ToolTip.toolTip.text
     }
 
+    function goBackOrQuit() {
+        if (stackView.depth > 1) {
+            goBack()
+        }
+        else {
+            quitConfirmationDialog.open()
+        }
+    }
+
     function goBack() {
         if (clearOnBack) {
             // Pop all items except the first one
@@ -443,23 +452,8 @@ ApplicationWindow {
             }
         }
 
-        Keys.onEscapePressed: {
-            if (depth > 1) {
-                goBack()
-            }
-            else {
-                quitConfirmationDialog.open()
-            }
-        }
-
-        Keys.onBackPressed: {
-            if (depth > 1) {
-                goBack()
-            }
-            else {
-                quitConfirmationDialog.open()
-            }
-        }
+        Keys.onEscapePressed: window.goBackOrQuit()
+        Keys.onBackPressed: window.goBackOrQuit()
 
         Keys.onMenuPressed: {
             settingsButton.clicked()
@@ -557,6 +551,12 @@ ApplicationWindow {
     // 添加工具栏作为浮动元素
     ToolBar {
         id: toolBar
+
+        // A gamepad can focus a button in the toolbar, outside the StackView.
+        Keys.onEscapePressed: window.goBackOrQuit()
+        Keys.onBackPressed: window.goBackOrQuit()
+        Keys.onMenuPressed: if (settingsButton.visible) settingsButton.clicked()
+        Keys.onHangupPressed: if (settingsButton.visible) settingsButton.clicked()
 
         // 各个 segue 页面用 shown 而不是直接写 visible：直接 visible=false 的话
         // 工具栏会「啪」地消失，而 visible 变假之后就不再渲染，opacity 动画也没机会跑。

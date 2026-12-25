@@ -133,7 +133,7 @@ enable the decoder. Pass `CONFIG+=disable-pyrowave` when PyroWave is not needed.
 
 Requirements:
 
-- Qt 6 SDK, preferably Qt 6.12.0 as used by Windows CI.
+- Qt 6 SDK, preferably Qt 6.12.1 as used by Windows CI.
 - Visual Studio 2022 with the MSVC toolchain.
 - 7-Zip when building user-facing installers.
 - Windows Graphics Tools when debugging DirectX-related issues.

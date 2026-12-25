@@ -59,6 +59,30 @@ int main(int argc, char **argv)
     });
     panel.updateRemoteUsbState(true, OverlayMenuPanel::RemoteUsbState::Available,
                                devices, {}, QStringLiteral("1 available"));
+
+    // Rebuilds from USB refreshes, gamepad hints or mouse state must keep the
+    // microphone / gamepad mouse toggles and the placement checkmark.
+    panel.setGamepadHints(true, GamepadUiStyleXbox, false, QString());
+    panel.updateMicrophoneState(true);
+    panel.updateGamepadMouseState(true);
+    panel.updateMenuPositionState(OverlayMenuPanel::MenuAction::SetMenuPlacementRight);
+    panel.updateRemoteUsbState(false, OverlayMenuPanel::RemoteUsbState::Unavailable,
+                               std::vector<OverlayMenuPanel::RemoteUsbDevice>(), QString(),
+                               QString());
+    if (!panel.toggleStateOf(OverlayMenuPanel::MenuAction::ToggleMicrophone) ||
+        !panel.toggleStateOf(OverlayMenuPanel::MenuAction::ToggleGamepadMouse)) {
+        qFatal("menu rebuild lost the microphone or gamepad mouse toggle state");
+    }
+    if (panel.detailOf(OverlayMenuPanel::MenuAction::SetMenuPlacementRight) !=
+        QString::fromUtf8("\342\234\223")) {
+        qFatal("menu rebuild lost the menu placement checkmark");
+    }
+    panel.setGamepadHints(false, GamepadUiStyleXbox, false, QString());
+    panel.updateMicrophoneState(false);
+    panel.updateGamepadMouseState(false);
+    panel.updateRemoteUsbState(true, OverlayMenuPanel::RemoteUsbState::Available, devices, {},
+                               QStringLiteral("1 available"));
+
     if (app.arguments().contains(QStringLiteral("--interactive"))) {
         MenuPreview preview(panel);
         preview.show();
