@@ -2634,7 +2634,16 @@
         <source>Restore defaults</source>
         <translation>Przywróć ustawienia domyślne</translation>
     </message>
-</context>
+
+        <message>
+            <source>Edit performance stats</source>
+            <translation>Edytuj statystyki wydajności</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>Otwórz</translation>
+        </message>
+    </context>
     <context>
         <name>MouseModeStatus</name>
         <message>
@@ -5380,6 +5389,189 @@
         <message>
             <source>While settings are open.</source>
             <translation>Gdy ustawienia są otwarte.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PerfStatsEditorPanel</name>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="59"></location>
+            <source>Top left</source>
+            <translation>U góry po lewej</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="60"></location>
+            <source>Top center</source>
+            <translation>U góry pośrodku</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="61"></location>
+            <source>Top right</source>
+            <translation>U góry po prawej</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="62"></location>
+            <source>Bottom left</source>
+            <translation>Na dole po lewej</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="63"></location>
+            <source>Bottom center</source>
+            <translation>Na dole pośrodku</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="64"></location>
+            <source>Bottom right</source>
+            <translation>Na dole po prawej</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="67"></location>
+            <source>Horizontal</source>
+            <translation>Poziomo</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="68"></location>
+            <source>Vertical</source>
+            <translation>Pionowo</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="210"></location>
+            <source>Restore defaults?</source>
+            <translation>Przywrócić ustawienia domyślne?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="216"></location>
+            <source>Reset metric name edits in every language?</source>
+            <translation>Wycofać zmiany nazw wskaźników we wszystkich językach?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="217"></location>
+            <source>Restore the default metric order and make all metrics visible?</source>
+            <translation>Przywrócić domyślną kolejność wskaźników i wyświetlić wszystkie?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="327"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="498"></location>
+            <source>Metric names</source>
+            <translation>Nazwy wskaźników</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="328"></location>
+            <source>Metric order</source>
+            <translation>Kolejność wskaźników</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="329"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="352"></location>
+            <source>Position</source>
+            <translation>Pozycja</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="335"></location>
+            <source>Performance stats configuration</source>
+            <translation>Konfiguracja statystyk wydajności</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="364"></location>
+            <source>Layout</source>
+            <translation>Układ</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Show</source>
+            <translation>Pokaż</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Hide</source>
+            <translation>Ukryj</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="475"></location>
+            <source>Up</source>
+            <translation>W górę</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="484"></location>
+            <source>Down</source>
+            <translation>W dół</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="507"></location>
+            <source>Language</source>
+            <translation>Język</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="527"></location>
+            <source>Reset all names</source>
+            <translation>Przywróć wszystkie nazwy</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="534"></location>
+            <source>View configuration</source>
+            <translation>Wyświetl konfigurację</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="585"></location>
+            <source>Full display name</source>
+            <translation>Pełna wyświetlana nazwa</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="601"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="629"></location>
+            <source>Reset</source>
+            <translation>Resetuj</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="613"></location>
+            <source>Compact name</source>
+            <translation>Kompaktowa nazwa</translation>
+        </message>
+        <message>
+            <source>Restore defaults</source>
+            <translation>Przywróć ustawienia domyślne</translation>
+        </message>
+        <message>
+            <source>Metric</source>
+            <translation>Metryka</translation>
+        </message>
+        <message>
+            <source>Visible</source>
+            <translation>Widoczne</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Anuluj</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Zamknąć</translation>
+        </message>
+            <message>
+            <source>Automatic</source>
+            <translation>Wybierz automatycznie</translation>
+        </message>
+</context>
+    <context>
+        <name>PerfStatsSettingsPage</name>
+        <message>
+            <source>Back</source>
+            <translation>Wstecz</translation>
+        </message>
+        <message>
+            <source>Performance stats</source>
+            <translation>Statystyki wydajności</translation>
+        </message>
+        <message>
+            <source>Compact labels</source>
+            <translation>Kompaktowe etykiety</translation>
+        </message>
+            <message>
+            <source>Preview</source>
+            <translation>Podgląd</translation>
+        </message>
+            <message>
+            <source>Failed to start the preview.</source>
+            <translation>Nie udało się uruchomić podglądu.</translation>
         </message>
     </context>
 </TS>

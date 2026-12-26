@@ -53,6 +53,7 @@ public:
         QuitAndExit,
         ToggleFullScreen,
         ToggleStatsOverlay,
+        ToggleStatsCompact,
         ToggleMouseMode,
         ToggleCursorHide,
         ToggleHostCursor,
@@ -180,6 +181,7 @@ public:
     void setSystemVolumeBusy(bool busy) { m_SystemVolumeBusy = busy; }
     bool volumePageVisible() const;
     void updateMenuPositionState(MenuAction activePlacementAction);
+    void updateStatsCompactState(bool enabled);
     void updateGamepadMouseState(bool enabled);
     void updateMouseState(
         bool absolute, bool localCursor, bool sunshineHost, bool captured,
@@ -318,6 +320,7 @@ private:
     bool m_SunshineCursorShortcut = false;
     QString m_SunshineCursorShortcutText = ShortcutText::streaming(Qt::Key_N);
     bool m_MouseCaptured = true;
+    bool m_StatsCompact = false;
     // Kept as members so the rebuilds in buildMenuLevels() can restore them.
     bool m_MicrophoneEnabled = false;
     bool m_GamepadMouseActive = false;

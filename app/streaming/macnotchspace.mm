@@ -58,7 +58,10 @@ enum class SpacePhase
 - (void)start;
 - (void)invalidate;
 - (BOOL)isActive;
-- (void)setButton:(QWindow*)button panel:(QWindow*)panel toast:(QWindow*)toast;
+- (void)setButton:(QWindow*)button
+            panel:(QWindow*)panel
+            toast:(QWindow*)toast
+            stats:(QWindow*)stats;
 @end
 
 @implementation MLNotchSpaceController
@@ -112,16 +115,16 @@ enum class SpacePhase
                           (_phase == SpacePhase::Exiting && _fallback));
 }
 
-- (void)setButton:(QWindow*)button panel:(QWindow*)panel toast:(QWindow*)toast
+- (void)setButton:(QWindow*)button panel:(QWindow*)panel toast:(QWindow*)toast stats:(QWindow*)stats
 {
     if (_sdlWindow) {
-        _overlays.setOverlayWindows(button, panel, toast);
+        _overlays.setOverlayWindows(button, panel, toast, stats);
     }
 }
 
 - (void)forgetStream
 {
-    _overlays.setOverlayWindows(nullptr, nullptr, nullptr);
+    _overlays.setOverlayWindows(nullptr, nullptr, nullptr, nullptr);
     _sdlWindow = nullptr;
     [_stream release];
     _stream = nil;
@@ -317,7 +320,8 @@ bool MacNotchSpace::isActive() const
     return [m_Controller isActive];
 }
 
-void MacNotchSpace::setOverlayWindows(QWindow* button, QWindow* panel, QWindow* toast)
+void MacNotchSpace::setOverlayWindows(QWindow* button, QWindow* panel, QWindow* toast,
+                                      QWindow* stats)
 {
-    [m_Controller setButton:button panel:panel toast:toast];
+    [m_Controller setButton:button panel:panel toast:toast stats:stats];
 }

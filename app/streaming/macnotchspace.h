@@ -22,7 +22,7 @@ public:
     MacNotchSpace& operator=(const MacNotchSpace&) = delete;
 
     bool isActive() const;
-    void setOverlayWindows(QWindow* button, QWindow* panel, QWindow* toast);
+    void setOverlayWindows(QWindow* button, QWindow* panel, QWindow* toast, QWindow* stats);
 
 private:
     explicit MacNotchSpace(MLNotchSpaceController* controller) : m_Controller(controller) {}

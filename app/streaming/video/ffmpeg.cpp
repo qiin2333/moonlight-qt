@@ -846,67 +846,97 @@ const char* FFmpegVideoDecoder::dynamicRangeLabel()
     return "HDR";
 }
 
-void FFmpegVideoDecoder::stringifyVideoStats(VIDEO_STATS &stats, char *output, int length)
+QString FFmpegVideoDecoder::videoCodecString()
+{
+    switch (m_VideoFormat) {
+    case VIDEO_FORMAT_H264:
+        return QStringLiteral("H.264");
+
+    case VIDEO_FORMAT_H264_HIGH8_444:
+        return QStringLiteral("H.264 4:4:4");
+
+    case VIDEO_FORMAT_H265:
+        return QStringLiteral("HEVC");
+
+    case VIDEO_FORMAT_H265_REXT8_444:
+        return QStringLiteral("HEVC 4:4:4");
+
+    case VIDEO_FORMAT_H265_MAIN10:
+        return QStringLiteral("HEVC 10-bit %1").arg(dynamicRangeLabel());
+
+    case VIDEO_FORMAT_H265_REXT10_444:
+        return QStringLiteral("HEVC 10-bit %1 4:4:4").arg(dynamicRangeLabel());
+
+    case VIDEO_FORMAT_AV1_MAIN8:
+        return QStringLiteral("AV1");
+
+    case VIDEO_FORMAT_AV1_HIGH8_444:
+        return QStringLiteral("AV1 4:4:4");
+
+    case VIDEO_FORMAT_AV1_MAIN10:
+        return QStringLiteral("AV1 10-bit %1").arg(dynamicRangeLabel());
+
+    case VIDEO_FORMAT_AV1_HIGH10_444:
+        return QStringLiteral("AV1 10-bit %1 4:4:4").arg(dynamicRangeLabel());
+
+    default:
+        SDL_assert(false);
+        return QStringLiteral("UNKNOWN");
+    }
+}
+
+// 结构化采样与 stringifyVideoStats 的取数保持一致；带宽计在同一窗口只允许
+// 消费一次，所以新的统计条与旧文本覆盖层互斥（见 submitDecodeUnit）。
+PerfStatsSample FFmpegVideoDecoder::buildPerfStatsSample(VIDEO_STATS& stats)
+{
+    PerfStatsSample sample;
+    sample.hasVideo = stats.receivedFps > 0 && m_VideoDecoderCtx != nullptr;
+    if (m_VideoDecoderCtx != nullptr) {
+        sample.videoWidth = m_VideoDecoderCtx->width;
+        sample.videoHeight = m_VideoDecoderCtx->height;
+    }
+    sample.totalFps = stats.totalFps;
+    sample.codec = videoCodecString();
+    sample.enhancement = m_VideoEnhancement->isVideoEnhancementEnabled();
+    sample.receivedFps = stats.receivedFps;
+    sample.decodedFps = stats.decodedFps;
+    sample.renderedFps = stats.renderedFps;
+    sample.processingStatsValid = sample.hasVideo;
+    sample.networkStatsValid = sample.hasVideo;
+    sample.rttValid = stats.lastRtt != 0;
+    sample.rtt = stats.lastRtt;
+    sample.rttVariance = stats.lastRttVariance;
+    sample.lossPct =
+        stats.totalFrames != 0 ? (float)stats.networkDroppedFrames / stats.totalFrames * 100 : 0.0;
+    const double bandwidthMbps =
+        m_BandwidthMeter.update(LiGetRTPVideoBytesReceived(), LiGetMicroseconds());
+    sample.bandwidthValid = !std::isnan(bandwidthMbps);
+    sample.bandwidthMbps = sample.bandwidthValid ? bandwidthMbps : 0.0;
+    sample.decodeMs = stats.decodedFrames != 0
+                          ? (double)(stats.totalDecodeTimeUs / 1000.0) / stats.decodedFrames
+                          : 0.0;
+    sample.decodeMsValid = stats.decodedFrames != 0;
+    sample.renderMs = stats.renderedFrames != 0
+                          ? (double)(stats.totalRenderTimeUs / 1000.0) / stats.renderedFrames
+                          : 0.0;
+    sample.renderMsValid = stats.renderedFrames != 0;
+    sample.encodeValid = stats.framesWithHostProcessingLatency > 0;
+    sample.encodeMs = sample.encodeValid ? (float)stats.totalHostProcessingLatency / 10 /
+                                               stats.framesWithHostProcessingLatency
+                                         : 0.0;
+    return sample;
+}
+
+void FFmpegVideoDecoder::stringifyVideoStats(VIDEO_STATS& stats, char* output, int length)
 {
     int offset = 0;
-    const char *codecString;
-    char codecStringBuffer[32];
     int ret;
 
     // Start with an empty string
     output[offset] = 0;
 
-    switch (m_VideoFormat)
-    {
-    case VIDEO_FORMAT_H264:
-        codecString = "H.264";
-        break;
-
-    case VIDEO_FORMAT_H264_HIGH8_444:
-        codecString = "H.264 4:4:4";
-        break;
-
-    case VIDEO_FORMAT_H265:
-        codecString = "HEVC";
-        break;
-
-    case VIDEO_FORMAT_H265_REXT8_444:
-        codecString = "HEVC 4:4:4";
-        break;
-
-    case VIDEO_FORMAT_H265_MAIN10:
-        snprintf(codecStringBuffer, sizeof(codecStringBuffer), "HEVC 10-bit %s", dynamicRangeLabel());
-        codecString = codecStringBuffer;
-        break;
-
-    case VIDEO_FORMAT_H265_REXT10_444:
-        snprintf(codecStringBuffer, sizeof(codecStringBuffer), "HEVC 10-bit %s 4:4:4", dynamicRangeLabel());
-        codecString = codecStringBuffer;
-        break;
-
-    case VIDEO_FORMAT_AV1_MAIN8:
-        codecString = "AV1";
-        break;
-
-    case VIDEO_FORMAT_AV1_HIGH8_444:
-        codecString = "AV1 4:4:4";
-        break;
-
-    case VIDEO_FORMAT_AV1_MAIN10:
-        snprintf(codecStringBuffer, sizeof(codecStringBuffer), "AV1 10-bit %s", dynamicRangeLabel());
-        codecString = codecStringBuffer;
-        break;
-
-    case VIDEO_FORMAT_AV1_HIGH10_444:
-        snprintf(codecStringBuffer, sizeof(codecStringBuffer), "AV1 10-bit %s 4:4:4", dynamicRangeLabel());
-        codecString = codecStringBuffer;
-        break;
-
-    default:
-        SDL_assert(false);
-        codecString = "UNKNOWN";
-        break;
-    }
+    const QByteArray codecUtf8 = videoCodecString().toUtf8();
+    const char* codecString = codecUtf8.constData();
 
     // Display if AI-Enhancement is enabled
     const char* aiEnhanced = "";
@@ -2177,16 +2207,24 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
 
     // Flip stats windows roughly every second
     if (LiGetMicroseconds() > m_ActiveWndVideoStats.measurementStartUs + 1000000) {
-        // Update overlay stats if it's enabled
-        if (Session::get()->getOverlayManager().isOverlayEnabled(Overlay::OverlayDebug)) {
+        // Update overlay stats if it's enabled. The themed stats bar takes
+        // priority; the legacy text overlay remains as the fallback path.
+        const bool statsBarEnabled = Session::get()->isPerfStatsBarEnabled();
+        if (statsBarEnabled ||
+            Session::get()->getOverlayManager().isOverlayEnabled(Overlay::OverlayDebug)) {
             VIDEO_STATS lastTwoWndStats = {};
             addVideoStats(m_LastWndVideoStats, lastTwoWndStats);
             addVideoStats(m_ActiveWndVideoStats, lastTwoWndStats);
 
-            stringifyVideoStats(lastTwoWndStats,
-                                Session::get()->getOverlayManager().getOverlayText(Overlay::OverlayDebug),
-                                Session::get()->getOverlayManager().getOverlayMaxTextLength());
-            Session::get()->getOverlayManager().setOverlayTextUpdated(Overlay::OverlayDebug);
+            if (statsBarEnabled) {
+                Session::get()->updatePerfStatsBar(buildPerfStatsSample(lastTwoWndStats));
+            } else {
+                stringifyVideoStats(
+                    lastTwoWndStats,
+                    Session::get()->getOverlayManager().getOverlayText(Overlay::OverlayDebug),
+                    Session::get()->getOverlayManager().getOverlayMaxTextLength());
+                Session::get()->getOverlayManager().setOverlayTextUpdated(Overlay::OverlayDebug);
+            }
         }
 
         // Accumulate these values into the global stats

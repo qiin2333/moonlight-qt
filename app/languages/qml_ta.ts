@@ -2634,7 +2634,16 @@
         <source>Restore defaults</source>
         <translation>இயல்புநிலைகளை மீட்டமை</translation>
     </message>
-</context>
+
+        <message>
+            <source>Edit performance stats</source>
+            <translation>செயல்திறன் புள்ளிவிவரங்களைத் திருத்து</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>திற</translation>
+        </message>
+    </context>
     <context>
         <name>MouseModeStatus</name>
         <message>
@@ -2920,7 +2929,7 @@
         <message>
             <location line="+2"></location>
             <source>Back</source>
-            <translation>மீண்டும்</translation>
+            <translation>பின்செல்</translation>
         </message>
         <message>
             <location line="-1227"></location>
@@ -5380,6 +5389,189 @@
         <message>
             <source>While settings are open.</source>
             <translation>அமைப்புகள் திறந்திருக்கும்போது.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PerfStatsEditorPanel</name>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="59"></location>
+            <source>Top left</source>
+            <translation>மேல் இடது</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="60"></location>
+            <source>Top center</source>
+            <translation>மேல் நடு</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="61"></location>
+            <source>Top right</source>
+            <translation>மேல் வலது</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="62"></location>
+            <source>Bottom left</source>
+            <translation>கீழ் இடது</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="63"></location>
+            <source>Bottom center</source>
+            <translation>கீழ் நடு</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="64"></location>
+            <source>Bottom right</source>
+            <translation>கீழ் வலது</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="67"></location>
+            <source>Horizontal</source>
+            <translation>கிடைமட்டம்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="68"></location>
+            <source>Vertical</source>
+            <translation>செங்குத்து</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="210"></location>
+            <source>Restore defaults?</source>
+            <translation>இயல்புநிலைகளை மீட்டமைக்கவா?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="216"></location>
+            <source>Reset metric name edits in every language?</source>
+            <translation>அனைத்து மொழிகளிலும் அளவீட்டுப் பெயர் திருத்தங்களை மீட்டமைக்கவா?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="217"></location>
+            <source>Restore the default metric order and make all metrics visible?</source>
+            <translation>இயல்புநிலை அளவீட்டு வரிசையை மீட்டமைத்து அனைத்தையும் காட்டவா?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="327"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="498"></location>
+            <source>Metric names</source>
+            <translation>அளவீட்டுப் பெயர்கள்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="328"></location>
+            <source>Metric order</source>
+            <translation>அளவீட்டு வரிசை</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="329"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="352"></location>
+            <source>Position</source>
+            <translation>நிலை</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="335"></location>
+            <source>Performance stats configuration</source>
+            <translation>செயல்திறன் புள்ளிவிவர அமைப்பு</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="364"></location>
+            <source>Layout</source>
+            <translation>தளவமைப்பு</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Show</source>
+            <translation>காட்டு</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Hide</source>
+            <translation>மறை</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="475"></location>
+            <source>Up</source>
+            <translation>மேலே</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="484"></location>
+            <source>Down</source>
+            <translation>கீழே</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="507"></location>
+            <source>Language</source>
+            <translation>மொழி</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="527"></location>
+            <source>Reset all names</source>
+            <translation>அனைத்துப் பெயர்களையும் மீட்டமை</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="534"></location>
+            <source>View configuration</source>
+            <translation>அமைப்பைக் காண்க</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="585"></location>
+            <source>Full display name</source>
+            <translation>முழு காட்சி பெயர்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="601"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="629"></location>
+            <source>Reset</source>
+            <translation>மீட்டமை</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="613"></location>
+            <source>Compact name</source>
+            <translation>சுருக்கப் பெயர்</translation>
+        </message>
+        <message>
+            <source>Restore defaults</source>
+            <translation>இயல்புநிலைகளை மீட்டமை</translation>
+        </message>
+        <message>
+            <source>Metric</source>
+            <translation>அளவீடு</translation>
+        </message>
+        <message>
+            <source>Visible</source>
+            <translation>தெரியும்</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>ரத்துசெய்</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>மூடு</translation>
+        </message>
+            <message>
+            <source>Automatic</source>
+            <translation>தானியங்கி</translation>
+        </message>
+</context>
+    <context>
+        <name>PerfStatsSettingsPage</name>
+        <message>
+            <source>Back</source>
+            <translation>பின்செல்</translation>
+        </message>
+        <message>
+            <source>Performance stats</source>
+            <translation>செயல்திறன் புள்ளிவிவரங்கள்</translation>
+        </message>
+        <message>
+            <source>Compact labels</source>
+            <translation>சுருக்கமான லேபிள்கள்</translation>
+        </message>
+            <message>
+            <source>Preview</source>
+            <translation>முன்னோட்டம்</translation>
+        </message>
+            <message>
+            <source>Failed to start the preview.</source>
+            <translation>முன்னோட்டத்தைத் தொடங்க முடியவில்லை.</translation>
         </message>
     </context>
 </TS>

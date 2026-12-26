@@ -89,9 +89,10 @@ MacStreamOverlays::~MacStreamOverlays()
     setStreamWindow(nil);
 }
 
-void MacStreamOverlays::setOverlayWindows(QWindow* button, QWindow* panel, QWindow* toast)
+void MacStreamOverlays::setOverlayWindows(QWindow* button, QWindow* panel, QWindow* toast,
+                                          QWindow* stats)
 {
-    const std::array<QWindow*, 3> windows = { button, panel, toast };
+    const std::array<QWindow*, 4> windows = { button, panel, toast, stats };
     for (size_t i = 0; i < windows.size(); ++i) {
         auto& overlay = m_Overlays[i];
         if (overlay.window == windows[i]) {

@@ -31,6 +31,7 @@ FocusScope {
     property string category: "basic"
     property string searchQuery: ""
     property bool searchExpanded: false
+    property bool performanceStatsEditorOpen: false
     property var searchIndex: []
     property var searchResults: []
 
@@ -162,6 +163,10 @@ FocusScope {
     }
 
     function openSearch() {
+        // 性能统计编辑器盖住了搜索框所在的区域，先按返回路径关掉它，再展开搜索。
+        if (performanceStatsEditorOpen) {
+            closePerformanceStatsEditor()
+        }
         searchExpanded = true
         searchFocusRequested()
     }
@@ -169,6 +174,23 @@ FocusScope {
     function closeSearch() {
         searchExpanded = false
         searchQuery = ""
+    }
+
+    function openPerformanceStatsEditor() {
+        performanceStatsEditorOpen = true
+        Qt.callLater(function() { perfStatsEditorPage.focusDefault() })
+    }
+
+    function closePerformanceStatsEditor() {
+        performanceStatsEditorOpen = false
+        Qt.callLater(function() {
+            if (settingsPage.category === "advanced") {
+                legacyPage.focusPerformanceStatsEditor()
+            }
+            else {
+                settingsPage.focusContent()
+            }
+        })
     }
 
     function openSearchResult(result) {
@@ -230,6 +252,11 @@ FocusScope {
     // 焦点在内容区时，B / Esc 先退回分类栏；已经在分类栏了才放行给 main.qml
     // 去弹出整个设置页。之前不分级，手柄用户在内容区随手一个 B 就整页退出了。
     Keys.onEscapePressed: function(event) {
+        if (performanceStatsEditorOpen) {
+            closePerformanceStatsEditor()
+            event.accepted = true
+            return
+        }
         event.accepted = !rail.railFocused
         if (event.accepted) {
             rail.focusCurrent()
@@ -272,6 +299,12 @@ FocusScope {
 
     // 手柄 LB/RB 映射成 PageUp/PageDown，用来切分类
     Keys.onPressed: function(event) {
+        // 编辑器打开时分类栏和内容区都被盖住，此时切分类只会让用户关掉编辑器后
+        // 落进另一个分类，所以直接吞掉。
+        if (performanceStatsEditorOpen) {
+            event.accepted = true
+            return
+        }
         if (event.key === Qt.Key_PageUp) {
             rail.step(-1)
             // 切完分类要把焦点收回分类栏：原来持焦的控件已经随着旧分类隐藏了，
@@ -320,6 +353,7 @@ FocusScope {
 
         Rectangle {
             id: railBackground
+            visible: !settingsPage.performanceStatsEditorOpen
 
             anchors {
                 left: parent.left
@@ -384,6 +418,7 @@ FocusScope {
 
         SettingsScrollArea {
             id: scrollArea
+            visible: !settingsPage.performanceStatsEditorOpen
 
             anchors {
                 top: settingsPage.compact ? railBackground.bottom : parent.top
@@ -417,6 +452,7 @@ FocusScope {
                 category: settingsPage.category
 
                 onLanguageChanged: settingsPage.languageChanged()
+                onPerformanceStatsEditRequested: settingsPage.openPerformanceStatsEditor()
             }
 
             ShortcutReference {
@@ -460,6 +496,15 @@ FocusScope {
                 visible: settingsPage.category === "peripherals"
                 height: visible ? implicitHeight : 0
             }
+
+        }
+
+        PerfStatsSettingsPage {
+            id: perfStatsEditorPage
+            anchors.fill: parent
+            visible: settingsPage.performanceStatsEditorOpen
+            z: 20
+            onBackRequested: settingsPage.closePerformanceStatsEditor()
         }
 
     }

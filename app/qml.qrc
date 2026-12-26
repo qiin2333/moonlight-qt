@@ -55,6 +55,9 @@
         <file>gui/settings/HdrBrightnessCard.qml</file>
         <file>gui/settings/BasicSettingsPage.qml</file>
         <file>gui/settings/DisplaySettingsPage.qml</file>
+        <file>gui/settings/PerfStatsSettingsPage.qml</file>
+        <file>gui/settings/PerfStatsEditorPanel.qml</file>
+        <file>gui/settings/PerfStatsFlatButton.qml</file>
         <file>gui/settings/LegacySettingsPage.qml</file>
         <file>gui/settings/EcosystemSettingsPage.qml</file>
         <file>gui/settings/PeripheralsSettingsPage.qml</file>

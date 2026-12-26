@@ -18,6 +18,12 @@ Column {
     id: settingsPage
 
     signal languageChanged()
+    signal performanceStatsEditRequested()
+
+    // 从性能统计子页面返回时把焦点还给入口按钮
+    function focusPerformanceStatsEditor() {
+        perfStatsEditButton.forceActiveFocus(Qt.TabFocusReason)
+    }
 
     readonly property bool hasMacWindowsKeys: typeof StreamingPreferences.macWindowsKeys === "string"
     readonly property bool pyrowavePreferred: StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_FORCE_PYROWAVE ||
@@ -1028,6 +1034,17 @@ Column {
                          qsTr("The performance overlay is not supported on Steam Link or Raspberry Pi.")
             checked: StreamingPreferences.showPerformanceOverlay
             onToggled: function(value) { StreamingPreferences.showPerformanceOverlay = value }
+        }
+
+        SettingsRow {
+            title: qsTr("Edit performance stats")
+            searchKeywords: "Edit performance stats"
+
+            HardButton {
+                id: perfStatsEditButton
+                text: qsTr("Open")
+                onClicked: settingsPage.performanceStatsEditRequested()
+            }
         }
     }
 

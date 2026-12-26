@@ -125,9 +125,8 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
         SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                     "Detected stats toggle combo");
 
-        // Toggle the stats overlay
-        Session::get()->getOverlayManager().setOverlayState(Overlay::OverlayDebug,
-                                                            !Session::get()->getOverlayManager().isOverlayEnabled(Overlay::OverlayDebug));
+        // 主题化统计条接管热键切换（旧文本覆盖层仅作为兜底路径保留）。
+        Session::get()->togglePerfStatsOverlay();
         break;
 
     case KeyComboToggleMouseMode: {

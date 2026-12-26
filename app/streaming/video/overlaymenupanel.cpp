@@ -308,7 +308,9 @@ void OverlayMenuPanel::buildMenuLevels()
                        QStringLiteral("+") + gamepadFaceButtonGlyph(m_GamepadUiStyle, statsFace);
     }
     shortcuts.items.push_back({ tr("Performance Stats"), statsDetail, MenuItemType::Action,
-                                MenuAction::ToggleStatsOverlay, 0, true, false, true });
+                                MenuAction::ToggleStatsOverlay, 0, true, false, false });
+    shortcuts.items.push_back({ tr("Compact labels"), QString(), MenuItemType::Toggle,
+                                MenuAction::ToggleStatsCompact, 0, true, m_StatsCompact, true });
     shortcuts.items.push_back({ tr("Minimize"), ShortcutText::streaming(Qt::Key_D),
                                 MenuItemType::Action, MenuAction::ToggleMinimize, 0, true, false,
                                 true });
@@ -760,6 +762,16 @@ void OverlayMenuPanel::updateMenuPositionState(MenuAction activePlacementAction)
 {
     m_ActivePlacementAction = activePlacementAction;
     applyPlacementMarks();
+    forceRepaint();
+}
+
+void OverlayMenuPanel::updateStatsCompactState(bool enabled)
+{
+    if (m_StatsCompact == enabled) {
+        return;
+    }
+    m_StatsCompact = enabled;
+    buildMenuLevels();
     forceRepaint();
 }
 

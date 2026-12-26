@@ -1,6 +1,8 @@
 #include "audio/systemvolume.h"
 #include "session.h"
 #include "videocallbacks.h"
+#include "video/perfstatscatalog.h"
+#include "video/overlaystatsbar.h"
 #include "clipboardhelperclient.h"
 #include "filemappingclient.h"
 #include "filemappingux.h"
@@ -2830,7 +2832,7 @@ bool Session::setSdlWindowFullscreen(bool fullscreen)
         m_MacNotchSpace = MacNotchSpace::enter(m_Window, m_BaseStreamResolution.width(),
                                                m_BaseStreamResolution.height());
         if (m_MacNotchSpace) {
-            m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast);
+            m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast, m_PerfStatsBar);
             return true;
         }
     }
@@ -3184,8 +3186,12 @@ void Session::syncQtOverlayWindowsWithSdlWindowState()
         if (m_Toast) {
             m_Toast->dismissImmediately();
         }
+        updatePerfStatsBarGeometry();
         return;
     }
+
+    // 统计条跟随窗口可见性与焦点；几何取视频内容区域。
+    updatePerfStatsBarGeometry();
 
     if (!m_MenuButton) {
         return;
@@ -3238,6 +3244,15 @@ void Session::dispatchQtMenuAction(OverlayMenuPanel::MenuAction action)
     case OverlayMenuPanel::MenuAction::ToggleStatsOverlay:
         combo = SdlInputHandler::KeyComboToggleStatsOverlay;
         break;
+    case OverlayMenuPanel::MenuAction::ToggleStatsCompact:
+        // 精简模式即时生效并落盘；菜单条目状态跟随刷新。
+        m_Preferences->perfStatsCompact = !m_Preferences->perfStatsCompact;
+        m_Preferences->savePerfStatsCompact();
+        if (m_MenuPanel) {
+            m_MenuPanel->updateStatsCompactState(m_Preferences->perfStatsCompact);
+        }
+        applyPerfStatsPreferences();
+        return;
     case OverlayMenuPanel::MenuAction::ToggleMouseMode:
         combo = SdlInputHandler::KeyComboToggleMouseMode;
         break;
@@ -3417,6 +3432,106 @@ void Session::showStreamingToast(const QString& message, int durationMs)
     m_Toast->showToast(parentRect.x(), parentRect.y(),
                        parentRect.width(), parentRect.height(),
                        message, durationMs);
+}
+
+bool Session::isPerfStatsBarEnabled() const
+{
+    return m_PerfStatsBarEnabled.load(std::memory_order_relaxed);
+}
+
+void Session::updatePerfStatsBar(const PerfStatsSample& sample)
+{
+    // 解码线程进入；合并尚未处理的采样，避免 Qt 队列积压。
+    {
+        std::lock_guard<std::mutex> locker(m_PerfSampleMutex);
+        m_PendingPerfSample = sample;
+    }
+    if (!m_PerfSampleQueued.exchange(true, std::memory_order_acq_rel)) {
+        QMetaObject::invokeMethod(this, "applyPerfStatsSample", Qt::QueuedConnection);
+#if defined(Q_OS_WIN32) || defined(Q_OS_DARWIN) || defined(HAVE_LINUX_DISPLAY_EVENT_MONITOR)
+        // 主循环没有待处理事件时会在 SDL_WaitEventTimeout 里等最长 1 秒，光排一个
+        // Qt 调用不会把它叫醒，采样要等超时才被处理。和悬浮按钮一样推一个唤醒事件，
+        // 让首个采样和之后的每次刷新都立刻上屏。
+        SDL_Event wakeEvent = {};
+        wakeEvent.type = SDL_USEREVENT;
+        wakeEvent.user.code = SDL_CODE_PROCESS_QT_OVERLAY_EVENTS;
+        pushEventOrWarn(wakeEvent);
+#endif
+    }
+}
+
+void Session::applyPerfStatsSample()
+{
+    m_PerfSampleQueued.store(false, std::memory_order_release);
+    if (m_PerfStatsBar == nullptr || !m_PerfStatsBarEnabled.load(std::memory_order_relaxed)) {
+        return;
+    }
+    PerfStatsSample sample;
+    {
+        std::lock_guard<std::mutex> locker(m_PerfSampleMutex);
+        sample = m_PendingPerfSample;
+    }
+    m_PerfStatsBar->pushSample(sample);
+}
+
+void Session::togglePerfStatsOverlay()
+{
+    // 与旧文本覆盖层的热键行为一致：会话内临时切换，不写偏好，
+    // 避免被其他操作的 save() 顺带落盘。
+    m_PerfStatsBarRequested.store(!m_PerfStatsBarRequested.load(std::memory_order_relaxed),
+                                  std::memory_order_relaxed);
+    applyPerfStatsPreferences();
+}
+
+void Session::applyPerfStatsPreferences()
+{
+    if (m_PerfStatsBar == nullptr) {
+        // EGLFS cannot host a second native window. Keep its legacy renderer
+        // overlay live and allow the normal preference/hotkey toggle to work.
+        m_PerfStatsBarEnabled.store(false, std::memory_order_relaxed);
+        m_OverlayManager.setOverlayState(Overlay::OverlayDebug,
+                                         m_PerfStatsBarRequested.load(std::memory_order_relaxed));
+        return;
+    }
+
+    PerfStatsBarConfig config;
+    config.enabled = m_PerfStatsBarRequested.load(std::memory_order_relaxed);
+    config.compact = m_Preferences->perfStatsCompact;
+    config.language = PerfStatsCatalog::resolveBarLanguage(m_Preferences->perfStatsLanguage);
+    config.anchor = m_Preferences->perfStatsAnchor;
+    config.layout = m_Preferences->perfStatsLayout;
+    config.order = PerfStatsCatalog::resolveOrder(m_Preferences->perfStatsOrder);
+    config.hidden = PerfStatsCatalog::resolveHidden(m_Preferences->perfStatsHidden);
+    config.overrides = PerfStatsCatalog::parseOverrides(m_Preferences->perfStatsNames);
+
+    m_PerfStatsBarEnabled.store(config.enabled, std::memory_order_relaxed);
+    // Keep the legacy text overlay enabled as a fallback for decoders that do
+    // not publish structured samples. FFmpeg, PyroWave, and SLVideo publish to
+    // the themed bar directly.
+#ifndef STEAM_LINK
+    m_OverlayManager.setOverlayState(Overlay::OverlayDebug,
+                                     config.enabled && !m_PerfStatsBarHasSample);
+#endif
+    m_PerfStatsBar->setConfig(config);
+    updatePerfStatsBarGeometry();
+}
+
+void Session::updatePerfStatsBarGeometry()
+{
+    if (m_PerfStatsBar == nullptr) {
+        return;
+    }
+
+    const bool displayed = m_PerfStatsBarEnabled.load(std::memory_order_relaxed) &&
+                           isStreamingWindowVisible() && isStreamingWindowFocused();
+    m_PerfStatsBar->setDisplayed(displayed);
+    if (displayed) {
+        const QRect parentRect = qtOverlayButtonBounds();
+        if (parentRect.isValid()) {
+            m_PerfStatsBar->updateGeometry(parentRect.x(), parentRect.y(), parentRect.width(),
+                                           parentRect.height());
+        }
+    }
 }
 
 bool Session::supportsSunshineCursorShortcut() const
@@ -5347,7 +5462,8 @@ void Session::exec()
     RichPresenceManager presence(*m_Preferences, m_App.name);
 
     // Toggle the stats overlay if requested by the user
-    m_OverlayManager.setOverlayState(Overlay::OverlayDebug, m_Preferences->showPerformanceOverlay);
+    // applyPerfStatsPreferences() updates both the themed stats bar and the
+    // legacy fallback overlay from the same runtime preference.
 
     // Initialize mouse state for menu
     m_WasCapturedBeforeMenu = false;
@@ -5360,10 +5476,29 @@ void Session::exec()
                                        WMUtils::isRunningDesktopEnvironment());
     SystemVolume::attach(m_MenuPanel);
     m_MenuPanel->setPlaybackVolume(m_PlaybackVolume.load(std::memory_order_relaxed));
+    m_MenuPanel->updateStatsCompactState(m_Preferences->perfStatsCompact);
     connect(m_MenuPanel, &OverlayMenuPanel::playbackVolumeChanged, this,
             [this](int volume) { m_PlaybackVolume.store(volume, std::memory_order_relaxed); });
     m_MenuButton = nullptr;
     m_Toast = new OverlayToast(m_WaylandStreamWindow, overlayWindowMode);
+    const bool supportsSeparateStatsWindow =
+        QGuiApplication::platformName() != QStringLiteral("eglfs");
+    m_PerfStatsBarRequested.store(m_Preferences->showPerformanceOverlay, std::memory_order_relaxed);
+    m_PerfStatsBarHasSample = false;
+    if (supportsSeparateStatsWindow) {
+        m_PerfStatsBar = new OverlayStatsBar(m_WaylandStreamWindow, overlayWindowMode);
+        // 统计条一旦拿到结构化采样，旧文字覆盖层就不再显示，避免两条叠在一起
+        connect(m_PerfStatsBar, &OverlayStatsBar::sampleReceived, this, [this]() {
+            m_PerfStatsBarHasSample = true;
+            applyPerfStatsPreferences();
+        });
+    } else {
+        // EGLFS is a single-window platform plugin. Keep the legacy renderer
+        // overlay rather than creating an unsupported second QWindow.
+        m_OverlayManager.setOverlayState(Overlay::OverlayDebug,
+                                         m_Preferences->showPerformanceOverlay);
+    }
+    applyPerfStatsPreferences();
     for (const auto& toast : std::exchange(m_PendingStreamingToasts, {})) {
         showStreamingToast(toast.first, toast.second);
     }
@@ -5429,7 +5564,7 @@ void Session::exec()
     m_MenuButton = new OverlayMenuButton(m_WaylandStreamWindow, overlayWindowMode);
 #ifdef Q_OS_DARWIN
     if (m_MacNotchSpace) {
-        m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast);
+        m_MacNotchSpace->setOverlayWindows(m_MenuButton, m_MenuPanel, m_Toast, m_PerfStatsBar);
     }
 #endif
 #if defined(Q_OS_WIN32) || defined(Q_OS_DARWIN) || \
@@ -5472,6 +5607,9 @@ void Session::exec()
         // Qt owns the native Wayland toplevel and must continuously process
         // configure, input, and close events for the surface imported by SDL.
         return m_WaylandStreamWindow != nullptr ||
+               m_PerfSampleQueued.load(std::memory_order_acquire) ||
+               // 统计条的 update() 是异步重绘，要等 paintOverlay 跑完才不需要再泵。
+               (m_PerfStatsBar && m_PerfStatsBar->needsEventProcessing()) ||
                (m_MenuPanel && m_MenuPanel->needsEventProcessing()) ||
                (m_MenuButton && m_MenuButton->needsEventProcessing()) ||
                (m_Toast && m_Toast->needsEventProcessing()) || m_UsbCapabilityPending ||
@@ -6353,6 +6491,13 @@ DispatchDeferredCleanup:
         m_Toast->dismissImmediately();
         delete m_Toast;
         m_Toast = nullptr;
+    }
+    // Destroy the Qt performance stats bar
+    if (m_PerfStatsBar) {
+        m_PerfStatsBarEnabled.store(false, std::memory_order_relaxed);
+        m_PerfStatsBar->hide();
+        delete m_PerfStatsBar;
+        m_PerfStatsBar = nullptr;
     }
 #ifdef Q_OS_DARWIN
     m_MacQtEventPumpInputGuard.reset();
