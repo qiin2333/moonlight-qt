@@ -2634,7 +2634,16 @@
         <source>Restore defaults</source>
         <translation>Standardeinstellungen wiederherstellen</translation>
     </message>
-</context>
+
+        <message>
+            <source>Edit performance stats</source>
+            <translation>Leistungsstatistiken bearbeiten</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>Öffnen</translation>
+        </message>
+    </context>
     <context>
         <name>MouseModeStatus</name>
         <message>
@@ -5380,6 +5389,189 @@
         <message>
             <source>While settings are open.</source>
             <translation>Während die Einstellungen geöffnet sind.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PerfStatsEditorPanel</name>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="59"></location>
+            <source>Top left</source>
+            <translation>Oben links</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="60"></location>
+            <source>Top center</source>
+            <translation>Oben mittig</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="61"></location>
+            <source>Top right</source>
+            <translation>Oben rechts</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="62"></location>
+            <source>Bottom left</source>
+            <translation>Unten links</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="63"></location>
+            <source>Bottom center</source>
+            <translation>Unten mittig</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="64"></location>
+            <source>Bottom right</source>
+            <translation>Unten rechts</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="67"></location>
+            <source>Horizontal</source>
+            <translation>Horizontal</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="68"></location>
+            <source>Vertical</source>
+            <translation>Vertikal</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="210"></location>
+            <source>Restore defaults?</source>
+            <translation>Standardeinstellungen wiederherstellen?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="216"></location>
+            <source>Reset metric name edits in every language?</source>
+            <translation>Änderungen an Metriknamen in allen Sprachen zurücksetzen?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="217"></location>
+            <source>Restore the default metric order and make all metrics visible?</source>
+            <translation>Standardreihenfolge der Metriken wiederherstellen und alle Metriken anzeigen?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="327"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="498"></location>
+            <source>Metric names</source>
+            <translation>Metriknamen</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="328"></location>
+            <source>Metric order</source>
+            <translation>Metrikreihenfolge</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="329"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="352"></location>
+            <source>Position</source>
+            <translation>Position</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="335"></location>
+            <source>Performance stats configuration</source>
+            <translation>Leistungsstatistik-Konfiguration</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="364"></location>
+            <source>Layout</source>
+            <translation>Layout</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Show</source>
+            <translation>Anzeigen</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Hide</source>
+            <translation>Ausblenden</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="475"></location>
+            <source>Up</source>
+            <translation>Nach oben</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="484"></location>
+            <source>Down</source>
+            <translation>Nach unten</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="507"></location>
+            <source>Language</source>
+            <translation>Sprache</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="527"></location>
+            <source>Reset all names</source>
+            <translation>Alle Namen zurücksetzen</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="534"></location>
+            <source>View configuration</source>
+            <translation>Konfiguration anzeigen</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="585"></location>
+            <source>Full display name</source>
+            <translation>Vollständiger Anzeigename</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="601"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="629"></location>
+            <source>Reset</source>
+            <translation>Zurücksetzen</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="613"></location>
+            <source>Compact name</source>
+            <translation>Kurzname</translation>
+        </message>
+        <message>
+            <source>Restore defaults</source>
+            <translation>Standardeinstellungen wiederherstellen</translation>
+        </message>
+        <message>
+            <source>Metric</source>
+            <translation>Metrik</translation>
+        </message>
+        <message>
+            <source>Visible</source>
+            <translation>Sichtbar</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Abbrechen</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Schließen</translation>
+        </message>
+            <message>
+            <source>Automatic</source>
+            <translation>Automatisch</translation>
+        </message>
+</context>
+    <context>
+        <name>PerfStatsSettingsPage</name>
+        <message>
+            <source>Back</source>
+            <translation>Zurück</translation>
+        </message>
+        <message>
+            <source>Performance stats</source>
+            <translation>Leistungsstatistiken</translation>
+        </message>
+        <message>
+            <source>Compact labels</source>
+            <translation>Kompakte Beschriftungen</translation>
+        </message>
+            <message>
+            <source>Preview</source>
+            <translation>Vorschau</translation>
+        </message>
+            <message>
+            <source>Failed to start the preview.</source>
+            <translation>Vorschau konnte nicht gestartet werden.</translation>
         </message>
     </context>
 </TS>

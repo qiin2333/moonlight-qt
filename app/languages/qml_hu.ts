@@ -2634,7 +2634,16 @@
         <source>Restore defaults</source>
         <translation>Alapértékek visszaállítása</translation>
     </message>
-</context>
+
+        <message>
+            <source>Edit performance stats</source>
+            <translation>Teljesítménystatisztika szerkesztése</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>Megnyitás</translation>
+        </message>
+    </context>
     <context>
         <name>MouseModeStatus</name>
         <message>
@@ -5380,6 +5389,189 @@
         <message>
             <source>While settings are open.</source>
             <translation>Amíg a beállítások nyitva vannak.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PerfStatsEditorPanel</name>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="59"></location>
+            <source>Top left</source>
+            <translation>Bal felső</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="60"></location>
+            <source>Top center</source>
+            <translation>Felső középső</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="61"></location>
+            <source>Top right</source>
+            <translation>Jobb felső</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="62"></location>
+            <source>Bottom left</source>
+            <translation>Bal alsó</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="63"></location>
+            <source>Bottom center</source>
+            <translation>Alsó középső</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="64"></location>
+            <source>Bottom right</source>
+            <translation>Jobb alsó</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="67"></location>
+            <source>Horizontal</source>
+            <translation>Vízszintes</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="68"></location>
+            <source>Vertical</source>
+            <translation>Függőleges</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="210"></location>
+            <source>Restore defaults?</source>
+            <translation>Alapértékek visszaállítása?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="216"></location>
+            <source>Reset metric name edits in every language?</source>
+            <translation>Visszaállítod a mérőszámnevek módosításait minden nyelven?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="217"></location>
+            <source>Restore the default metric order and make all metrics visible?</source>
+            <translation>Visszaállítod az alapértelmezett mérősorrendet, és láthatóvá teszed az összes mérőszámot?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="327"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="498"></location>
+            <source>Metric names</source>
+            <translation>Mérőszámnevek</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="328"></location>
+            <source>Metric order</source>
+            <translation>Mérőszámok sorrendje</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="329"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="352"></location>
+            <source>Position</source>
+            <translation>Pozíció</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="335"></location>
+            <source>Performance stats configuration</source>
+            <translation>Teljesítménystatisztika beállítása</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="364"></location>
+            <source>Layout</source>
+            <translation>Elrendezés</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Show</source>
+            <translation>Megjelenítés</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Hide</source>
+            <translation>Elrejtés</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="475"></location>
+            <source>Up</source>
+            <translation>Fel</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="484"></location>
+            <source>Down</source>
+            <translation>Le</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="507"></location>
+            <source>Language</source>
+            <translation>Nyelv</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="527"></location>
+            <source>Reset all names</source>
+            <translation>Összes név visszaállítása</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="534"></location>
+            <source>View configuration</source>
+            <translation>Konfiguráció megtekintése</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="585"></location>
+            <source>Full display name</source>
+            <translation>Teljes megjelenített név</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="601"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="629"></location>
+            <source>Reset</source>
+            <translation>Visszaállítás</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="613"></location>
+            <source>Compact name</source>
+            <translation>Rövid név</translation>
+        </message>
+        <message>
+            <source>Restore defaults</source>
+            <translation>Alapértékek visszaállítása</translation>
+        </message>
+        <message>
+            <source>Metric</source>
+            <translation>Metrika</translation>
+        </message>
+        <message>
+            <source>Visible</source>
+            <translation>Látható</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Mégse</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Bezárás</translation>
+        </message>
+            <message>
+            <source>Automatic</source>
+            <translation>Automatikus</translation>
+        </message>
+</context>
+    <context>
+        <name>PerfStatsSettingsPage</name>
+        <message>
+            <source>Back</source>
+            <translation>Vissza</translation>
+        </message>
+        <message>
+            <source>Performance stats</source>
+            <translation>Teljesítménystatisztika</translation>
+        </message>
+        <message>
+            <source>Compact labels</source>
+            <translation>Rövid címkék</translation>
+        </message>
+            <message>
+            <source>Preview</source>
+            <translation>Előnézet</translation>
+        </message>
+            <message>
+            <source>Failed to start the preview.</source>
+            <translation>Az előnézet indítása sikertelen.</translation>
         </message>
     </context>
 </TS>

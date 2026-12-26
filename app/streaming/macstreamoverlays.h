@@ -11,7 +11,7 @@ class MacStreamOverlays final : public QObject
 {
 public:
     ~MacStreamOverlays() override;
-    void setOverlayWindows(QWindow* button, QWindow* panel, QWindow* toast);
+    void setOverlayWindows(QWindow* button, QWindow* panel, QWindow* toast, QWindow* stats);
     void setStreamWindow(NSWindow* window);
 
 private:
@@ -28,6 +28,6 @@ private:
     static void detach(Overlay& overlay, NSWindow* stream);
     bool eventFilter(QObject* object, QEvent* event) override;
 
-    std::array<Overlay, 3> m_Overlays;
+    std::array<Overlay, 4> m_Overlays;
     NSWindow* m_Stream = nullptr;
 };

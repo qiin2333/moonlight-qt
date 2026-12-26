@@ -64,6 +64,13 @@
 #define SER_PACKETSIZE "packetsize"
 #define SER_DETECTNETBLOCKING "detectnetblocking"
 #define SER_SHOWPERFOVERLAY "showperfoverlay"
+#define SER_PERFSTATS_COMPACT "perfstats.compact"
+#define SER_PERFSTATS_LANGUAGE "perfstats.language"
+#define SER_PERFSTATS_ANCHOR "perfstats.anchor"
+#define SER_PERFSTATS_LAYOUT "perfstats.layout"
+#define SER_PERFSTATS_ORDER "perfstats.order"
+#define SER_PERFSTATS_HIDDEN "perfstats.hidden"
+#define SER_PERFSTATS_NAMES "perfstats.names"
 #define SER_SWAPMOUSEBUTTONS "swapmousebuttons"
 #define SER_SWAPWINALTKEYS "swapwinaltkeys"
 #define SER_MUTEONFOCUSLOSS "muteonfocusloss"
@@ -375,6 +382,13 @@ void StreamingPreferences::reload()
     gamepadMouse = settings.value(SER_GAMEPADMOUSE, true).toBool();
     detectNetworkBlocking = settings.value(SER_DETECTNETBLOCKING, true).toBool();
     showPerformanceOverlay = settings.value(SER_SHOWPERFOVERLAY, false).toBool();
+    perfStatsCompact = settings.value(SER_PERFSTATS_COMPACT, true).toBool();
+    perfStatsLanguage = settings.value(SER_PERFSTATS_LANGUAGE, "auto").toString();
+    perfStatsAnchor = settings.value(SER_PERFSTATS_ANCHOR, "tc").toString();
+    perfStatsLayout = settings.value(SER_PERFSTATS_LAYOUT, "horizontal").toString();
+    perfStatsOrder = settings.value(SER_PERFSTATS_ORDER, "").toString();
+    perfStatsHidden = settings.value(SER_PERFSTATS_HIDDEN, "").toString();
+    perfStatsNames = settings.value(SER_PERFSTATS_NAMES, "").toString();
     packetSize = settings.value(SER_PACKETSIZE, 0).toInt();
     swapMouseButtons = settings.value(SER_SWAPMOUSEBUTTONS, false).toBool();
     swapWinAltKeys = settings.value(SER_SWAPWINALTKEYS, false).toBool();
@@ -871,6 +885,11 @@ void StreamingPreferences::savePlaybackVolume(int percent)
     }
 }
 
+void StreamingPreferences::savePerfStatsCompact()
+{
+    QSettings().setValue(SER_PERFSTATS_COMPACT, perfStatsCompact);
+}
+
 void StreamingPreferences::save()
 {
     QSettings settings;
@@ -920,6 +939,13 @@ void StreamingPreferences::save()
     settings.setValue(SER_PACKETSIZE, packetSize);
     settings.setValue(SER_DETECTNETBLOCKING, detectNetworkBlocking);
     settings.setValue(SER_SHOWPERFOVERLAY, showPerformanceOverlay);
+    settings.setValue(SER_PERFSTATS_COMPACT, perfStatsCompact);
+    settings.setValue(SER_PERFSTATS_LANGUAGE, perfStatsLanguage);
+    settings.setValue(SER_PERFSTATS_ANCHOR, perfStatsAnchor);
+    settings.setValue(SER_PERFSTATS_LAYOUT, perfStatsLayout);
+    settings.setValue(SER_PERFSTATS_ORDER, perfStatsOrder);
+    settings.setValue(SER_PERFSTATS_HIDDEN, perfStatsHidden);
+    settings.setValue(SER_PERFSTATS_NAMES, perfStatsNames);
     settings.setValue(SER_AUDIOCFG, static_cast<int>(audioConfig));
     settings.setValue(SER_SPATIALAUDIOCFG, static_cast<int>(spatialAudioConfig));
     settings.setValue(SER_SPATIALHEADTRACKING, spatialHeadTracking);

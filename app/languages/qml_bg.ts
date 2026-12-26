@@ -2634,7 +2634,16 @@
         <source>Restore defaults</source>
         <translation>Възстановяване на настройките по подразбиране</translation>
     </message>
-</context>
+
+        <message>
+            <source>Edit performance stats</source>
+            <translation>Редактиране на статистиката на ефективността</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>Отвори</translation>
+        </message>
+    </context>
     <context>
         <name>MouseModeStatus</name>
         <message>
@@ -5380,6 +5389,189 @@
         <message>
             <source>While settings are open.</source>
             <translation>Докато настройките са отворени.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PerfStatsEditorPanel</name>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="59"></location>
+            <source>Top left</source>
+            <translation>Горе вляво</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="60"></location>
+            <source>Top center</source>
+            <translation>Горе в средата</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="61"></location>
+            <source>Top right</source>
+            <translation>Горе вдясно</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="62"></location>
+            <source>Bottom left</source>
+            <translation>Долу вляво</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="63"></location>
+            <source>Bottom center</source>
+            <translation>Долу в средата</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="64"></location>
+            <source>Bottom right</source>
+            <translation>Долу вдясно</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="67"></location>
+            <source>Horizontal</source>
+            <translation>Хоризонтално</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="68"></location>
+            <source>Vertical</source>
+            <translation>Вертикално</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="210"></location>
+            <source>Restore defaults?</source>
+            <translation>Възстановяване на настройките по подразбиране?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="216"></location>
+            <source>Reset metric name edits in every language?</source>
+            <translation>Да се нулират ли редакциите на имената на показателите на всички езици?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="217"></location>
+            <source>Restore the default metric order and make all metrics visible?</source>
+            <translation>Да се възстанови ли редът по подразбиране и да се покажат всички показатели?</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="327"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="498"></location>
+            <source>Metric names</source>
+            <translation>Имена на показателите</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="328"></location>
+            <source>Metric order</source>
+            <translation>Ред на показателите</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="329"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="352"></location>
+            <source>Position</source>
+            <translation>Позиция</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="335"></location>
+            <source>Performance stats configuration</source>
+            <translation>Конфигурация на статистиката на ефективността</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="364"></location>
+            <source>Layout</source>
+            <translation>Оформление</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Show</source>
+            <translation>Показване</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Hide</source>
+            <translation>Скриване</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="475"></location>
+            <source>Up</source>
+            <translation>Нагоре</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="484"></location>
+            <source>Down</source>
+            <translation>Надолу</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="507"></location>
+            <source>Language</source>
+            <translation>Език</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="527"></location>
+            <source>Reset all names</source>
+            <translation>Нулиране на всички имена</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="534"></location>
+            <source>View configuration</source>
+            <translation>Преглед на конфигурацията</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="585"></location>
+            <source>Full display name</source>
+            <translation>Пълно име</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="601"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="629"></location>
+            <source>Reset</source>
+            <translation>Нулиране</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="613"></location>
+            <source>Compact name</source>
+            <translation>Кратко име</translation>
+        </message>
+        <message>
+            <source>Restore defaults</source>
+            <translation>Възстановяване на настройките по подразбиране</translation>
+        </message>
+        <message>
+            <source>Metric</source>
+            <translation>Метрика</translation>
+        </message>
+        <message>
+            <source>Visible</source>
+            <translation>Видимо</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Отказ</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>затвори</translation>
+        </message>
+            <message>
+            <source>Automatic</source>
+            <translation>Автоматично</translation>
+        </message>
+</context>
+    <context>
+        <name>PerfStatsSettingsPage</name>
+        <message>
+            <source>Back</source>
+            <translation>Назад</translation>
+        </message>
+        <message>
+            <source>Performance stats</source>
+            <translation>Статистика на ефективността</translation>
+        </message>
+        <message>
+            <source>Compact labels</source>
+            <translation>Компактни етикети</translation>
+        </message>
+            <message>
+            <source>Preview</source>
+            <translation>Преглед</translation>
+        </message>
+            <message>
+            <source>Failed to start the preview.</source>
+            <translation>Неуспешен старт на визуализацията.</translation>
         </message>
     </context>
 </TS>

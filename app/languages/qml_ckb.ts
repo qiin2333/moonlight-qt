@@ -2584,7 +2584,16 @@
         <source>Restore defaults</source>
         <translation>گەڕاندنەوەی پێشوەختە</translation>
     </message>
-</context>
+
+        <message>
+            <source>Edit performance stats</source>
+            <translation>دەستکاریکردنی ئاماری ئەدای کارکردن</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>کردنەوە</translation>
+        </message>
+    </context>
     <context>
         <name>MouseModeStatus</name>
         <message>
@@ -5287,6 +5296,189 @@
         <message>
             <source>While settings are open.</source>
             <translation>کاتێک ڕێکخستنەکان کراوەن.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PerfStatsEditorPanel</name>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="59"></location>
+            <source>Top left</source>
+            <translation>سەرەوەی چەپ</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="60"></location>
+            <source>Top center</source>
+            <translation>ناوەڕاستی سەرەوە</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="61"></location>
+            <source>Top right</source>
+            <translation>سەرەوەی ڕاست</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="62"></location>
+            <source>Bottom left</source>
+            <translation>خوارەوەی چەپ</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="63"></location>
+            <source>Bottom center</source>
+            <translation>ناوەڕاستی خوارەوە</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="64"></location>
+            <source>Bottom right</source>
+            <translation>خوارەوەی ڕاست</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="67"></location>
+            <source>Horizontal</source>
+            <translation>ئاسۆیی</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="68"></location>
+            <source>Vertical</source>
+            <translation>ستوونی</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="210"></location>
+            <source>Restore defaults?</source>
+            <translation>گەڕاندنەوەی پێشوەختەکان؟</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="216"></location>
+            <source>Reset metric name edits in every language?</source>
+            <translation>دەستکارییەکانی ناوی پێوانەکان لە هەموو زمانەکاندا بسڕدرێنەوە؟</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="217"></location>
+            <source>Restore the default metric order and make all metrics visible?</source>
+            <translation>ڕیزی پێوانەکان بگەڕێندرێتەوە بۆ پێشوەختە و هەموو پێوانەکان پیشان بدرێن؟</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="327"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="498"></location>
+            <source>Metric names</source>
+            <translation>ناوی پێوانەکان</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="328"></location>
+            <source>Metric order</source>
+            <translation>ڕیزی پێوانەکان</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="329"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="352"></location>
+            <source>Position</source>
+            <translation>شوێن</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="335"></location>
+            <source>Performance stats configuration</source>
+            <translation>ڕێکخستنی ئاماری ئەدای کارکردن</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="364"></location>
+            <source>Layout</source>
+            <translation>شێواز</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Show</source>
+            <translation>پیشاندان</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="426"></location>
+            <source>Hide</source>
+            <translation>شاردنەوە</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="475"></location>
+            <source>Up</source>
+            <translation>سەرەوە</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="484"></location>
+            <source>Down</source>
+            <translation>خوارەوە</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="507"></location>
+            <source>Language</source>
+            <translation>زمان</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="527"></location>
+            <source>Reset all names</source>
+            <translation>ڕێکخستنەوەی هەموو ناوەکان</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="534"></location>
+            <source>View configuration</source>
+            <translation>بینینی ڕێکخستن</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="585"></location>
+            <source>Full display name</source>
+            <translation>ناوی تەواو</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="601"></location>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="629"></location>
+            <source>Reset</source>
+            <translation>ڕێکخستنەوە</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="613"></location>
+            <source>Compact name</source>
+            <translation>ناوی کورت</translation>
+        </message>
+        <message>
+            <source>Restore defaults</source>
+            <translation>گەڕاندنەوەی پێشوەختە</translation>
+        </message>
+        <message>
+            <source>Metric</source>
+            <translation>مێتریک</translation>
+        </message>
+        <message>
+            <source>Visible</source>
+            <translation>دیارە</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>ڕەتکردنەوە</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>داخستن</translation>
+        </message>
+            <message>
+            <source>Automatic</source>
+            <translation>ئۆتۆماتیکی</translation>
+        </message>
+</context>
+    <context>
+        <name>PerfStatsSettingsPage</name>
+        <message>
+            <source>Back</source>
+            <translation>گەڕانەوە</translation>
+        </message>
+        <message>
+            <source>Performance stats</source>
+            <translation>ئاماری ئەدای کارکردن</translation>
+        </message>
+        <message>
+            <source>Compact labels</source>
+            <translation>ناونیشانی کورت</translation>
+        </message>
+            <message>
+            <source>Preview</source>
+            <translation>پێشبینین</translation>
+        </message>
+            <message>
+            <source>Failed to start the preview.</source>
+            <translation>دەستپێکردنی پێشبینین سەرکەوتوو نەبوو.</translation>
         </message>
     </context>
 </TS>

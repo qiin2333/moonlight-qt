@@ -20,6 +20,7 @@ public:
 
     Q_INVOKABLE void save();
     void savePlaybackVolume(int percent);
+    void savePerfStatsCompact();
 
     void reload();
 
@@ -184,6 +185,7 @@ public:
         LANG_TA,
     };
     Q_ENUM(Language);
+    static QString getSuffixFromLanguage(Language lang);
 
     enum CaptureSysKeysMode
     {
@@ -319,6 +321,15 @@ public:
     Q_PROPERTY(int gamepadDeadzone MEMBER gamepadDeadzone NOTIFY gamepadDeadzoneChanged)
     Q_PROPERTY(bool detectNetworkBlocking MEMBER detectNetworkBlocking NOTIFY detectNetworkBlockingChanged)
     Q_PROPERTY(bool showPerformanceOverlay MEMBER showPerformanceOverlay NOTIFY showPerformanceOverlayChanged)
+    Q_PROPERTY(bool perfStatsCompact MEMBER perfStatsCompact NOTIFY perfStatsCompactChanged)
+    // 统计条语言，与客户端语言分开设置："auto" 跟随客户端，否则为目录里的语言代码。
+    // 老版本的性能监控固定是精简英文，老用户可以在这里切回去。
+    Q_PROPERTY(QString perfStatsLanguage MEMBER perfStatsLanguage NOTIFY perfStatsLanguageChanged)
+    Q_PROPERTY(QString perfStatsAnchor MEMBER perfStatsAnchor NOTIFY perfStatsAnchorChanged)
+    Q_PROPERTY(QString perfStatsLayout MEMBER perfStatsLayout NOTIFY perfStatsLayoutChanged)
+    Q_PROPERTY(QString perfStatsOrder MEMBER perfStatsOrder NOTIFY perfStatsOrderChanged)
+    Q_PROPERTY(QString perfStatsHidden MEMBER perfStatsHidden NOTIFY perfStatsHiddenChanged)
+    Q_PROPERTY(QString perfStatsNames MEMBER perfStatsNames NOTIFY perfStatsNamesChanged)
     Q_PROPERTY(AudioConfig audioConfig MEMBER audioConfig NOTIFY audioConfigChanged)
     Q_PROPERTY(SpatialAudioConfig spatialAudioConfig MEMBER spatialAudioConfig NOTIFY
                    spatialAudioConfigChanged)
@@ -446,6 +457,13 @@ public:
     bool gamepadMouse;
     bool detectNetworkBlocking;
     bool showPerformanceOverlay;
+    bool perfStatsCompact;
+    QString perfStatsLanguage;
+    QString perfStatsAnchor;
+    QString perfStatsLayout;
+    QString perfStatsOrder;
+    QString perfStatsHidden;
+    QString perfStatsNames;
     bool swapMouseButtons;
     bool swapWinAltKeys;
     bool muteOnFocusLoss;
@@ -548,6 +566,13 @@ signals:
     void gamepadMouseChanged();
     void detectNetworkBlockingChanged();
     void showPerformanceOverlayChanged();
+    void perfStatsCompactChanged();
+    void perfStatsLanguageChanged();
+    void perfStatsAnchorChanged();
+    void perfStatsLayoutChanged();
+    void perfStatsOrderChanged();
+    void perfStatsHiddenChanged();
+    void perfStatsNamesChanged();
     void mouseButtonsChanged();
     void swapWinAltKeysChanged();
     void muteOnFocusLossChanged();
@@ -573,7 +598,6 @@ signals:
 private:
     explicit StreamingPreferences(QQmlEngine *qmlEngine);
 
-    QString getSuffixFromLanguage(Language lang);
     int calculateRecommendedBitrate(int width, int height, int fps, bool pyrowave) const;
     std::optional<int> m_BitrateLaunchOverride;
 

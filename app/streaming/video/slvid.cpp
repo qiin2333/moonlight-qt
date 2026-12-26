@@ -1,6 +1,8 @@
 #include "slvid.h"
 #include "streaming/session.h"
 
+#include <cmath>
+
 SLVideoDecoder::SLVideoDecoder(bool)
     : m_VideoContext(nullptr),
       m_VideoStream(nullptr),
@@ -109,6 +111,9 @@ SLVideoDecoder::initialize(PDECODER_PARAMETERS params)
 
     SLVideo_SetStreamVideoTransferMatrix(m_VideoStream, k_ESLVideoTransferMatrix_BT709);
     SLVideo_SetStreamTargetFramerate(m_VideoStream, params->frameRate, 1);
+    m_VideoWidth = params->width;
+    m_VideoHeight = params->height;
+    m_TargetFps = params->frameRate;
 
     SDL_GetWindowSize(params->window, &m_ViewportWidth, &m_ViewportHeight);
 
@@ -166,14 +171,59 @@ SLVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
         return DR_NEED_IDR;
     }
 
+    Session* session = Session::get();
+    const uint64_t nowUs = LiGetMicroseconds();
+    if (session == nullptr || !session->isPerfStatsBarEnabled()) {
+        m_StatsWindowStartUs = nowUs;
+        m_StatsFrameCount = 0;
+        m_BandwidthMeter.reset();
+        return DR_OK;
+    }
+
+    if (m_StatsWindowStartUs == 0) {
+        m_StatsWindowStartUs = nowUs;
+    }
+    ++m_StatsFrameCount;
+    if (nowUs - m_StatsWindowStartUs >= 1000000) {
+        const double elapsedSeconds = static_cast<double>(nowUs - m_StatsWindowStartUs) / 1000000.0;
+        PerfStatsSample sample;
+        sample.hasVideo = true;
+        sample.videoWidth = m_VideoWidth;
+        sample.videoHeight = m_VideoHeight;
+        sample.totalFps = m_StatsFrameCount / elapsedSeconds;
+        sample.codec = QStringLiteral("H.264");
+        // SLVideo does not expose decoder-completion or render timings. Keep
+        // those fields absent and report the frame intake and network data we
+        // can measure from this decoder path.
+        sample.receivedFps = m_StatsFrameCount / elapsedSeconds;
+        sample.networkStatsValid = true;
+        uint32_t rtt = 0;
+        uint32_t variance = 0;
+        sample.rttValid = LiGetEstimatedRttInfo(&rtt, &variance);
+        sample.rtt = rtt;
+        sample.rttVariance = variance;
+        sample.lossPct = LiGetEstimatedVideoFrameLossPercentage();
+        const double bandwidthMbps = m_BandwidthMeter.update(LiGetRTPVideoBytesReceived(), nowUs);
+        sample.bandwidthValid = !std::isnan(bandwidthMbps);
+        sample.bandwidthMbps = sample.bandwidthValid ? bandwidthMbps : 0.0;
+        session->updatePerfStatsBar(sample);
+        m_StatsFrameCount = 0;
+        m_StatsWindowStartUs = nowUs;
+    }
+
     return DR_OK;
 }
 
 void SLVideoDecoder::notifyOverlayUpdated(Overlay::OverlayType type)
 {
     // SLVideo supports only one visible overlay at a time. Since we don't have
-    // stats like the FFmpeg-based decoders, we'll just support the status update
-    // overlay and nothing else.
+    // a decoder-owned surface for the themed stats bar, keep the native SLVideo
+    // overlay reserved for status updates. Structured stats are sampled in
+    // submitDecodeUnit() and displayed in the Qt overlay window.
+    if (type == Overlay::OverlayDebug) {
+        // Performance stats are rendered by OverlayStatsBar as a Qt window.
+        return;
+    }
     if (type != Overlay::OverlayStatusUpdate) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                      "Unsupported overlay type: %d", type);

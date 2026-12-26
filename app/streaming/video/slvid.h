@@ -2,6 +2,8 @@
 
 #include "decoder.h"
 #include "overlaymanager.h"
+#include "streaming/bandwidth.h"
+#include "streaming/video/perfstatssample.h"
 
 #include <SLVideo.h>
 
@@ -43,4 +45,10 @@ private:
 
     int m_ViewportWidth;
     int m_ViewportHeight;
+    int m_VideoWidth = 0;
+    int m_VideoHeight = 0;
+    int m_TargetFps = 0;
+    uint64_t m_StatsWindowStartUs = 0;
+    uint32_t m_StatsFrameCount = 0;
+    BandwidthMeter m_BandwidthMeter;
 };

@@ -24,6 +24,7 @@
 #include "video/overlaymenubutton.h"
 #include "backend/usbforwardingtunnel.h"
 #include "video/overlaytoast.h"
+#include "video/perfstatssample.h"
 #ifndef STEAM_LINK
 #include "micstream.h"
 #endif
@@ -34,6 +35,7 @@ struct MountState;
 }
 
 class DualSenseHapticsRenderer;
+class OverlayStatsBar;
 class QScreen;
 #ifdef Q_OS_DARWIN
 class MacNotchSpace;
@@ -143,6 +145,9 @@ public:
     Q_INVOKABLE bool followsScreenResolution() const;
     Q_INVOKABLE void start();
     Q_INVOKABLE void interrupt();
+    bool isPerfStatsBarEnabled() const;
+    void updatePerfStatsBar(const PerfStatsSample& sample);
+    void togglePerfStatsOverlay();
     Q_PROPERTY(QStringList launchWarnings MEMBER m_LaunchWarnings NOTIFY launchWarningsChanged);
 
     static
@@ -255,6 +260,8 @@ private:
     bool isStreamingWindowFocused() const;
     bool isStreamingWindowMinimized() const;
     void syncQtOverlayWindowsWithSdlWindowState();
+    void updatePerfStatsBarGeometry();
+    void applyPerfStatsPreferences();
     QRect qtOverlayParentGeometry() const;
     QRect qtOverlayButtonBounds() const;
     QPoint qtOverlayPositionForSdlPoint(int x, int y) const;
@@ -265,6 +272,7 @@ private:
     void requestRuntimeBitrateChange(int bitrateKbps);
     void startRuntimeBitrateWorker();
     void showStreamingToast(const QString& message, int durationMs = 2000);
+    Q_INVOKABLE void applyPerfStatsSample();
     bool supportsSunshineCursorShortcut() const;
     void processQtOverlayEvents();
     void updateFileMappingMenuState();
@@ -485,6 +493,13 @@ private:
     OverlayMenuPanel* m_MenuPanel; // Qt-based overlay menu window
     OverlayMenuButton* m_MenuButton = nullptr; // Qt-based floating menu button
     OverlayToast* m_Toast;           // Qt-based toast notification
+    OverlayStatsBar* m_PerfStatsBar = nullptr;         // Qt-based themed stats strip
+    std::atomic_bool m_PerfStatsBarRequested{ false }; // 会话内运行时开关
+    std::atomic_bool m_PerfStatsBarEnabled{ false };
+    bool m_PerfStatsBarHasSample = false; // 主线程：统计条是否已收到结构化采样
+    std::atomic_bool m_PerfSampleQueued{ false };
+    std::mutex m_PerfSampleMutex;
+    PerfStatsSample m_PendingPerfSample;
     QVector<QPair<QString, int>> m_PendingStreamingToasts;
 #ifdef Q_OS_DARWIN
     std::unique_ptr<MacNotchSpace> m_MacNotchSpace;

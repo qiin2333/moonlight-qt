@@ -1,5 +1,6 @@
 #include "pyrowave.h"
 #include "pyrowavesurfaces.h"
+#include "streaming/video/videoenhancement.h"
 
 #include "streaming/session.h"
 
@@ -316,8 +317,39 @@ void PyrowaveVideoDecoder::updatePerformanceOverlay(uint64_t nowUs)
     const uint32_t hostTime =
         stats.totalHostProcessingLatency - m_LastOverlayStats.totalHostProcessingLatency;
 
-    if (Session::get() != nullptr &&
-        Session::get()->getOverlayManager().isOverlayEnabled(Overlay::OverlayDebug)) {
+    Session* session = Session::get();
+    if (session != nullptr && session->isPerfStatsBarEnabled()) {
+        PerfStatsSample sample;
+        sample.hasVideo = received != 0;
+        sample.videoWidth = m_Width;
+        sample.videoHeight = m_Height;
+        sample.totalFps = total / elapsedSeconds;
+        sample.codec =
+            QStringLiteral("PyroWave %1").arg(QString::fromLatin1(m_ColorContract.label));
+        sample.enhancement = VideoEnhancement::getInstance().isVideoEnhancementEnabled();
+        sample.receivedFps = received / elapsedSeconds;
+        sample.decodedFps = decoded / elapsedSeconds;
+        sample.renderedFps = rendered / elapsedSeconds;
+        sample.processingStatsValid = sample.hasVideo;
+        sample.networkStatsValid = received != 0;
+        uint32_t rtt = 0, variance = 0;
+        sample.rttValid = LiGetEstimatedRttInfo(&rtt, &variance);
+        sample.rtt = rtt;
+        sample.rttVariance = variance;
+        sample.lossPct = total != 0 ? 100.0 * lost / total : 0.0;
+        sample.bandwidthValid = !std::isnan(bandwidthMbps);
+        sample.bandwidthMbps = sample.bandwidthValid ? bandwidthMbps : 0.0;
+        sample.decodeMs = decoded != 0 ? static_cast<double>(decodeTime) / decoded / 1000.0 : 0.0;
+        sample.renderMs = rendered != 0 ? static_cast<double>(renderTime) / rendered / 1000.0 : 0.0;
+        // Surface mode measures GPU submission here, not decoder execution.
+        sample.decodeMsValid = !m_Surfaces && decoded != 0;
+        sample.renderMsValid = rendered != 0;
+        sample.encodeValid = hostSamples != 0;
+        sample.encodeMs =
+            hostSamples != 0 ? static_cast<double>(hostTime) / 10.0 / hostSamples : 0.0;
+        session->updatePerfStatsBar(sample);
+    } else if (session != nullptr &&
+               session->getOverlayManager().isOverlayEnabled(Overlay::OverlayDebug)) {
         uint32_t rtt = 0, variance = 0;
         char rttString[32];
         char bandwidthString[32];
@@ -360,7 +392,7 @@ void PyrowaveVideoDecoder::updatePerformanceOverlay(uint64_t nowUs)
                      received / elapsedSeconds, decoded / elapsedSeconds, rendered / elapsedSeconds,
                      rttString, total != 0 ? 100.0 * lost / total : 0.0, bandwidthString,
                      renderString, m_Surfaces ? "Submit" : "Decode", decodeString, encodeString);
-        Session::get()->getOverlayManager().updateOverlayText(Overlay::OverlayDebug, text);
+        session->getOverlayManager().updateOverlayText(Overlay::OverlayDebug, text);
     }
 
     m_LastOverlayUpdateUs = nowUs;

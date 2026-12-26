@@ -31,6 +31,7 @@ FocusScope {
     property string category: "basic"
     property string searchQuery: ""
     property bool searchExpanded: false
+    property bool performanceStatsEditorOpen: false
     property var searchIndex: []
     property var searchResults: []
 
@@ -171,6 +172,23 @@ FocusScope {
         searchQuery = ""
     }
 
+    function openPerformanceStatsEditor() {
+        performanceStatsEditorOpen = true
+        Qt.callLater(function() { perfStatsEditorPage.focusDefault() })
+    }
+
+    function closePerformanceStatsEditor() {
+        performanceStatsEditorOpen = false
+        Qt.callLater(function() {
+            if (settingsPage.category === "advanced") {
+                legacyPage.focusPerformanceStatsEditor()
+            }
+            else {
+                settingsPage.focusContent()
+            }
+        })
+    }
+
     function openSearchResult(result) {
         category = result.category
         searchExpanded = false
@@ -230,6 +248,11 @@ FocusScope {
     // 焦点在内容区时，B / Esc 先退回分类栏；已经在分类栏了才放行给 main.qml
     // 去弹出整个设置页。之前不分级，手柄用户在内容区随手一个 B 就整页退出了。
     Keys.onEscapePressed: function(event) {
+        if (performanceStatsEditorOpen) {
+            closePerformanceStatsEditor()
+            event.accepted = true
+            return
+        }
         event.accepted = !rail.railFocused
         if (event.accepted) {
             rail.focusCurrent()
@@ -320,6 +343,7 @@ FocusScope {
 
         Rectangle {
             id: railBackground
+            visible: !settingsPage.performanceStatsEditorOpen
 
             anchors {
                 left: parent.left
@@ -384,6 +408,7 @@ FocusScope {
 
         SettingsScrollArea {
             id: scrollArea
+            visible: !settingsPage.performanceStatsEditorOpen
 
             anchors {
                 top: settingsPage.compact ? railBackground.bottom : parent.top
@@ -417,6 +442,7 @@ FocusScope {
                 category: settingsPage.category
 
                 onLanguageChanged: settingsPage.languageChanged()
+                onPerformanceStatsEditRequested: settingsPage.openPerformanceStatsEditor()
             }
 
             ShortcutReference {
@@ -460,6 +486,15 @@ FocusScope {
                 visible: settingsPage.category === "peripherals"
                 height: visible ? implicitHeight : 0
             }
+
+        }
+
+        PerfStatsSettingsPage {
+            id: perfStatsEditorPage
+            anchors.fill: parent
+            visible: settingsPage.performanceStatsEditorOpen
+            z: 20
+            onBackRequested: settingsPage.closePerformanceStatsEditor()
         }
 
     }

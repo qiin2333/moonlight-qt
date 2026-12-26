@@ -8,6 +8,7 @@
 #include "decoder.h"
 #include "ffmpeg-renderers/renderer.h"
 #include "ffmpeg-renderers/pacer/pacer.h"
+#include "perfstatssample.h"
 #include "streaming/video/videoenhancement.h"
 
 extern "C" {
@@ -55,6 +56,8 @@ private:
 
     void stringifyVideoStats(VIDEO_STATS& stats, char* output, int length);
     const char* dynamicRangeLabel();
+    QString videoCodecString();
+    PerfStatsSample buildPerfStatsSample(VIDEO_STATS& stats);
 
     void logVideoStats(VIDEO_STATS& stats, const char* title);
 

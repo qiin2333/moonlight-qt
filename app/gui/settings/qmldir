@@ -8,6 +8,9 @@ SettingsScrollArea 1.0 SettingsScrollArea.qml
 HdrBrightnessCard 1.0 HdrBrightnessCard.qml
 BasicSettingsPage 1.0 BasicSettingsPage.qml
 DisplaySettingsPage 1.0 DisplaySettingsPage.qml
+PerfStatsSettingsPage 1.0 PerfStatsSettingsPage.qml
+PerfStatsEditorPanel 1.0 PerfStatsEditorPanel.qml
+PerfStatsFlatButton 1.0 PerfStatsFlatButton.qml
 LegacySettingsPage 1.0 LegacySettingsPage.qml
 EcosystemSettingsPage 1.0 EcosystemSettingsPage.qml
 AboutSettingsPage 1.0 AboutSettingsPage.qml
