@@ -372,7 +372,10 @@ void OverlayStatsBar::requestRepaint()
     // update() 只是排队一次异步重绘。记下待重绘状态，让 SDL 主循环在
     // paintOverlay() 真正执行前继续泵 Qt 事件，否则统计条会滞后一个采样，
     // 最后一个采样也可能一直画不出来。
-    m_RepaintPending = true;
+    // 首个采样到达前窗口还藏着，排了也画不出来，别让 SDL 循环为此空转。
+    if (m_HasSample) {
+        m_RepaintPending = true;
+    }
     update();
 }
 
