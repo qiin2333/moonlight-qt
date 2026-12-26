@@ -163,6 +163,10 @@ FocusScope {
     }
 
     function openSearch() {
+        // 性能统计编辑器盖住了搜索框所在的区域，先按返回路径关掉它，再展开搜索。
+        if (performanceStatsEditorOpen) {
+            closePerformanceStatsEditor()
+        }
         searchExpanded = true
         searchFocusRequested()
     }
@@ -295,6 +299,12 @@ FocusScope {
 
     // 手柄 LB/RB 映射成 PageUp/PageDown，用来切分类
     Keys.onPressed: function(event) {
+        // 编辑器打开时分类栏和内容区都被盖住，此时切分类只会让用户关掉编辑器后
+        // 落进另一个分类，所以直接吞掉。
+        if (performanceStatsEditorOpen) {
+            event.accepted = true
+            return
+        }
         if (event.key === Qt.Key_PageUp) {
             rail.step(-1)
             // 切完分类要把焦点收回分类栏：原来持焦的控件已经随着旧分类隐藏了，

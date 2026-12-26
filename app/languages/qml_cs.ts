@@ -2914,7 +2914,7 @@
         <message>
             <location line="+2"></location>
             <source>Back</source>
-            <translation>Zadní</translation>
+            <translation>Zpět</translation>
         </message>
         <message>
             <location line="-1227"></location>
@@ -5540,7 +5540,7 @@
         <name>PerfStatsSettingsPage</name>
         <message>
             <source>Back</source>
-            <translation>Zadní</translation>
+            <translation>Zpět</translation>
         </message>
         <message>
             <source>Performance stats</source>

@@ -2929,7 +2929,7 @@
         <message>
             <location line="+2"></location>
             <source>Back</source>
-            <translation>மீண்டும்</translation>
+            <translation>பின்செல்</translation>
         </message>
         <message>
             <location line="-1227"></location>
@@ -5555,7 +5555,7 @@
         <name>PerfStatsSettingsPage</name>
         <message>
             <source>Back</source>
-            <translation>மீண்டும்</translation>
+            <translation>பின்செல்</translation>
         </message>
         <message>
             <source>Performance stats</source>

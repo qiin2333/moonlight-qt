@@ -5516,7 +5516,7 @@
         </message>
         <message>
             <source>Visible</source>
-            <translation>Видимо</translation>
+            <translation>Видимість</translation>
         </message>
         <message>
             <source>Cancel</source>

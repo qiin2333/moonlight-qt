@@ -225,9 +225,18 @@ Item {
             var metricId = list[to]
             Qt.callLater(function() {
                 var row = orderRepeater.itemAt(editor.orderList.indexOf(metricId))
-                if (row) {
-                    var controls = editor.findChildByObjectName(row, focusControl)
-                    if (controls) controls.forceActiveFocus(Qt.OtherFocusReason)
+                if (!row) {
+                    return
+                }
+                var controls = editor.findChildByObjectName(row, focusControl)
+                // 移到顶/底后原方向的按钮会禁用，焦点改落到另一方向的按钮，
+                // 键盘和手柄可以继续从挪动后的那一行调整。
+                if (controls && !controls.enabled) {
+                    var opposite = focusControl === "moveUpButton" ? "moveDownButton" : "moveUpButton"
+                    controls = editor.findChildByObjectName(row, opposite)
+                }
+                if (controls && controls.enabled) {
+                    controls.forceActiveFocus(Qt.OtherFocusReason)
                 }
             })
         }
@@ -713,6 +722,9 @@ Item {
                                         // 展开期间挂起 UI 导航模式，让上下键回到真正的方向键
                                         onAboutToShow: {
                                             SdlGamepadKeyNavigation.suspendUiNavMode()
+                                            // 方向键会改掉 ListView.currentIndex 并断开绑定，
+                                            // 每次展开都从已保存的语言开始。
+                                            languageList.currentIndex = languageBox.currentIndex
                                             Qt.callLater(function() { languageList.forceActiveFocus() })
                                         }
                                         onClosed: {
@@ -741,12 +753,15 @@ Item {
                                             }
 
                                             delegate: Rectangle {
+                                                // current：已保存的语言（左侧 accent 粗条）
+                                                // navigated：方向键当前停留的行（底色）
                                                 readonly property bool current: languageBox.currentIndex === index
+                                                readonly property bool navigated: ListView.isCurrentItem
 
                                                 width: languageList.width
                                                 height: editor.controlHeight
                                                 color: itemHover.containsMouse ? Theme.surface2
-                                                     : (current ? editor.selectedFill : "transparent")
+                                                     : (navigated || current ? editor.selectedFill : "transparent")
 
                                                 // 当前值左侧一条 accent 粗条
                                                 Rectangle {
@@ -768,7 +783,7 @@ Item {
                                                         verticalCenter: parent.verticalCenter
                                                     }
                                                     text: modelData.label
-                                                    color: parent.current ? Theme.accent : Theme.text
+                                                    color: (parent.current || parent.navigated) ? Theme.accent : Theme.text
                                                     font.family: Theme.fontSans
                                                     font.pointSize: Theme.fontBody
                                                     elide: Text.ElideRight

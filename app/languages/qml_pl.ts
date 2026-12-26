@@ -5441,7 +5441,7 @@
         <message>
             <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="216"></location>
             <source>Reset metric name edits in every language?</source>
-            <translation>Przywrócić zmiany nazw wskaźników we wszystkich językach?</translation>
+            <translation>Wycofać zmiany nazw wskaźników we wszystkich językach?</translation>
         </message>
         <message>
             <location filename="../gui/settings/PerfStatsEditorPanel.qml" line="217"></location>
@@ -5555,7 +5555,7 @@
         <name>PerfStatsSettingsPage</name>
         <message>
             <source>Back</source>
-            <translation>Z powrotem</translation>
+            <translation>Wstecz</translation>
         </message>
         <message>
             <source>Performance stats</source>

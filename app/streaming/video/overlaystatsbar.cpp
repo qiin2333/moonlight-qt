@@ -4,6 +4,7 @@
 
 #include <QFontMetricsF>
 #include <QFontDatabase>
+#include <QHideEvent>
 #include <QPainter>
 #include <QThread>
 
@@ -151,8 +152,10 @@ QString OverlayStatsBar::resolveAnchor() const
 }
 
 // 字段序列按用户顺序与显隐过滤，数值条件沿用现有覆盖层的现状逻辑：
-// 规格与编解码格式要求解码器就绪；网络组要求渲染帧数大于 0；视频增强
-// 只在增强启用时出现；编码耗时要有主机延迟采样；RTT 无数据显示 N/A。
+// 规格与编解码格式要求解码器就绪；解码/渲染帧率要求有处理统计，解码/渲染
+// 耗时各自要求有有效采样（PyroWave surface 模式量到的是 GPU 提交，不算解码
+// 耗时）；网络组要有网络统计；视频增强只在增强启用时出现；编码耗时要有主机
+// 延迟采样；RTT 无数据显示 N/A。
 QList<OverlayStatsBar::Field> OverlayStatsBar::buildFields() const
 {
     QList<Field> fields;
@@ -201,12 +204,12 @@ QList<OverlayStatsBar::Field> OverlayStatsBar::buildFields() const
                 field.unit = QStringLiteral("Mbps");
             }
         } else if (id == QLatin1String("decodeFps")) {
-            if (!m_PaintSample.hasVideo || !m_PaintSample.decodeMsValid)
+            if (!m_PaintSample.hasVideo || !m_PaintSample.processingStatsValid)
                 continue;
             field.value = QString::number(m_PaintSample.decodedFps, 'f', 1);
             field.unit = QStringLiteral("FPS");
         } else if (id == QLatin1String("renderFps")) {
-            if (!m_PaintSample.hasVideo || !m_PaintSample.renderMsValid)
+            if (!m_PaintSample.hasVideo || !m_PaintSample.processingStatsValid)
                 continue;
             field.value = QString::number(m_PaintSample.renderedFps, 'f', 1);
             field.unit = QStringLiteral("FPS");
@@ -227,12 +230,12 @@ QList<OverlayStatsBar::Field> OverlayStatsBar::buildFields() const
                 continue;
             field.value = QStringLiteral("AI-Enhanced");
         } else if (id == QLatin1String("decodeMs")) {
-            if (!m_PaintSample.hasVideo || !m_PaintSample.processingStatsValid)
+            if (!m_PaintSample.hasVideo || !m_PaintSample.decodeMsValid)
                 continue;
             field.value = QString::number(m_PaintSample.decodeMs, 'f', 2);
             field.unit = QStringLiteral("ms");
         } else if (id == QLatin1String("renderMs")) {
-            if (!m_PaintSample.hasVideo || !m_PaintSample.processingStatsValid)
+            if (!m_PaintSample.hasVideo || !m_PaintSample.renderMsValid)
                 continue;
             field.value = QString::number(m_PaintSample.renderMs, 'f', 2);
             field.unit = QStringLiteral("ms");
@@ -358,11 +361,28 @@ void OverlayStatsBar::relayout()
 
     m_Lines = lines;
     setGeometry(QRect(x, y, winW, winH));
+    requestRepaint();
+}
+
+void OverlayStatsBar::requestRepaint()
+{
+    // update() 只是排队一次异步重绘。记下待重绘状态，让 SDL 主循环在
+    // paintOverlay() 真正执行前继续泵 Qt 事件，否则统计条会滞后一个采样，
+    // 最后一个采样也可能一直画不出来。
+    m_RepaintPending = true;
     update();
+}
+
+void OverlayStatsBar::hideEvent(QHideEvent* event)
+{
+    // 隐藏之后排队中的重绘不会再执行，别让 SDL 循环为此一直泵事件。
+    m_RepaintPending = false;
+    QRasterWindow::hideEvent(event);
 }
 
 void OverlayStatsBar::paintOverlay(QPainter& painter)
 {
+    m_RepaintPending = false;
     painter.setRenderHint(QPainter::TextAntialiasing, true);
 
     painter.setCompositionMode(QPainter::CompositionMode_Source);

@@ -5735,7 +5735,7 @@
         <name>PerfStatsSettingsPage</name>
         <message>
             <source>Back</source>
-            <translation>後退</translation>
+            <translation>返回</translation>
         </message>
         <message>
             <source>Performance stats</source>

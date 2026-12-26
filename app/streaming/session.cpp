@@ -5599,6 +5599,8 @@ void Session::exec()
         // configure, input, and close events for the surface imported by SDL.
         return m_WaylandStreamWindow != nullptr ||
                m_PerfSampleQueued.load(std::memory_order_acquire) ||
+               // 统计条的 update() 是异步重绘，要等 paintOverlay 跑完才不需要再泵。
+               (m_PerfStatsBar && m_PerfStatsBar->needsEventProcessing()) ||
                (m_MenuPanel && m_MenuPanel->needsEventProcessing()) ||
                (m_MenuButton && m_MenuButton->needsEventProcessing()) ||
                (m_Toast && m_Toast->needsEventProcessing()) || m_UsbCapabilityPending ||

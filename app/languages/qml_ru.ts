@@ -5536,7 +5536,7 @@
         </message>
         <message>
             <source>Visible</source>
-            <translation>Видимо</translation>
+            <translation>Видимость</translation>
         </message>
         <message>
             <source>Cancel</source>

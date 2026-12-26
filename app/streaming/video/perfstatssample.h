@@ -17,7 +17,7 @@ struct PerfStatsSample
     double receivedFps = 0;
     double decodedFps = 0;
     double renderedFps = 0;
-    bool processingStatsValid = false; // Decoded/rendered FPS and per-frame timings are available
+    bool processingStatsValid = false; // Decoded/rendered FPS are available
     bool networkStatsValid = false;    // Network values are available for this decoder
     bool rttValid = false;             // RTT 为 0 视为无数据
     unsigned int rtt = 0;
