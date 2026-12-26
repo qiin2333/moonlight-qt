@@ -3448,6 +3448,15 @@ void Session::updatePerfStatsBar(const PerfStatsSample& sample)
     }
     if (!m_PerfSampleQueued.exchange(true, std::memory_order_acq_rel)) {
         QMetaObject::invokeMethod(this, "applyPerfStatsSample", Qt::QueuedConnection);
+#if defined(Q_OS_WIN32) || defined(Q_OS_DARWIN) || defined(HAVE_LINUX_DISPLAY_EVENT_MONITOR)
+        // 主循环没有待处理事件时会在 SDL_WaitEventTimeout 里等最长 1 秒，光排一个
+        // Qt 调用不会把它叫醒，采样要等超时才被处理。和悬浮按钮一样推一个唤醒事件，
+        // 让首个采样和之后的每次刷新都立刻上屏。
+        SDL_Event wakeEvent = {};
+        wakeEvent.type = SDL_USEREVENT;
+        wakeEvent.user.code = SDL_CODE_PROCESS_QT_OVERLAY_EVENTS;
+        pushEventOrWarn(wakeEvent);
+#endif
     }
 }
 
