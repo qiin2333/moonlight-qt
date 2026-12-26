@@ -33,7 +33,7 @@ struct MetricDef
     int descriptionCount;
 };
 
-// 字段默认顺序沿用旧性能覆盖层的绘制顺序：画面规格、编码格式、增强、
+// 字段默认顺序沿用旧性能覆盖层的绘制顺序：分辨率/帧率、编码格式、增强、
 // 接收/解码/渲染帧率、网络数据、渲染/解码耗时与主机编码耗时。
 constexpr const char* kMetricIds[] = { "spec",      "codec",     "enhance",  "rx",
                                        "decodeFps", "renderFps", "rtt",      "loss",
@@ -164,8 +164,8 @@ constexpr LocalNames kSpecNames[] = {
     {"ru", "Формат видео", "Формат"}, {"sv", "Videoformat", "Format"},
     {"ta", "வீடியோ வடிவம்", "வடிவம்"}, {"th", "รูปแบบวิดีโอ", "รูปแบบ"},
     {"tr", "Video biçimi", "Biçim"}, {"uk", "Формат відео", "Формат"},
-    {"vi", "Định dạng video", "Định dạng"}, {"zh-CN", "画面规格", "规格"},
-    {"zh-TW", "畫面規格", "規格"},
+    {"vi", "Định dạng video", "Định dạng"}, {"zh-CN", "分辨率/帧率", "分辨率"},
+    {"zh-TW", "解析度/幀率", "解析度"},
 };
 constexpr LocalNames kCodecNames[] = {
     {"en", "Video codec", "Codec"}, {"bg", "Метод на кодиране", "Кодиране"},
@@ -182,8 +182,8 @@ constexpr LocalNames kCodecNames[] = {
     {"ru", "Видеокодек", "Кодек"}, {"sv", "Videokodek", "Kodek"},
     {"ta", "வீடியோ கோடெக்", "கோடெக்"}, {"th", "ตัวแปลงสัญญาณวิดีโอ", "โคเดก"},
     {"tr", "Video codec", "Codec"}, {"uk", "Відео кодек", "Кодек"},
-    {"vi", "Codec video", "Codec"}, {"zh-CN", "解码格式", "格式"},
-    {"zh-TW", "解碼格式", "格式"},
+    {"vi", "Codec video", "Codec"}, {"zh-CN", "编码格式", "编码"},
+    {"zh-TW", "編碼格式", "編碼"},
 };
 constexpr LocalNames kEnhanceNames[] = {
     {"en", "Video enhancement", "Enhance"}, {"bg", "Подобрение на видео", "Подобрение"},
@@ -398,8 +398,8 @@ constexpr const char* kCodecDescriptions[] = {
     "Кодек, глубина цвета и динамический диапазон.", "Kodek, bitdjup och dynamiskt omfång.",
     "கோடெக், பிட் ஆழம் மற்றும் இயக்க வரம்பு.", "โคเดก ความลึกบิต และช่วงไดนามิก",
     "Codec, bit derinliği ve dinamik aralık.", "Кодек, глибина кольору та динамічний діапазон.",
-    "Codec, độ sâu bit và dải tương phản động.", "解码格式、位深和动态范围。",
-    "解碼格式、位元深度和動態範圍。",
+     "Codec, độ sâu bit và dải tương phản động.", "编码格式、位深和动态范围。",
+     "編碼格式、位元深度和動態範圍。",
 };
 constexpr const char* kEnhanceDescriptions[] = {
     "Whether video enhancement is active.", "Показва дали видео подобрението е активно.",
