@@ -31,7 +31,10 @@ public:
         return new PerfStatsPreview();
     }
 
-    bool active() const { return m_Bar != nullptr && m_Host != nullptr; }
+    // isNull() instead of a nullptr comparison: QQuickWindow is only forward
+    // declared here, and Qt 5 (Steam Link) needs the complete type for the
+    // implicit QPointer conversion used by operator!=.
+    bool active() const { return m_Bar != nullptr && !m_Host.isNull(); }
 
     // host 是主窗口；language 是预览使用的语言（名称页正在编辑的语言）。
     // 失败时发 failed()。
