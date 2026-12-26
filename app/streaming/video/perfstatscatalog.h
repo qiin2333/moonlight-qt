@@ -33,7 +33,7 @@ struct MetricDef
     int descriptionCount;
 };
 
-// 字段默认顺序沿用旧性能覆盖层的绘制顺序：分辨率/帧率、编码格式、增强、
+// 字段默认顺序沿用旧性能覆盖层的绘制顺序：分辨率@帧率、编码格式、增强、
 // 接收/解码/渲染帧率、网络数据、渲染/解码耗时与主机编码耗时。
 constexpr const char* kMetricIds[] = { "spec",      "codec",     "enhance",  "rx",
                                        "decodeFps", "renderFps", "rtt",      "loss",
@@ -164,8 +164,8 @@ constexpr LocalNames kSpecNames[] = {
     {"ru", "Формат видео", "Формат"}, {"sv", "Videoformat", "Format"},
     {"ta", "வீடியோ வடிவம்", "வடிவம்"}, {"th", "รูปแบบวิดีโอ", "รูปแบบ"},
     {"tr", "Video biçimi", "Biçim"}, {"uk", "Формат відео", "Формат"},
-    {"vi", "Định dạng video", "Định dạng"}, {"zh-CN", "分辨率/帧率", "分辨率"},
-    {"zh-TW", "解析度/幀率", "解析度"},
+    {"vi", "Định dạng video", "Định dạng"}, {"zh-CN", "分辨率@帧率", "分辨率"},
+    {"zh-TW", "解析度@幀率", "解析度"},
 };
 constexpr LocalNames kCodecNames[] = {
     {"en", "Video codec", "Codec"}, {"bg", "Метод на кодиране", "Кодиране"},
@@ -182,8 +182,9 @@ constexpr LocalNames kCodecNames[] = {
     {"ru", "Видеокодек", "Кодек"}, {"sv", "Videokodek", "Kodek"},
     {"ta", "வீடியோ கோடெக்", "கோடெக்"}, {"th", "ตัวแปลงสัญญาณวิดีโอ", "โคเดก"},
     {"tr", "Video codec", "Codec"}, {"uk", "Відео кодек", "Кодек"},
-    {"vi", "Codec video", "Codec"}, {"zh-CN", "编码格式", "编码"},
-    {"zh-TW", "編碼格式", "編碼"},
+    // 精简模式下编码格式不带名字，直接显示 "HEVC 10-bit HDR"。
+    {"vi", "Codec video", "Codec"}, {"zh-CN", "编码格式", ""},
+    {"zh-TW", "編碼格式", ""},
 };
 constexpr LocalNames kEnhanceNames[] = {
     {"en", "Video enhancement", "Enhance"}, {"bg", "Подобрение на видео", "Подобрение"},

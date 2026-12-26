@@ -19,7 +19,6 @@ const int kFieldGap = 10; // 字段之间
 const int kRowGap = 2;    // 垂直布局的行距
 const int kValuePx = 18;  // 旧版覆盖层 {18}：名字、数值、单位
 const int kMediumPx = 16; // 旧版覆盖层 {16}：Mbps
-const int kSmallPx = 14;  // 旧版覆盖层 {14}：Rx / De / Rd 小标签
 
 // 旧文字覆盖层用的 ModeSeven.ttf。文件内部的 family 名并不是 "ModeSeven"，
 // 以 Qt 注册后返回的 family 为准；没有中文字形，交给系统字体回退。
@@ -62,8 +61,6 @@ OverlayStatsBar::OverlayStatsBar(QWindow* parent, OverlayWindowMode windowMode)
     m_BoldFont.setBold(true);
     m_MediumFont = m_ValueFont;
     m_MediumFont.setPixelSize(kMediumPx);
-    m_SmallFont = m_ValueFont;
-    m_SmallFont.setPixelSize(kSmallPx);
 }
 
 void OverlayStatsBar::pushSample(const PerfStatsSample& sample)
@@ -254,15 +251,11 @@ QList<OverlayStatsBar::Field> OverlayStatsBar::buildFields() const
     return fields;
 }
 
-// 字号层次完全同旧版 stringifyVideoStats：
-//   名字、数值、单位都是 {18}；只有接收/解码/渲染帧率的小标签是 {14}（旧版 Rx/De/Rd）；
-//   Mbps 是 {16}；延迟、码率、三个耗时是 **粗体**。
+// 字号层次：名字（含接收/解码/渲染帧率）、数值、单位都是 18，整条只有一种字号层次；
+// Mbps 单位是 16；延迟、码率、三个耗时是粗体。
 QList<OverlayStatsBar::Run> OverlayStatsBar::fieldRuns(const Field& field) const
 {
     QList<Run> runs;
-    const bool smallLabel = field.id == QLatin1String("rx") ||
-                            field.id == QLatin1String("decodeFps") ||
-                            field.id == QLatin1String("renderFps");
     const bool boldValue =
         field.id == QLatin1String("rtt") || field.id == QLatin1String("bitrate") ||
         field.id == QLatin1String("renderMs") || field.id == QLatin1String("decodeMs") ||
@@ -271,7 +264,7 @@ QList<OverlayStatsBar::Run> OverlayStatsBar::fieldRuns(const Field& field) const
     // 名字被覆盖成空串时只显示数值，不再拼上前导空格。
     if (!field.label.isEmpty()) {
         Run label;
-        label.font = smallLabel ? m_SmallFont : m_ValueFont;
+        label.font = m_ValueFont;
         label.text = field.label + QLatin1Char(' ');
         runs.append(label);
     }

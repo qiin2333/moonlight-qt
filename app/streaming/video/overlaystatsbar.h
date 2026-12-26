@@ -26,8 +26,7 @@ struct PerfStatsBarConfig
 
 // 性能统计条：V+ 品牌标识 + 用户自定义的字段序列。视觉沿用串流里的文字覆盖层
 // （OverlayManager 的 OverlayDebug）：ModeSeven 字体、{18} 为主、薄荷绿文字、
-// 40% 黑底、4px 内边距，没有描边和投影。字号层次同 stringifyVideoStats：
-// 名字、数值、单位都是 18，只有接收/解码/渲染帧率的小标签是 14、Mbps 是 16。
+// 40% 黑底、4px 内边距，没有描边和投影。名字、数值、单位都是 18，Mbps 是 16。
 // 水平布局固定一行，放不下只裁右侧，不换行；垂直布局一个字段一行。
 class OverlayStatsBar : public OverlayRasterWindow
 {
@@ -95,5 +94,4 @@ private:
     QFont m_ValueFont;
     QFont m_BoldFont;   // 延迟、码率、耗时：旧版的 **粗体**
     QFont m_MediumFont; // Mbps：旧版的 {16}
-    QFont m_SmallFont;  // Rx/De/Rd 式小标签：旧版的 {14}
 };
