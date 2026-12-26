@@ -540,6 +540,8 @@ inline const LocalNames* findNames(const MetricDef* metric, const QString& lang)
 
 // 名称解析：用户覆盖 > 当前语言默认 > 英文默认。
 // overrides 的结构：{"zh-CN": {"rtt": {"full": "...", "short": "..."}}}
+// 键存在就是明确覆盖，值可以是空串（统计条只显示数值、不显示名字）；
+// 没有键才回落到默认名。
 inline QString resolveLabel(const QString& id, const QString& lang, bool compact,
                             const QJsonObject& overrides)
 {
@@ -558,9 +560,8 @@ inline QString resolveLabel(const QString& id, const QString& lang, bool compact
     const QString field = compact ? QStringLiteral("short") : QStringLiteral("full");
     const QJsonObject langOverrides = overrides.value(canonicalLang).toObject();
     const QJsonObject metricOverrides = langOverrides.value(id).toObject();
-    const QString overrideValue = metricOverrides.value(field).toString();
-    if (!overrideValue.isEmpty()) {
-        return overrideValue;
+    if (metricOverrides.contains(field)) {
+        return metricOverrides.value(field).toString();
     }
     return QString::fromUtf8(compact ? names->shortName : names->full);
 }

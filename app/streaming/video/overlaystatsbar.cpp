@@ -268,10 +268,13 @@ QList<OverlayStatsBar::Run> OverlayStatsBar::fieldRuns(const Field& field) const
         field.id == QLatin1String("renderMs") || field.id == QLatin1String("decodeMs") ||
         field.id == QLatin1String("hostMs");
 
-    Run label;
-    label.font = smallLabel ? m_SmallFont : m_ValueFont;
-    label.text = field.label + QLatin1Char(' ');
-    runs.append(label);
+    // 名字被覆盖成空串时只显示数值，不再拼上前导空格。
+    if (!field.label.isEmpty()) {
+        Run label;
+        label.font = smallLabel ? m_SmallFont : m_ValueFont;
+        label.text = field.label + QLatin1Char(' ');
+        runs.append(label);
+    }
 
     Run value;
     value.font = boldValue ? m_BoldFont : m_ValueFont;

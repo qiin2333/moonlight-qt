@@ -181,15 +181,10 @@ Item {
                         PerfStatsCatalog.defaultName(metricId, editingLanguage, field === "short"))
     }
 
-    // 输入框失焦或回车时的提交：空串和纯空白都视为恢复默认
+    // 输入框失焦或回车时的提交：空白输入存成明确的空覆盖（统计条只显示数值），
+    // 想恢复默认名用旁边的重置按钮。
     function commitName(metricId, field, value) {
-        var trimmed = value.trim()
-        if (trimmed === "") {
-            resetNameOverride(metricId, field)
-        }
-        else {
-            setNameOverride(metricId, field, trimmed)
-        }
+        setNameOverride(metricId, field, value.trim())
     }
 
     function isHidden(metricId) {
