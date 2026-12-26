@@ -69,6 +69,10 @@ void PerfStatsPreview::start(QQuickWindow* host, const QString& language)
     // 系统不会自动收起它，得自己跟着宿主的状态走。
     connect(host, &QWindow::windowStateChanged, this, &PerfStatsPreview::updateVisibility);
     connect(host, &QWindow::activeChanged, this, &PerfStatsPreview::updateVisibility);
+    // 宿主关闭或收进托盘只是 hide()：visibleChanged 在 close() 内同步发出，
+    // 必须赶在 Qt 判断“是否还有可见窗口”之前把统计条收起来，否则这个无父窗口的
+    // 置顶窗口会让进程既不退出，预览也一直留在屏幕上。
+    connect(host, &QWindow::visibleChanged, this, &PerfStatsPreview::updateVisibility);
 
     // 设置页里的任何改动都即时反映到屏幕上的统计条
     StreamingPreferences* prefs = StreamingPreferences::get();
@@ -139,7 +143,8 @@ void PerfStatsPreview::updateVisibility()
     if (m_Bar == nullptr || m_Host == nullptr) {
         return;
     }
-    m_Bar->setDisplayed(m_Host->windowState() != Qt::WindowMinimized && m_Host->isActive());
+    m_Bar->setDisplayed(m_Host->isVisible() && m_Host->windowState() != Qt::WindowMinimized &&
+                        m_Host->isActive());
 }
 
 void PerfStatsPreview::applyConfig()
