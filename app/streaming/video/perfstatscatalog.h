@@ -398,8 +398,8 @@ constexpr const char* kCodecDescriptions[] = {
     "Кодек, глубина цвета и динамический диапазон.", "Kodek, bitdjup och dynamiskt omfång.",
     "கோடெக், பிட் ஆழம் மற்றும் இயக்க வரம்பு.", "โคเดก ความลึกบิต และช่วงไดนามิก",
     "Codec, bit derinliği ve dinamik aralık.", "Кодек, глибина кольору та динамічний діапазон.",
-     "Codec, độ sâu bit và dải tương phản động.", "编码格式、位深和动态范围。",
-     "編碼格式、位元深度和動態範圍。",
+    "Codec, độ sâu bit và dải tương phản động.", "编码格式、位深和动态范围。",
+    "編碼格式、位元深度和動態範圍。",
 };
 constexpr const char* kEnhanceDescriptions[] = {
     "Whether video enhancement is active.", "Показва дали видео подобрението е активно.",
