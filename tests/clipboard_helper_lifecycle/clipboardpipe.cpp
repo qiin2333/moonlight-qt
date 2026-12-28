@@ -1,4 +1,5 @@
 #include "streaming/wayland/clipboardpipe.h"
+#include "streaming/wayland/waylandextdatacontrol.h"
 
 #include <QEventLoop>
 #include <QTextStream>
@@ -8,6 +9,20 @@
 #include <thread>
 
 namespace {
+bool testSnapshotFormats()
+{
+    using WaylandClipboard::canPublishSnapshot;
+    const QString text = QStringLiteral("text/plain");
+    const QString png = QStringLiteral("image/png");
+    const QString jpeg = QStringLiteral("image/jpeg");
+    return canPublishSnapshot({ text, png, jpeg }, { text, png }) &&
+           canPublishSnapshot({ text, jpeg, png }, { text, png }) &&
+           canPublishSnapshot({ png, jpeg }, { jpeg }) &&
+           !canPublishSnapshot({ text, png, jpeg }, { text }) &&
+           !canPublishSnapshot({ text, QStringLiteral("application/x-qt-image") }, { text }) &&
+           canPublishSnapshot({ text }, { text }) && !canPublishSnapshot({ png }, {});
+}
+
 bool testReceive()
 {
     using namespace WaylandClipboard;
@@ -111,6 +126,10 @@ bool testSend(Target target)
 
 bool testClipboardPipe(QTextStream& err)
 {
+    if (!testSnapshotFormats()) {
+        err << "FAIL: Wayland clipboard snapshot formats\n";
+        return false;
+    }
     std::signal(SIGPIPE, SIG_IGN);
     if (!testReceive() || !testSend(Target::Reading) || !testSend(Target::Slow) ||
         !testSend(Target::Stalled) || !testSend(Target::Closed)) {

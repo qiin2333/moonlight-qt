@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QStringList>
 
+#include <algorithm>
 #include <cstdint>
 #include <optional>
 
@@ -23,6 +24,23 @@ class QMimeData;
 class QImage;
 struct SourcePayload;
 struct WaylandExtDataControlAccess;
+
+namespace WaylandClipboard {
+inline bool isImageMime(const QString& format)
+{
+    return format.startsWith(QStringLiteral("image/"), Qt::CaseInsensitive) ||
+           format.compare(QStringLiteral("application/x-qt-image"), Qt::CaseInsensitive) == 0;
+}
+
+// One complete representation is enough. Never send an image's label or
+// source URL by itself if all of the image reads failed.
+inline bool canPublishSnapshot(const QStringList& offered, const QStringList& completed)
+{
+    return !completed.isEmpty() &&
+           (std::any_of(completed.cbegin(), completed.cend(), isImageMime) ||
+            std::none_of(offered.cbegin(), offered.cend(), isImageMime));
+}
+} // namespace WaylandClipboard
 
 // Wayland clipboard access through ext_data_control_v1 for compositors that do
 // not expose the zwlr_data_control protocol Qt knows (KDE Plasma 6.8 KWin, for
@@ -52,6 +70,9 @@ public:
     // True when this backend owns the clipboard (the compositor accepted the
     // data device). QClipboard must be bypassed in that case.
     bool active() const { return m_Device != nullptr; }
+
+    // Drain already available compositor events before replacing the clipboard.
+    bool refreshSelection();
 
     // Detached snapshot of the current selection, or nullptr when empty. The
     // caller owns the result. Only the MIME types the sync engine consumes are

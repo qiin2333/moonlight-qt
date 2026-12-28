@@ -25,6 +25,7 @@
 #include <csignal>
 #include <fcntl.h>
 #include <memory>
+#include <poll.h>
 #include <unistd.h>
 
 // Data served to the compositor for one selection we installed.
@@ -71,12 +72,6 @@ namespace {
 
 using WaylandClipboard::FdGuard;
 using WaylandClipboard::kTransferTimeoutMs;
-
-bool isImageMime(const QString& format)
-{
-    return format.startsWith(QStringLiteral("image/"), Qt::CaseInsensitive) ||
-           format.compare(QStringLiteral("application/x-qt-image"), Qt::CaseInsensitive) == 0;
-}
 
 void sourceSend(void* data, ext_data_control_source_v1* source, const char* mime, int32_t fd)
 {
@@ -278,6 +273,34 @@ bool WaylandExtDataControl::flushDisplay()
     }
     m_WriteNotifier->setEnabled(blocked);
     return true;
+}
+
+bool WaylandExtDataControl::refreshSelection()
+{
+    if (!active()) {
+        return false;
+    }
+
+    // Dispatch queued events and read the socket, including selections split
+    // across several reads. Do not pump Qt events inside the file guard.
+    QDeadlineTimer deadline(kTransferTimeoutMs);
+    struct pollfd socket{ wl_display_get_fd(m_Display), POLLIN, 0 };
+    do {
+        onDisplayReadable();
+        if (!active()) {
+            return false;
+        }
+        const int ready = ::poll(&socket, 1, 0);
+        if (ready == 0) {
+            // A partial offer has not yet been classified as regular or primary.
+            return m_PendingOffer == nullptr;
+        }
+        if (ready < 0 && errno != EINTR) {
+            failConnection();
+            return false;
+        }
+    } while (!deadline.hasExpired());
+    return false;
 }
 
 void WaylandExtDataControl::onDisplayReadable()
@@ -489,17 +512,16 @@ QMimeData* WaylandExtDataControl::cloneSelection()
     }
     qint64 remaining = ClipboardSync::MAX_BLOB_BYTES - uriBytes;
     for (const QString& format : m_OfferedMimes) {
-        const bool image = isImageMime(format);
-        if (!image && !format.startsWith(QStringLiteral("text/plain"), Qt::CaseInsensitive) &&
+        if (remaining == 0 || deadline.hasExpired()) {
+            break;
+        }
+        if (!WaylandClipboard::isImageMime(format) &&
+            !format.startsWith(QStringLiteral("text/plain"), Qt::CaseInsensitive) &&
             !format.startsWith(QStringLiteral("text/html"), Qt::CaseInsensitive)) {
             continue;
         }
-        // Even after exhausting the budget, check for unprocessed images.
-        // Publishing only their label or source URL would change the copy.
-        const auto bytes = remaining > 0 && !deadline.hasExpired()
-                               ? receive(format, deadline, remaining)
-                               : std::nullopt;
-        if (!active() || (image && (!bytes || bytes->isEmpty()))) {
+        const auto bytes = receive(format, deadline, remaining);
+        if (!active()) {
             return nullptr;
         }
         if (bytes && !bytes->isEmpty()) {
@@ -507,7 +529,8 @@ QMimeData* WaylandExtDataControl::cloneSelection()
             remaining -= bytes->size();
         }
     }
-    return mime->formats().isEmpty() ? nullptr : mime.release();
+    return WaylandClipboard::canPublishSnapshot(m_OfferedMimes, mime->formats()) ? mime.release()
+                                                                                 : nullptr;
 }
 
 bool WaylandExtDataControl::hasFileReferences()

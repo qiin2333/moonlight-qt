@@ -218,6 +218,11 @@ void ClipboardBridge::attachExtDataControl()
                 ClipboardLog::warn("ClipboardBridge: Wayland connection lost, reconnecting");
                 detachForwarding();
                 attachForwarding();
+                // The replacement device delivered its initial selection before
+                // we connected the listener. Only resync on recovery, not startup.
+                if (m_Forwarding) {
+                    emit clipboardDataChanged();
+                }
             }
         },
         Qt::QueuedConnection);
@@ -357,6 +362,13 @@ void ClipboardBridge::clearVirtualFiles()
 bool ClipboardBridge::writeClipboard(const QString& text, const QImage& image,
                                      const QByteArray& pngBytes)
 {
+#ifdef HAS_WAYLAND_EXT_DATA_CONTROL
+    // The queued write can run before the socket notifier for a local copy.
+    if (m_ExtDataControl != nullptr && !m_ExtDataControl->refreshSelection()) {
+        return false;
+    }
+#endif
+
     // The earlier worker-side guard can race with a user copying a file while
     // the decoded inbound image is waiting for this GUI-thread invocation.
     // Recheck immediately before replacing the native clipboard.
