@@ -68,7 +68,6 @@ public:
 
     // Caller holds the host lock when building a consistent UI snapshot.
     QVector<NvAddress> addressesLocked() const;
-    bool hasAddressTestSucceededLocked(const NvAddress& address) const;
 
     void
     serialize(QSettings& settings, bool serializeApps) const;

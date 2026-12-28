@@ -516,11 +516,6 @@ QVector<NvAddress> NvComputer::addressesLocked() const
                              ipv6Address, prioritizeLan);
 }
 
-bool NvComputer::hasAddressTestSucceededLocked(const NvAddress& address) const
-{
-    return m_TestedAddresses.contains(address);
-}
-
 bool NvComputer::update(const NvComputer& that, bool updateEasyTierAddress)
 {
     // Lock us for write and them for read

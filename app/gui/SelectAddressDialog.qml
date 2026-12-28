@@ -13,6 +13,21 @@ NavigableDialog {
     property int editIndex: -1
     property bool editing: false
     property string errorMessage: ""
+    property var connectionInfo: ({})
+    readonly property string connectedEndpoint: connectionInfo.current || ""
+    readonly property bool showSeparateConnection: connectedEndpoint !== "" &&
+        (connectionInfo.direct || !addresses.some(function(item) {
+            return item.endpoint === control.connectedEndpoint
+        }))
+
+    // Update only live status. Replacing the model would discard pending edits.
+    Connections {
+        target: control.visible ? ComputerManager : null
+        function onHostAddressStatusChanged(uuid) {
+            if (control.addresses.length && control.addresses[0].uuid === uuid)
+                control.connectionInfo = ComputerManager.hostAddressStatus(uuid)
+        }
+    }
 
     title: editing ? (editIndex < 0 ? qsTr("Add address") : qsTr("Edit address"))
                    : qsTr("Select Connection IP")
@@ -24,6 +39,7 @@ NavigableDialog {
         if (!items.length)
             return
         addresses = items
+        connectionInfo = ComputerManager.hostAddressStatus(items[0].uuid)
         preferred = ""
         editing = false
         errorMessage = ""
@@ -45,6 +61,17 @@ NavigableDialog {
         editing = true
         endpoint.forceActiveFocus()
         endpoint.selectAll()
+    }
+
+    function addressDescription(item) {
+        if (item.isAuto)
+            return qsTr("Try available addresses automatically")
+        var type = item.isManual && !item.isDiscovered ? qsTr("Manual") : item.type
+        if (!showSeparateConnection && item.endpoint === connectedEndpoint)
+            return type + "  ·  " + qsTr("Connected")
+        if (!connectionInfo.tested || connectionInfo.tested.indexOf(item.endpoint) < 0)
+            return type + "  ·  " + qsTr("Not verified")
+        return type
     }
 
     function backToList(index) {
@@ -89,7 +116,7 @@ NavigableDialog {
         var previous = editIndex < 0 ? null : items[editIndex]
         var unchanged = previous && previous.endpoint === value
         var item = unchanged ? Object.assign({}, previous) :
-                   { isManual: true, isTested: false, endpoint: value, type: qsTr("Manual") }
+                   { isManual: true, endpoint: value, type: qsTr("Manual") }
         item.label = labelField.text.trim()
         item.display = item.label ? item.label + "  ·  " + value : value
         var index = editIndex
@@ -134,12 +161,25 @@ NavigableDialog {
             wrapMode: Text.Wrap
         }
 
+        Text {
+            Layout.fillWidth: true
+            visible: !control.editing && control.showSeparateConnection
+            text: qsTr("Connected") + (control.connectionInfo.direct ? "  ·  EasyTier" : "")
+                  + "  ·  " + control.connectedEndpoint
+            textFormat: Text.PlainText
+            elide: Text.ElideMiddle
+            color: Theme.accentStrong
+            font.family: Theme.fontMono
+            font.pointSize: Theme.fontBody
+        }
+
         ListView {
             id: routes
             visible: !control.editing
             Layout.fillWidth: true
-            Layout.preferredHeight: 60 * Math.min(Math.max(count, 2), 5,
-                                                  Math.max(2, Math.floor((Overlay.overlay.height - 300) / 60)))
+            readonly property real listSpace: Overlay.overlay.height - 300
+                                              - (control.showSeparateConnection ? 32 : 0)
+            Layout.preferredHeight: 60 * Math.max(2, Math.min(count, 5, Math.floor(listSpace / 60)))
             model: control.addresses
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -210,10 +250,7 @@ NavigableDialog {
                                 }
                                 Text {
                                     Layout.fillWidth: true
-                                    text: modelData.isAuto ? qsTr("Try available addresses automatically")
-                                          : (modelData.isManual && !modelData.isDiscovered ? qsTr("Manual") : modelData.type)
-                                          + (modelData.isCurrent ? "  ·  " + qsTr("Connected")
-                                          : !modelData.isTested ? "  ·  " + qsTr("Not verified") : "")
+                                    text: control.addressDescription(modelData)
                                     color: Theme.textDim
                                     elide: Text.ElideRight
                                     font.family: Theme.fontSans
@@ -226,7 +263,7 @@ NavigableDialog {
                         id: editButton
                         visible: !!modelData.isManual
                         text: qsTr("Edit")
-                        Layout.preferredWidth: Math.max(62, contentItem.implicitWidth + 16)
+                        Layout.preferredWidth: Math.max(62, contentItem.implicitWidth + leftPadding + rightPadding)
                         onClicked: control.edit(index)
                         KeyNavigation.left: routes
                         KeyNavigation.right: removeButton
@@ -238,7 +275,7 @@ NavigableDialog {
                         enabled: control.addresses.length > 2 || !!modelData.isDiscovered
                         text: qsTr("Remove")
                         palette.buttonText: Theme.danger
-                        Layout.preferredWidth: Math.max(72, contentItem.implicitWidth + 16)
+                        Layout.preferredWidth: Math.max(72, contentItem.implicitWidth + leftPadding + rightPadding)
                         onClicked: control.remove(index)
                         KeyNavigation.left: editButton
                         Keys.onReturnPressed: clicked()

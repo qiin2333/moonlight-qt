@@ -302,12 +302,9 @@ QVariantList AppModel::buildConnectionAddressList(NvComputer* computer)
             label.isEmpty() ? address.toString() : label + "  ·  " + address.toString();
         item["type"] = getAddressType(address, *computer, index >= 0);
         item["isActive"] = address == routes.preferred;
-        item["isCurrent"] =
-            computer->state == NvComputer::CS_ONLINE && address == computer->activeAddress;
         item["isAuto"] = false;
         item["isManual"] = index >= 0;
         item["isDiscovered"] = discovered;
-        item["isTested"] = computer->hasAddressTestSucceededLocked(address);
         addresses.append(item);
     }
     return addresses;

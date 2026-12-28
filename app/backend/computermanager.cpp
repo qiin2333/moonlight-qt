@@ -155,7 +155,7 @@ private:
             bool wasOnline = m_Computer->state == NvComputer::CS_ONLINE;
 #ifdef HAVE_EASYTIER
             EasyTier::Host host;
-            NvAddress pinned, local, lastDirect;
+            NvAddress preferred, local, lastDirect;
             quint64 enrollmentGeneration;
             int directFailures = 0;
             QJsonObject record;
@@ -170,7 +170,7 @@ private:
                 }
                 directFailures = m_Computer->directFailures;
                 host = { m_Computer->uuid, m_Computer->serverCert };
-                pinned = m_Computer->routes.preferred;
+                preferred = m_Computer->routes.preferred;
                 local = m_Computer->localAddress;
                 lastDirect = m_Computer->easyTierAddress;
                 enrollmentGeneration = m_Computer->directEnrollmentGeneration;
@@ -179,17 +179,17 @@ private:
             // outside the host lock because the UI reads the same host state.
             record = EasyTier::readRecord(host);
             const qint64 deadline = qint64(record.value("until").toDouble());
-            bool eligible = !host.certificate.isNull() && pinned.isNull() &&
-                            !record.value("config").toObject().isEmpty();
+            const bool eligible =
+                !host.certificate.isNull() && !record.value("config").toObject().isEmpty();
             if (eligible && !lastDirect.isNull()) {
                 route = EasyTier::current(host);
-                if (route) {
+                // Only automatic mode can reuse the direct route ahead of the
+                // ordinary candidates. A preference still allows fallback below.
+                if (route && preferred.isNull()) {
                     if (EasyTier::onLan(local))
                         online = tryPollComputer(&nam, local, stateChanged);
                     if (!online) {
                         online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
-                        if (online)
-                            attempt.invalidate();
                     }
                     if (online)
                         attempt.invalidate();
@@ -720,6 +720,7 @@ void ComputerManager::handleComputerStateChanged(NvComputer* computer)
             return;
     }
     emit computerStateChanged(computer);
+    emit hostAddressStatusChanged(computer->uuid);
 
     if (computer->pendingQuit && computer->currentGameId == 0) {
         computer->pendingQuit = false;
@@ -923,10 +924,8 @@ QVariantMap ComputerManager::directConnectionStatus(QString uuid)
         } else if (discoveryRefreshError && lan) {
             state = "discoveryError";
         } else if (enrolled) {
-            if (!computer->routes.preferred.isNull())
-                state = "pinned";
-            else if (online && !computer->easyTierAddress.isNull() &&
-                     computer->easyTierAddress == computer->activeAddress)
+            if (online && !computer->easyTierAddress.isNull() &&
+                computer->easyTierAddress == computer->activeAddress)
                 state = "direct";
             else if (online)
                 state = lan ? "lan" : "ready";
@@ -1104,6 +1103,27 @@ void ComputerManager::stopPollingAsync()
     for (ComputerPollingEntry* entry : std::as_const(m_PollEntries)) {
         entry->interrupt();
     }
+}
+
+QVariantMap ComputerManager::hostAddressStatus(const QString& uuid)
+{
+    QReadLocker hosts(&m_Lock);
+    const auto* computer = m_KnownHosts.value(uuid);
+    if (!computer) {
+        return {};
+    }
+    QReadLocker lock(&computer->lock);
+    // Temporary direct endpoints and retired addresses can still be in use,
+    // but must not become selectable or be written to the manual address list.
+    const auto& active = computer->activeAddress;
+    const bool online = computer->state == NvComputer::CS_ONLINE && !active.isNull();
+    QStringList tested;
+    for (const auto& address : computer->m_TestedAddresses) {
+        tested.append(address.toString());
+    }
+    return { { "current", online ? active.toString() : QString() },
+             { "direct", online && active == computer->easyTierAddress },
+             { "tested", tested } };
 }
 
 QString ComputerManager::normalizeHostAddress(const QString& input) const
