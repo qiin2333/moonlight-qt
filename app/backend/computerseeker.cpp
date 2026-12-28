@@ -54,7 +54,7 @@ bool ComputerSeeker::matchComputer(NvComputer *computer) const
 
     const auto uniqueAddresses = computer->uniqueAddresses();
     for (const NvAddress& addr : uniqueAddresses) {
-        if (addr.address().toLower() == value || addr.toString().toLower() == value) {
+        if (addr.matchesHostInput(m_ComputerName)) {
             return true;
         }
     }

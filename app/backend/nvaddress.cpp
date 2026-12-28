@@ -90,6 +90,29 @@ NvAddress NvAddress::parse(const QString& input)
     return NvAddress(url.host(), static_cast<uint16_t>(port));
 }
 
+bool NvAddress::matchesHostInput(const QString& input) const
+{
+    const QHostAddress stored(m_Address);
+    if (stored.protocol() != QAbstractSocket::IPv6Protocol) {
+        return m_Address.compare(input, Qt::CaseInsensitive) == 0 ||
+               toString().compare(input, Qt::CaseInsensitive) == 0;
+    }
+
+    // Adding a host normalizes IPv6 zero compression. A bare literal matches
+    // any port, while a bracketed endpoint must match its parsed port.
+    QHostAddress requested;
+    if (input.startsWith('[')) {
+        const auto endpoint = parse(input);
+        if (endpoint.port() != m_Port) {
+            return false;
+        }
+        requested.setAddress(endpoint.address());
+    } else {
+        requested.setAddress(input);
+    }
+    return stored == requested && stored.scopeId() == requested.scopeId();
+}
+
 int HostAddresses::indexOf(const NvAddress& address) const
 {
     for (int i = 0; i < manual.size(); ++i) {

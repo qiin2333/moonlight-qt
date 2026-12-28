@@ -25,6 +25,7 @@ public:
     bool isNull() const;
     QString toString() const;
     static NvAddress parse(const QString& input);
+    bool matchesHostInput(const QString& input) const;
 
     bool operator==(const NvAddress& other) const
     {

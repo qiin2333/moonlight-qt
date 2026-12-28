@@ -65,6 +65,19 @@ int main(int argc, char* argv[])
     const auto scoped = NvAddress::parse("fe80::7%12");
     ok &= require(!scoped.isNull() && NvAddress::parse(scoped.toString()) == scoped,
                   QStringLiteral("IPv6 scope survives a save and reload"), err);
+    const QString expanded = QStringLiteral("2001:0db8:0:0:0:0:0:1");
+    ok &= require(NvAddress::parse(expanded).matchesHostInput(expanded) &&
+                      ipv6.matchesHostInput(expanded) && ipv6.matchesHostInput("2001:DB8::1") &&
+                      ipv6.matchesHostInput("[2001:0db8::1]:48000") &&
+                      !ipv6.matchesHostInput("[2001:db8::1]:47989") &&
+                      !ipv6.matchesHostInput("2001:db8::2") &&
+                      scoped.matchesHostInput("fe80:0:0:0:0:0:0:7%12") &&
+                      !scoped.matchesHostInput("fe80::7%13"),
+                  QStringLiteral("CLI IPv6 matching preserves explicit ports and scopes"), err);
+    ok &= require(remote.matchesHostInput("HOME.example.org") &&
+                      remote.matchesHostInput("home.example.org:50000") &&
+                      !remote.matchesHostInput("home.example.org:50001"),
+                  QStringLiteral("CLI hostname matching preserves explicit ports"), err);
     ok &= require(local.port() == DEFAULT_HTTP_PORT && remote.address() == "home.example.org" &&
                       remote.port() == 50000 && ipv6.toString() == "[2001:db8::1]:48000" &&
                       NvAddress::parse("2001:db8::1").port() == DEFAULT_HTTP_PORT,
