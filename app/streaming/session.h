@@ -261,6 +261,9 @@ private:
     bool isStreamingWindowMinimized() const;
     void syncQtOverlayWindowsWithSdlWindowState();
     void updatePerfStatsBarGeometry();
+#ifdef Q_OS_WIN32
+    static int SDLCALL watchStatsBarMove(void* userdata, SDL_Event* event);
+#endif
     void applyPerfStatsPreferences();
     QRect qtOverlayParentGeometry() const;
     QRect qtOverlayButtonBounds() const;

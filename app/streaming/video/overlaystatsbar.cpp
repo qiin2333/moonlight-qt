@@ -109,6 +109,17 @@ void OverlayStatsBar::setConfig(const PerfStatsBarConfig& config)
 
 void OverlayStatsBar::updateGeometry(int parentX, int parentY, int parentW, int parentH)
 {
+    // A pure translation preserves the anchor and all text metrics.
+    if (isVisible() && parentW == m_ParentW && parentH == m_ParentH) {
+        m_ParentX = parentX;
+        m_ParentY = parentY;
+        const QPoint target = QPoint(parentX, parentY) + m_AnchorOffset;
+        if (position() != target) {
+            setPosition(target);
+        }
+        return;
+    }
+
     m_ParentX = parentX;
     m_ParentY = parentY;
     m_ParentW = parentW;
@@ -356,6 +367,7 @@ void OverlayStatsBar::relayout()
     y = qBound(m_ParentY + marginY, y, m_ParentY + m_ParentH - marginY - winH);
 
     m_Lines = lines;
+    m_AnchorOffset = QPoint(x - m_ParentX, y - m_ParentY);
     setGeometry(QRect(x, y, winW, winH));
     requestRepaint();
 }

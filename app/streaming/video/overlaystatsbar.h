@@ -91,6 +91,7 @@ private:
     bool m_RepaintPending = false; // 仅主线程：update() 已排队，paintOverlay 尚未执行
 
     int m_ParentX = 0, m_ParentY = 0, m_ParentW = 0, m_ParentH = 0;
+    QPoint m_AnchorOffset;
     QFont m_ValueFont;
     QFont m_BoldFont;   // 延迟、码率、耗时：旧版的 **粗体**
     QFont m_MediumFont; // Mbps：旧版的 {16}
