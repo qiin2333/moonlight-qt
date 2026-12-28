@@ -26,6 +26,7 @@ class QImage;
 class QMimeData;
 class QNetworkAccessManager;
 class QNetworkReply;
+class WaylandExtDataControl;
 class QSslError;
 class QTimer;
 #ifdef Q_OS_MACOS
@@ -95,6 +96,12 @@ signals:
     void clipboardDataChanged();
 
 private:
+#ifdef HAS_WAYLAND_EXT_DATA_CONTROL
+    // Compositors that offer ext_data_control without the zwlr protocol Qt
+    // knows (KDE Plasma 6.8). Owned by the bridge; null everywhere else.
+    WaylandExtDataControl* m_ExtDataControl = nullptr;
+    void attachExtDataControl();
+#endif
     bool m_Forwarding = false;
 };
 #endif // !Q_OS_MACOS
