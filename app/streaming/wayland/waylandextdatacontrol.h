@@ -6,6 +6,7 @@
 #include <QStringList>
 
 #include <cstdint>
+#include <optional>
 
 class QDeadlineTimer;
 class QSocketNotifier;
@@ -68,6 +69,7 @@ signals:
     // The compositor reported a new selection. Emitted after the offered MIME
     // types are known, before any data is read.
     void selectionChanged();
+    void connectionLost();
 
 private:
     explicit WaylandExtDataControl(QObject* parent);
@@ -78,9 +80,11 @@ private:
 
     bool initialize();
     void shutdown();
+    void failConnection();
     bool flushDisplay();
     void onDisplayReadable();
-    QByteArray receive(const QString& format, const QDeadlineTimer& deadline, qint64 limit);
+    std::optional<QByteArray> receive(const QString& format, const QDeadlineTimer& deadline,
+                                      qint64 limit);
     qint64 readUriList(QMimeData& mime, const QDeadlineTimer& deadline);
 
     // Registry and device listeners (invoked from the static trampolines in

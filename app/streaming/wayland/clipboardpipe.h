@@ -7,6 +7,7 @@
 
 #include <cerrno>
 #include <fcntl.h>
+#include <optional>
 #include <poll.h>
 #include <unistd.h>
 
@@ -34,7 +35,10 @@ public:
         : QSocketNotifier(fd, QSocketNotifier::Write, parent), m_Fd{ fd }, m_Bytes(bytes)
     {
         connect(this, &QSocketNotifier::activated, this, &PendingWrite::writeChunk);
-        QTimer::singleShot(kTransferTimeoutMs, this, &PendingWrite::finish);
+        m_IdleTimer.setSingleShot(true);
+        m_IdleTimer.setTimerType(Qt::PreciseTimer);
+        connect(&m_IdleTimer, &QTimer::timeout, this, &PendingWrite::finish);
+        m_IdleTimer.start(kTransferTimeoutMs);
     }
 
     ~PendingWrite() override { setEnabled(false); }
@@ -52,16 +56,21 @@ private:
         }
         if (n <= 0 || m_Offset == m_Bytes.size()) {
             finish();
+        } else {
+            // A slow consumer is still making progress. Only time out a stall.
+            m_IdleTimer.start();
         }
     }
 
     void finish()
     {
+        m_IdleTimer.stop();
         setEnabled(false);
         deleteLater();
     }
 
     FdGuard m_Fd;
+    QTimer m_IdleTimer;
     QByteArray m_Bytes;
     qsizetype m_Offset = 0;
 };
@@ -82,7 +91,7 @@ inline void send(int fd, const QByteArray& bytes, QObject* parent)
 }
 
 // The read end has a single consumer. POLLHUP can still have buffered data.
-inline QByteArray readToEnd(int fd, const QDeadlineTimer& deadline, qint64 limit)
+inline std::optional<QByteArray> readToEnd(int fd, const QDeadlineTimer& deadline, qint64 limit)
 {
     QByteArray bytes;
     char buffer[16384];
@@ -108,7 +117,7 @@ inline QByteArray readToEnd(int fd, const QDeadlineTimer& deadline, qint64 limit
         bytes.append(buffer, n);
     }
     // A prefix without EOF is not valid clipboard content.
-    return {};
+    return std::nullopt;
 }
 
 } // namespace WaylandClipboard

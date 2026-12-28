@@ -2,6 +2,7 @@
 
 #include <QEventLoop>
 #include <QTextStream>
+#include <QThread>
 
 #include <csignal>
 #include <thread>
@@ -16,12 +17,10 @@ bool testReceive()
     }
     FdGuard reader{ fds[0] }, writer{ fds[1] };
     // Without EOF, a readable prefix must never be returned.
-    if (::write(writer.fd, "abc", 3) != 3 ||
-        !readToEnd(reader.fd, QDeadlineTimer(50), 10).isEmpty()) {
+    if (::write(writer.fd, "abc", 3) != 3 || readToEnd(reader.fd, QDeadlineTimer(50), 10)) {
         return false;
     }
-    if (::write(writer.fd, "abcd", 4) != 4 ||
-        !readToEnd(reader.fd, QDeadlineTimer(100), 3).isEmpty()) {
+    if (::write(writer.fd, "abcd", 4) != 4 || readToEnd(reader.fd, QDeadlineTimer(100), 3)) {
         return false;
     }
     if (::write(writer.fd, "end", 3) != 3) {
@@ -29,12 +28,16 @@ bool testReceive()
     }
     ::close(writer.fd);
     writer.fd = -1;
-    return readToEnd(reader.fd, QDeadlineTimer(100), 3) == "end";
+    const auto complete = readToEnd(reader.fd, QDeadlineTimer(100), 3);
+    // EOF without bytes is a valid empty URI list, unlike a timeout.
+    const auto empty = readToEnd(reader.fd, QDeadlineTimer(100), 3);
+    return complete && *complete == "end" && empty && empty->isEmpty();
 }
 
 enum class Target
 {
     Reading,
+    Slow,
     Stalled,
     Closed
 };
@@ -48,11 +51,34 @@ bool testSend(Target target)
     }
     FdGuard reader{ fds[0] };
     const QByteArray payload(1024 * 1024, 'x');
-    QByteArray received;
+    std::optional<QByteArray> received;
     std::thread consumer;
     if (target == Target::Reading) {
         consumer = std::thread(
             [&]() { received = readToEnd(reader.fd, QDeadlineTimer(4000), payload.size()); });
+    } else if (target == Target::Slow) {
+        // Bound the pipe capacity so the writer must keep serving data for
+        // longer than the idle timeout, even on systems with large pipes.
+        if (::fcntl(reader.fd, F_SETPIPE_SZ, 4096) < 0) {
+            ::close(fds[1]);
+            return false;
+        }
+        consumer = std::thread([&]() {
+            QByteArray bytes;
+            char buffer[4096];
+            struct pollfd pfd{ reader.fd, POLLIN, 0 };
+            while (::poll(&pfd, 1, 3000) > 0) {
+                const ssize_t n = ::read(reader.fd, buffer, sizeof(buffer));
+                if (n <= 0) {
+                    if (n == 0) {
+                        received = bytes;
+                    }
+                    return;
+                }
+                bytes.append(buffer, n);
+                QThread::msleep(11);
+            }
+        });
     } else if (target == Target::Closed) {
         ::close(reader.fd);
         reader.fd = -1;
@@ -62,7 +88,7 @@ bool testSend(Target target)
     QEventLoop loop;
     bool responsive = false;
     QTimer::singleShot(0, &loop, [&]() { responsive = true; });
-    QTimer::singleShot(4000, &loop, &QEventLoop::quit);
+    QTimer::singleShot(10000, &loop, &QEventLoop::quit);
     WaylandClipboard::send(fds[1], payload, &owner);
     if (!owner.children().isEmpty()) {
         QObject::connect(owner.children().first(), &QObject::destroyed, &loop, &QEventLoop::quit);
@@ -76,8 +102,8 @@ bool testSend(Target target)
     }
     if (target == Target::Stalled) {
         // The timeout must close the writer even when no bytes were consumed.
-        const QByteArray prefix = readToEnd(reader.fd, QDeadlineTimer(100), payload.size());
-        return !prefix.isEmpty() && prefix.size() < payload.size();
+        const auto prefix = readToEnd(reader.fd, QDeadlineTimer(100), payload.size());
+        return prefix && !prefix->isEmpty() && prefix->size() < payload.size();
     }
     return target == Target::Closed || received == payload;
 }
@@ -86,8 +112,8 @@ bool testSend(Target target)
 bool testClipboardPipe(QTextStream& err)
 {
     std::signal(SIGPIPE, SIG_IGN);
-    if (!testReceive() || !testSend(Target::Reading) || !testSend(Target::Stalled) ||
-        !testSend(Target::Closed)) {
+    if (!testReceive() || !testSend(Target::Reading) || !testSend(Target::Slow) ||
+        !testSend(Target::Stalled) || !testSend(Target::Closed)) {
         err << "FAIL: Wayland clipboard pipe transfer\n";
         return false;
     }

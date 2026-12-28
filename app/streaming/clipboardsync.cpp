@@ -209,6 +209,18 @@ void ClipboardBridge::attachExtDataControl()
     }
     connect(m_ExtDataControl, &WaylandExtDataControl::selectionChanged, this,
             &ClipboardBridge::clipboardDataChanged);
+    // Re-probe after dispatch unwinds. If the compositor no longer offers
+    // data control, attachForwarding reconnects the ordinary Qt clipboard.
+    connect(
+        m_ExtDataControl, &WaylandExtDataControl::connectionLost, this,
+        [this, backend = QPointer<WaylandExtDataControl>(m_ExtDataControl)]() {
+            if (m_Forwarding && backend && m_ExtDataControl == backend.data()) {
+                ClipboardLog::warn("ClipboardBridge: Wayland connection lost, reconnecting");
+                detachForwarding();
+                attachForwarding();
+            }
+        },
+        Qt::QueuedConnection);
     ClipboardLog::info("ClipboardBridge: using ext_data_control for Wayland clipboard");
 }
 #endif

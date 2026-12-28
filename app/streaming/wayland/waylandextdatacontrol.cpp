@@ -72,13 +72,10 @@ namespace {
 using WaylandClipboard::FdGuard;
 using WaylandClipboard::kTransferTimeoutMs;
 
-bool isSyncMime(const QString& format)
+bool isImageMime(const QString& format)
 {
-    const QString lower = format.toLower();
-    return lower.startsWith(QStringLiteral("text/plain")) ||
-           lower.startsWith(QStringLiteral("text/html")) ||
-           lower.startsWith(QStringLiteral("image/")) ||
-           lower == QStringLiteral("application/x-qt-image");
+    return format.startsWith(QStringLiteral("image/"), Qt::CaseInsensitive) ||
+           format.compare(QStringLiteral("application/x-qt-image"), Qt::CaseInsensitive) == 0;
 }
 
 void sourceSend(void* data, ext_data_control_source_v1* source, const char* mime, int32_t fd)
@@ -267,7 +264,7 @@ bool WaylandExtDataControl::initialize()
     m_WriteNotifier = new QSocketNotifier(fd, QSocketNotifier::Write, this);
     connect(m_WriteNotifier, &QSocketNotifier::activated, this, [this]() {
         if (!flushDisplay()) {
-            shutdown();
+            failConnection();
         }
     });
     return flushDisplay();
@@ -288,10 +285,16 @@ void WaylandExtDataControl::onDisplayReadable()
     // A synchronous roundtrip may already have consumed the readiness event.
     // read_events uses a nonblocking socket, and we are the only reader.
     if (wl_display_prepare_read(m_Display) == 0 && wl_display_read_events(m_Display) < 0) {
-        shutdown();
+        failConnection();
     } else if (wl_display_dispatch_pending(m_Display) < 0 || !active() || !flushDisplay()) {
-        shutdown();
+        failConnection();
     }
+}
+
+void WaylandExtDataControl::failConnection()
+{
+    shutdown();
+    emit connectionLost();
 }
 
 void WaylandExtDataControl::shutdown()
@@ -431,8 +434,8 @@ void WaylandExtDataControl::onSourceCancelled(ext_data_control_source_v1* source
     delete m_Payloads.take(source);
 }
 
-QByteArray WaylandExtDataControl::receive(const QString& format, const QDeadlineTimer& deadline,
-                                          qint64 limit)
+std::optional<QByteArray>
+WaylandExtDataControl::receive(const QString& format, const QDeadlineTimer& deadline, qint64 limit)
 {
     int pipefd[2];
     if (::pipe2(pipefd, O_CLOEXEC) != 0) {
@@ -442,7 +445,7 @@ QByteArray WaylandExtDataControl::receive(const QString& format, const QDeadline
     ext_data_control_offer_v1_receive(m_Offer, format.toUtf8().constData(), pipefd[1]);
     ::close(pipefd[1]);
     if (!flushDisplay()) {
-        shutdown();
+        failConnection();
         return {};
     }
     if (m_WriteNotifier->isEnabled()) {
@@ -457,12 +460,14 @@ qint64 WaylandExtDataControl::readUriList(QMimeData& mime, const QDeadlineTimer&
     const QString uriList = QStringLiteral("text/uri-list");
     for (const QString& format : m_OfferedMimes) {
         if (format.compare(uriList, Qt::CaseInsensitive) == 0) {
-            const QByteArray bytes = receive(format, deadline, ClipboardSync::MAX_BLOB_BYTES);
-            if (bytes.isEmpty()) {
+            const auto bytes = receive(format, deadline, ClipboardSync::MAX_BLOB_BYTES);
+            if (!bytes) {
                 return -1;
             }
-            mime.setData(uriList, bytes);
-            return bytes.size();
+            if (!bytes->isEmpty()) {
+                mime.setData(uriList, *bytes);
+            }
+            return bytes->size();
         }
     }
     return 0;
@@ -484,16 +489,22 @@ QMimeData* WaylandExtDataControl::cloneSelection()
     }
     qint64 remaining = ClipboardSync::MAX_BLOB_BYTES - uriBytes;
     for (const QString& format : m_OfferedMimes) {
-        if (!active() || remaining == 0 || deadline.hasExpired()) {
-            break;
-        }
-        if (!isSyncMime(format)) {
+        const bool image = isImageMime(format);
+        if (!image && !format.startsWith(QStringLiteral("text/plain"), Qt::CaseInsensitive) &&
+            !format.startsWith(QStringLiteral("text/html"), Qt::CaseInsensitive)) {
             continue;
         }
-        const QByteArray bytes = receive(format, deadline, remaining);
-        if (!bytes.isEmpty()) {
-            mime->setData(format, bytes);
-            remaining -= bytes.size();
+        // Even after exhausting the budget, check for unprocessed images.
+        // Publishing only their label or source URL would change the copy.
+        const auto bytes = remaining > 0 && !deadline.hasExpired()
+                               ? receive(format, deadline, remaining)
+                               : std::nullopt;
+        if (!active() || (image && (!bytes || bytes->isEmpty()))) {
+            return nullptr;
+        }
+        if (bytes && !bytes->isEmpty()) {
+            mime->setData(format, *bytes);
+            remaining -= bytes->size();
         }
     }
     return mime->formats().isEmpty() ? nullptr : mime.release();
@@ -586,7 +597,7 @@ bool WaylandExtDataControl::setSelection(const QString& text, const QImage& imag
     }
 
     if (!success || !flushDisplay()) {
-        shutdown();
+        failConnection();
         return false;
     }
     return true;
