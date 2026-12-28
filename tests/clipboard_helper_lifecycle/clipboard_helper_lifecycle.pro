@@ -17,3 +17,8 @@ win32 {
     PKGCONFIG += sdl2
 }
 SOURCES += ../../app/backend/nvaddress.cpp
+
+linux:!android:versionAtLeast(QT_VERSION, 6.5.0) {
+    DEFINES += TEST_WAYLAND_CLIPBOARD_PIPE
+    SOURCES += clipboardpipe.cpp
+}

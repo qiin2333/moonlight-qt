@@ -1,9 +1,12 @@
 #include "waylandextdatacontrol.h"
+#include "clipboardpipe.h"
+#include "../clipboardsync.h"
 
 #include "wayland-ext-data-control-client-protocol.h"
 
 #include <QBuffer>
 #include <QCoreApplication>
+#include <QDeadlineTimer>
 #include <QSocketNotifier>
 #include <QGuiApplication>
 #include <QImage>
@@ -11,6 +14,7 @@
 #include <QMimeData>
 #include <QString>
 #include <QStringList>
+#include <QUuid>
 
 #include <QtGui/qguiapplication_platform.h>
 
@@ -18,8 +22,9 @@
 #include <wayland-client-protocol.h>
 
 #include <cerrno>
-#include <cstring>
-#include <poll.h>
+#include <csignal>
+#include <fcntl.h>
+#include <memory>
 #include <unistd.h>
 
 // Data served to the compositor for one selection we installed.
@@ -46,6 +51,10 @@ struct WaylandExtDataControlAccess
     {
         self->onSelection(offer);
     }
+    static void onPrimarySelection(WaylandExtDataControl* self, ext_data_control_offer_v1* offer)
+    {
+        self->onPrimarySelection(offer);
+    }
     static void onFinished(WaylandExtDataControl* self) { self->onFinished(); }
     static void onSourceCancelled(WaylandExtDataControl* self, ext_data_control_source_v1* source)
     {
@@ -60,44 +69,17 @@ struct WaylandExtDataControlAccess
 
 namespace {
 
+using WaylandClipboard::FdGuard;
+using WaylandClipboard::kTransferTimeoutMs;
+
 bool isSyncMime(const QString& format)
 {
     const QString lower = format.toLower();
     return lower.startsWith(QStringLiteral("text/plain")) ||
            lower.startsWith(QStringLiteral("text/html")) ||
-           lower == QStringLiteral("text/uri-list") || lower.startsWith(QStringLiteral("image/")) ||
+           lower.startsWith(QStringLiteral("image/")) ||
            lower == QStringLiteral("application/x-qt-image");
 }
-
-bool writeAll(int fd, const char* data, qsizetype size)
-{
-    while (size > 0) {
-        const ssize_t written = ::write(fd, data, static_cast<size_t>(size));
-        if (written < 0) {
-            if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) {
-                continue;
-            }
-            return false;
-        }
-        data += written;
-        size -= written;
-    }
-    return true;
-}
-
-// Upper bound on waiting for a clipboard provider to serve one MIME type.
-constexpr int kReceiveTimeoutMs = 2000;
-
-struct FdGuard
-{
-    int fd;
-    ~FdGuard()
-    {
-        if (fd >= 0) {
-            ::close(fd);
-        }
-    }
-};
 
 void sourceSend(void* data, ext_data_control_source_v1* source, const char* mime, int32_t fd)
 {
@@ -120,10 +102,8 @@ void sourceSend(void* data, ext_data_control_source_v1* source, const char* mime
                requested == QStringLiteral("string") || requested == QStringLiteral("text")) {
         bytes = payload->text;
     }
-    if (bytes.isEmpty()) {
-        return;
-    }
-    writeAll(fd, bytes.constData(), bytes.size());
+    WaylandClipboard::send(fd, bytes, self);
+    guard.fd = -1;
 }
 
 void sourceCancelled(void* data, ext_data_control_source_v1* source)
@@ -174,12 +154,9 @@ void deviceFinished(void* data, ext_data_control_device_v1* device)
 void devicePrimarySelection(void* data, ext_data_control_device_v1* device,
                             ext_data_control_offer_v1* offer)
 {
-    Q_UNUSED(data)
     Q_UNUSED(device)
-    // The sync engine only handles the regular clipboard.
-    if (offer != nullptr) {
-        ext_data_control_offer_v1_destroy(offer);
-    }
+    WaylandExtDataControlAccess::onPrimarySelection(static_cast<WaylandExtDataControl*>(data),
+                                                    offer);
 }
 
 const ext_data_control_device_v1_listener kDeviceListener = {
@@ -231,40 +208,28 @@ WaylandExtDataControl* WaylandExtDataControl::createIfNeeded(QObject* parent)
         return nullptr;
     }
 
-    return createForDisplay(wayland->display(), parent);
-}
-
-WaylandExtDataControl* WaylandExtDataControl::createForDisplay(wl_display* display, QObject* parent)
-{
     auto* self = new WaylandExtDataControl(parent);
-    if (!self->initialize(display)) {
+    if (!self->initialize()) {
         delete self;
         return nullptr;
     }
     return self;
 }
 
-bool WaylandExtDataControl::initialize(wl_display* display)
+bool WaylandExtDataControl::initialize()
 {
-    m_Display = display;
-
-    // A private queue keeps our events out of Qt's dispatch. Qt still flushes
-    // and reads the display; we only dispatch what lands on this queue.
-    m_Queue = wl_display_create_queue(display);
-    if (m_Queue == nullptr) {
+    m_Display = wl_display_connect(nullptr);
+    if (m_Display == nullptr) {
         return false;
     }
 
-    m_Registry = wl_display_get_registry(display);
+    m_Registry = wl_display_get_registry(m_Display);
     if (m_Registry == nullptr) {
         return false;
     }
-    wl_proxy_set_queue(reinterpret_cast<wl_proxy*>(m_Registry), m_Queue);
     wl_registry_add_listener(m_Registry, &kRegistryListener, this);
 
-    // A roundtrip on our own queue processes only our events, so Qt's handlers
-    // are not re-entered. The globals we care about are recorded by onGlobal().
-    if (wl_display_roundtrip_queue(m_Display, m_Queue) < 0) {
+    if (wl_display_roundtrip(m_Display) < 0) {
         return false;
     }
 
@@ -281,8 +246,6 @@ bool WaylandExtDataControl::initialize(wl_display* display)
     if (m_Manager == nullptr || m_Seat == nullptr) {
         return false;
     }
-    wl_proxy_set_queue(reinterpret_cast<wl_proxy*>(m_Manager), m_Queue);
-    wl_proxy_set_queue(reinterpret_cast<wl_proxy*>(m_Seat), m_Queue);
 
     m_Device = ext_data_control_manager_v1_get_data_device(m_Manager, m_Seat);
     if (m_Device == nullptr) {
@@ -291,32 +254,44 @@ bool WaylandExtDataControl::initialize(wl_display* display)
     ext_data_control_device_v1_add_listener(m_Device, &kDeviceListener, this);
 
     // The protocol sends the current selection right after binding.
-    if (wl_display_roundtrip_queue(m_Display, m_Queue) < 0) {
+    if (wl_display_roundtrip(m_Display) < 0 || !active()) {
         return false;
     }
 
-    // Qt only dispatches its own default queue. Watch the display fd and
-    // dispatch our private queue whenever the compositor sends us something.
-    m_Notifier = new QSocketNotifier(wl_display_get_fd(m_Display), QSocketNotifier::Read, this);
+    // A paste target closing its pipe early must not terminate the helper.
+    std::signal(SIGPIPE, SIG_IGN);
+    const int fd = wl_display_get_fd(m_Display);
+    m_Notifier = new QSocketNotifier(fd, QSocketNotifier::Read, this);
     QObject::connect(m_Notifier, &QSocketNotifier::activated, this,
                      &WaylandExtDataControl::onDisplayReadable);
-    return m_Device != nullptr;
+    m_WriteNotifier = new QSocketNotifier(fd, QSocketNotifier::Write, this);
+    connect(m_WriteNotifier, &QSocketNotifier::activated, this, [this]() {
+        if (!flushDisplay()) {
+            shutdown();
+        }
+    });
+    return flushDisplay();
+}
+
+bool WaylandExtDataControl::flushDisplay()
+{
+    const bool blocked = wl_display_flush(m_Display) < 0;
+    if (blocked && errno != EAGAIN) {
+        return false;
+    }
+    m_WriteNotifier->setEnabled(blocked);
+    return true;
 }
 
 void WaylandExtDataControl::onDisplayReadable()
 {
-    if (m_Display == nullptr || m_Queue == nullptr) {
-        return;
+    // A synchronous roundtrip may already have consumed the readiness event.
+    // read_events uses a nonblocking socket, and we are the only reader.
+    if (wl_display_prepare_read(m_Display) == 0 && wl_display_read_events(m_Display) < 0) {
+        shutdown();
+    } else if (wl_display_dispatch_pending(m_Display) < 0 || !active() || !flushDisplay()) {
+        shutdown();
     }
-    // Dispatch only our queue. A negative result means a fatal connection
-    // error; detach so the next clipboard access falls back to QClipboard.
-    if (wl_display_dispatch_queue(m_Display, m_Queue) < 0) {
-        if (m_Notifier != nullptr) {
-            m_Notifier->setEnabled(false);
-        }
-        return;
-    }
-    wl_display_flush(m_Display);
 }
 
 void WaylandExtDataControl::shutdown()
@@ -325,6 +300,9 @@ void WaylandExtDataControl::shutdown()
         m_Notifier->setEnabled(false);
         m_Notifier->deleteLater();
         m_Notifier = nullptr;
+        m_WriteNotifier->setEnabled(false);
+        m_WriteNotifier->deleteLater();
+        m_WriteNotifier = nullptr;
     }
     if (m_Offer != nullptr) {
         ext_data_control_offer_v1_destroy(m_Offer);
@@ -364,14 +342,10 @@ void WaylandExtDataControl::shutdown()
         wl_registry_destroy(m_Registry);
         m_Registry = nullptr;
     }
-    if (m_Display != nullptr && m_Queue != nullptr) {
-        wl_display_roundtrip_queue(m_Display, m_Queue);
+    if (m_Display != nullptr) {
+        wl_display_disconnect(m_Display);
+        m_Display = nullptr;
     }
-    if (m_Queue != nullptr) {
-        wl_event_queue_destroy(m_Queue);
-        m_Queue = nullptr;
-    }
-    m_Display = nullptr;
 }
 
 void WaylandExtDataControl::onGlobal(uint32_t name, const QString& interface, uint32_t version)
@@ -394,55 +368,50 @@ void WaylandExtDataControl::onGlobal(uint32_t name, const QString& interface, ui
 
 void WaylandExtDataControl::onDataOffer(ext_data_control_offer_v1* offer)
 {
-    // data_offer is followed by one offer event per MIME type, then selection.
-    // Collect the types on the offer; onSelection() moves it to m_Offer.
-    m_OfferedMimes.clear();
-    if (m_PendingOffer != nullptr && m_PendingOffer != offer) {
-        ext_data_control_offer_v1_destroy(m_PendingOffer);
-    }
+    // The protocol sends data_offer and its MIME events immediately before
+    // either selection or primary_selection. Preserve the current selection
+    // until we know which one this offer belongs to.
     m_PendingOffer = offer;
-    ext_data_control_offer_v1_add_listener(offer, &kOfferListener, &m_OfferedMimes);
+    m_PendingMimes.clear();
+    ext_data_control_offer_v1_add_listener(offer, &kOfferListener, &m_PendingMimes);
+}
+
+void WaylandExtDataControl::onPrimarySelection(ext_data_control_offer_v1* offer)
+{
+    if (offer != nullptr) {
+        Q_ASSERT(offer == m_PendingOffer);
+        m_PendingOffer = nullptr;
+        m_PendingMimes.clear();
+        ext_data_control_offer_v1_destroy(offer);
+    }
 }
 
 void WaylandExtDataControl::onSelection(ext_data_control_offer_v1* offer)
 {
-    // setSelection() drains the echo of our own write with a roundtrip, so this
-    // normally never fires. Keep it as a fallback for a compositor that
-    // delivers the echo late: reading such an offer would block on a pipe
-    // nobody serves. Compare as sets so offer order does not matter.
-    if (offer != nullptr && !m_OwnOfferedMimes.isEmpty() &&
-        m_OfferedMimes.size() == m_OwnOfferedMimes.size()) {
-        QStringList a = m_OfferedMimes;
-        QStringList b = m_OwnOfferedMimes;
-        a.sort(Qt::CaseInsensitive);
-        b.sort(Qt::CaseInsensitive);
-        if (a == b) {
-            if (m_Offer != nullptr && m_Offer != offer) {
-                ext_data_control_offer_v1_destroy(m_Offer);
-            }
-            m_Offer = nullptr;
-            m_PendingOffer = nullptr;
-            m_OfferedMimes.clear();
-            ext_data_control_offer_v1_destroy(offer);
-            return;
-        }
-    }
-
-    if (m_Offer != nullptr && m_Offer != offer) {
+    if (m_Offer != nullptr) {
         ext_data_control_offer_v1_destroy(m_Offer);
     }
     m_Offer = offer;
-    m_PendingOffer = nullptr;
-    if (offer == nullptr) {
-        m_OfferedMimes.clear();
+    m_OfferedMimes.clear();
+    if (offer != nullptr) {
+        Q_ASSERT(offer == m_PendingOffer);
+        m_PendingOffer = nullptr;
+        m_OfferedMimes.swap(m_PendingMimes);
+        // Receiving our own data would wait for a send event on this same
+        // thread. An unrelated copy can have exactly the same text formats.
+        if (!m_EchoMime.isEmpty() && m_OfferedMimes.contains(QString::fromLatin1(m_EchoMime))) {
+            ext_data_control_offer_v1_destroy(m_Offer);
+            m_Offer = nullptr;
+            m_OfferedMimes.clear();
+            return;
+        }
     }
     emit selectionChanged();
 }
 
 void WaylandExtDataControl::onFinished()
 {
-    // The compositor invalidated the device. Detach so active() reports false
-    // until a later registry roundtrip recreates it.
+    // The caller tears down the connection once dispatch has returned.
     if (m_Device != nullptr) {
         ext_data_control_device_v1_destroy(m_Device);
         m_Device = nullptr;
@@ -462,61 +431,72 @@ void WaylandExtDataControl::onSourceCancelled(ext_data_control_source_v1* source
     delete m_Payloads.take(source);
 }
 
+QByteArray WaylandExtDataControl::receive(const QString& format, const QDeadlineTimer& deadline,
+                                          qint64 limit)
+{
+    int pipefd[2];
+    if (::pipe2(pipefd, O_CLOEXEC) != 0) {
+        return {};
+    }
+    FdGuard reader{ pipefd[0] };
+    ext_data_control_offer_v1_receive(m_Offer, format.toUtf8().constData(), pipefd[1]);
+    ::close(pipefd[1]);
+    if (!flushDisplay()) {
+        shutdown();
+        return {};
+    }
+    if (m_WriteNotifier->isEnabled()) {
+        return {};
+    }
+
+    return WaylandClipboard::readToEnd(reader.fd, deadline, limit);
+}
+
+qint64 WaylandExtDataControl::readUriList(QMimeData& mime, const QDeadlineTimer& deadline)
+{
+    const QString uriList = QStringLiteral("text/uri-list");
+    for (const QString& format : m_OfferedMimes) {
+        if (format.compare(uriList, Qt::CaseInsensitive) == 0) {
+            const QByteArray bytes = receive(format, deadline, ClipboardSync::MAX_BLOB_BYTES);
+            if (bytes.isEmpty()) {
+                return -1;
+            }
+            mime.setData(uriList, bytes);
+            return bytes.size();
+        }
+    }
+    return 0;
+}
+
 QMimeData* WaylandExtDataControl::cloneSelection()
 {
     if (m_Offer == nullptr) {
         return nullptr;
     }
 
-    auto* mime = new QMimeData();
-    bool any = false;
+    // All formats share one time and memory budget. Read URI lists first so
+    // a slow image cannot hide file references from the outbound guard.
+    QDeadlineTimer deadline(kTransferTimeoutMs);
+    auto mime = std::make_unique<QMimeData>();
+    const qint64 uriBytes = readUriList(*mime, deadline);
+    if (uriBytes < 0) {
+        return nullptr;
+    }
+    qint64 remaining = ClipboardSync::MAX_BLOB_BYTES - uriBytes;
     for (const QString& format : m_OfferedMimes) {
+        if (!active() || remaining == 0 || deadline.hasExpired()) {
+            break;
+        }
         if (!isSyncMime(format)) {
             continue;
         }
-        int pipefd[2];
-        if (::pipe(pipefd) != 0) {
-            continue;
+        const QByteArray bytes = receive(format, deadline, remaining);
+        if (!bytes.isEmpty()) {
+            mime->setData(format, bytes);
+            remaining -= bytes.size();
         }
-        ext_data_control_offer_v1_receive(m_Offer, format.toUtf8().constData(), pipefd[1]);
-        ::close(pipefd[1]);
-        wl_display_flush(m_Display);
-
-        // The provider on the other end may be slow or stuck. Never block the
-        // GUI thread indefinitely: wait a bounded time per chunk and give up
-        // with what was read so far.
-        QByteArray bytes;
-        char buffer[4096];
-        for (;;) {
-            struct pollfd pfd{ pipefd[0], POLLIN, 0 };
-            if (::poll(&pfd, 1, kReceiveTimeoutMs) <= 0) {
-                break;
-            }
-            const ssize_t n = ::read(pipefd[0], buffer, sizeof(buffer));
-            if (n < 0) {
-                if (errno == EINTR) {
-                    continue;
-                }
-                break;
-            }
-            if (n == 0) {
-                break;
-            }
-            bytes.append(buffer, static_cast<qsizetype>(n));
-        }
-        ::close(pipefd[0]);
-
-        if (bytes.isEmpty()) {
-            continue;
-        }
-        mime->setData(format, bytes);
-        any = true;
     }
-    if (!any) {
-        delete mime;
-        return nullptr;
-    }
-    return mime;
+    return mime->formats().isEmpty() ? nullptr : mime.release();
 }
 
 bool WaylandExtDataControl::hasFileReferences()
@@ -524,12 +504,10 @@ bool WaylandExtDataControl::hasFileReferences()
     if (m_Offer == nullptr) {
         return false;
     }
-    for (const QString& format : m_OfferedMimes) {
-        if (format.compare(QStringLiteral("text/uri-list"), Qt::CaseInsensitive) == 0) {
-            return true;
-        }
-    }
-    return false;
+    // Preserve the local clipboard if the offered URI list cannot be read.
+    QMimeData mime;
+    return readUriList(mime, QDeadlineTimer(kTransferTimeoutMs)) < 0 ||
+           ClipboardSync::hasFileReferences(&mime);
 }
 
 bool WaylandExtDataControl::setSelection(const QString& text, const QImage& image,
@@ -555,7 +533,9 @@ bool WaylandExtDataControl::setSelection(const QString& text, const QImage& imag
         }
     }
 
-    if (payload->text.isEmpty() && payload->png.isEmpty()) {
+    if ((payload->text.isEmpty() && payload->png.isEmpty()) ||
+        payload->text.size() > ClipboardSync::MAX_BLOB_BYTES ||
+        payload->png.size() > ClipboardSync::MAX_BLOB_BYTES) {
         delete payload;
         return false;
     }
@@ -566,21 +546,19 @@ bool WaylandExtDataControl::setSelection(const QString& text, const QImage& imag
         return false;
     }
 
-    QStringList offered;
     if (!payload->text.isEmpty()) {
         ext_data_control_source_v1_offer(source, "text/plain;charset=utf-8");
         ext_data_control_source_v1_offer(source, "text/plain");
         ext_data_control_source_v1_offer(source, "UTF8_STRING");
         ext_data_control_source_v1_offer(source, "STRING");
         ext_data_control_source_v1_offer(source, "TEXT");
-        offered << QStringLiteral("text/plain;charset=utf-8") << QStringLiteral("text/plain")
-                << QStringLiteral("UTF8_STRING") << QStringLiteral("STRING")
-                << QStringLiteral("TEXT");
     }
     if (!payload->png.isEmpty()) {
         ext_data_control_source_v1_offer(source, "image/png");
-        offered << QStringLiteral("image/png");
     }
+    m_EchoMime = "application/x-moonlight-clipboard-" +
+                 QUuid::createUuid().toByteArray(QUuid::WithoutBraces);
+    ext_data_control_source_v1_offer(source, m_EchoMime.constData());
 
     ext_data_control_source_v1_add_listener(source, &kSourceListener, this);
     m_Payloads.insert(source, payload);
@@ -592,35 +570,24 @@ bool WaylandExtDataControl::setSelection(const QString& text, const QImage& imag
     ext_data_control_source_v1* previous = m_OwnSource;
     m_OwnSource = source;
 
-    // Remember what we advertised so the echo can be recognised without a
-    // one-shot flag that a second echo or a racing external change could
-    // desynchronise.
-    m_OwnOfferedMimes = offered;
-    ext_data_control_device_v1_set_selection(m_Device, source);
-    wl_display_flush(m_Display);
-
-    // Drain the echo the compositor sends for our own write right here, so it
-    // never reaches selectionChanged() and never races a real change.
-    if (wl_display_roundtrip_queue(m_Display, m_Queue) < 0) {
-        // Connection error: the notifier will detach on its next wake.
+    // Retire the old offer before dispatch. A new external selection may
+    // arrive during the roundtrip and must survive the write.
+    if (m_Offer != nullptr) {
+        ext_data_control_offer_v1_destroy(m_Offer);
+        m_Offer = nullptr;
+        m_OfferedMimes.clear();
     }
-    m_OwnOfferedMimes.clear();
+    ext_data_control_device_v1_set_selection(m_Device, source);
+    const bool success = wl_display_roundtrip(m_Display) >= 0 && active();
 
     if (previous != nullptr) {
         ext_data_control_source_v1_destroy(previous);
         delete m_Payloads.take(previous);
     }
 
-    // Our own write is now the selection. Drop the offer we held so it is not
-    // mistaken for an external change.
-    if (m_Offer != nullptr) {
-        ext_data_control_offer_v1_destroy(m_Offer);
-        m_Offer = nullptr;
-        m_OfferedMimes.clear();
-    }
-    if (m_PendingOffer != nullptr) {
-        ext_data_control_offer_v1_destroy(m_PendingOffer);
-        m_PendingOffer = nullptr;
+    if (!success || !flushDisplay()) {
+        shutdown();
+        return false;
     }
     return true;
 }

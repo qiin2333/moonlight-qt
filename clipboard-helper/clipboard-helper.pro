@@ -47,8 +47,14 @@ HEADERS += \
 
 # KDE Plasma 6.8 and other compositors expose only ext_data_control_v1, which
 # Qt does not implement. Bind it directly when wayland-scanner is available.
-linux:!android {
-    packagesExist(wayland-client) {
+linux:!android:versionAtLeast(QT_VERSION, 6.5.0) {
+    # QWaylandApplication is unconditional on Unix in 6.5/6.6. From 6.7
+    # onwards it is only declared when QtGui has Wayland support.
+    QT_WAYLAND_NATIVE_INTERFACE = true
+    versionAtLeast(QT_VERSION, 6.7.0) {
+        !qtConfig(wayland): QT_WAYLAND_NATIVE_INTERFACE = false
+    }
+    equals(QT_WAYLAND_NATIVE_INTERFACE, true):packagesExist(wayland-client):system(command -v wayland-scanner >/dev/null) {
         CONFIG += ext-data-control
         CONFIG += link_pkgconfig
         PKGCONFIG += wayland-client
@@ -76,6 +82,7 @@ ext-data-control {
     CLEAN_FILES += $$EXT_GENERATED_H $$EXT_GENERATED_C
     SOURCES += ../app/streaming/wayland/waylandextdatacontrol.cpp
     HEADERS += ../app/streaming/wayland/waylandextdatacontrol.h
+    HEADERS += ../app/streaming/wayland/clipboardpipe.h
 }
 
 unix:!macx {

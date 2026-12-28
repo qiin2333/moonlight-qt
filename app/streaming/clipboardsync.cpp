@@ -345,6 +345,15 @@ void ClipboardBridge::clearVirtualFiles()
 bool ClipboardBridge::writeClipboard(const QString& text, const QImage& image,
                                      const QByteArray& pngBytes)
 {
+    // The earlier worker-side guard can race with a user copying a file while
+    // the decoded inbound image is waiting for this GUI-thread invocation.
+    // Recheck immediately before replacing the native clipboard.
+    if (hasFileReferences()) {
+        ClipboardLog::debug(
+            "ClipboardSync: preserving local file clipboard; inbound write ignored");
+        return true;
+    }
+
 #ifdef HAS_WAYLAND_EXT_DATA_CONTROL
     if (m_ExtDataControl != nullptr) {
         return m_ExtDataControl->setSelection(text, image, pngBytes);
@@ -354,15 +363,6 @@ bool ClipboardBridge::writeClipboard(const QString& text, const QImage& image,
     QClipboard* cb = QGuiApplication::clipboard();
     if (cb == nullptr) {
         return false;
-    }
-
-    // The earlier worker-side guard can race with a user copying a file while
-    // the decoded inbound image is waiting for this GUI-thread invocation.
-    // Recheck immediately before replacing the native clipboard.
-    if (hasFileReferences()) {
-        ClipboardLog::debug(
-            "ClipboardSync: preserving local file clipboard; inbound write ignored");
-        return true;
     }
 
     if (image.isNull()) {

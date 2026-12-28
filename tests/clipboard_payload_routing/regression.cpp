@@ -223,6 +223,24 @@ public:
             delete snapshot;
         }
         {
+            ClipboardBridge bridge;
+            cb->setText("initial");
+            ok &= check(!bridge.hasFileReferences(), "initial clipboard permits a write", err);
+
+            // A file copy can land between the worker's check and the GUI write.
+            auto* files = new QMimeData;
+            files->setData("text/uri-list", "https://example.com/\r\nfile:///tmp/report.txt\r\n");
+            cb->setMimeData(files);
+            ok &= check(bridge.writeClipboard("inbound", image, png) && cb->mimeData() == files,
+                        "the final clipboard guard must preserve local files", err);
+
+            auto* web = new QMimeData;
+            web->setData("text/uri-list", "https://example.com/image.png\r\n");
+            cb->setMimeData(web);
+            ok &= check(bridge.writeClipboard("inbound", QImage(), {}) && cb->text() == "inbound",
+                        "a remote URI must not block inbound clipboard writes", err);
+        }
+        {
             cb->clear();
             auto* sync = new ClipboardSync;
             QThread worker;
