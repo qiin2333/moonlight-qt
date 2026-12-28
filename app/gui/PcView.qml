@@ -180,37 +180,9 @@ CenteredGridView {
         stackView.push(appView)
     }
 
-    function showAddressSelectionForComputer(computerIndex, computerName, openAppAfterSelection)
-    {
-        var addresses = computerModel.getConnectionAddressesForComputer(computerIndex)
-
-        // 列表里第一项是「自动」这个伪条目，判断有没有可选地址得数真地址。
-        var realAddressCount = 0
-        for (var i = 0; i < addresses.length; i++) {
-            if (!addresses[i].isAuto) {
-                realAddressCount++
-            }
-        }
-
-        if (realAddressCount === 0) {
-            errorDialog.text = qsTr("No connection IP addresses are available for %1.").arg(computerName)
-            errorDialog.helpText = ""
-            errorDialog.open()
-            return
-        }
-
-        if (realAddressCount === 1 && openAppAfterSelection === true) {
-            openAppView(computerIndex, computerName, false)
-            return
-        }
-
-        // 预选交给 SelectAddressDialog 自己按 isActive 算
-        selectAddressDialog.pcIndex = computerIndex
-        selectAddressDialog.pcName = computerName
-        selectAddressDialog.openAppAfterSelection = openAppAfterSelection === true
-        selectAddressDialog.addresses = addresses
+    function showAddressSelectionForComputer(computerIndex, computerName) {
         selectAddressDialog.promptText = qsTr("Choose the IP address to connect to %1:").arg(computerName)
-        selectAddressDialog.open()
+        selectAddressDialog.showAddresses(computerModel.getConnectionAddressesForComputer(computerIndex))
     }
 
     // 搜索状态：Manrope 800 大标题 + DM Mono 说明行 + 斜条纹读条，
@@ -463,9 +435,7 @@ CenteredGridView {
                 }
                 NavigableMenuItem {
                     text: qsTr("Select Connection IP")
-                    onTriggered: showAddressSelectionForComputer(index, model.name, false)
-                    visible: pcContextMenu.directState === "pinned" ||
-                             (model.online && model.paired && computerModel.hasMultipleConnectionAddresses(index))
+                    onTriggered: showAddressSelectionForComputer(index, model.name)
                 }
                 NavigableMenuItem {
                     readonly property bool canOverride: model.online && model.paired && model.supportsPhysicalDisplayMode
@@ -754,35 +724,8 @@ CenteredGridView {
 
     // 屏幕键盘由 main.qml 的 gamepadOsk 单例提供,HardTextField 自动接入
 
-    // 和 AppView 的地址选择框是同一个组件，只有提示语和落地方式不同
     SelectAddressDialog {
         id: selectAddressDialog
-        property int pcIndex: -1
-        property string pcName: ""
-        property bool openAppAfterSelection: false
-
-        onAddressSelected: function(address) {
-            var ok = address.isAuto
-                    ? computerModel.resetToAutomaticAddressForComputer(pcIndex)
-                    : computerModel.setActiveAddressForComputer(pcIndex, address.address, address.port)
-            if (!ok) {
-                errorDialog.text = qsTr("Unable to switch the connection IP for %1.").arg(pcName)
-                errorDialog.helpText = ""
-                errorDialog.open()
-                return
-            }
-
-            if (openAppAfterSelection) {
-                openAppView(pcIndex, pcName, false)
-            }
-        }
-
-        onClosed: {
-            addresses = []
-            openAppAfterSelection = false
-            pcIndex = -1
-            pcName = ""
-        }
     }
 
     NavigableMessageDialog {

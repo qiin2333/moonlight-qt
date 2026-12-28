@@ -46,9 +46,6 @@ CenteredGridView {
     property bool isVddSelected: selectedDisplayId === "vdd"
     property int hostPhysicalDisplayMode: 0
     readonly property bool physicalDisplayOverride: hostPhysicalDisplayMode !== 0
-    // 是否有多个连接地址
-    property bool hasMultipleAddresses: appModel.hasMultipleConnectionAddresses()
-
     // 显示器 / VDD 选择按钮。以前是裸 Rectangle + MouseArea，手柄和键盘完全够不到 ——
     // 而这个弹窗是切换 VDD 的唯一入口。换成 AbstractButton 才能进焦点链。
     //
@@ -155,8 +152,7 @@ CenteredGridView {
 
     // IP选择弹窗
     function openIpDialog() {
-        ipDialog.addresses = appModel.getConnectionAddresses()
-        ipDialog.open()
+        ipDialog.showAddresses(appModel.getConnectionAddresses())
     }
 
     // 走 NavigableDialog 而不是裸 Popup：方角 Panel、ink 遮罩、宽字距大写标题、
@@ -862,20 +858,9 @@ CenteredGridView {
         }
     }
 
-    // 连接 IP 选择框。和 PcView 用的是同一个组件（那边是对某台主机切地址，
-    // 这边是在应用列表里切当前主机的地址），差别只有提示语和「自动」这一项。
     SelectAddressDialog {
         id: ipDialog
-
         promptText: qsTr("Select the IP address to connect to this PC:")
-
-        onAddressSelected: function(address) {
-            if (address.isAuto) {
-                appModel.resetToAutomaticAddress()
-            } else {
-                appModel.setActiveAddress(address.address, address.port)
-            }
-        }
 
         onClosed: appGrid.forceActiveFocus()
     }

@@ -880,8 +880,7 @@ ApplicationWindow {
 
             NavigableToolButton {
                 id: ipSettingsButton
-                visible: stackView.currentItem instanceof AppView &&
-                         stackView.currentItem.hasMultipleAddresses
+                visible: stackView.currentItem instanceof AppView
 
                 iconSource: "qrc:/res/fluent/tb-network.svg"
 

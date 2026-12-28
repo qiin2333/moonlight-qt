@@ -4021,6 +4021,78 @@
     <context>
         <name>SelectAddressDialog</name>
         <message>
+            <source>Add address</source>
+            <translation>新增位址</translation>
+        </message>
+        <message>
+            <source>Edit address</source>
+            <translation>編輯位址</translation>
+        </message>
+        <message>
+            <source>Enter a valid host and a port from 1 to 65535.</source>
+            <translation>請輸入有效的 IP 或主機名稱，連接埠範圍為 1 至 65535。</translation>
+        </message>
+        <message>
+            <source>This address is already listed.</source>
+            <translation>這個位址已在清單中。</translation>
+        </message>
+        <message>
+            <source>Manual</source>
+            <translation>手動新增</translation>
+        </message>
+        <message>
+            <source>Could not save addresses. Reopen this dialog and try again.</source>
+            <translation>無法儲存位址，請重新開啟此視窗後再試。</translation>
+        </message>
+        <message>
+            <source>IP address or hostname</source>
+            <translation>IP 位址或主機名稱</translation>
+        </message>
+        <message>
+            <source>Try available addresses automatically</source>
+            <translation>自動嘗試可用位址</translation>
+        </message>
+        <message>
+            <source>Connected</source>
+            <translation>目前連線</translation>
+        </message>
+        <message>
+            <source>Not verified</source>
+            <translation>尚未驗證</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>編輯</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Default port: 47989. For IPv6 with a port, use [2001:db8::1]:47989.</source>
+            <translation>預設連接埠為 47989。IPv6 帶連接埠時請使用 [2001:db8::1]:47989 格式。</translation>
+        </message>
+        <message>
+            <source>Choose a preferred address. If it is unavailable, Moonlight will try the others.</source>
+            <translation>選取一個位址作為首選。首選位址無法使用時，會自動嘗試其他位址。</translation>
+        </message>
+        <message>
+            <source>Label (optional)</source>
+            <translation>備註（選填）</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>完成</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>儲存</translation>
+        </message>
+        <message>
             <location filename="../gui/SelectAddressDialog.qml" line="+51"></location>
             <source>Select Connection IP</source>
             <translation>選擇連線 IP</translation>

@@ -17,8 +17,6 @@
 #define SER_LOCALPORT "localport"
 #define SER_REMOTEADDR "remoteaddress"
 #define SER_REMOTEPORT "remoteport"
-#define SER_MANUALADDR "manualaddress"
-#define SER_MANUALPORT "manualport"
 #define SER_IPV6ADDR "ipv6address"
 #define SER_IPV6PORT "ipv6port"
 #define SER_APPLIST "apps"
@@ -41,8 +39,7 @@ NvComputer::NvComputer(QSettings& settings)
                                     settings.value(SER_REMOTEPORT, QVariant(DEFAULT_HTTP_PORT)).toUInt());
     this->ipv6Address = NvAddress(settings.value(SER_IPV6ADDR).toString(),
                                   settings.value(SER_IPV6PORT, QVariant(DEFAULT_HTTP_PORT)).toUInt());
-    this->manualAddress = NvAddress(settings.value(SER_MANUALADDR).toString(),
-                                    settings.value(SER_MANUALPORT, QVariant(DEFAULT_HTTP_PORT)).toUInt());
+    routes.load(settings);
     this->serverCert = QSslCertificate(settings.value(SER_SRVCERT).toByteArray());
     this->isNvidiaServerSoftware = settings.value(SER_NVIDIASOFTWARE).toBool();
 
@@ -95,8 +92,7 @@ void NvComputer::serialize(QSettings& settings, bool serializeApps) const
     settings.setValue(SER_REMOTEPORT, remoteAddress.port());
     settings.setValue(SER_IPV6ADDR, ipv6Address.address());
     settings.setValue(SER_IPV6PORT, ipv6Address.port());
-    settings.setValue(SER_MANUALADDR, manualAddress.address());
-    settings.setValue(SER_MANUALPORT, manualAddress.port());
+    routes.save(settings);
     settings.setValue(SER_SRVCERT, serverCert.toPem());
     settings.setValue(SER_NVIDIASOFTWARE, isNvidiaServerSoftware);
 
@@ -118,7 +114,7 @@ bool NvComputer::isEqualSerialized(const NvComputer &that) const
            this->physicalDisplayMode == that.physicalDisplayMode && this->uuid == that.uuid &&
            this->macAddress == that.macAddress && this->localAddress == that.localAddress &&
            this->remoteAddress == that.remoteAddress && this->ipv6Address == that.ipv6Address &&
-           this->manualAddress == that.manualAddress && this->serverCert == that.serverCert &&
+           this->routes == that.routes && this->serverCert == that.serverCert &&
            this->isNvidiaServerSoftware == that.isNvidiaServerSoftware &&
            this->appList == that.appList;
 }
@@ -259,14 +255,14 @@ bool NvComputer::wake() const
     // Add the addresses that we know this host to be
     // and broadcast addresses for this link just in
     // case the host has timed out in ARP entries.
-    QMap<QString, quint16> addressMap;
+    QMap<QString, QSet<quint16>> addressMap;
     QSet<quint16> basePortSet;
     const auto uniqueHostAddresses = uniqueAddresses();
     for (const NvAddress& addr : uniqueHostAddresses) {
-        addressMap.insert(addr.address(), addr.port());
+        addressMap[addr.address()].insert(addr.port());
         basePortSet.insert(addr.port());
     }
-    addressMap.insert("255.255.255.255", 0);
+    addressMap.insert("255.255.255.255", {});
 
     // Try to broadcast on all available NICs
     const auto allInterfaces = QNetworkInterface::allInterfaces();
@@ -287,12 +283,12 @@ bool NvComputer::wake() const
 
             // Skip IPv6 which doesn't support broadcast
             if (!addr.broadcast().isNull()) {
-                addressMap.insert(addr.broadcast().toString(), 0);
+                addressMap.insert(addr.broadcast().toString(), {});
             }
         }
 
         if (!allNodesMulticast.scopeId().isEmpty()) {
-            addressMap.insert(allNodesMulticast.toString(), 0);
+            addressMap.insert(allNodesMulticast.toString(), {});
         }
     }
 
@@ -332,15 +328,9 @@ bool NvComputer::wake() const
                 }
             }
 
-            QList<quint16> basePorts;
-            if (i.value() != 0) {
-                // If we have a known base port for this address, use only that port
-                basePorts.append(i.value());
-            }
-            else {
-                // If this is a broadcast address without a known HTTP port, try all of them
-                basePorts.append(basePortSet.values());
-            }
+            // One host name may have multiple manual port mappings. Broadcasts
+            // use every known base port.
+            const auto& basePorts = i.value().isEmpty() ? basePortSet : i.value();
 
             // Send to all dynamic ports using the HTTP port offset(s) for this address
             for (quint16 basePort : basePorts) {
@@ -512,115 +502,36 @@ bool NvComputer::updateAppList(QVector<NvApp> newAppList) {
 QVector<NvAddress> NvComputer::uniqueAddresses() const
 {
     QReadLocker readLocker(&lock);
-    QVector<NvAddress> uniqueAddressList;
+    return addressesLocked();
+}
 
-    // Start with addresses correctly ordered
-    uniqueAddressList.append(pinnedAddress);
+QVector<NvAddress> NvComputer::addressesLocked() const
+{
+    bool prioritizeLan = false;
 #ifdef HAVE_EASYTIER
-    if (EasyTier::onLan(localAddress))
-        uniqueAddressList.append(localAddress);
+    prioritizeLan = EasyTier::onLan(localAddress);
 #endif
-    if (activeAddress != easyTierAddress)
-        uniqueAddressList.append(activeAddress);
-    uniqueAddressList.append(localAddress);
-    uniqueAddressList.append(remoteAddress);
-    uniqueAddressList.append(ipv6Address);
-    uniqueAddressList.append(manualAddress);
-
-    // Prune duplicates (always giving precedence to the first)
-    for (int i = 0; i < uniqueAddressList.count(); i++) {
-        if (uniqueAddressList[i].isNull()) {
-            uniqueAddressList.remove(i);
-            i--;
-            continue;
-        }
-        for (int j = i + 1; j < uniqueAddressList.count(); j++) {
-            if (uniqueAddressList[i] == uniqueAddressList[j]) {
-                // Always remove the later occurrence
-                uniqueAddressList.remove(j);
-                j--;
-            }
-        }
-    }
-
-    // We must have at least 1 address
-    Q_ASSERT(!uniqueAddressList.isEmpty());
-
-    return uniqueAddressList;
+    const bool skipActive = activeAddress == easyTierAddress || m_RetiredActiveAddress;
+    return routes.candidates(skipActive ? NvAddress() : activeAddress, localAddress, remoteAddress,
+                             ipv6Address, prioritizeLan);
 }
 
-void NvComputer::pinAddress(const NvAddress& address)
+bool NvComputer::hasAddressTestSucceededLocked(const NvAddress& address) const
 {
-    QWriteLocker writeLocker(&lock);
-    pinnedAddress = address;
-    activeAddress = address;
-}
-
-bool NvComputer::resetToAutomaticAddress()
-{
-    QWriteLocker writeLocker(&lock);
-
-    pinnedAddress = NvAddress();
-
-    // 让 activeAddress 退回自然顺序里的头一个地址，后面的失败回退仍由轮询完成。
-    // 不能直接置空：activeAddress 同时是 NvHTTP 和串流真正使用的地址，置空会留下
-    // 一个到下次轮询为止的窗口期，期间开始串流会连不上。
-    const NvAddress candidates[] = {
-        localAddress,
-        remoteAddress,
-        ipv6Address,
-        manualAddress,
-    };
-    for (const NvAddress& address : candidates) {
-        if (!address.isNull()) {
-            activeAddress = address;
-            return true;
-        }
-    }
-
-    // 一个具体地址都没有（不该发生）。保持现状，别把能用的地址弄丢。
-    return false;
-}
-
-void NvComputer::markAddressTestSucceeded(const NvAddress& address)
-{
-    if (address.isNull()) {
-        return;
-    }
-
-    QWriteLocker lock(&this->lock);
-    for (const NvAddress& testedAddress : std::as_const(m_TestedAddresses)) {
-        if (testedAddress == address) {
-            return;
-        }
-    }
-
-    m_TestedAddresses.append(address);
-}
-
-bool NvComputer::hasAddressTestSucceeded(const NvAddress& address) const
-{
-    if (address.isNull()) {
-        return false;
-    }
-
-    QReadLocker lock(&this->lock);
-    for (const NvAddress& testedAddress : std::as_const(m_TestedAddresses)) {
-        if (testedAddress == address) {
-            return true;
-        }
-    }
-
-    return false;
+    return m_TestedAddresses.contains(address);
 }
 
 bool NvComputer::update(const NvComputer& that, bool updateEasyTierAddress)
 {
-    bool changed = false;
-
     // Lock us for write and them for read
     QWriteLocker thisLock(&this->lock);
     QReadLocker thatLock(&that.lock);
+    return updateLocked(that, updateEasyTierAddress);
+}
+
+bool NvComputer::updateLocked(const NvComputer& that, bool updateEasyTierAddress)
+{
+    bool changed = false;
 
     // UUID may not change or we're talking to a new PC
     Q_ASSERT(this->uuid == that.uuid);
@@ -653,7 +564,13 @@ bool NvComputer::update(const NvComputer& that, bool updateEasyTierAddress)
     ASSIGN_IF_CHANGED_AND_NONNULL(localAddress);
     ASSIGN_IF_CHANGED_AND_NONNULL(remoteAddress);
     ASSIGN_IF_CHANGED_AND_NONNULL(ipv6Address);
-    ASSIGN_IF_CHANGED_AND_NONNULL(manualAddress);
+    for (const auto& entry : that.routes.manual) {
+        if (routes.add(entry.first, entry.second)) {
+            ++addressRevision;
+            changed = true;
+        }
+    }
+    m_RetiredActiveAddress = false;
     ASSIGN_IF_CHANGED(activeHttpsPort);
     ASSIGN_IF_CHANGED(externalPort);
     ASSIGN_IF_CHANGED(pairState);
