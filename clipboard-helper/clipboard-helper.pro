@@ -45,6 +45,46 @@ HEADERS += \
     ../app/streaming/clipboardlogging.h \
     ../app/streaming/clipboardsync.h
 
+# KDE Plasma 6.8 and other compositors expose only ext_data_control_v1, which
+# Qt does not implement. Bind it directly when wayland-scanner is available.
+linux:!android:versionAtLeast(QT_VERSION, 6.5.0) {
+    # QWaylandApplication is unconditional on Unix in 6.5/6.6. From 6.7
+    # onwards it is only declared when QtGui has Wayland support.
+    QT_WAYLAND_NATIVE_INTERFACE = true
+    versionAtLeast(QT_VERSION, 6.7.0) {
+        !qtConfig(wayland): QT_WAYLAND_NATIVE_INTERFACE = false
+    }
+    equals(QT_WAYLAND_NATIVE_INTERFACE, true):packagesExist(wayland-client):system(command -v wayland-scanner >/dev/null) {
+        CONFIG += ext-data-control
+        CONFIG += link_pkgconfig
+        PKGCONFIG += wayland-client
+    }
+}
+
+ext-data-control {
+    DEFINES += HAS_WAYLAND_EXT_DATA_CONTROL
+    PROTOCOL_DIR = $$PWD/../app/streaming/wayland
+    EXT_PROTOCOL_XML = $$PROTOCOL_DIR/protocols/ext-data-control-v1.xml
+
+    # Generate the client header and public code into the build tree at qmake
+    # time with a fixed stem, so the #include in waylandextdatacontrol.cpp
+    # resolves and make sees ordinary source files.
+    EXT_GENERATED_H = $$OUT_PWD/wayland-ext-data-control-client-protocol.h
+    EXT_GENERATED_C = $$OUT_PWD/wayland-ext-data-control-protocol.c
+    !system(wayland-scanner client-header $$shell_quote($$EXT_PROTOCOL_XML) $$shell_quote($$EXT_GENERATED_H)): \
+        error(wayland-scanner failed to generate $$EXT_GENERATED_H)
+    !system(wayland-scanner public-code $$shell_quote($$EXT_PROTOCOL_XML) $$shell_quote($$EXT_GENERATED_C)): \
+        error(wayland-scanner failed to generate $$EXT_GENERATED_C)
+
+    INCLUDEPATH += $$OUT_PWD
+    SOURCES += $$EXT_GENERATED_C
+    HEADERS += $$EXT_GENERATED_H
+    CLEAN_FILES += $$EXT_GENERATED_H $$EXT_GENERATED_C
+    SOURCES += ../app/streaming/wayland/waylandextdatacontrol.cpp
+    HEADERS += ../app/streaming/wayland/waylandextdatacontrol.h
+    HEADERS += ../app/streaming/wayland/clipboardpipe.h
+}
+
 unix:!macx {
     isEmpty(PREFIX) {
         PREFIX = /usr/local

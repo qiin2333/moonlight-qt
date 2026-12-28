@@ -2,6 +2,9 @@
 #include "clipboardlogging.h"
 #include "filetransfer/fileoffer.h"
 #include "backend/pairedcertificate.h"
+#ifdef HAS_WAYLAND_EXT_DATA_CONTROL
+#include "wayland/waylandextdatacontrol.h"
+#endif
 
 #include <QBuffer>
 #include <QDir>
@@ -192,11 +195,56 @@ ClipboardSync::~ClipboardSync()
 #ifndef Q_OS_MACOS
 ClipboardBridge::ClipboardBridge(QObject* parent) : QObject(parent) {}
 
+#ifdef HAS_WAYLAND_EXT_DATA_CONTROL
+void ClipboardBridge::attachExtDataControl()
+{
+    m_ExtDataControl = WaylandExtDataControl::createIfNeeded(this);
+    if (m_ExtDataControl == nullptr) {
+        return;
+    }
+    if (!m_ExtDataControl->active()) {
+        m_ExtDataControl->deleteLater();
+        m_ExtDataControl = nullptr;
+        return;
+    }
+    connect(m_ExtDataControl, &WaylandExtDataControl::selectionChanged, this,
+            &ClipboardBridge::clipboardDataChanged);
+    // Re-probe after dispatch unwinds. If the compositor no longer offers
+    // data control, attachForwarding reconnects the ordinary Qt clipboard.
+    connect(
+        m_ExtDataControl, &WaylandExtDataControl::connectionLost, this,
+        [this, backend = QPointer<WaylandExtDataControl>(m_ExtDataControl)]() {
+            if (m_Forwarding && backend && m_ExtDataControl == backend.data()) {
+                ClipboardLog::warn("ClipboardBridge: Wayland connection lost, reconnecting");
+                detachForwarding();
+                attachForwarding();
+                // The replacement device delivered its initial selection before
+                // we connected the listener. Only resync on recovery, not startup.
+                if (m_Forwarding) {
+                    emit clipboardDataChanged();
+                }
+            }
+        },
+        Qt::QueuedConnection);
+    ClipboardLog::info("ClipboardBridge: using ext_data_control for Wayland clipboard");
+}
+#endif
+
 void ClipboardBridge::attachForwarding()
 {
     if (m_Forwarding) {
         return;
     }
+
+#ifdef HAS_WAYLAND_EXT_DATA_CONTROL
+    // On compositors without the zwlr protocol QClipboard sees nothing; the
+    // ext_data_control backend takes over read and write in that case.
+    attachExtDataControl();
+    if (m_ExtDataControl != nullptr) {
+        m_Forwarding = true;
+        return;
+    }
+#endif
 
     QClipboard* cb = QGuiApplication::clipboard();
     if (cb == nullptr) {
@@ -214,6 +262,15 @@ void ClipboardBridge::detachForwarding()
         return;
     }
 
+#ifdef HAS_WAYLAND_EXT_DATA_CONTROL
+    if (m_ExtDataControl != nullptr) {
+        m_ExtDataControl->deleteLater();
+        m_ExtDataControl = nullptr;
+        m_Forwarding = false;
+        return;
+    }
+#endif
+
     QClipboard* cb = QGuiApplication::clipboard();
     if (cb != nullptr) {
         disconnect(cb, &QClipboard::dataChanged, this, &ClipboardBridge::clipboardDataChanged);
@@ -223,6 +280,12 @@ void ClipboardBridge::detachForwarding()
 
 QMimeData* ClipboardBridge::cloneClipboard()
 {
+#ifdef HAS_WAYLAND_EXT_DATA_CONTROL
+    if (m_ExtDataControl != nullptr) {
+        return m_ExtDataControl->cloneSelection();
+    }
+#endif
+
     QClipboard* cb = QGuiApplication::clipboard();
     if (cb == nullptr) {
         return nullptr;
@@ -263,6 +326,11 @@ QMimeData* ClipboardBridge::cloneClipboard()
 
 bool ClipboardBridge::hasFileReferences()
 {
+#ifdef HAS_WAYLAND_EXT_DATA_CONTROL
+    if (m_ExtDataControl != nullptr) {
+        return m_ExtDataControl->hasFileReferences();
+    }
+#endif
 #ifdef Q_OS_WIN
     // Files the host offered are no local paste to protect: newer host content replaces them.
     if (VirtualFileClipboard::ownsClipboard()) {
@@ -294,10 +362,12 @@ void ClipboardBridge::clearVirtualFiles()
 bool ClipboardBridge::writeClipboard(const QString& text, const QImage& image,
                                      const QByteArray& pngBytes)
 {
-    QClipboard* cb = QGuiApplication::clipboard();
-    if (cb == nullptr) {
+#ifdef HAS_WAYLAND_EXT_DATA_CONTROL
+    // The queued write can run before the socket notifier for a local copy.
+    if (m_ExtDataControl != nullptr && !m_ExtDataControl->refreshSelection()) {
         return false;
     }
+#endif
 
     // The earlier worker-side guard can race with a user copying a file while
     // the decoded inbound image is waiting for this GUI-thread invocation.
@@ -306,6 +376,17 @@ bool ClipboardBridge::writeClipboard(const QString& text, const QImage& image,
         ClipboardLog::debug(
             "ClipboardSync: preserving local file clipboard; inbound write ignored");
         return true;
+    }
+
+#ifdef HAS_WAYLAND_EXT_DATA_CONTROL
+    if (m_ExtDataControl != nullptr) {
+        return m_ExtDataControl->setSelection(text, image, pngBytes);
+    }
+#endif
+
+    QClipboard* cb = QGuiApplication::clipboard();
+    if (cb == nullptr) {
+        return false;
     }
 
     if (image.isNull()) {

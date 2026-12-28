@@ -195,6 +195,10 @@ public:
         return ok;
     }
 };
+#ifdef TEST_WAYLAND_CLIPBOARD_PIPE
+bool testClipboardPipe(QTextStream& err);
+#endif
+
 int main(int argc, char** argv)
 {
 #ifdef Q_OS_LINUX
@@ -219,6 +223,10 @@ int main(int argc, char** argv)
     QTextStream err(stderr), out(stdout);
     if (!ClipboardHelperClientTest::run(err))
         return 1;
+#ifdef TEST_WAYLAND_CLIPBOARD_PIPE
+    if (!testClipboardPipe(err))
+        return 1;
+#endif
     out << "clipboard_helper_lifecycle=passed\n";
     return 0;
 }
