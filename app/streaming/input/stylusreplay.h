@@ -2,6 +2,7 @@
 
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
 
+#include <QCoreApplication>
 #include <QString>
 
 #include <cstddef>
@@ -11,6 +12,8 @@
 
 class StylusReplayController
 {
+    Q_DECLARE_TR_FUNCTIONS(StylusReplayController)
+
 public:
     struct Sample {
         std::uint64_t timestampUs;
