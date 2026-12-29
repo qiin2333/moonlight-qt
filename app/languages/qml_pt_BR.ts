@@ -530,16 +530,6 @@
         <name>BasicSettingsPage</name>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Setting values too high for your PC or network connection may cause lag, stuttering, or errors.</source>
-            <translation>Definir valores muito altos para o seu PC ou conexão de rede pode causar atraso, gagueira ou erros.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolution and FPS</source>
-            <translation>Resolução e FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native</source>
             <translation>Nativo</translation>
         </message>
@@ -547,11 +537,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native (Excluding Notch)</source>
             <translation>Nativo (Excluindo Notch)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom</source>
-            <translation>Personalizado</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -575,43 +560,9 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
-            <translation>As resoluções personalizadas não são oficialmente suportadas pela GeForce Experience, portanto, ela não definirá sua resolução de exibição de host. Você precisará configurá-lo manualmente enquanto estiver no jogo.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
-            <translation>Resoluções que não são suportadas pelo seu cliente ou PC host podem causar erros de streaming.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom resolution:</source>
-            <translation>Insira uma resolução personalizada:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom (%1 FPS)</source>
-            <translation>Personalizado (%1 FPS)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom frame rate:</source>
-            <translation>Insira uma taxa de quadro personalizada:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>%1 FPS</source>
             <translation>%1 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>30 FPS</source>
-            <translation>30 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>60 FPS</source>
-            <translation>60 FPS</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -640,11 +591,6 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Video bitrate</source>
-            <translation>Taxa de bits de vídeo</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video bitrate limit</source>
             <translation>Limite de taxa de bits de vídeo</translation>
         </message>
@@ -667,11 +613,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>The highest video bitrate ABR may select. FEC adds extra bandwidth.</source>
             <translation>A taxa de bits de vídeo mais alta que ABR pode selecionar. FEC adiciona largura de banda extra.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Lower the bitrate on slower connections. Raise the bitrate to increase image quality.</source>
-            <translation>Diminua a taxa de bits em conexões mais lentas. Aumente a taxa de bits para aumentar a qualidade da imagem.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -842,6 +783,47 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>FPS</source>
             <translation>FPS</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream resolution</source>
+            <translation>Resolução</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+            <translation>Aumente para melhorar a clareza da imagem. Diminua para melhor desempenho em dispositivos de baixo custo e redes mais lentas.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Manage resolutions…</source>
+            <translation>Gerenciar resoluções…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Stream frame rate</source>
+            <translation>Taxa de quadros por segundo</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+            <translation>Aumente para uma transmissão de vídeo mais suave. Diminua para melhor desempenho em dispositivos de baixo custo.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Edit favorite frame rates…</source>
+            <translation>Editar taxas de quadros favoritas…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream bitrate</source>
+            <translation>Taxa de bits</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Higher bitrate improves image quality but uses more bandwidth; lower bitrate is better for slower or unstable networks. Lower it first if streaming stutters, and raise it when the image is too soft and the network is stable; for 1080p60, start around 10–20 Mbps.</source>
+            <translation>Uma taxa de bits mais alta melhora a qualidade da imagem, mas usa mais largura de banda; uma taxa mais baixa é melhor para redes lentas ou instáveis. Se a transmissão travar, reduza-a primeiro e aumente-a quando a rede estiver estável, mas a imagem continuar pouco nítida; para 1080p60, comece com cerca de 10–20 Mbps.</translation>
         </message>
     </context>
     <context>
@@ -1225,6 +1207,69 @@
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Waiting for Sunshine. Keep both devices on the same network.</source>
             <translation>Aguardando o Sunshine. Mantenha ambos os dispositivos na mesma rede.</translation>
+        </message>
+    </context>
+    <context>
+        <name>DisplayPresetDialog</name>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Resolution list</source>
+            <translation>Lista de resoluções</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Favorite frame rates</source>
+            <translation>Taxas de quadros favoritas</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom sizes. Removing the resolution in use from this list keeps the current settings unchanged.</source>
+            <translation>Adicione resoluções predefinidas ou personalizadas. Remover a resolução em uso não altera as configurações atuais.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom frame rates. Removing a favorite keeps the current frame rate unchanged.</source>
+            <translation>Adicione taxas predefinidas ou personalizadas. Remover uma favorita não altera a taxa de quadros atual.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width</source>
+            <translation>Largura</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height</source>
+            <translation>Altura</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add</source>
+            <translation>Adicionar</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This resolution already exists</source>
+            <translation>Esta resolução já existe</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This frame rate already exists</source>
+            <translation>Esta taxa de quadros já existe</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Above screen refresh rate: latency may drop; load and power use may rise.</source>
+            <translation>Acima da taxa de atualização da tela. A latência pode diminuir, mas a carga e o consumo de energia podem aumentar.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width must be an even number</source>
+            <translation>A largura deve ser um número par</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height must be an even number</source>
+            <translation>A altura deve ser um número par</translation>
         </message>
     </context>
     <context>
@@ -4257,6 +4302,7 @@
         </message>
         <message>
             <location filename="../gui/SelectAddressDialog.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>Remove</source>
             <translation>Remover</translation>
         </message>

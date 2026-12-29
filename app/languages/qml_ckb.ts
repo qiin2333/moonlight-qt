@@ -530,16 +530,6 @@
         <name>BasicSettingsPage</name>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Setting values too high for your PC or network connection may cause lag, stuttering, or errors.</source>
-            <translation>ڕێکخستنی بەهاکان زۆر بەرز بۆ کۆمپیوتەرەکەت یان پەیوەندی تۆڕەکەت لەوانەیە ببێتە هۆی دواکەوتن، لکەلکە، یان هەڵە.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolution and FPS</source>
-            <translation>ڕوونی و FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native</source>
             <translation>ڕەسەن</translation>
         </message>
@@ -547,11 +537,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native (Excluding Notch)</source>
             <translation>ڕەسەن (بەبێ نۆچ)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom</source>
-            <translation>باو</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -575,43 +560,9 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
-            <translation>ڕوونی تایبەتمەند بە فەرمی لەلایەن GeForce Experience پشتگیری ناکرێت، بۆیە ڕوونی پیشاندانی هۆستەکەت ڕێکناخات. پێویستە بە دەستی ڕێکبخەیت لەکاتی یاریکردندا.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
-            <translation>ئەو چارەسەرانەی کە لەلایەن کرێدەر یان کۆمپیوتەری هۆستەکەتەوە پشتگیری ناکرێت لەوانەیە ببنە هۆی هەڵەی ستریمکردن.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom resolution:</source>
-            <translation>وردبینییەکی تایبەتمەند داخڵ بکە:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom (%1 FPS)</source>
-            <translation>بە خواستی خۆت (%1 FPS)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom frame rate:</source>
-            <translation>ڕێژەی چوارچێوەی تایبەت داخڵ بکە:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>%1 FPS</source>
             <translation>%1 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>30 FPS</source>
-            <translation>30 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>60 FPS</source>
-            <translation>60 FPS</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -640,11 +591,6 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Video bitrate</source>
-            <translation>ڕێژەی بیتی ڤیدیۆ</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video bitrate limit</source>
             <translation>سنووری ڕێژەی بیتی ڤیدیۆ</translation>
         </message>
@@ -667,11 +613,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>The highest video bitrate ABR may select. FEC adds extra bandwidth.</source>
             <translation>ڕەنگە بەرزترین ڕێژەی ڤیدیۆیی ABR هەڵبژێرێت. FEC باندڤیدی زیادە زیاد دەکات.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Lower the bitrate on slower connections. Raise the bitrate to increase image quality.</source>
-            <translation>لە پەیوەندییە خاوەکاندا ڕێژەی بیتەکان دابەزێنە. ڕێژەی بیتەکان بەرز بکەرەوە بۆ زیادکردنی کوالێتی وێنە.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -842,6 +783,47 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>FPS</source>
             <translation>FPS</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream resolution</source>
+            <translation>ڕوونی سترێم</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+            <translation>بۆ باشترکردنی ڕوونی وێنە زیای بکە. بۆ باشترکردنی کارایی لەسەر ئامێرە لاوازەکان و تۆڕە خاوەکان کەمیکەرەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Manage resolutions…</source>
+            <translation>ڕوونییەکان بەڕێوە ببە…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Stream frame rate</source>
+            <translation>ڕێژەی چوارچێوەی سترێم</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+            <translation>بۆ ئەوەی ڤیدیۆکە ڕەوانتر بێت، ڕێژەی چوارچێوە زیاد بکە. بۆ کارایی باشتر لەسەر ئامێرە لاوازەکان، کەمی بکەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Edit favorite frame rates…</source>
+            <translation>ڕێژە چوارچێوە دڵخوازەکان دەستکاری بکە…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream bitrate</source>
+            <translation>ڕێژەی بیتی سترێم</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Higher bitrate improves image quality but uses more bandwidth; lower bitrate is better for slower or unstable networks. Lower it first if streaming stutters, and raise it when the image is too soft and the network is stable; for 1080p60, start around 10–20 Mbps.</source>
+            <translation>ڕێژەی بیتی بەرزتر کوالیتی وێنە باشتر دەکات بەڵام باندڤیدی زیاتر بەکاردەهێنێت؛ ڕێژەی بیتی نزمتر بۆ تۆڕە خاوەکان یان ناجێگیرەکان باشترە. ئەگەر سترێم دەوەستێت سەرەتا کەمیکەرەوە، و کاتێک وێنە زۆر نەرمە و تۆڕ جێگیرە زیای بکە؛ بۆ 1080p60، لە نزیکەی 10–20 Mbps دەست پێبکە.</translation>
         </message>
     </context>
     <context>
@@ -1225,6 +1207,69 @@
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Waiting for Sunshine. Keep both devices on the same network.</source>
             <translation>چاوەڕوانی Sunshine. هەردوو ئامێرەکە لەسەر هەمان تۆڕ بهێڵەوە.</translation>
+        </message>
+    </context>
+    <context>
+        <name>DisplayPresetDialog</name>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Resolution list</source>
+            <translation>لیستی ڕوونییەکان</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Favorite frame rates</source>
+            <translation>ڕێژە چوارچێوە دڵخوازەکان</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom sizes. Removing the resolution in use from this list keeps the current settings unchanged.</source>
+            <translation>پێشسازییەکان یان قەبارەی خواستەکان زیاد بکە. لابردنی ڕوونی بەکارهاتوو لەم لیستە ڕێکخستنە ئێستاکانی بێ گۆڕان دەهێڵێتەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom frame rates. Removing a favorite keeps the current frame rate unchanged.</source>
+            <translation>پێشسازییەکان یان ڕێژە چوارچێوەی خواستەکان زیاد بکە. لابردنی دڵخوازێک ڕێژەی چوارچێوەی ئێستا بێ گۆڕان دەهێڵێتەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width</source>
+            <translation>پانی</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height</source>
+            <translation>بەرزی</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add</source>
+            <translation>زیادکردن</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This resolution already exists</source>
+            <translation>ئەم ڕوونییە پێشتر هەیە</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This frame rate already exists</source>
+            <translation>ئەم ڕێژە چوارچێوەیە پێشتر هەیە</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Above screen refresh rate: latency may drop; load and power use may rise.</source>
+            <translation>لە ڕێژەی نوێبوونەوەی شاشە بەرزترە. لەوانەیە دواکەوتن کەم ببێتەوە، بەڵام بار و بەکارهێنانی وزە زیاد بکەن.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width must be an even number</source>
+            <translation>پانی دەبێت ژمارەیەکی جووت بێت</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height must be an even number</source>
+            <translation>بەرزی دەبێت ژمارەیەکی جووت بێت</translation>
         </message>
     </context>
     <context>
@@ -4257,6 +4302,7 @@
         </message>
         <message>
             <location filename="../gui/SelectAddressDialog.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>Remove</source>
             <translation>لابردن</translation>
         </message>

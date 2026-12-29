@@ -305,6 +305,12 @@ void StreamingPreferences::reload()
     fps = settings.value(SER_FPS, 60).toInt();
     followScreenResolution = settings.value("followScreenResolution", false).toBool();
     followScreenFps = settings.value("followScreenFps", false).toBool();
+    // An empty list is intentional. Only seed presets for previously unconfigured lists.
+    resolutionPresets = settings
+                            .value("resolutionPresets",
+                                   QStringList{ "1280x720", "1920x1080", "2560x1440", "3840x2160" })
+                            .toStringList();
+    frameRatePresets = settings.value("frameRatePresets", QStringList{ "30", "60" }).toStringList();
     enableYUV444 = settings.value(SER_YUV444, false).toBool();
     fecPercentage = settings.value("fecPercentage", -2).toInt();
     if (fecPercentage < -2 || fecPercentage > 100)
@@ -899,6 +905,8 @@ void StreamingPreferences::save()
     settings.setValue(SER_FPS, fps);
     settings.setValue("followScreenResolution", followScreenResolution);
     settings.setValue("followScreenFps", followScreenFps);
+    settings.setValue("resolutionPresets", resolutionPresets);
+    settings.setValue("frameRatePresets", frameRatePresets);
     const bool pyrowave = videoCodecConfig == VCC_FORCE_PYROWAVE;
     settings.setValue(SER_BITRATE, pyrowave ? m_LegacyBitrateKbps : bitrateKbps);
     settings.setValue(SER_PYROWAVEBITRATE, pyrowave ? bitrateKbps : m_PyrowaveBitrateKbps);

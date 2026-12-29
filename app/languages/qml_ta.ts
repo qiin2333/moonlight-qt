@@ -530,16 +530,6 @@
         <name>BasicSettingsPage</name>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Setting values too high for your PC or network connection may cause lag, stuttering, or errors.</source>
-            <translation>உங்கள் பிசி அல்லது பிணைய இணைப்பிற்கு மதிப்புகளை மிக அதிகமாக அமைப்பது பின்னடைவு, திணறல் அல்லது பிழைகளை ஏற்படுத்தக்கூடும்.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolution and FPS</source>
-            <translation>தீர்மானம் மற்றும் எஃப்.பி.எச்</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native</source>
             <translation>பழமை</translation>
         </message>
@@ -547,11 +537,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native (Excluding Notch)</source>
             <translation>பழமை (உச்சநிலை தவிர)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom</source>
-            <translation>தனிப்பயன்</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -575,43 +560,9 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
-            <translation>தனிப்பயன் தெளிவுத்திறன்களை GeForce Experience அதிகாரப்பூர்வமாக ஆதரிக்காததால், ஹோஸ்ட் திரையின் தெளிவுத்திறனை அது அமைக்காது. விளையாட்டில் நீங்களே அதை அமைக்க வேண்டும்.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
-            <translation>உங்கள் வாடிக்கையாளர் அல்லது புரவலன் பிசியால் ஆதரிக்கப்படாத தீர்மானங்கள் ச்ட்ரீமிங் பிழைகளை ஏற்படுத்தக்கூடும்.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom resolution:</source>
-            <translation>தனிப்பயன் தீர்மானத்தை உள்ளிடவும்:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom (%1 FPS)</source>
-            <translation>தனிப்பயன் (%1 FPS)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom frame rate:</source>
-            <translation>தனிப்பயன் பிரேம் வீதத்தை உள்ளிடவும்:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>%1 FPS</source>
             <translation>%1 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>30 FPS</source>
-            <translation>30 எஃப்.பி.எச்</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>60 FPS</source>
-            <translation>60 எஃப்.பி.எச்</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -640,11 +591,6 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Video bitrate</source>
-            <translation>வீடியோ பிட்ரேட்</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video bitrate limit</source>
             <translation>வீடியோ பிட்ரேட் வரம்பு</translation>
         </message>
@@ -667,11 +613,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>The highest video bitrate ABR may select. FEC adds extra bandwidth.</source>
             <translation>அதிகபட்ச வீடியோ பிட்ரேட் ABR தேர்ந்தெடுக்கப்படலாம். FEC கூடுதல் அலைவரிசையைச் சேர்க்கிறது.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Lower the bitrate on slower connections. Raise the bitrate to increase image quality.</source>
-            <translation>மெதுவான இணைப்புகளில் பிட்ரேட்டை குறைக்கவும். படத்தின் தரத்தை அதிகரிக்க பிட்ரேட்டை உயர்த்தவும்.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -842,6 +783,47 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>FPS</source>
             <translation>FPS</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream resolution</source>
+            <translation>ஸ்ட்ரீம் ரெசல்யூஷன்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+            <translation>படத்தின் தெளிவுத்திறனை மேம்படுத்த அதிகரிக்கவும். குறைந்த திறன் கொண்ட சாதனங்கள் மற்றும் மெதுவான நெட்வொர்க்குகளில் சிறந்த செயல்திறனுக்குக் குறைக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Manage resolutions…</source>
+            <translation>ரெசல்யூஷன்களை நிர்வகிக்கவும்…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Stream frame rate</source>
+            <translation>ஸ்ட்ரீம் பிரேம் வீதம்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+            <translation>மென்மையான வீடியோ ஸ்ட்ரீமுக்கு அதிகரிக்கவும். குறைந்த திறன் கொண்ட சாதனங்களில் சிறந்த செயல்திறனுக்குக் குறைக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Edit favorite frame rates…</source>
+            <translation>பிடித்த பிரேம் வீதங்களைத் திருத்தவும்…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream bitrate</source>
+            <translation>ஸ்ட்ரீம் பிட்ரேட்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Higher bitrate improves image quality but uses more bandwidth; lower bitrate is better for slower or unstable networks. Lower it first if streaming stutters, and raise it when the image is too soft and the network is stable; for 1080p60, start around 10–20 Mbps.</source>
+            <translation>அதிக பிட்ரேட் படத்தின் தரத்தை மேம்படுத்துகிறது ஆனால் அதிக அலைவரிசையைப் பயன்படுத்துகிறது; குறைந்த பிட்ரேட் மெதுவான அல்லது நிலையற்ற நெட்வொர்க்குகளுக்கு சிறந்தது. ஸ்ட்ரீமிங் தடுமாறினால் முதலில் இதைக் குறைக்கவும், படம் மிகவும் மங்கலாகவும் நெட்வொர்க் நிலையாகவும் இருந்தால் அதிகரிக்கவும்; 1080p60க்கு, சுமார் 10–20 Mbps இல் தொடங்கவும்.</translation>
         </message>
     </context>
     <context>
@@ -1225,6 +1207,69 @@
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Waiting for Sunshine. Keep both devices on the same network.</source>
             <translation>Sunshine-க்காகக் காத்திருக்கிறது. இரண்டு சாதனங்களையும் அதே நெட்வொர்க்கில் வைத்திருக்கவும்.</translation>
+        </message>
+    </context>
+    <context>
+        <name>DisplayPresetDialog</name>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Resolution list</source>
+            <translation>ரெசல்யூஷன் பட்டியல்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Favorite frame rates</source>
+            <translation>பிடித்த பிரேம் வீதங்கள்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom sizes. Removing the resolution in use from this list keeps the current settings unchanged.</source>
+            <translation>முன்னமைவுகள் அல்லது தனிப்பயன் அளவுகளைச் சேர்க்கவும். இந்தப் பட்டியலிலிருந்து தற்போது பயன்படுத்தப்படும் ரெசல்யூஷனை நீக்கினால் தற்போதைய அமைப்புகள் மாறாமல் இருக்கும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom frame rates. Removing a favorite keeps the current frame rate unchanged.</source>
+            <translation>முன்னமைவுகள் அல்லது தனிப்பயன் பிரேம் வீதங்களைச் சேர்க்கவும். ஒரு பிடித்ததை நீக்கினால் தற்போதைய பிரேம் வீதம் மாறாமல் இருக்கும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width</source>
+            <translation>அகலம்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height</source>
+            <translation>உயரம்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add</source>
+            <translation>சேர்க்கவும்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This resolution already exists</source>
+            <translation>இந்த ரெசல்யூஷன் ஏற்கனவே உள்ளது</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This frame rate already exists</source>
+            <translation>இந்த பிரேம் வீதம் ஏற்கனவே உள்ளது</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Above screen refresh rate: latency may drop; load and power use may rise.</source>
+            <translation>திரையின் புதுப்பிப்பு வீதத்தை விட அதிகம். தாமதம் குறையலாம், ஆனால் சுமையும் மின் நுகர்வும் அதிகரிக்கலாம்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width must be an even number</source>
+            <translation>அகலம் இரட்டை எண்ணாக இருக்க வேண்டும்</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height must be an even number</source>
+            <translation>உயரம் இரட்டை எண்ணாக இருக்க வேண்டும்</translation>
         </message>
     </context>
     <context>
@@ -4257,6 +4302,7 @@
         </message>
         <message>
             <location filename="../gui/SelectAddressDialog.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>Remove</source>
             <translation>நீக்கு</translation>
         </message>

@@ -54,6 +54,8 @@
         <file>gui/settings/SettingsScrollArea.qml</file>
         <file>gui/settings/HdrBrightnessCard.qml</file>
         <file>gui/settings/BasicSettingsPage.qml</file>
+        <file>gui/settings/DisplayPresets.js</file>
+        <file>gui/settings/DisplayPresetDialog.qml</file>
         <file>gui/settings/DisplaySettingsPage.qml</file>
         <file>gui/settings/PerfStatsSettingsPage.qml</file>
         <file>gui/settings/PerfStatsEditorPanel.qml</file>

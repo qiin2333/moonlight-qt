@@ -45,6 +45,27 @@ int main(int argc, char* argv[])
     qunsetenv("MOONLIGHT_ENABLE_PYROWAVE");
     auto* prefs = StreamingPreferences::get();
     bool ok = true;
+    const auto defaults = prefs->resolutionPresets;
+    const auto rates = prefs->frameRatePresets;
+    ok &= require(defaults.contains("1920x1080") && rates.contains("60"),
+                  "existing profiles retain desktop display choices");
+    prefs->resolutionPresets = QStringList{ "1080x1920", "3440x1440" };
+    prefs->frameRatePresets = QStringList{ "117" };
+    prefs->save();
+    prefs->reload();
+    ok &= require(prefs->resolutionPresets == QStringList{ "1080x1920", "3440x1440" } &&
+                      prefs->frameRatePresets == QStringList{ "117" } && prefs->width == 1920 &&
+                      prefs->height == 1080 && prefs->fps == 60,
+                  "saved choices survive reload without changing the active mode");
+    prefs->resolutionPresets.clear();
+    prefs->frameRatePresets.clear();
+    prefs->save();
+    prefs->reload();
+    ok &= require(prefs->resolutionPresets.isEmpty() && prefs->frameRatePresets.isEmpty(),
+                  "explicitly empty lists stay empty");
+    prefs->resolutionPresets = defaults;
+    prefs->frameRatePresets = rates;
+    prefs->save();
     ok &= require(prefs->playbackVolume == 100, "fresh profiles play at full volume");
     for (const int level : { 0, 37, 100 }) {
         const bool savedMute = prefs->muteOnFocusLoss;

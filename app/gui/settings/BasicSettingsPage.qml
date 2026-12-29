@@ -3,13 +3,12 @@ import QtQuick.Controls
 import QtQuick.Layouts 1.3
 import "."
 import "../theme"
+import "DisplayPresets.js" as Presets
 import ".."
 
 import StreamingPreferences 1.0
 import SystemProperties 1.0
 
-// 「基本设置」——第一个迁移到新架构的分类。
-// 逻辑与旧 SettingsView 的 basicSettingsGroupBox 完全一致，只是换成卡片 + 设置行。
 Column {
     id: basicPage
 
@@ -31,6 +30,10 @@ Column {
     Connections {
         target: StreamingPreferences
         function onDisplayModeChanged() { Qt.callLater(basicPage.rebuildDisplayChoices) }
+        function onResolutionPresetsChanged() { Qt.callLater(resolutionComboBox.rebuild) }
+        function onFrameRatePresetsChanged() { Qt.callLater(fpsComboBox.rebuild) }
+        function onStreamResolutionScaleChanged() { Qt.callLater(resolutionComboBox.rebuild) }
+        function onStreamResolutionScaleRatioChanged() { Qt.callLater(resolutionComboBox.rebuild) }
     }
 
     readonly property bool pyrowaveSelected: StreamingPreferences.videoCodecConfig === StreamingPreferences.VCC_FORCE_PYROWAVE
@@ -105,378 +108,189 @@ Column {
     width: parent ? parent.width : 0
     spacing: Theme.spaceLg
 
+    Component.onCompleted: rebuildDisplayChoices()
+
+    function supportsSize(value) {
+        const parts = value.split("x")
+        return StreamingPreferences.canFollowScreenResolution(
+            Qt.size(Number(parts[0]), Number(parts[1])), SystemProperties.maximumResolution,
+            StreamingPreferences.streamResolutionScale ? StreamingPreferences.streamResolutionScaleRatio : 100)
+    }
+
+    DisplayPresetDialog {
+        id: resolutionDialog
+        resolution: true
+        supportsValue: function(value) { return Presets.valid(value, true) && basicPage.supportsSize(value) }
+        currentValue: StreamingPreferences.followScreenResolution ? "" :
+                      StreamingPreferences.width + "x" + StreamingPreferences.height
+        values: Presets.normalized(StreamingPreferences.resolutionPresets, true, true)
+        suggestions: {
+            const screen = SystemProperties.currentScreenResolution
+            return Presets.normalized(["640x360", "854x480", "1280x720", "1920x1080",
+                                       "2560x1440", "3440x1440", "3840x2160",
+                                       screen.width + "x" + screen.height, screen.height + "x" + screen.width,
+                                       currentValue], true)
+        }
+        onEdited: function(entries) { StreamingPreferences.resolutionPresets = entries }
+        onSelected: function(value) { resolutionComboBox.selectValue(value) }
+        onClosed: {
+            Qt.callLater(resolutionComboBox.rebuild)
+            Qt.callLater(resolutionComboBox.forceActiveFocus)
+        }
+    }
+
+    DisplayPresetDialog {
+        id: fpsDialog
+        resolution: false
+        refreshRate: SystemProperties.currentScreenFps
+        supportsValue: function(value) { return Presets.valid(value, false) }
+        currentValue: StreamingPreferences.followScreenFps ? "" : String(StreamingPreferences.fps)
+        values: Presets.normalized(StreamingPreferences.frameRatePresets, false, true)
+        suggestions: Presets.normalized(["24", "30", "45", "60", "90", "120", "144", "165", "240",
+                                         String(SystemProperties.currentScreenFps), currentValue], false)
+        onEdited: function(entries) { StreamingPreferences.frameRatePresets = entries }
+        onSelected: function(value) { fpsComboBox.selectValue(value) }
+        onClosed: {
+            Qt.callLater(fpsComboBox.rebuild)
+            Qt.callLater(fpsComboBox.forceActiveFocus)
+        }
+    }
+
     // ================= 画面 =================
     SettingsCard {
         searchCategory: "basic"
         title: qsTr("Streaming quality")
-        subtitle: qsTr("Setting values too high for your PC or network connection may cause lag, stuttering, or errors.")
-
         SettingsRow {
-            title: qsTr("Resolution and FPS")
-            searchKeywords: "Resolution and FPS"
+            id: resolutionRow
+            title: qsTr("Stream resolution")
+            description: qsTr("Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.")
+            searchKeywords: "Resolution and FPS Stream resolution " + qsTr("Manage resolutions…")
+            searchFocusTarget: resolutionComboBox
 
-            Row {
-                spacing: Theme.spaceSm
+            AutoResizingComboBox {
+                id: resolutionComboBox
+                maximumWidth: Math.min(300, resolutionRow.width - Theme.spaceMd * 2)
+                textRole: "text"
+                Accessible.name: resolutionRow.title
+                Accessible.description: resolutionRow.description
+                model: ListModel { id: resolutionListModel }
 
-                AutoResizingComboBox {
-                    id: resolutionComboBox
-
-                    maximumWidth: 300
-                    textRole: "text"
-
-                    function rebuild() {
-                        if (popup.visible || customResolutionDialog.visible)
-                            return
-
-                        const nativeValue = SystemProperties.currentScreenResolution
-                        const safe = SystemProperties.currentScreenSafeArea
-                        const follow = StreamingPreferences.followScreenResolution
-                        const savedWidth = StreamingPreferences.width
-                        const savedHeight = StreamingPreferences.height
-                        const max = SystemProperties.maximumResolution
-                        const maxPixels = max.width > 0 && max.height > 0 ? max.width * max.height : 0
-                        const presets = [
-                            [qsTr("720p"), 1280, 720],
-                            [qsTr("1080p"), 1920, 1080],
-                            [qsTr("1440p"), 2560, 1440],
-                            [qsTr("4K"), 3840, 2160]
-                        ]
-                        if (safe.width > 0) {
-                            presets.push([formatResolution(qsTr("Native (Excluding Notch)"), safe.width, safe.height),
-                                          safe.width, safe.height])
-                        }
-
-                        resolutionListModel.clear()
-                        if (basicPage.nativeResolutionAvailable) {
-                            addResolution(formatResolution(qsTr("Native"), nativeValue.width, nativeValue.height),
-                                          nativeValue.width, nativeValue.height, true, false)
-                        } else if (follow) {
-                            const text = qsTr("Native") + " → " + savedWidth + "x" + savedHeight
-                            addResolution(text, savedWidth, savedHeight, true, false)
-                        }
-
-                        let selected = follow ? 0 : -1
-                        for (const preset of presets) {
-                            const [label, width, height] = preset
-                            if (maxPixels > 0 && width * height > maxPixels)
-                                continue
-                            if (!follow && width === savedWidth && height === savedHeight && selected < 0)
-                                selected = resolutionListModel.count
-                            addResolution(label, width, height, false, false)
-                        }
-
-                        const isCustom = selected < 0
-                        if (isCustom)
-                            selected = resolutionListModel.count
-                        addResolution(isCustom ? formatResolution(qsTr("Custom"), savedWidth, savedHeight) : qsTr("Custom"),
-                                      savedWidth, savedHeight, false, true)
-                        currentIndex = selected
-                        recalculateWidth()
-                    }
-
-                    function formatResolution(label, width, height) {
-                        return label + " (" + width + "x" + height + ")"
-                    }
-
-                    function addResolution(text, width, height, follow, custom) {
-                        resolutionListModel.append({
-                            "text": text,
-                            "video_width": width,
-                            "video_height": height,
-                            "follow": follow,
-                            "is_custom": custom
-                        })
-                    }
-
-                    model: ListModel { id: resolutionListModel }
-
-                    Component.onCompleted: rebuild()
-
-                    Connections {
-                        target: resolutionComboBox.popup
-                        function onClosed() { Qt.callLater(resolutionComboBox.rebuild) }
-                    }
-
-                    onActivated: {
-                        const entry = resolutionListModel.get(currentIndex)
-                        if (entry.is_custom) {
-                            customResolutionDialog.open()
-                        } else if (entry.follow) {
-                            StreamingPreferences.followScreenResolution = true
-                        } else {
-                            setFixedResolution(entry.video_width, entry.video_height)
-                        }
-                    }
-
-                    function setFixedResolution(width, height) {
-                        StreamingPreferences.width = width
-                        StreamingPreferences.height = height
-                        StreamingPreferences.followScreenResolution = false
-                    }
-
-                    NavigableDialog {
-                        id: customResolutionDialog
-                        standardButtons: Dialog.Ok | Dialog.Cancel
-                        onOpened: {
-                            // Force keyboard focus on the textbox so keyboard navigation works
-                            widthField.forceActiveFocus()
-
-                            // standardButton() was added in Qt 5.10, so we must check for it first
-                            if (customResolutionDialog.standardButton) {
-                                customResolutionDialog.standardButton(Dialog.Ok).enabled = customResolutionDialog.isInputValid()
-                            }
-                        }
-
-                        onClosed: {
-                            widthField.clear()
-                            heightField.clear()
-                            Qt.callLater(resolutionComboBox.rebuild)
-                        }
-
-                        function isInputValid() {
-                            // If we have text in either textbox that isn't valid,
-                            // reject the input.
-                            if ((!widthField.acceptableInput && widthField.text) ||
-                                    (!heightField.acceptableInput && heightField.text)) {
-                                return false
-                            }
-
-                            // The textboxes need to have text or placeholder text
-                            if ((!widthField.text && !widthField.placeholderText) ||
-                                    (!heightField.text && !heightField.placeholderText)) {
-                                return false
-                            }
-
-                            return true
-                        }
-
-                        onAccepted: {
-                            // Reject if there's invalid input
-                            if (!isInputValid()) {
-                                reject()
-                                return
-                            }
-
-                            resolutionComboBox.setFixedResolution(
-                                parseInt(widthField.text || widthField.placeholderText),
-                                parseInt(heightField.text || heightField.placeholderText))
-                        }
-
-                        ColumnLayout {
-                            Label {
-                                text: qsTr("Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.") + "\n\n" +
-                                      qsTr("Resolutions that are not supported by your client or host PC may cause streaming errors.") + "\n"
-                                wrapMode: Label.WordWrap
-                                Layout.maximumWidth: 300
-                            }
-
-                            Label {
-                                text: qsTr("Enter a custom resolution:")
-                                font.bold: true
-                            }
-
-                            RowLayout {
-                                HardTextField {
-                                    id: widthField
-                                    maximumLength: 5
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    placeholderText: String(StreamingPreferences.width)
-                                    validator: IntValidator{bottom:256; top:8192}
-                                    focus: true
-
-                                    onTextChanged: {
-                                        // standardButton() was added in Qt 5.10, so we must check for it first
-                                        if (customResolutionDialog.standardButton) {
-                                            customResolutionDialog.standardButton(Dialog.Ok).enabled = customResolutionDialog.isInputValid()
-                                        }
-                                    }
-
-                                    Keys.onReturnPressed: {
-                                        customResolutionDialog.accept()
-                                    }
-
-                                    Keys.onEnterPressed: {
-                                        customResolutionDialog.accept()
-                                    }
-                                }
-
-                                Label {
-                                    text: "x"
-                                    font.bold: true
-                                }
-
-                                HardTextField {
-                                    id: heightField
-                                    maximumLength: 5
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    placeholderText: String(StreamingPreferences.height)
-                                    validator: IntValidator{bottom:256; top:8192}
-
-                                    onTextChanged: {
-                                        // standardButton() was added in Qt 5.10, so we must check for it first
-                                        if (customResolutionDialog.standardButton) {
-                                            customResolutionDialog.standardButton(Dialog.Ok).enabled = customResolutionDialog.isInputValid()
-                                        }
-                                    }
-
-                                    Keys.onReturnPressed: {
-                                        customResolutionDialog.accept()
-                                    }
-
-                                    Keys.onEnterPressed: {
-                                        customResolutionDialog.accept()
-                                    }
-                                }
-                            }
-                        }
-                    }
+                function formatResolution(value) {
+                    const labels = { "1280x720": qsTr("720p"), "1920x1080": qsTr("1080p"),
+                                     "2560x1440": qsTr("1440p"), "3840x2160": qsTr("4K") }
+                    return labels[value] || value.replace("x", " × ")
                 }
 
-                AutoResizingComboBox {
-                    id: fpsComboBox
-
-                    maximumWidth: 180
-                    textRole: "text"
-
-                    NavigableDialog {
-                        id: customFpsDialog
-                        standardButtons: Dialog.Ok | Dialog.Cancel
-
-                        function isInputValid() {
-                            // If we have text that isn't valid, reject the input.
-                            if (!fpsField.acceptableInput && fpsField.text) {
-                                return false
-                            }
-
-                            // The textbox needs to have text or placeholder text
-                            if (!fpsField.text && !fpsField.placeholderText) {
-                                return false
-                            }
-
-                            return true
-                        }
-
-                        onOpened: {
-                            // Force keyboard focus on the textbox so keyboard navigation works
-                            fpsField.forceActiveFocus()
-
-                            // standardButton() was added in Qt 5.10, so we must check for it first
-                            if (customFpsDialog.standardButton) {
-                                customFpsDialog.standardButton(Dialog.Ok).enabled = customFpsDialog.isInputValid()
-                            }
-                        }
-
-                        onClosed: {
-                            fpsField.clear()
-                            Qt.callLater(fpsComboBox.rebuild)
-                        }
-
-                        onAccepted: {
-                            // Reject if there's invalid input
-                            if (!isInputValid()) {
-                                reject()
-                                return
-                            }
-
-                            fpsComboBox.setFixedFps(parseInt(fpsField.text || fpsField.placeholderText))
-                        }
-
-                        ColumnLayout {
-                            Label {
-                                text: qsTr("Enter a custom frame rate:")
-                                font.bold: true
-                            }
-
-                            RowLayout {
-                                HardTextField {
-                                    id: fpsField
-                                    maximumLength: 4
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    placeholderText: String(StreamingPreferences.fps)
-                                    validator: IntValidator{bottom:10; top:9999}
-                                    focus: true
-
-                                    onTextChanged: {
-                                        // standardButton() was added in Qt 5.10, so we must check for it first
-                                        if (customFpsDialog.standardButton) {
-                                            customFpsDialog.standardButton(Dialog.Ok).enabled = customFpsDialog.isInputValid()
-                                        }
-                                    }
-
-                                    Keys.onReturnPressed: {
-                                        customFpsDialog.accept()
-                                    }
-
-                                    Keys.onEnterPressed: {
-                                        customFpsDialog.accept()
-                                    }
-                                }
-                            }
-                        }
+                function rebuild() {
+                    if (popup.visible || resolutionDialog.visible)
+                        return
+                    const nativeSize = SystemProperties.currentScreenResolution
+                    const safe = SystemProperties.currentScreenSafeArea
+                    const safeKey = safe.width + "x" + safe.height
+                    const current = resolutionDialog.currentValue
+                    const sizes = Presets.choices(Presets.normalized(resolutionDialog.values, true), current)
+                    resolutionListModel.clear()
+                    if (basicPage.nativeResolutionAvailable || StreamingPreferences.followScreenResolution) {
+                        const size = basicPage.nativeResolutionAvailable
+                                   ? " (" + nativeSize.width + "x" + nativeSize.height + ")"
+                                   : " → " + StreamingPreferences.width + "x" + StreamingPreferences.height
+                        resolutionListModel.append({ text: qsTr("Native") + size, value: "native" })
                     }
+                    let selected = 0
+                    if (safe.width > 0 && safe.height > 0 && sizes.indexOf(safeKey) < 0)
+                        sizes.push(safeKey)
+                    for (const value of sizes) {
+                        if (value !== current && !basicPage.supportsSize(value))
+                            continue
+                        if (value === current)
+                            selected = resolutionListModel.count
+                        const label = value === safeKey ? qsTr("Native (Excluding Notch)") + " (" + value + ")"
+                                                       : formatResolution(value)
+                        resolutionListModel.append({ text: label, value: value })
+                    }
+                    resolutionListModel.append({ text: qsTr("Manage resolutions…"), value: "manage" })
+                    currentIndex = selected
+                    recalculateWidth()
+                }
 
-                    function rebuild() {
-                        if (popup.visible || customFpsDialog.visible)
-                            return
+                function selectValue(value) {
+                    const parts = value.split("x")
+                    StreamingPreferences.width = Number(parts[0])
+                    StreamingPreferences.height = Number(parts[1])
+                    StreamingPreferences.followScreenResolution = false
+                }
 
-                        const nativeValue = SystemProperties.currentScreenFps
-                        const follow = StreamingPreferences.followScreenFps
-                        const saved = StreamingPreferences.fps
-                        fpsListModel.clear()
-                        if (nativeValue > 0 || follow) {
-                            const rate = nativeValue > 0 ? nativeValue : saved
-                            const text = nativeValue > 0 ? qsTr("Native") + " (" + qsTr("%1 FPS").arg(rate) + ")" : qsTr("Native")
-                            addFps(text, rate, true, false)
-                        }
+                onActivated: {
+                    const value = resolutionListModel.get(currentIndex).value
+                    if (value === "manage")
+                        resolutionDialog.open()
+                    else if (value === "native")
+                        StreamingPreferences.followScreenResolution = true
+                    else
+                        selectValue(value)
+                }
+                Connections {
+                    target: resolutionComboBox.popup
+                    function onClosed() { Qt.callLater(resolutionComboBox.rebuild) }
+                }
+            }
+        }
 
-                        let selected = follow ? 0 : -1
-                        for (const rate of [30, 60]) {
-                            if (!follow && saved === rate)
-                                selected = fpsListModel.count
-                            addFps(rate === 30 ? qsTr("30 FPS") : qsTr("60 FPS"), rate, false, false)
-                        }
+        SettingsRow {
+            id: fpsRow
+            title: qsTr("Stream frame rate")
+            description: Presets.aboveRefreshRate(fpsDialog.currentValue, fpsDialog.refreshRate)
+                         ? "⚠︎ " + fpsDialog.refreshWarning
+                         : qsTr("Increase for a smoother video stream. Decrease for better performance on lower end devices.")
+            searchKeywords: "FPS Stream frame rate " + qsTr("Edit favorite frame rates…")
+            searchFocusTarget: fpsComboBox
 
-                        const isCustom = selected < 0
-                        if (isCustom)
+            AutoResizingComboBox {
+                id: fpsComboBox
+                maximumWidth: Math.min(300, fpsRow.width - Theme.spaceMd * 2)
+                textRole: "text"
+                Accessible.name: fpsRow.title
+                Accessible.description: fpsRow.description
+                model: ListModel { id: fpsListModel }
+
+                function rebuild() {
+                    if (popup.visible || fpsDialog.visible)
+                        return
+                    const nativeFps = SystemProperties.currentScreenFps
+                    const current = fpsDialog.currentValue
+                    fpsListModel.clear()
+                    if (nativeFps > 0 || StreamingPreferences.followScreenFps) {
+                        const text = nativeFps > 0 ? qsTr("Native") + " (" + qsTr("%1 FPS").arg(nativeFps) + ")" : qsTr("Native")
+                        fpsListModel.append({ text: text, value: "native" })
+                    }
+                    let selected = 0
+                    for (const value of Presets.choices(Presets.normalized(fpsDialog.values, false), current)) {
+                        if (value === current)
                             selected = fpsListModel.count
-                        addFps(isCustom ? qsTr("Custom (%1 FPS)").arg(saved) : qsTr("Custom"), saved, false, true)
-                        currentIndex = selected
-                        recalculateWidth()
+                        fpsListModel.append({ text: fpsDialog.label(value), value: value })
                     }
+                    fpsListModel.append({ text: qsTr("Edit favorite frame rates…"), value: "manage" })
+                    currentIndex = selected
+                    recalculateWidth()
+                }
 
-                    function addFps(text, fps, follow, custom) {
-                        fpsListModel.append({
-                            "text": text,
-                            "video_fps": fps,
-                            "follow": follow,
-                            "is_custom": custom
-                        })
-                    }
+                function selectValue(value) {
+                    StreamingPreferences.fps = Number(value)
+                    StreamingPreferences.followScreenFps = false
+                }
 
-                    model: ListModel { id: fpsListModel }
-
-                    Component.onCompleted: rebuild()
-
-                    Connections {
-                        target: fpsComboBox.popup
-                        function onClosed() { Qt.callLater(fpsComboBox.rebuild) }
-                    }
-
-                    function setFixedFps(fps) {
-                        StreamingPreferences.fps = fps
-                        StreamingPreferences.followScreenFps = false
-                    }
-
-                    onActivated: {
-                        const entry = fpsListModel.get(currentIndex)
-                        if (entry.is_custom) {
-                            customFpsDialog.open()
-                        } else if (entry.follow) {
-                            StreamingPreferences.followScreenFps = true
-                        } else {
-                            setFixedFps(entry.video_fps)
-                        }
-                    }
+                onActivated: {
+                    const value = fpsListModel.get(currentIndex).value
+                    if (value === "manage")
+                        fpsDialog.open()
+                    else if (value === "native")
+                        StreamingPreferences.followScreenFps = true
+                    else
+                        selectValue(value)
+                }
+                Connections {
+                    target: fpsComboBox.popup
+                    function onClosed() { Qt.callLater(fpsComboBox.rebuild) }
                 }
             }
         }
@@ -505,7 +319,7 @@ Column {
 
         SettingsRow {
             id: bitrateRow
-            title: StreamingPreferences.enableSunshineAbr ? qsTr("Video bitrate limit") : qsTr("Video bitrate")
+            title: StreamingPreferences.enableSunshineAbr ? qsTr("Video bitrate limit") : qsTr("Stream bitrate")
             searchKeywords: "Video bitrate limit Video bitrate"
             description: (basicPage.pyrowaveSelected
                           ? qsTr("Recommended PyroWave bitrate scales with resolution and frame rate. Actual encoder bitrate may be limited by the host.") + "\n" +
@@ -513,7 +327,7 @@ Column {
                             (StreamingPreferences.bitrateKbps < basicPage.displayRecommendedBitrate ? "\n" + qsTr("Below the recommended bitrate, fine detail may be lost.") : "")
                           : StreamingPreferences.enableSunshineAbr
                           ? qsTr("The highest video bitrate ABR may select. FEC adds extra bandwidth.")
-                          : qsTr("Lower the bitrate on slower connections. Raise the bitrate to increase image quality.")) + "\n" +
+                          : qsTr("Higher bitrate improves image quality but uses more bandwidth; lower bitrate is better for slower or unstable networks. Lower it first if streaming stutters, and raise it when the image is too soft and the network is stable; for 1080p60, start around 10–20 Mbps.")) + "\n" +
                          qsTr("Your selected value is kept when resolution or frame rate changes.")
 
             Row {
