@@ -4253,7 +4253,7 @@
         <message>
             <location filename="../gui/SelectAddressDialog.qml"></location>
             <source>Not verified</source>
-            <translation>Niezweryfikowano</translation>
+            <translation>Nie zweryfikowano</translation>
         </message>
         <message>
             <location filename="../gui/SelectAddressDialog.qml"></location>

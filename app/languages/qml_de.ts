@@ -2644,7 +2644,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Selecting a key already in use swaps the two mappings.</source>
-            <translation>Durch Auswahl eines bereits verwendeten Schlüssels werden die beiden Zuordnungen vertauscht.</translation>
+            <translation>Durch Auswahl einer bereits verwendeten Taste werden die beiden Zuordnungen vertauscht.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2654,7 +2654,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Restore default key mappings</source>
-            <translation>Standardschlüsselzuordnungen wiederherstellen</translation>
+            <translation>Standardtastenbelegungen wiederherstellen</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

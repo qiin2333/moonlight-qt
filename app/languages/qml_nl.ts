@@ -2639,12 +2639,12 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Map Mac keys for all remote hosts. Changes apply to the next stream.</source>
-            <translation>Wijs Mac-sleutels toe voor alle externe hosts. Wijzigingen zijn van toepassing op de volgende stream.</translation>
+            <translation>Wijs Mac-toetsen toe voor alle externe hosts. Wijzigingen zijn van toepassing op de volgende stream.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Selecting a key already in use swaps the two mappings.</source>
-            <translation>Als u een sleutel selecteert die al in gebruik is, worden de twee toewijzingen omgewisseld.</translation>
+            <translation>Als u een toets selecteert die al in gebruik is, worden de twee toewijzingen omgewisseld.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2654,7 +2654,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Restore default key mappings</source>
-            <translation>Herstel standaard sleuteltoewijzingen</translation>
+            <translation>Herstel de standaardtoetstoewijzingen</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

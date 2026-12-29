@@ -2684,7 +2684,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Renders surround sound with Apple's spatial audio on headphones and built-in speakers. Disable it if you don't want binaural processing, such as with USB or Bluetooth speakers.</source>
-            <translation>Відтворює об'ємний звук за допомогою просторового аудіо Apple на навушниках і вбудованих динамиках. Вимкніть, якщо вам не потрібна бінауральна обробка, наприклад при використанні USB- або Bluetooth-динаміків.</translation>
+            <translation>Відтворює об'ємний звук за допомогою просторового аудіо Apple на навушниках і вбудованих динаміках. Вимкніть, якщо вам не потрібна бінауральна обробка, наприклад при використанні USB- або Bluetooth-динаміків.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

@@ -2699,7 +2699,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Takes effect the next time a stream starts.</source>
-            <translation>அடுத்த முறை ஸ்ட்ரீம் தொடங்கும்போது நடைமுக்கு வரும்.</translation>
+            <translation>அடுத்த முறை ஸ்ட்ரீம் தொடங்கும்போது நடைமுறைக்கு வரும்.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

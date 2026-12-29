@@ -2644,7 +2644,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Selecting a key already in use swaps the two mappings.</source>
-            <translation>Η επιλογή ενός κλειδιού που χρησιμοποιείται ήδη αλλάζει τις δύο αντιστοιχίσεις.</translation>
+            <translation>Η επιλογή ενός πλήκτρου που χρησιμοποιείται ήδη αντιμεταθέτει τις δύο αντιστοιχίσεις.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2654,7 +2654,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Restore default key mappings</source>
-            <translation>Επαναφορά προεπιλεγμένων αντιστοιχίσεων κλειδιών</translation>
+            <translation>Επαναφορά προεπιλεγμένων αντιστοιχίσεων πλήκτρων</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

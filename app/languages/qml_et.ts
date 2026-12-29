@@ -1119,7 +1119,7 @@
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
-            <translation>Autoriseeritud. Arvuti on kättesaadav teisel aadressil, seega on kaugotseühendus ootele.</translation>
+            <translation>Autoriseeritud. Arvuti on kättesaadav teisel aadressil, seega on kaugotseühendus ootel.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>

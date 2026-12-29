@@ -83,6 +83,8 @@ def extract(tool):
             result[key] = f"{file.as_posix()}:{location.get('line')}"
         if not result:
             raise ValueError("未提取到任何翻译条目")
+        if not any(".qml:" in location for location in result.values()):
+            raise ValueError("未提取到 QML 翻译条目，请检查 lupdate 是否支持 QML")
         return result
 
 
