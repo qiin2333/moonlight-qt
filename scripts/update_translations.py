@@ -14,8 +14,6 @@ from lint_translations import ROOT, extract, find_lupdate, lint, messages, optio
 
 def write_catalog(path, data):
     # 同目录保证替换不跨文件系统，Windows 上替换前必须关闭临时文件。
-    if not os.access(path, os.W_OK):
-        raise PermissionError(f"翻译文件不可写：{path}")
     output = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
     temp = Path(output.name)
     try:
@@ -27,10 +25,13 @@ def write_catalog(path, data):
         temp.unlink(missing_ok=True)
 
 
-def update(path, sources):
+def prepare_catalog(path, sources):
     original = path.read_bytes()
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
-    root = ET.fromstring(original, parser)
+    try:
+        root = ET.fromstring(original, parser)
+    except ET.ParseError as error:
+        raise ValueError(f"{path.name} XML 解析失败：{error}") from error
     contexts = {c.findtext("name"): c for c in root.findall("context")}
     catalog = dict(messages(root))
     inactive = dict(messages(root, inactive=True))
@@ -78,24 +79,37 @@ def update(path, sources):
             message.insert(index, ET.Element("location", filename=filename))
 
     root[:] = sorted(root, key=lambda node: node.findtext("name", ""))
+    # <byte> 前后的空白属于文案，不能让 XML 缩进改变它。
+    mixed = [(node, node.text, [child.tail for child in node])
+             for node in root.findall(".//byte/..")]
     ET.indent(root, space="    ")
+    for node, prefix, tails in mixed:
+        node.text = prefix
+        for child, tail in zip(node, tails):
+            child.tail = tail
     text = '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n'
     text += ET.tostring(root, encoding="unicode", short_empty_elements=False) + "\n"
     if b"\r\n" in original:
         text = text.replace("\n", "\r\n")
     data = text.encode("utf-8")
-    if data != original:
-        write_catalog(path, data)
-        print(f"{path.name} 已更新，新增 {added} 条")
-    return catalog.keys() - sources.keys()
+    return data if data != original else None, added, catalog.keys() - sources.keys()
 
 
 def main():
     args, files = parse_args(__doc__, update=True)
     sources = extract(find_lupdate(args.lupdate))
     unused = set()
+    pending = []
     for path in files.values():
-        unused.update(update(path, sources))
+        data, added, stale = prepare_catalog(path, sources)
+        unused.update(stale)
+        if data is not None:
+            if not os.access(path, os.W_OK):
+                raise PermissionError(f"翻译文件不可写：{path}")
+            pending.append((path, data, added))
+    for path, data, added in pending:
+        write_catalog(path, data)
+        print(f"{path.name} 已更新，新增 {added} 条")
     if unused:
         print(f"保留 {len(unused)} 个疑似废弃条目，可用 lint_translations.py --all --unused 核实")
     return lint(sources, files)
