@@ -52,14 +52,21 @@ Item {
         { code: "nl", label: "Nederlands" },
         { code: "sv", label: "Svenska" },
         { code: "tr", label: "Türkçe" },
+        { code: "uk", label: "Українська" },
         { code: "zh-TW", label: "繁體中文" },
         { code: "pt", label: "Português" },
         { code: "pt-BR", label: "Português do Brasil" },
         { code: "el", label: "Ελληνικά" },
         { code: "it", label: "Italiano" },
+        { code: "hi", label: "हिन्दी" },
         { code: "pl", label: "Język polski" },
         { code: "cs", label: "Čeština" },
+        { code: "he", label: "עברית" },
+        { code: "ckb", label: "کوردیی ناوەندی" },
+        { code: "lt", label: "Lietuvių" },
+        { code: "et", label: "Eesti" },
         { code: "bg", label: "Български" },
+        { code: "eo", label: "Esperanto" },
         { code: "ta", label: "தமிழ்" }
     ]
     readonly property var anchorKeys: ["tl", "tc", "tr", "bl", "bc", "br"]
