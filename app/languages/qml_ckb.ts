@@ -334,6 +334,16 @@
             <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
             <translation>ئامرازێکی تۆڕی مەجازی کە کرێدەرەکانی Moonlight بە سێرڤەرەکانی Sunshine لە ڕێگەی ئینتەرنێتی گشتیەوە دەبەستێتەوە کاتێک لەسەر هەمان LAN نین.</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>Source code</source>
+            <translation>کۆدی سەرچاوە</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.</source>
+            <translation>ئەم بەرهەمە EasyTier بەکاردەهێنێت (https://github.com/AlkaidLab/EasyTier)، کە بە مۆڵەتی GPLv3 دابین کراوە. کۆدی سەرچاوەی پەیوەست لەگەڵ هەر وەشانێکی EasyTier بڵاو دەکرێتەوە.</translation>
+        </message>
     </context>
     <context>
         <name>AppModel</name>
@@ -1092,6 +1102,129 @@
             <location filename="../gui/computermodel.cpp"></location>
             <source>HTTPS Port: %1</source>
             <translation>HTTPS دەروازە: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DirectConnectionDialog</name>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.</source>
+            <translation>کۆمپیوتەرێکی تر هەمان پۆرتەکانی پەیوەندی ڕاستەوخۆ بەکاردەهێنێت. پەخشەکەی کۆتایی پێ بهێنە و پەیوەندی ڕاستەوخۆی دووری لە مێنیووی کۆمپیوتەرەکەیدا ناچالاک بکە، پاشان لێرە دووبارە هەوڵ بدەرەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.</source>
+            <translation>کاتی ڕێگەپێدان تەواو بوو. دڵنیابەرەوە کە دەستگەیشتنی دووری لە Sunshine چالاک کراوە و لەسەر هەمان تۆڕ دووبارە هەوڵ بدەرەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
+            <translation>ڕێگەپێدراوە. کۆمپیوتەرەکە لە ناونیشانێکی تر دەستگەیشتنی پێ دەکرێت، بۆیە پەیوەندی ڕاستەوخۆی دووری لە چاوەڕوانیدایە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.</source>
+            <translation>ڕێگەپێدراوە. ئێستا تۆڕی ناوخۆیی بەکاردەهێنرێت. Moonlight کاتێک ناونیشانەکانی تر دەستگەیشتنی پێ ناکرێن هەوڵی پەیوەندی ڕاستەوخۆ دەداتەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
+            <translation>لەوانەیە هەردوو ئامێرەکە لە پشت NATی تونددا بن، کە دەتوانێت ڕێگری لە پەیوەندی ڕاستەوخۆ بکات.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Cancel request</source>
+            <translation>هەڵوەشاندنەوەی داواکاری</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Checking the host addresses and trying a remote direct connection.</source>
+            <translation>ناونیشانەکانی میواندار پشکنین دەکرێن و هەوڵی پەیوەندی ڕاستەوخۆی دووری دەدرێت.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Confirm this code in Sunshine on %1.</source>
+            <translation>ئەم کۆدە لە Sunshine لەسەر %1 پەسەند بکە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connect to the same network as this PC to enable remote direct connections.</source>
+            <translation>بۆ چالاککردنی پەیوەندی ڕاستەوخۆی دووری، بە هەمان تۆڕی ئەم کۆمپیوتەرەوە ببەستەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connected through the remote direct connection.</source>
+            <translation>بەستراوەتەوە لە ڕێگەی پەیوەندی ڕاستەوخۆی دوورییەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
+            <translation>زانیاریەکانی پەیوەندی دووری میواندار نونوێ نەکرانەوە. ڕێگەپێدانی ئامادە هێشتا پارێزراوە. لەسەر هەمان تۆڕ دووبارە هەوڵ بدەرەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not save this change. Check the host connection and your credential store, then try again.</source>
+            <translation>ئەم گۆڕانکارییە نەپارێزرا. پەیوەندی میواندار و کۆگای بڕوانامەکانت پشکنین بکە، پاشان دووبارە هەوڵ بدەرەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disable remote direct connection</source>
+            <translation>ناچالاککردنی پەیوەندی ڕاستەوخۆی دووری</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
+            <translation>لەسەر ئەم ئامێرە ناچالاک کراوە. پەخشێکی چالاک پەیوەندییەکەی دەپارێزێت هەتا کۆتایی دێت. بۆ هەڵوەشاندنەوەی دەستگەیشتنی ئەم ئامێرە لەسەر میواندار، ڕێگەپێدانەکەی لە Sunshine لاببە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>پەیوەندی ڕاستەوخۆی دووری</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.</source>
+            <translation>پەیوەندی ڕاستەوخۆی دوورییەکان داخراون. دەستگەیشتنی دووری لە Sunshine لەسەر ئەم کۆمپیوتەرە چالاک بکە، پاشان لێرە داوای دەستگەیشتن بکە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Request access</source>
+            <translation>داواکردنی دەستگەیشتن</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry authorization</source>
+            <translation>دووبارە هەوڵدانەوەی ڕێگەپێدان</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry connection</source>
+            <translation>دووبارە هەوڵدانەوەی پەیوەندی</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry discovery</source>
+            <translation>دووبارە هەوڵدانەوەی دۆزینەوە</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Sunshine declined the request. Check that this device is paired and on the same network, then request access again.</source>
+            <translation>Sunshine داواکارییەکەی ڕەتکردەوە. دڵنیابەرەوە کە ئەم ئامێرە جووتکراوە و لەسەر هەمان تۆڕە، پاشان دووبارە داوای دەستگەیشتن بکە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.</source>
+            <translation>کۆمپیوتەرەکە دەستگەیشتنی پێ ناکرێت. Moonlight بە خۆکاری دووبارە هەوڵ دەداتەوە. دڵنیابەرەوە کە Sunshine کار دەکات، یان ئێستا دووبارە هەوڵ بدەرەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The host does not offer remote access. Enable remote access in a compatible Sunshine version, then try again.</source>
+            <translation>میواندار دەستگەیشتنی دووری پێشکەش ناکات. دەستگەیشتنی دووری لە وەشانێکی گونجاوی Sunshine چالاک بکە، پاشان دووبارە هەوڵ بدەرەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Waiting for Sunshine. Keep both devices on the same network.</source>
+            <translation>چاوەڕوانی Sunshine. هەردوو ئامێرەکە لەسەر هەمان تۆڕ بهێڵەوە.</translation>
         </message>
     </context>
     <context>
@@ -2538,6 +2671,41 @@
             <source>Open</source>
             <translation>کردنەوە</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Head tracking</source>
+            <translation>شوێنکەوتکردنی سەر</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.</source>
+            <translation>ئەگەر پەخشکردن لە ڕێگەی VPNی سەر ڕاوتەر یان تۆڕی مێشەوە دەبێتە هۆی لەدەستدانی فرەیمی زۆر لە یەک کاتدا، ئەمە کەم بکەرەوە (1200 یان 1024 بایت). قەبارەی دڵخوازیش سنووری خۆکاری بۆ میواندارە دوورییەکان ناچالاک دەکات.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Renders surround sound with Apple's spatial audio on headphones and built-in speakers. Disable it if you don't want binaural processing, such as with USB or Bluetooth speakers.</source>
+            <translation>دەنگی دەوروبەر بە دەنگی بۆشاییی Apple لەسەر هێدفۆن و بڵندگۆ ناوخۆییەکان پەخش دەکات. ئەگەر ناتەوێت پرۆسێسازی دووگۆڕە بێت، ناچالاکیش بکە، بۆ نموونە لەگەڵ بڵندگۆکانی USB یان Bluetooth.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Requires supported AirPods or Beats headphones.</source>
+            <translation>پێویستی بە هێدفۆنە پشتگیریکراوەکانی AirPods یان Beats هەیە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Spatial audio</source>
+            <translation>دەنگی بۆشایی</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Takes effect the next time a stream starts.</source>
+            <translation>جێبەجێ دەبێت لە جاری داهاتوو کە پەخش دەست پێدەکات.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Video packet size</source>
+            <translation>قەبارەی پاکێتی ڤیدیۆ</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2849,6 +3017,11 @@
             <source>Mouse</source>
             <translation>ماوس</translation>
         </message>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp"></location>
+            <source>Compact labels</source>
+            <translation>ناونیشانی کورت</translation>
+        </message>
     </context>
     <context>
         <name>PcView</name>
@@ -3116,6 +3289,21 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Enter the new name for this PC:</source>
             <translation>ناوی نوێی ئەم کۆمپیوتەرە بنووسە:</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>پەیوەندی ڕاستەوخۆی دووری</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retry direct connection</source>
+            <translation>دووبارە هەوڵدانەوەی پەیوەندی ڕاستەوخۆ</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Trying remote direct connection…</source>
+            <translation>هەوڵی پەیوەندی ڕاستەوخۆی دووری دەدرێت…</translation>
         </message>
     </context>
     <context>
@@ -3997,6 +4185,96 @@
             <source>Select Connection IP</source>
             <translation>IP پەیوەندی هەڵبژێرە</translation>
         </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Add address</source>
+            <translation>زیادکردنی ناونیشان</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>هەڵوەشاندن</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Choose a preferred address. If it is unavailable, Moonlight will try the others.</source>
+            <translation>ناونیشانێکی خوازراو هەڵبژێرە. ئەگەر بەردەست نەبێت، Moonlight هەوڵی ئەوانی تر دەدات.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Connected</source>
+            <translation>بەستراوەتەوە</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Could not save addresses. Reopen this dialog and try again.</source>
+            <translation>ناونیشانەکان نەپارێزران. ئەم دیالۆگە دووبارە بکەرەوە و دووبارە هەوڵ بدەرەوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Default port: 47989. For IPv6 with a port, use [2001:db8::1]:47989.</source>
+            <translation>پۆرتی بنەڕەتی: 47989. بۆ IPv6 لەگەڵ پۆرت، [2001:db8::1]:47989 بەکاربهێنە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Done</source>
+            <translation>تەواو</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit</source>
+            <translation>دەستکاریکردن</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit address</source>
+            <translation>دەستکاریکردنی ناونیشان</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Enter a valid host and a port from 1 to 65535.</source>
+            <translation>میواندارێکی دروست و پۆرتێک لە 1 هەتا 65535 بنووسە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>IP address or hostname</source>
+            <translation>ناونیشانی IP یان ناوی میواندار</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Label (optional)</source>
+            <translation>لەیبڵ (ئارەزوومەندی)</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Manual</source>
+            <translation>دەستی</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Not verified</source>
+            <translation>پشکنراو نییە</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Remove</source>
+            <translation>لابردن</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Save</source>
+            <translation>پاراستن</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>This address is already listed.</source>
+            <translation>ئەم ناونیشانە پێشتر لیست کراوە.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Try available addresses automatically</source>
+            <translation>خۆکارانە هەوڵی ناونیشانە بەردەستەکان بدە</translation>
+        </message>
     </context>
     <context>
         <name>Session</name>
@@ -4415,6 +4693,16 @@
             <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
             <translation>ناتوانرێت دیکۆدەری ڤیدیۆ دەستپێبکات. تکایە ڕێکخستنەکانی ستریمینگەکەت بپشکنە و دووبارە هەوڵبدەرەوە.</translation>
         </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>Streaming over the remote direct connection.</source>
+            <translation>پەخشکردن بە ڕێگەی پەیوەندی ڕاستەوخۆی دووری.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The remote direct connection is no longer available.</source>
+            <translation>پەیوەندی ڕاستەوخۆی دووری چیتر بەردەست نییە.</translation>
+        </message>
     </context>
     <context>
         <name>SettingsView</name>
@@ -4498,6 +4786,11 @@
             <location filename="../gui/SettingsSearchControl.qml"></location>
             <source>No matching settings</source>
             <translation>هیچ ڕێکخستنێکی هاوتا نییە</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml"></location>
+            <source>Shortcuts</source>
+            <translation>کورتەڕێگاکان</translation>
         </message>
     </context>
     <context>
@@ -4676,6 +4969,69 @@
             <location filename="../gui/StreamSegue.qml"></location>
             <source>Press %1 to disconnect your session</source>
             <translation>بۆ پچڕاندنی پەیوەندی دانیشتنەکەت %1 بکە</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayController</name>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>An error occurred while reading the recording file.</source>
+            <translation>لە کاتی خوێندنەوەی فایلی تۆمارکردن هەڵەیەک ڕوویدا.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Import a stylus recording before starting replay.</source>
+            <translation>پێش دەستپێکردنی پەخشکردنەوە، تۆمارکردنێکی قەڵەمی دەستی هاوردە بکە.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 contains a value outside the supported range.</source>
+            <translation>دێڕی %1 نرخێکی دەرەوەی مەودای پشتگیریکراو لەخۆدەگرێت.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has a timestamp earlier than the previous sample.</source>
+            <translation>دێڕی %1 مۆری کاتێکی پێشتر لە نموونەی پێشوو هەیە.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has an invalid format.</source>
+            <translation>دێڕی %1 فۆرماتێکی نادروستی هەیە.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording exceeds the 200000 sample limit.</source>
+            <translation>تۆمارکردنەکە لە سنووری 200000 نموونە تێدەپەڕێت.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file could not be opened.</source>
+            <translation>فایلی تۆمارکردن ناتوانرێت بکرێتەوە.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not contain stylus samples.</source>
+            <translation>فایلی تۆمارکردن نموونەکانی قەڵەمی دەستی لەخۆ ناگرێت.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not exist.</source>
+            <translation>فایلی تۆمارکردن بوونی نییە.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file exceeds the 64 MiB limit.</source>
+            <translation>فایلی تۆمارکردن لە سنووری 64 MiB تێدەپەڕێت.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The selected replay speed is not supported.</source>
+            <translation>خێرایی پەخشکردنەوەی هەڵبژێردراو پشتگیری ناکرێت.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>This is not a supported stylus recording.</source>
+            <translation>ئەمە تۆمارکردنێکی قەڵەمی دەستی پشتگیریکراو نییە.</translation>
         </message>
     </context>
     <context>

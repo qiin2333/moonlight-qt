@@ -334,6 +334,16 @@
             <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
             <translation>Инструмент виртуальной сети, который подключает клиентов Moonlight к серверам Sunshine через общедоступный Интернет, когда они не находятся в одной локальной сети.</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>Source code</source>
+            <translation>Исходный код</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.</source>
+            <translation>В этом продукте используется EasyTier (https://github.com/AlkaidLab/EasyTier), лицензированный под лицензией GPLv3. Соответствующий исходный код публикуется вместе с каждым выпуском EasyTier.</translation>
+        </message>
     </context>
     <context>
         <name>AppModel</name>
@@ -1092,6 +1102,129 @@
             <location filename="../gui/computermodel.cpp"></location>
             <source>HTTPS Port: %1</source>
             <translation>HTTPS порт: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DirectConnectionDialog</name>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.</source>
+            <translation>Другой ПК использует те же порты прямого подключения. Завершите его стрим и отключите удаленные прямые подключения в меню этого ПК, затем повторите попытку здесь.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.</source>
+            <translation>Время ожидания авторизации истекло. Убедитесь, что в Sunshine включен удаленный доступ, и повторите попытку в той же сети.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
+            <translation>Авторизовано. ПК доступен по другому адресу, поэтому удаленное прямое подключение находится в режиме ожидания.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.</source>
+            <translation>Авторизовано. Сейчас используется локальная сеть. Moonlight выполнит прямое подключение, когда другие адреса будут недоступны.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
+            <translation>Оба устройства могут находиться за строгими NAT, что может помешать прямому подключению.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Cancel request</source>
+            <translation>Отменить запрос</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Checking the host addresses and trying a remote direct connection.</source>
+            <translation>Проверка адресов хоста и попытка удаленного прямого подключения.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Confirm this code in Sunshine on %1.</source>
+            <translation>Подтвердите этот код в Sunshine на %1.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connect to the same network as this PC to enable remote direct connections.</source>
+            <translation>Подключитесь к той же сети, что и этот ПК, чтобы включить удаленные прямые подключения.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connected through the remote direct connection.</source>
+            <translation>Подключено через удаленное прямое подключение.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
+            <translation>Не удалось обновить информацию об удаленном подключении хоста. Существующая авторизация сохранена. Повторите попытку в той же сети.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not save this change. Check the host connection and your credential store, then try again.</source>
+            <translation>Не удалось сохранить это изменение. Проверьте подключение к хосту и хранилище учетных данных, затем повторите попытку.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disable remote direct connection</source>
+            <translation>Отключить удаленное прямое подключение</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
+            <translation>Отключено на этом устройстве. Активный стрим сохраняет подключение до своего завершения. Чтобы отозвать доступ этого устройства на хосте, удалите его авторизацию в Sunshine.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>Удаленное прямое подключение</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.</source>
+            <translation>Удаленные прямые подключения отключены. Включите удаленный доступ в Sunshine на этом ПК, затем запросите доступ здесь.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Request access</source>
+            <translation>Запросить доступ</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry authorization</source>
+            <translation>Повторить авторизацию</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry connection</source>
+            <translation>Повторить подключение</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry discovery</source>
+            <translation>Повторить обнаружение</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Sunshine declined the request. Check that this device is paired and on the same network, then request access again.</source>
+            <translation>Sunshine отклонил запрос. Убедитесь, что это устройство сопряжено и находится в той же сети, затем повторите запрос доступа.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.</source>
+            <translation>ПК недоступен. Moonlight будет повторять попытки автоматически. Убедитесь, что Sunshine запущен, или повторите попытку сейчас.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The host does not offer remote access. Enable remote access in a compatible Sunshine version, then try again.</source>
+            <translation>Хост не предоставляет удаленный доступ. Включите удаленный доступ в совместимой версии Sunshine, затем повторите попытку.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Waiting for Sunshine. Keep both devices on the same network.</source>
+            <translation>Ожидание Sunshine. Держите оба устройства в одной сети.</translation>
         </message>
     </context>
     <context>
@@ -2538,6 +2671,41 @@
             <source>Open</source>
             <translation>Открыть</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Head tracking</source>
+            <translation>Отслеживание головы</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.</source>
+            <translation>Уменьшите это значение, если при трансляции через VPN на базе маршрутизатора или ячеистую сеть возникают всплески потери кадров (1200 или 1024 байта). Пользовательский размер также отключает автоматическое ограничение для удаленных хостов.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Renders surround sound with Apple's spatial audio on headphones and built-in speakers. Disable it if you don't want binaural processing, such as with USB or Bluetooth speakers.</source>
+            <translation>Воспроизводит объемный звук с помощью пространственного аудио Apple на наушниках и встроенных динамиках. Отключите, если вам не нужна бинауральная обработка, например при использовании USB- или Bluetooth-динамиков.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Requires supported AirPods or Beats headphones.</source>
+            <translation>Требуются поддерживаемые наушники AirPods или Beats.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Spatial audio</source>
+            <translation>Пространственное аудио</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Takes effect the next time a stream starts.</source>
+            <translation>Вступает в силу при следующем запуске стрима.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Video packet size</source>
+            <translation>Размер видеопакета</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2849,6 +3017,11 @@
             <source>Mouse</source>
             <translation>Мышь</translation>
         </message>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp"></location>
+            <source>Compact labels</source>
+            <translation>Краткие подписи</translation>
+        </message>
     </context>
     <context>
         <name>PcView</name>
@@ -3116,6 +3289,21 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Enter the new name for this PC:</source>
             <translation>Введите новое имя для этого ПК:</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>Удаленное прямое подключение</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retry direct connection</source>
+            <translation>Повторить прямое подключение</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Trying remote direct connection…</source>
+            <translation>Попытка удаленного прямого подключения…</translation>
         </message>
     </context>
     <context>
@@ -3997,6 +4185,96 @@
             <source>Select Connection IP</source>
             <translation>Выберите IP-адрес подключения</translation>
         </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Add address</source>
+            <translation>Добавить адрес</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>Отмена</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Choose a preferred address. If it is unavailable, Moonlight will try the others.</source>
+            <translation>Выберите предпочтительный адрес. Если он недоступен, Moonlight попробует остальные.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Connected</source>
+            <translation>Подключено</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Could not save addresses. Reopen this dialog and try again.</source>
+            <translation>Не удалось сохранить адреса. Откройте это диалоговое окно еще раз и повторите попытку.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Default port: 47989. For IPv6 with a port, use [2001:db8::1]:47989.</source>
+            <translation>Порт по умолчанию: 47989. Для IPv6 с портом используйте [2001:db8::1]:47989.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Done</source>
+            <translation>Готово</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit</source>
+            <translation>Изменить</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit address</source>
+            <translation>Изменить адрес</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Enter a valid host and a port from 1 to 65535.</source>
+            <translation>Введите допустимый хост и порт от 1 до 65535.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>IP address or hostname</source>
+            <translation>IP-адрес или имя хоста</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Label (optional)</source>
+            <translation>Метка (необязательно)</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Manual</source>
+            <translation>Вручную</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Not verified</source>
+            <translation>Не проверено</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Remove</source>
+            <translation>Удалить</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Save</source>
+            <translation>Сохранить</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>This address is already listed.</source>
+            <translation>Этот адрес уже есть в списке.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Try available addresses automatically</source>
+            <translation>Автоматически пробовать доступные адреса</translation>
+        </message>
     </context>
     <context>
         <name>Session</name>
@@ -4415,6 +4693,16 @@
             <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
             <translation>Не удалось запустить декодирование видео. Проверьте настройки стрима и попробуйте ещё раз.</translation>
         </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>Streaming over the remote direct connection.</source>
+            <translation>Трансляция через удаленное прямое подключение.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The remote direct connection is no longer available.</source>
+            <translation>Удаленное прямое подключение больше недоступно.</translation>
+        </message>
     </context>
     <context>
         <name>SettingsView</name>
@@ -4498,6 +4786,11 @@
             <location filename="../gui/SettingsSearchControl.qml"></location>
             <source>No matching settings</source>
             <translation>Нет соответствующих настроек</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml"></location>
+            <source>Shortcuts</source>
+            <translation>Сочетания клавиш</translation>
         </message>
     </context>
     <context>
@@ -4676,6 +4969,69 @@
             <location filename="../gui/StreamSegue.qml"></location>
             <source>Press %1 to disconnect your session</source>
             <translation>Нажмите %1, чтобы отсоединиться</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayController</name>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>An error occurred while reading the recording file.</source>
+            <translation>Произошла ошибка при чтении файла записи.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Import a stylus recording before starting replay.</source>
+            <translation>Импортируйте запись стилуса перед началом воспроизведения.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 contains a value outside the supported range.</source>
+            <translation>Строка %1 содержит значение вне поддерживаемого диапазона.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has a timestamp earlier than the previous sample.</source>
+            <translation>В строке %1 метка времени раньше, чем у предыдущего отсчета.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has an invalid format.</source>
+            <translation>Строка %1 имеет недопустимый формат.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording exceeds the 200000 sample limit.</source>
+            <translation>Запись превышает ограничение в 200000 отсчетов.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file could not be opened.</source>
+            <translation>Не удалось открыть файл записи.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not contain stylus samples.</source>
+            <translation>Файл записи не содержит отсчетов стилуса.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not exist.</source>
+            <translation>Файл записи не существует.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file exceeds the 64 MiB limit.</source>
+            <translation>Файл записи превышает ограничение в 64 МиБ.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The selected replay speed is not supported.</source>
+            <translation>Выбранная скорость воспроизведения не поддерживается.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>This is not a supported stylus recording.</source>
+            <translation>Это неподдерживаемая запись стилуса.</translation>
         </message>
     </context>
     <context>

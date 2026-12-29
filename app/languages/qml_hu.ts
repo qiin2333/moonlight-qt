@@ -334,6 +334,16 @@
             <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
             <translation>Virtuális hálózati eszköz, amely a Moonlight klienseket Sunshine kiszolgálókhoz köti a nyilvános interneten keresztül, ha azok nem ugyanazon a LAN-on vannak.</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>Source code</source>
+            <translation>Forráskód</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.</source>
+            <translation>Ez a termék az EasyTier programot használja (https://github.com/AlkaidLab/EasyTier), amely GPLv3 licenc alatt érhető el. A kapcsolódó forráskód minden EasyTier-kiadással együtt nyilvánosságra kerül.</translation>
+        </message>
     </context>
     <context>
         <name>AppModel</name>
@@ -1092,6 +1102,129 @@
             <location filename="../gui/computermodel.cpp"></location>
             <source>HTTPS Port: %1</source>
             <translation>HTTPS port: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DirectConnectionDialog</name>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.</source>
+            <translation>Egy másik számítógép ugyanazokat a közvetlen kapcsolati portokat használja. Fejezze be a streamjét, és tiltsa le a távoli közvetlen kapcsolatokat a számítógép menüjében, majd próbálja újra itt.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.</source>
+            <translation>Az engedélyezési időkorlát lejárt. Ellenőrizze, hogy a távoli hozzáférés engedélyezve van-e a Sunshine-ban, és próbálja újra ugyanazon a hálózaton.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
+            <translation>Engedélyezve. A számítógép másik címen érhető el, ezért a távoli közvetlen kapcsolat készenlétben várakozik.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.</source>
+            <translation>Engedélyezve. Most a helyi hálózat van használatban. A Moonlight közvetlen kapcsolatot próbál, ha a többi cím nem érhető el.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
+            <translation>Mindkét eszköz szigorú NAT mögött lehet, ami megakadályozhatja a közvetlen kapcsolatot.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Cancel request</source>
+            <translation>Kérés visszavonása</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Checking the host addresses and trying a remote direct connection.</source>
+            <translation>A gazda címeinek ellenőrzése és távoli közvetlen kapcsolat próbálása.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Confirm this code in Sunshine on %1.</source>
+            <translation>Erősítse meg ezt a kódot a Sunshine-ban a(z) %1 gépen.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connect to the same network as this PC to enable remote direct connections.</source>
+            <translation>Csatlakozzon ugyanahhoz a hálózathoz, amelyen ez a számítógép van, a távoli közvetlen kapcsolatok engedélyezéséhez.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connected through the remote direct connection.</source>
+            <translation>Kapcsolódva a távoli közvetlen kapcsolaton keresztül.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
+            <translation>A gazda távoli kapcsolati információinak frissítése nem sikerült. A meglévő engedélyezés továbbra is megmarad. Próbálja újra ugyanazon a hálózaton.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not save this change. Check the host connection and your credential store, then try again.</source>
+            <translation>A módosítás mentése nem sikerült. Ellenőrizze a gazdagéppel való kapcsolatot és a hitelesítőadat-tárolóját, majd próbálja újra.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disable remote direct connection</source>
+            <translation>Távoli közvetlen kapcsolat letiltása</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
+            <translation>Ezen az eszközön letiltva. Egy aktív stream a befejezéséig megtartja a kapcsolatát. Az eszköz gazdagéphez való hozzáférésének visszavonásához távolítsa el az engedélyezését a Sunshine-ban.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>Távoli közvetlen kapcsolat</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.</source>
+            <translation>A távoli közvetlen kapcsolatok ki vannak kapcsolva. Kapcsolja be a távoli hozzáférést a Sunshine-ban ezen a számítógépen, majd kérjen hozzáférést itt.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Request access</source>
+            <translation>Hozzáférés kérése</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry authorization</source>
+            <translation>Engedélyezés újrapróbálása</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry connection</source>
+            <translation>Kapcsolat újrapróbálása</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry discovery</source>
+            <translation>Felderítés újrapróbálása</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Sunshine declined the request. Check that this device is paired and on the same network, then request access again.</source>
+            <translation>A Sunshine elutasította a kérést. Ellenőrizze, hogy ez az eszköz párosítva van-e és ugyanazon a hálózaton van-e, majd kérjen újra hozzáférést.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.</source>
+            <translation>A számítógép nem érhető el. A Moonlight automatikusan újrapróbálja. Ellenőrizze, hogy a Sunshine fut-e, vagy próbálja újra most.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The host does not offer remote access. Enable remote access in a compatible Sunshine version, then try again.</source>
+            <translation>A gazdagép nem kínál távoli hozzáférést. Engedélyezze a távoli hozzáférést egy kompatibilis Sunshine-verzióban, majd próbálja újra.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Waiting for Sunshine. Keep both devices on the same network.</source>
+            <translation>Várakozás a Sunshine-ra. Tartsa mindkét eszközt ugyanazon a hálózaton.</translation>
         </message>
     </context>
     <context>
@@ -2538,6 +2671,41 @@
             <source>Open</source>
             <translation>Megnyitás</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Head tracking</source>
+            <translation>Fejkövetés</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.</source>
+            <translation>Ha az útválasztón futó VPN-en vagy mesh-hálózaton keresztül történő streameléskor egyszerre több képkocka is kimarad, csökkentse a csomagméretet 1200 vagy 1024 bájtra. Egyéni méret esetén a távoli gazdagépekre vonatkozó automatikus korlát is kikapcsol.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Renders surround sound with Apple's spatial audio on headphones and built-in speakers. Disable it if you don't want binaural processing, such as with USB or Bluetooth speakers.</source>
+            <translation>A surround hangot Apple térhangzásával jeleníti meg fejhallgatón és beépített hangszórókon. Tiltsa le, ha nem szeretne binaurális feldolgozást, például USB-s vagy Bluetooth-hangszórók esetén.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Requires supported AirPods or Beats headphones.</source>
+            <translation>Támogatott AirPods vagy Beats fejhallgatót igényel.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Spatial audio</source>
+            <translation>Térhangzás</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Takes effect the next time a stream starts.</source>
+            <translation>A következő stream indításakor lép érvénybe.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Video packet size</source>
+            <translation>Videócsomag mérete</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2849,6 +3017,11 @@
             <source>Mouse</source>
             <translation>Egér</translation>
         </message>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp"></location>
+            <source>Compact labels</source>
+            <translation>Rövid címkék</translation>
+        </message>
     </context>
     <context>
         <name>PcView</name>
@@ -3116,6 +3289,21 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Enter the new name for this PC:</source>
             <translation>Add meg a számítógép új nevét:</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>Távoli közvetlen kapcsolat</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retry direct connection</source>
+            <translation>Közvetlen kapcsolat újrapróbálása</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Trying remote direct connection…</source>
+            <translation>Távoli közvetlen kapcsolat próbálása…</translation>
         </message>
     </context>
     <context>
@@ -3997,6 +4185,96 @@
             <source>Select Connection IP</source>
             <translation>Válassza a Connection IP lehetőséget</translation>
         </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Add address</source>
+            <translation>Cím hozzáadása</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>Mégse</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Choose a preferred address. If it is unavailable, Moonlight will try the others.</source>
+            <translation>Válasszon elsődleges címet. Ha ez nem érhető el, a Moonlight a többi címmel is megpróbálkozik.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Connected</source>
+            <translation>Kapcsolódva</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Could not save addresses. Reopen this dialog and try again.</source>
+            <translation>A címek mentése nem sikerült. Nyissa meg újra ezt a párbeszédablakot, és próbálja újra.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Default port: 47989. For IPv6 with a port, use [2001:db8::1]:47989.</source>
+            <translation>Alapértelmezett port: 47989. IPv6 esetén porttal használja ezt: [2001:db8::1]:47989.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Done</source>
+            <translation>Kész</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit</source>
+            <translation>Szerkesztés</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit address</source>
+            <translation>Cím szerkesztése</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Enter a valid host and a port from 1 to 65535.</source>
+            <translation>Adjon meg egy érvényes gépnevet vagy IP-címet és egy 1 és 65535 közötti portszámot.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>IP address or hostname</source>
+            <translation>IP-cím vagy állomásnév</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Label (optional)</source>
+            <translation>Címke (nem kötelező)</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Manual</source>
+            <translation>Kézi</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Not verified</source>
+            <translation>Nincs ellenőrizve</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Remove</source>
+            <translation>Eltávolítás</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Save</source>
+            <translation>Mentés</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>This address is already listed.</source>
+            <translation>Ez a cím már szerepel a listában.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Try available addresses automatically</source>
+            <translation>Rendelkezésre álló címek automatikus kipróbálása</translation>
+        </message>
     </context>
     <context>
         <name>Session</name>
@@ -4415,6 +4693,16 @@
             <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
             <translation>Nem sikerült inicializálni a videódekódert. Ellenőrizd a streaming beállításokat, majd próbáld újra.</translation>
         </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>Streaming over the remote direct connection.</source>
+            <translation>Streamelés a távoli közvetlen kapcsolaton keresztül.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The remote direct connection is no longer available.</source>
+            <translation>A távoli közvetlen kapcsolat már nem érhető el.</translation>
+        </message>
     </context>
     <context>
         <name>SettingsView</name>
@@ -4498,6 +4786,11 @@
             <location filename="../gui/SettingsSearchControl.qml"></location>
             <source>No matching settings</source>
             <translation>Nincsenek megfelelő beállítások</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml"></location>
+            <source>Shortcuts</source>
+            <translation>Billentyűparancsok</translation>
         </message>
     </context>
     <context>
@@ -4676,6 +4969,69 @@
             <location filename="../gui/StreamSegue.qml"></location>
             <source>Press %1 to disconnect your session</source>
             <translation>Nyomja meg a %1 gombot a munkamenet megszakításához</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayController</name>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>An error occurred while reading the recording file.</source>
+            <translation>Hiba történt a felvételi fájl olvasása közben.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Import a stylus recording before starting replay.</source>
+            <translation>Stylusfelvétel importálása a visszajátszás indítása előtt.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 contains a value outside the supported range.</source>
+            <translation>A(z) %1. sor a támogatott tartományon kívüli értéket tartalmaz.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has a timestamp earlier than the previous sample.</source>
+            <translation>A(z) %1. sor időbélyege korábbi, mint az előző mintáé.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has an invalid format.</source>
+            <translation>A(z) %1. sor formátuma érvénytelen.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording exceeds the 200000 sample limit.</source>
+            <translation>A felvétel meghaladja a 200000 mintás korlátot.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file could not be opened.</source>
+            <translation>A felvételi fájlt nem sikerült megnyitni.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not contain stylus samples.</source>
+            <translation>A felvételi fájl nem tartalmaz stylusmintákat.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not exist.</source>
+            <translation>A felvételi fájl nem létezik.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file exceeds the 64 MiB limit.</source>
+            <translation>A felvételi fájl meghaladja a 64 MiB-os korlátot.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The selected replay speed is not supported.</source>
+            <translation>A kiválasztott visszajátszási sebesség nem támogatott.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>This is not a supported stylus recording.</source>
+            <translation>Ez nem támogatott stylusfelvétel.</translation>
         </message>
     </context>
     <context>

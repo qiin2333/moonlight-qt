@@ -334,6 +334,16 @@
             <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
             <translation>เครื่องมือเครือข่ายเสมือนที่เชื่อมต่อไคลเอนต์ Moonlight กับเซิร์ฟเวอร์ Sunshine ผ่านอินเทอร์เน็ตสาธารณะ เมื่อไม่ได้อยู่บน LAN เดียวกัน</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>Source code</source>
+            <translation>ซอร์สโค้ด</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.</source>
+            <translation>ผลิตภัณฑ์นี้ใช้ EasyTier (https://github.com/AlkaidLab/EasyTier) ซึ่งเผยแพร่ภายใต้สัญญาอนุญาต GPLv3 ซอร์สโค้ดที่เกี่ยวข้องเผยแพร่พร้อมกับ EasyTier แต่ละรุ่น</translation>
+        </message>
     </context>
     <context>
         <name>AppModel</name>
@@ -1092,6 +1102,129 @@
             <location filename="../gui/computermodel.cpp"></location>
             <source>HTTPS Port: %1</source>
             <translation>พอร์ท HTTPS: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DirectConnectionDialog</name>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.</source>
+            <translation>PC เครื่องอื่นกำลังใช้พอร์ตการเชื่อมต่อโดยตรงเดียวกัน ให้สิ้นสุดสตรีมของเครื่องนั้นและปิดการเชื่อมต่อโดยตรงจากระยะไกลในเมนู PC ของเครื่องนั้น แล้วลองอีกครั้งที่นี่</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.</source>
+            <translation>การอนุญาตหมดเวลา โปรดตรวจสอบว่าเปิดใช้งานการเข้าถึงระยะไกลใน Sunshine แล้ว และลองอีกครั้งบนเครือข่ายเดียวกัน</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
+            <translation>อนุญาตแล้ว เข้าถึง PC นี้ได้ที่อยู่อื่น การเชื่อมต่อโดยตรงจากระยะไกลจึงอยู่ในสถานะรอ</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.</source>
+            <translation>อนุญาตแล้ว กำลังใช้เครือข่ายท้องถิ่น เมื่อที่อยู่อื่นเข้าถึงไม่ได้ Moonlight จะลองเชื่อมต่อโดยตรง</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
+            <translation>อุปกรณ์ทั้งสองอาจอยู่หลัง NAT แบบเข้มงวด ซึ่งอาจทำให้เชื่อมต่อโดยตรงไม่ได้</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Cancel request</source>
+            <translation>ยกเลิกคำขอ</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Checking the host addresses and trying a remote direct connection.</source>
+            <translation>กำลังตรวจสอบที่อยู่ของโฮสต์และลองเชื่อมต่อโดยตรงจากระยะไกล</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Confirm this code in Sunshine on %1.</source>
+            <translation>ยืนยันรหัสนี้ใน Sunshine บน %1</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connect to the same network as this PC to enable remote direct connections.</source>
+            <translation>เชื่อมต่อกับเครือข่ายเดียวกับ PC เครื่องนี้เพื่อเปิดใช้งานการเชื่อมต่อโดยตรงจากระยะไกล</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connected through the remote direct connection.</source>
+            <translation>เชื่อมต่อผ่านการเชื่อมต่อโดยตรงจากระยะไกลแล้ว</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
+            <translation>ไม่สามารถรีเฟรชข้อมูลการเชื่อมต่อระยะไกลของโฮสต์ได้ การอนุญาตที่มีอยู่ยังคงเก็บไว้ โปรดลองอีกครั้งบนเครือข่ายเดียวกัน</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not save this change. Check the host connection and your credential store, then try again.</source>
+            <translation>ไม่สามารถบันทึกการเปลี่ยนแปลงนี้ โปรดตรวจสอบการเชื่อมต่อกับโฮสต์และที่เก็บข้อมูลรับรองของคุณ แล้วลองอีกครั้ง</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disable remote direct connection</source>
+            <translation>ปิดการเชื่อมต่อโดยตรงจากระยะไกล</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
+            <translation>ปิดใช้งานบนอุปกรณ์นี้แล้ว สตรีมที่กำลังทำงานจะคงการเชื่อมต่อไว้จนกว่าจะสิ้นสุด หากต้องการเพิกถอนสิทธิ์เข้าถึงของอุปกรณ์นี้บนโฮสต์ ให้ลบการอนุญาตของอุปกรณ์นี้ใน Sunshine</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>การเชื่อมต่อโดยตรงจากระยะไกล</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.</source>
+            <translation>การเชื่อมต่อโดยตรงจากระยะไกลปิดอยู่ เปิดใช้งานการเข้าถึงระยะไกลใน Sunshine บน PC เครื่องนี้ แล้วขอสิทธิ์เข้าถึงที่นี่</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Request access</source>
+            <translation>ขอสิทธิ์เข้าถึง</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry authorization</source>
+            <translation>ลองอนุญาตอีกครั้ง</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry connection</source>
+            <translation>ลองเชื่อมต่ออีกครั้ง</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry discovery</source>
+            <translation>ลองค้นหาอีกครั้ง</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Sunshine declined the request. Check that this device is paired and on the same network, then request access again.</source>
+            <translation>Sunshine ปฏิเสธคำขอ โปรดตรวจสอบว่าอุปกรณ์นี้จับคู่แล้วและอยู่บนเครือข่ายเดียวกัน แล้วขอสิทธิ์เข้าถึงอีกครั้ง</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.</source>
+            <translation>เข้าถึง PC ไม่ได้ Moonlight จะลองอีกครั้งโดยอัตโนมัติ โปรดตรวจสอบว่า Sunshine กำลังทำงาน หรือลองอีกครั้งตอนนี้</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The host does not offer remote access. Enable remote access in a compatible Sunshine version, then try again.</source>
+            <translation>โฮสต์ไม่ได้เปิดให้เข้าถึงระยะไกล เปิดใช้งานการเข้าถึงระยะไกลใน Sunshine เวอร์ชันที่รองรับ แล้วลองอีกครั้ง</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Waiting for Sunshine. Keep both devices on the same network.</source>
+            <translation>กำลังรอ Sunshine โปรดให้ทั้งสองอุปกรณ์อยู่บนเครือข่ายเดียวกัน</translation>
         </message>
     </context>
     <context>
@@ -2538,6 +2671,41 @@
             <source>Open</source>
             <translation>เปิด</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Head tracking</source>
+            <translation>การติดตามศีรษะ</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.</source>
+            <translation>ลดค่านี้เมื่อการสตรีมผ่าน VPN บนเราเตอร์หรือเครือข่ายแบบเมชทำให้เฟรมดรอปเป็นช่วง ๆ (1200 หรือ 1024 ไบต์) การตั้งขนาดเองยังปิดขีดจำกัดอัตโนมัติสำหรับโฮสต์ระยะไกลด้วย</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Renders surround sound with Apple's spatial audio on headphones and built-in speakers. Disable it if you don't want binaural processing, such as with USB or Bluetooth speakers.</source>
+            <translation>เรนเดอร์เสียงเซอร์ราวด์ด้วยเสียงเชิงพื้นที่ของ Apple บนหูฟังและลำโพงในตัว ปิดหากคุณไม่ต้องการการประมวลผลแบบไบนอรัล เช่น เมื่อใช้ลำโพง USB หรือ Bluetooth</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Requires supported AirPods or Beats headphones.</source>
+            <translation>ต้องใช้หูฟัง AirPods หรือ Beats ที่รองรับ</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Spatial audio</source>
+            <translation>เสียงเชิงพื้นที่</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Takes effect the next time a stream starts.</source>
+            <translation>มีผลในครั้งถัดไปที่เริ่มสตรีม</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Video packet size</source>
+            <translation>ขนาดแพ็กเก็ตวิดีโอ</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2849,6 +3017,11 @@
             <source>Mouse</source>
             <translation>เมาส์</translation>
         </message>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp"></location>
+            <source>Compact labels</source>
+            <translation>ป้ายกำกับแบบย่อ</translation>
+        </message>
     </context>
     <context>
         <name>PcView</name>
@@ -3116,6 +3289,21 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Enter the new name for this PC:</source>
             <translation>ใส่ชื่อใหม่สำหรับคอมพิวเตอร์นี้:</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>การเชื่อมต่อโดยตรงจากระยะไกล</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retry direct connection</source>
+            <translation>ลองเชื่อมต่อโดยตรงอีกครั้ง</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Trying remote direct connection…</source>
+            <translation>กำลังลองเชื่อมต่อโดยตรงจากระยะไกล…</translation>
         </message>
     </context>
     <context>
@@ -3997,6 +4185,96 @@
             <source>Select Connection IP</source>
             <translation>เลือก IP การเชื่อมต่อ</translation>
         </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Add address</source>
+            <translation>เพิ่มที่อยู่</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>ยกเลิก</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Choose a preferred address. If it is unavailable, Moonlight will try the others.</source>
+            <translation>เลือกที่อยู่ที่ต้องการ หากใช้ไม่ได้ Moonlight จะลองที่อยู่อื่น</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Connected</source>
+            <translation>เชื่อมต่อแล้ว</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Could not save addresses. Reopen this dialog and try again.</source>
+            <translation>ไม่สามารถบันทึกที่อยู่ โปรดเปิดกล่องโต้ตอบนี้อีกครั้งแล้วลองใหม่</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Default port: 47989. For IPv6 with a port, use [2001:db8::1]:47989.</source>
+            <translation>พอร์ตเริ่มต้น: 47989 สำหรับ IPv6 ที่มีพอร์ต ให้ใช้ [2001:db8::1]:47989</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Done</source>
+            <translation>เสร็จสิ้น</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit</source>
+            <translation>แก้ไข</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit address</source>
+            <translation>แก้ไขที่อยู่</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Enter a valid host and a port from 1 to 65535.</source>
+            <translation>ป้อนโฮสต์ที่ถูกต้องและพอร์ตตั้งแต่ 1 ถึง 65535</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>IP address or hostname</source>
+            <translation>ที่อยู่ IP หรือชื่อโฮสต์</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Label (optional)</source>
+            <translation>ป้ายกำกับ (ไม่บังคับ)</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Manual</source>
+            <translation>ด้วยตนเอง</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Not verified</source>
+            <translation>ยังไม่ได้ตรวจสอบ</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Remove</source>
+            <translation>ลบ</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Save</source>
+            <translation>บันทึก</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>This address is already listed.</source>
+            <translation>ที่อยู่นี้มีอยู่ในรายการแล้ว</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Try available addresses automatically</source>
+            <translation>ลองที่อยู่ที่ใช้ได้โดยอัตโนมัติ</translation>
+        </message>
     </context>
     <context>
         <name>Session</name>
@@ -4415,6 +4693,16 @@
             <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
             <translation>ไม่สามารถเริ่มการถอดรหัสวิดีโอ โปรดตรวจสอบการตั้งค่าการสตรีมแล้วลองใหม่</translation>
         </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>Streaming over the remote direct connection.</source>
+            <translation>กำลังสตรีมผ่านการเชื่อมต่อโดยตรงจากระยะไกล</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The remote direct connection is no longer available.</source>
+            <translation>การเชื่อมต่อโดยตรงจากระยะไกลไม่พร้อมใช้งานแล้ว</translation>
+        </message>
     </context>
     <context>
         <name>SettingsView</name>
@@ -4498,6 +4786,11 @@
             <location filename="../gui/SettingsSearchControl.qml"></location>
             <source>No matching settings</source>
             <translation>ไม่มีการตั้งค่าที่ตรงกัน</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml"></location>
+            <source>Shortcuts</source>
+            <translation>ทางลัด</translation>
         </message>
     </context>
     <context>
@@ -4676,6 +4969,69 @@
             <location filename="../gui/StreamSegue.qml"></location>
             <source>Press %1 to disconnect your session</source>
             <translation>กด %1 เพื่อยกเลิกการเชื่อมต่อเซสชันของคุณ</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayController</name>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>An error occurred while reading the recording file.</source>
+            <translation>เกิดข้อผิดพลาดขณะอ่านไฟล์บันทึก</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Import a stylus recording before starting replay.</source>
+            <translation>นำเข้าการบันทึกสไตลัสก่อนเริ่มเล่นซ้ำ</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 contains a value outside the supported range.</source>
+            <translation>บรรทัด %1 มีค่าที่อยู่นอกช่วงที่รองรับ</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has a timestamp earlier than the previous sample.</source>
+            <translation>บรรทัด %1 มีประทับเวลาเร็วกว่าตัวอย่างก่อนหน้า</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has an invalid format.</source>
+            <translation>บรรทัด %1 มีรูปแบบที่ไม่ถูกต้อง</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording exceeds the 200000 sample limit.</source>
+            <translation>การบันทึกเกินขีดจำกัด 200000 ตัวอย่าง</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file could not be opened.</source>
+            <translation>ไม่สามารถเปิดไฟล์บันทึกได้</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not contain stylus samples.</source>
+            <translation>ไฟล์บันทึกไม่มีตัวอย่างสไตลัส</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not exist.</source>
+            <translation>ไฟล์บันทึกไม่มีอยู่</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file exceeds the 64 MiB limit.</source>
+            <translation>ไฟล์บันทึกเกินขีดจำกัด 64 MiB</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The selected replay speed is not supported.</source>
+            <translation>ความเร็วการเล่นซ้ำที่เลือกไม่รองรับ</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>This is not a supported stylus recording.</source>
+            <translation>นี่ไม่ใช่การบันทึกสไตลัสที่รองรับ</translation>
         </message>
     </context>
     <context>

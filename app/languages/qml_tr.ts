@@ -334,6 +334,16 @@
             <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
             <translation>Moonlight istemcilerini aynı LAN üzerinde olmadıklarında genel İnternet üzerinden Sunshine sunucularına bağlayan bir sanal ağ aracı.</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>Source code</source>
+            <translation>Kaynak kodu</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.</source>
+            <translation>Bu ürün, GPLv3 lisansı altında dağıtılan EasyTier (https://github.com/AlkaidLab/EasyTier) kullanır. İlgili kaynak kodu her EasyTier sürümüyle birlikte yayımlanır.</translation>
+        </message>
     </context>
     <context>
         <name>AppModel</name>
@@ -1092,6 +1102,129 @@
             <location filename="../gui/computermodel.cpp"></location>
             <source>HTTPS Port: %1</source>
             <translation>HTTPS Port: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DirectConnectionDialog</name>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.</source>
+            <translation>Başka bir bilgisayar aynı doğrudan bağlantı bağlantı noktalarını kullanıyor. Akışını sonlandırın ve bilgisayar menüsünde uzak doğrudan bağlantıları devre dışı bırakın, ardından burada yeniden deneyin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.</source>
+            <translation>Yetkilendirme zaman aşımına uğradı. Sunshine'da uzaktan erişimin etkin olduğunu denetleyin ve aynı ağda yeniden deneyin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
+            <translation>Yetkilendirildi. Bilgisayara başka bir adresten erişilebiliyor, bu nedenle uzak doğrudan bağlantı beklemede.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.</source>
+            <translation>Yetkilendirildi. Şu anda yerel ağ kullanılıyor. Moonlight, diğer adreslere erişilemediğinde doğrudan bağlantı deneyecek.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
+            <translation>Her iki cihaz da katı NAT'ların arkasında olabilir. Bu, doğrudan bağlantıyı engelleyebilir.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Cancel request</source>
+            <translation>İsteği iptal et</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Checking the host addresses and trying a remote direct connection.</source>
+            <translation>Ana makine adresleri denetleniyor ve uzak doğrudan bağlantı deneniyor.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Confirm this code in Sunshine on %1.</source>
+            <translation>%1 üzerinde Sunshine'da bu kodu onaylayın.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connect to the same network as this PC to enable remote direct connections.</source>
+            <translation>Uzak doğrudan bağlantıları etkinleştirmek için bu bilgisayarla aynı ağa bağlanın.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connected through the remote direct connection.</source>
+            <translation>Uzak doğrudan bağlantı üzerinden bağlanıldı.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
+            <translation>Ana makinenin uzak bağlantı bilgileri yenilenemedi. Mevcut yetkilendirme hâlâ korunuyor. Aynı ağda yeniden deneyin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not save this change. Check the host connection and your credential store, then try again.</source>
+            <translation>Bu değişiklik kaydedilemedi. Ana makine bağlantısını ve kimlik bilgisi deponuzu denetleyin, ardından yeniden deneyin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disable remote direct connection</source>
+            <translation>Uzak doğrudan bağlantıyı devre dışı bırak</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
+            <translation>Bu cihazda devre dışı. Etkin bir akış, bağlantısı sona erene kadar onu korur. Bu cihazın ana makineye erişimini iptal etmek için Sunshine'da yetkilendirmesini kaldırın.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>Uzak doğrudan bağlantı</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.</source>
+            <translation>Uzak doğrudan bağlantılar kapalı. Bu bilgisayarda Sunshine'da uzaktan erişimi etkinleştirin, ardından burada erişim isteyin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Request access</source>
+            <translation>Erişim iste</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry authorization</source>
+            <translation>Yetkilendirmeyi yeniden dene</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry connection</source>
+            <translation>Bağlantıyı yeniden dene</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry discovery</source>
+            <translation>Keşfi yeniden dene</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Sunshine declined the request. Check that this device is paired and on the same network, then request access again.</source>
+            <translation>Sunshine isteği reddetti. Bu cihazın eşleştirilmiş ve aynı ağda olduğunu denetleyin, ardından yeniden erişim isteyin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.</source>
+            <translation>Bilgisayara erişilemiyor. Moonlight otomatik olarak yeniden deneyecek. Sunshine'ın çalıştığını denetleyin veya şimdi yeniden deneyin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The host does not offer remote access. Enable remote access in a compatible Sunshine version, then try again.</source>
+            <translation>Ana makine uzaktan erişim sunmuyor. Uyumlu bir Sunshine sürümünde uzaktan erişimi etkinleştirin, ardından yeniden deneyin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Waiting for Sunshine. Keep both devices on the same network.</source>
+            <translation>Sunshine bekleniyor. Her iki cihazı da aynı ağda tutun.</translation>
         </message>
     </context>
     <context>
@@ -2538,6 +2671,41 @@
             <source>Open</source>
             <translation>Aç</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Head tracking</source>
+            <translation>Kafa takibi</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.</source>
+            <translation>Yönlendiricide çalışan bir VPN veya örgü ağ üzerinden yayın sırasında art arda kare kaybı oluyorsa paket boyutunu 1200 veya 1024 bayta düşürün. Özel bir boyut seçildiğinde uzak ana makineler için otomatik sınır da devre dışı kalır.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Renders surround sound with Apple's spatial audio on headphones and built-in speakers. Disable it if you don't want binaural processing, such as with USB or Bluetooth speakers.</source>
+            <translation>Kulaklıklarda ve yerleşik hoparlörlerde Apple'ın uzamsal sesiyle surround sesi işler. Binaural işleme istemiyorsanız, örneğin USB veya Bluetooth hoparlörlerde, devre dışı bırakın.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Requires supported AirPods or Beats headphones.</source>
+            <translation>Desteklenen AirPods veya Beats kulaklık gerektirir.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Spatial audio</source>
+            <translation>Uzamsal ses</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Takes effect the next time a stream starts.</source>
+            <translation>Bir sonraki akış başladığında geçerli olur.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Video packet size</source>
+            <translation>Video paket boyutu</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2849,6 +3017,11 @@
             <source>Mouse</source>
             <translation>Fare</translation>
         </message>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp"></location>
+            <source>Compact labels</source>
+            <translation>Kısa etiketler</translation>
+        </message>
     </context>
     <context>
         <name>PcView</name>
@@ -3116,6 +3289,21 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Enter the new name for this PC:</source>
             <translation>Bu bilgisayar için yeni adı girin:</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>Uzak doğrudan bağlantı</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retry direct connection</source>
+            <translation>Doğrudan bağlantıyı yeniden dene</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Trying remote direct connection…</source>
+            <translation>Uzak doğrudan bağlantı deneniyor…</translation>
         </message>
     </context>
     <context>
@@ -3997,6 +4185,96 @@
             <source>Select Connection IP</source>
             <translation>Bağlantı IP'sini seçin</translation>
         </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Add address</source>
+            <translation>Adres ekle</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>İptal</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Choose a preferred address. If it is unavailable, Moonlight will try the others.</source>
+            <translation>Tercih edilen bir adres seçin. Kullanılamıyorsa Moonlight diğerlerini deneyecek.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Connected</source>
+            <translation>Bağlandı</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Could not save addresses. Reopen this dialog and try again.</source>
+            <translation>Adresler kaydedilemedi. Bu iletişim kutusunu yeniden açın ve tekrar deneyin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Default port: 47989. For IPv6 with a port, use [2001:db8::1]:47989.</source>
+            <translation>Varsayılan bağlantı noktası: 47989. Bağlantı noktalı IPv6 için [2001:db8::1]:47989 kullanın.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Done</source>
+            <translation>Tamam</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit</source>
+            <translation>Düzenle</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit address</source>
+            <translation>Adresi düzenle</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Enter a valid host and a port from 1 to 65535.</source>
+            <translation>Geçerli bir ana makine ve 1 ile 65535 arasında bir bağlantı noktası girin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>IP address or hostname</source>
+            <translation>IP adresi veya ana makine adı</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Label (optional)</source>
+            <translation>Etiket (isteğe bağlı)</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Manual</source>
+            <translation>Manuel</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Not verified</source>
+            <translation>Doğrulanmadı</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Save</source>
+            <translation>Kaydet</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>This address is already listed.</source>
+            <translation>Bu adres zaten listede.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Try available addresses automatically</source>
+            <translation>Kullanılabilir adresleri otomatik olarak dene</translation>
+        </message>
     </context>
     <context>
         <name>Session</name>
@@ -4415,6 +4693,16 @@
             <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
             <translation>Video kod çözücü başlatılamıyor. Lütfen yayın ayarlarınızı kontrol edin ve tekrar deneyin.</translation>
         </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>Streaming over the remote direct connection.</source>
+            <translation>Uzak doğrudan bağlantı üzerinden akış yapılıyor.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The remote direct connection is no longer available.</source>
+            <translation>Uzak doğrudan bağlantı artık kullanılamıyor.</translation>
+        </message>
     </context>
     <context>
         <name>SettingsView</name>
@@ -4498,6 +4786,11 @@
             <location filename="../gui/SettingsSearchControl.qml"></location>
             <source>No matching settings</source>
             <translation>Eşleşen ayar yok</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml"></location>
+            <source>Shortcuts</source>
+            <translation>Kısayollar</translation>
         </message>
     </context>
     <context>
@@ -4676,6 +4969,69 @@
             <location filename="../gui/StreamSegue.qml"></location>
             <source>Press %1 to disconnect your session</source>
             <translation>Oturumunuzun bağlantısını kesmek için %1'e basın</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayController</name>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>An error occurred while reading the recording file.</source>
+            <translation>Kayıt dosyası okunurken bir hata oluştu.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Import a stylus recording before starting replay.</source>
+            <translation>Yeniden oynatmayı başlatmadan önce bir kalem kaydı içe aktarın.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 contains a value outside the supported range.</source>
+            <translation>%1 numaralı satır desteklenen aralığın dışında bir değer içeriyor.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has a timestamp earlier than the previous sample.</source>
+            <translation>%1 numaralı satırda önceki örnektekinden daha eski bir zaman damgası var.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has an invalid format.</source>
+            <translation>%1 numaralı satırın biçimi geçersiz.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording exceeds the 200000 sample limit.</source>
+            <translation>Kayıt 200000 örnek sınırını aşıyor.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file could not be opened.</source>
+            <translation>Kayıt dosyası açılamadı.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not contain stylus samples.</source>
+            <translation>Kayıt dosyası kalem örnekleri içermiyor.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not exist.</source>
+            <translation>Kayıt dosyası mevcut değil.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file exceeds the 64 MiB limit.</source>
+            <translation>Kayıt dosyası 64 MiB sınırını aşıyor.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The selected replay speed is not supported.</source>
+            <translation>Seçilen yeniden oynatma hızı desteklenmiyor.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>This is not a supported stylus recording.</source>
+            <translation>Bu, desteklenen bir kalem kaydı değil.</translation>
         </message>
     </context>
     <context>

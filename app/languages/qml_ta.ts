@@ -334,6 +334,16 @@
             <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
             <translation>Moonlight கிளையண்டுகள் ஒரே LAN இல் இல்லாத போது பொது இணையத்தில் Sunshine சேவையகங்களுடன் இணைக்கும் மெய்நிகர் நெட்வொர்க்கிங் கருவி.</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>Source code</source>
+            <translation>மூலக் குறியீடு</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.</source>
+            <translation>இந்தத் தயாரிப்பு EasyTier-ஐ (https://github.com/AlkaidLab/EasyTier) பயன்படுத்துகிறது, இது GPLv3 உரிமத்தின் கீழ் வழங்கப்படுகிறது. தொடர்புடைய மூலக் குறியீடு ஒவ்வொரு EasyTier வெளியீட்டுடனும் வெளியிடப்படுகிறது.</translation>
+        </message>
     </context>
     <context>
         <name>AppModel</name>
@@ -1092,6 +1102,129 @@
             <location filename="../gui/computermodel.cpp"></location>
             <source>HTTPS Port: %1</source>
             <translation>HTTPS போர்ட்: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DirectConnectionDialog</name>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.</source>
+            <translation>வேறொரு PC அதே நேரடி இணைப்பு போர்ட்களைப் பயன்படுத்துகிறது. அதன் ஸ்ட்ரீமை நிறுத்தி, அந்த PC மெனுவில் ரிமோட் நேரடி இணைப்புகளை முடக்கி, பிறகு இங்கே மீண்டும் முயற்சிக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.</source>
+            <translation>அங்கீகாரம் நேரம் முடிந்தது. Sunshine-இல் ரிமோட் அணுகல் இயக்கப்பட்டுள்ளதா எனச் சரிபார்த்து, அதே நெட்வொர்க்கில் மீண்டும் முயற்சிக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
+            <translation>அங்கீகரிக்கப்பட்டது. PC மற்றொரு முகவரியில் அணுகக்கூடியதாக உள்ளது, எனவே ரிமோட் நேரடி இணைப்பு காத்திருக்கிறது.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.</source>
+            <translation>அங்கீகரிக்கப்பட்டது. இப்போது உள்ளூர் நெட்வொர்க் பயன்படுத்தப்படுகிறது. மற்ற முகவரிகள் அணுக முடியாததாக இருந்தால் Moonlight நேரடி இணைப்பை முயற்சிக்கும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
+            <translation>இரண்டு சாதனங்களும் கடுமையான NAT-களுக்குப் பின்னால் இருக்கலாம், இது நேரடி இணைப்பைத் தடுக்கலாம்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Cancel request</source>
+            <translation>கோரிக்கையை ரத்து செய்</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Checking the host addresses and trying a remote direct connection.</source>
+            <translation>ஹோஸ்ட் முகவரிகளைச் சரிபார்த்து, ரிமோட் நேரடி இணைப்பை முயற்சிக்கிறது.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Confirm this code in Sunshine on %1.</source>
+            <translation>%1-இல் Sunshine-இல் இந்தக் குறியீட்டை உறுதிப்படுத்தவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connect to the same network as this PC to enable remote direct connections.</source>
+            <translation>ரிமோட் நேரடி இணைப்புகளை இயக்க, இந்த PC-ஐப் போன்ற அதே நெட்வொர்க்குடன் இணைக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connected through the remote direct connection.</source>
+            <translation>ரிமோட் நேரடி இணைப்பு வழியாக இணைக்கப்பட்டது.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
+            <translation>ஹோஸ்டின் ரிமோட் இணைப்புத் தகவலைப் புதுப்பிக்க முடியவில்லை. ஏற்கனவே உள்ள அங்கீகாரம் இன்னும் வைக்கப்பட்டுள்ளது. அதே நெட்வொர்க்கில் மீண்டும் முயற்சிக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not save this change. Check the host connection and your credential store, then try again.</source>
+            <translation>இந்த மாற்றத்தைச் சேமிக்க முடியவில்லை. ஹோஸ்ட் இணைப்பு மற்றும் உங்கள் சான்றுச் சேமிப்பகத்தைச் சரிபார்த்து, பிறகு மீண்டும் முயற்சிக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disable remote direct connection</source>
+            <translation>ரிமோட் நேரடி இணைப்பை முடக்கு</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
+            <translation>இந்தச் சாதனத்தில் முடக்கப்பட்டது. செயலில் உள்ள ஸ்ட்ரீம் அது முடியும் வரை தன் இணைப்பைத் தக்கவைக்கும். ஹோஸ்ட்டில் இந்தச் சாதனத்தின் அணுகலை ரத்து செய்ய, Sunshine-இல் அதன் அங்கீகாரத்தை நீக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>ரிமோட் நேரடி இணைப்பு</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.</source>
+            <translation>ரிமோட் நேரடி இணைப்புகள் முடக்கப்பட்டுள்ளன. இந்த PC-இல் Sunshine-இல் ரிமோட் அணுகலை இயக்கி, பிறகு இங்கே அணுகலைக் கோரவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Request access</source>
+            <translation>அணுகலைக் கோரு</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry authorization</source>
+            <translation>அங்கீகாரத்தை மீண்டும் முயற்சி</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry connection</source>
+            <translation>இணைப்பை மீண்டும் முயற்சி</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry discovery</source>
+            <translation>கண்டறிதலை மீண்டும் முயற்சி</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Sunshine declined the request. Check that this device is paired and on the same network, then request access again.</source>
+            <translation>Sunshine கோரிக்கையை நிராகரித்தது. இந்தச் சாதனம் இணைக்கப்பட்டுள்ளதா மற்றும் அதே நெட்வொர்க்கில் உள்ளதா எனச் சரிபார்த்து, பிறகு மீண்டும் அணுகலைக் கோரவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.</source>
+            <translation>PC-ஐ அணுக முடியவில்லை. Moonlight தானாகவே மீண்டும் முயற்சிக்கும். Sunshine இயங்குகிறதா எனச் சரிபார்க்கவும், அல்லது இப்போது மீண்டும் முயற்சிக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The host does not offer remote access. Enable remote access in a compatible Sunshine version, then try again.</source>
+            <translation>ஹோஸ்ட் ரிமோட் அணுகலை வழங்கவில்லை. இணக்கமான Sunshine பதிப்பில் ரிமோட் அணுகலை இயக்கி, பிறகு மீண்டும் முயற்சிக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Waiting for Sunshine. Keep both devices on the same network.</source>
+            <translation>Sunshine-க்காகக் காத்திருக்கிறது. இரண்டு சாதனங்களையும் அதே நெட்வொர்க்கில் வைத்திருக்கவும்.</translation>
         </message>
     </context>
     <context>
@@ -2538,6 +2671,41 @@
             <source>Open</source>
             <translation>திற</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Head tracking</source>
+            <translation>தலைக் கண்காணிப்பு</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.</source>
+            <translation>ரவுட்டர் அடிப்படையிலான VPN அல்லது மெஷ் நெட்வொர்க் வழியாக ஸ்ட்ரீமிங் செய்யும்போது திடீரென்று ஃப்ரேம் இழப்பு ஏற்பட்டால் இதைக் குறைக்கவும் (1200 அல்லது 1024 பைட்கள்). தனிப்பயன் அளவு ரிமோட் ஹோஸ்ட்களுக்கான தானியங்கி வரம்பையும் முடக்கும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Renders surround sound with Apple's spatial audio on headphones and built-in speakers. Disable it if you don't want binaural processing, such as with USB or Bluetooth speakers.</source>
+            <translation>ஹெட்ஃபோன்கள் மற்றும் உள்ளமைந்த ஸ்பீக்கர்களில் Apple-இன் ஸ்பேஷியல் ஆடியோ மூலம் சரவொலியத்தை வழங்குகிறது. USB அல்லது Bluetooth ஸ்பீக்கர்கள் போன்றவற்றில் இரு காது செயலாக்கம் வேண்டாம் என்றால் இதை முடக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Requires supported AirPods or Beats headphones.</source>
+            <translation>ஆதரிக்கப்படும் AirPods அல்லது Beats ஹெட்ஃபோன்கள் தேவை.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Spatial audio</source>
+            <translation>ஸ்பேஷியல் ஆடியோ</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Takes effect the next time a stream starts.</source>
+            <translation>அடுத்த முறை ஸ்ட்ரீம் தொடங்கும்போது நடைமுக்கு வரும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Video packet size</source>
+            <translation>வீடியோ பேக்கெட் அளவு</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2849,6 +3017,11 @@
             <source>Mouse</source>
             <translation>சுட்டி</translation>
         </message>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp"></location>
+            <source>Compact labels</source>
+            <translation>சுருக்கமான லேபிள்கள்</translation>
+        </message>
     </context>
     <context>
         <name>PcView</name>
@@ -3116,6 +3289,21 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Enter the new name for this PC:</source>
             <translation>இந்த கணினிக்கான புதிய பெயரை உள்ளிடவும்:</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>ரிமோட் நேரடி இணைப்பு</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retry direct connection</source>
+            <translation>நேரடி இணைப்பை மீண்டும் முயற்சி</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Trying remote direct connection…</source>
+            <translation>ரிமோட் நேரடி இணைப்பை முயற்சிக்கிறது…</translation>
         </message>
     </context>
     <context>
@@ -3997,6 +4185,96 @@
             <source>Select Connection IP</source>
             <translation>இணைப்பு ஐபியைத் தேர்ந்தெடுக்கவும்</translation>
         </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Add address</source>
+            <translation>முகவரி சேர்</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>ரத்து</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Choose a preferred address. If it is unavailable, Moonlight will try the others.</source>
+            <translation>விருப்பமான முகவரியைத் தேர்ந்தெடுக்கவும். அது கிடைக்கவில்லை என்றால், Moonlight மற்றவற்றை முயற்சிக்கும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Connected</source>
+            <translation>இணைக்கப்பட்டது</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Could not save addresses. Reopen this dialog and try again.</source>
+            <translation>முகவரிகளைச் சேமிக்க முடியவில்லை. இந்த உரையாடலை மீண்டும் திறந்து முயற்சிக்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Default port: 47989. For IPv6 with a port, use [2001:db8::1]:47989.</source>
+            <translation>இயல்புநிலை போர்ட்: 47989. போர்ட்டுடன் IPv6-க்கு, [2001:db8::1]:47989-ஐப் பயன்படுத்தவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Done</source>
+            <translation>முடிந்தது</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit</source>
+            <translation>திருத்து</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit address</source>
+            <translation>முகவரியைத் திருத்து</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Enter a valid host and a port from 1 to 65535.</source>
+            <translation>சரியான ஹோஸ்ட் மற்றும் 1 முதல் 65535 வரையிலான போர்ட்டை உள்ளிடவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>IP address or hostname</source>
+            <translation>IP முகவரி அல்லது ஹோஸ்ட்பெயர்</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Label (optional)</source>
+            <translation>லேபிள் (விருப்பமானது)</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Manual</source>
+            <translation>கைமுறை</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Not verified</source>
+            <translation>சரிபார்க்கப்படவில்லை</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Remove</source>
+            <translation>நீக்கு</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Save</source>
+            <translation>சேமி</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>This address is already listed.</source>
+            <translation>இந்த முகவரி ஏற்கனவே பட்டியலில் உள்ளது.</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Try available addresses automatically</source>
+            <translation>கிடைக்கும் முகவரிகளைத் தானாகவே முயற்சி</translation>
+        </message>
     </context>
     <context>
         <name>Session</name>
@@ -4415,6 +4693,16 @@
             <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
             <translation>வீடியோ டிகோடரை துவக்க முடியவில்லை. உங்கள் ச்ட்ரீமிங் அமைப்புகளை சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</translation>
         </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>Streaming over the remote direct connection.</source>
+            <translation>ரிமோட் நேரடி இணைப்பு வழியாக ஸ்ட்ரீமிங் செய்கிறது.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The remote direct connection is no longer available.</source>
+            <translation>ரிமோட் நேரடி இணைப்பு இனி கிடைக்காது.</translation>
+        </message>
     </context>
     <context>
         <name>SettingsView</name>
@@ -4498,6 +4786,11 @@
             <location filename="../gui/SettingsSearchControl.qml"></location>
             <source>No matching settings</source>
             <translation>பொருந்தக்கூடிய அமைப்புகள் இல்லை</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml"></location>
+            <source>Shortcuts</source>
+            <translation>குறுக்குவழிகள்</translation>
         </message>
     </context>
     <context>
@@ -4676,6 +4969,69 @@
             <location filename="../gui/StreamSegue.qml"></location>
             <source>Press %1 to disconnect your session</source>
             <translation>உங்கள் அமர்வை துண்டிக்க %1 ஐ அழுத்தவும்</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayController</name>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>An error occurred while reading the recording file.</source>
+            <translation>ரெக்கார்டிங் கோப்பைப் படிக்கும்போது பிழை ஏற்பட்டது.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Import a stylus recording before starting replay.</source>
+            <translation>ரீப்ளேவைத் தொடங்குவதற்கு முன் ஒரு ஸ்டைலஸ் ரெக்கார்டிங்கை இறக்குமதி செய்யவும்.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 contains a value outside the supported range.</source>
+            <translation>வரி %1 ஆதரிக்கப்படும் வரம்புக்கு வெளியே உள்ள மதிப்பைக் கொண்டுள்ளது.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has a timestamp earlier than the previous sample.</source>
+            <translation>வரி %1-இன் நேர முத்திரை முந்தைய மாதிரியை விட முன்னதாக உள்ளது.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has an invalid format.</source>
+            <translation>வரி %1-இல் தவறான வடிவம் உள்ளது.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording exceeds the 200000 sample limit.</source>
+            <translation>ரெக்கார்டிங் 200000 மாதிரி வரம்பை மீறுகிறது.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file could not be opened.</source>
+            <translation>ரெக்கார்டிங் கோப்பைத் திறக்க முடியவில்லை.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not contain stylus samples.</source>
+            <translation>ரெக்கார்டிங் கோப்பில் ஸ்டைலஸ் மாதிரிகள் இல்லை.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not exist.</source>
+            <translation>ரெக்கார்டிங் கோப்பு இல்லை.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file exceeds the 64 MiB limit.</source>
+            <translation>ரெக்கார்டிங் கோப்பு 64 MiB வரம்பை மீறுகிறது.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The selected replay speed is not supported.</source>
+            <translation>தேர்ந்தெடுக்கப்பட்ட ரீப்ளே வேகம் ஆதரிக்கப்படவில்லை.</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>This is not a supported stylus recording.</source>
+            <translation>இது ஆதரிக்கப்படும் ஸ்டைலஸ் ரெக்கார்டிங் அல்ல.</translation>
         </message>
     </context>
     <context>

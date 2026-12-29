@@ -334,6 +334,16 @@
             <source>A virtual networking tool that connects Moonlight clients to Sunshine servers over the public Internet when they are not on the same LAN.</source>
             <translation>एक वर्चुअल नेटवर्किंग टूल जो Moonlight क्लाइंट को सार्वजनिक इंटरनेट पर Sunshine सर्वर से जोड़ता है जब वे एक ही LAN पर नहीं होते हैं।</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>Source code</source>
+            <translation>स्रोत कोड</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/AboutSettingsPage.qml"></location>
+            <source>This product uses EasyTier (https://github.com/AlkaidLab/EasyTier), licensed under GPLv3. The corresponding source code is published alongside each EasyTier release.</source>
+            <translation>यह उत्पाद EasyTier (https://github.com/AlkaidLab/EasyTier) का उपयोग करता है, जो GPLv3 के अंतर्गत लाइसेंस प्राप्त है। संबंधित स्रोत कोड प्रत्येक EasyTier रिलीज़ के साथ प्रकाशित होता है।</translation>
+        </message>
     </context>
     <context>
         <name>AppModel</name>
@@ -1092,6 +1102,129 @@
             <location filename="../gui/computermodel.cpp"></location>
             <source>HTTPS Port: %1</source>
             <translation>HTTPS पोर्ट: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DirectConnectionDialog</name>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.</source>
+            <translation>कोई अन्य PC समान सीधे कनेक्शन पोर्ट का उपयोग कर रहा है। इसकी स्ट्रीम समाप्त करें और इसके PC मेनू में रिमोट सीधे कनेक्शन अक्षम करें, फिर यहाँ पुनः प्रयास करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.</source>
+            <translation>प्राधिकरण का समय समाप्त हो गया। जाँचें कि Sunshine में रिमोट एक्सेस सक्षम है और उसी नेटवर्क पर पुनः प्रयास करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
+            <translation>अधिकृत। PC एक अन्य पते पर पहुँच योग्य है, इसलिए रिमोट सीधा कनेक्शन प्रतीक्षा में है।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.</source>
+            <translation>अधिकृत। अब स्थानीय नेटवर्क का उपयोग हो रहा है। जब अन्य पते पहुँच योग्य न हों तो Moonlight सीधे कनेक्शन का प्रयास करेगा।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
+            <translation>दोनों डिवाइस सख्त NAT के पीछे हो सकते हैं, जो सीधे कनेक्शन को रोक सकता है।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Cancel request</source>
+            <translation>अनुरोध रद्द करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Checking the host addresses and trying a remote direct connection.</source>
+            <translation>होस्ट पतों की जाँच कर रहे हैं और रिमोट सीधे कनेक्शन का प्रयास कर रहे हैं।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Confirm this code in Sunshine on %1.</source>
+            <translation>%1 पर Sunshine में इस कोड की पुष्टि करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connect to the same network as this PC to enable remote direct connections.</source>
+            <translation>रिमोट सीधे कनेक्शन सक्षम करने के लिए इस PC वाले उसी नेटवर्क से कनेक्ट करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Connected through the remote direct connection.</source>
+            <translation>रिमोट सीधे कनेक्शन के माध्यम से कनेक्टेड।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
+            <translation>होस्ट की रिमोट कनेक्शन जानकारी रीफ़्रेश नहीं की जा सकी। मौजूदा प्राधिकरण अभी भी सुरक्षित है। उसी नेटवर्क पर पुनः प्रयास करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Could not save this change. Check the host connection and your credential store, then try again.</source>
+            <translation>यह परिवर्तन सहेजा नहीं जा सका। होस्ट कनेक्शन और अपने क्रेडेंशियल स्टोर की जाँच करें, फिर पुनः प्रयास करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disable remote direct connection</source>
+            <translation>रिमोट सीधा कनेक्शन अक्षम करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
+            <translation>इस डिवाइस पर अक्षम। सक्रिय स्ट्रीम समाप्त होने तक अपना कनेक्शन बनाए रखती है। होस्ट पर इस डिवाइस की पहुँच रद्द करने के लिए Sunshine में इसका प्राधिकरण हटाएँ।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>रिमोट सीधा कनेक्शन</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.</source>
+            <translation>रिमोट सीधे कनेक्शन बंद हैं। इस PC पर Sunshine में रिमोट एक्सेस सक्षम करें, फिर यहाँ एक्सेस का अनुरोध करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Request access</source>
+            <translation>एक्सेस का अनुरोध करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry authorization</source>
+            <translation>प्राधिकरण का पुनः प्रयास करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry connection</source>
+            <translation>कनेक्शन का पुनः प्रयास करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Retry discovery</source>
+            <translation>खोज का पुनः प्रयास करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Sunshine declined the request. Check that this device is paired and on the same network, then request access again.</source>
+            <translation>Sunshine ने अनुरोध अस्वीकार कर दिया। जाँचें कि यह डिवाइस युग्मित है और उसी नेटवर्क पर है, फिर पुनः एक्सेस का अनुरोध करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.</source>
+            <translation>PC पहुँच योग्य नहीं है। Moonlight स्वचालित रूप से पुनः प्रयास करेगा। जाँचें कि Sunshine चल रहा है, या अभी पुनः प्रयास करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>The host does not offer remote access. Enable remote access in a compatible Sunshine version, then try again.</source>
+            <translation>होस्ट रिमोट एक्सेस प्रदान नहीं करता। संगत Sunshine संस्करण में रिमोट एक्सेस सक्षम करें, फिर पुनः प्रयास करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Waiting for Sunshine. Keep both devices on the same network.</source>
+            <translation>Sunshine की प्रतीक्षा कर रहे हैं। दोनों डिवाइस उसी नेटवर्क पर रखें।</translation>
         </message>
     </context>
     <context>
@@ -2538,6 +2671,41 @@
             <source>Open</source>
             <translation>खोलें</translation>
         </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Head tracking</source>
+            <translation>हेड ट्रैकिंग</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.</source>
+            <translation>जब राउटर-आधारित VPN या मेश नेटवर्क के माध्यम से स्ट्रीमिंग करने पर एक साथ बहुत सारे फ़्रेम खो जाते हैं, तब इसे कम करें (1200 या 1024 बाइट)। कस्टम आकार रिमोट होस्ट के लिए स्वचालित सीमा भी अक्षम करता है।</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Renders surround sound with Apple's spatial audio on headphones and built-in speakers. Disable it if you don't want binaural processing, such as with USB or Bluetooth speakers.</source>
+            <translation>हेडफ़ोन और बिल्ट-इन स्पीकर पर Apple के स्पेशियल ऑडियो के साथ सराउंड साउंड प्रस्तुत करता है। यदि आप द्विकर्ण प्रसंस्करण नहीं चाहते, जैसे USB या Bluetooth स्पीकर के साथ, तो इसे अक्षम करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Requires supported AirPods or Beats headphones.</source>
+            <translation>समर्थित AirPods या Beats हेडफ़ोन आवश्यक।</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Spatial audio</source>
+            <translation>स्पेशियल ऑडियो</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Takes effect the next time a stream starts.</source>
+            <translation>अगली बार स्ट्रीम शुरू होने पर प्रभावी होगा।</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Video packet size</source>
+            <translation>वीडियो पैकेट आकार</translation>
+        </message>
     </context>
     <context>
         <name>MouseModeStatus</name>
@@ -2849,6 +3017,11 @@
             <source>Mouse</source>
             <translation>माउस</translation>
         </message>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp"></location>
+            <source>Compact labels</source>
+            <translation>संक्षिप्त लेबल</translation>
+        </message>
     </context>
     <context>
         <name>PcView</name>
@@ -3116,6 +3289,21 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Enter the new name for this PC:</source>
             <translation>इस PC के लिए नया नाम दर्ज करें:</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Remote direct connection</source>
+            <translation>रिमोट सीधा कनेक्शन</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retry direct connection</source>
+            <translation>सीधे कनेक्शन का पुनः प्रयास करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Trying remote direct connection…</source>
+            <translation>रिमोट सीधे कनेक्शन का प्रयास हो रहा है…</translation>
         </message>
     </context>
     <context>
@@ -3997,6 +4185,96 @@
             <source>Select Connection IP</source>
             <translation>कनेक्शन आईपी चुनें</translation>
         </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Add address</source>
+            <translation>पता जोड़ें</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>रद्द करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Choose a preferred address. If it is unavailable, Moonlight will try the others.</source>
+            <translation>एक पसंदीदा पता चुनें। यदि यह उपलब्ध नहीं है, तो Moonlight अन्य का प्रयास करेगा।</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Connected</source>
+            <translation>कनेक्टेड</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Could not save addresses. Reopen this dialog and try again.</source>
+            <translation>पते सहेजे नहीं जा सके। यह संवाद पुनः खोलें और पुनः प्रयास करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Default port: 47989. For IPv6 with a port, use [2001:db8::1]:47989.</source>
+            <translation>डिफ़ॉल्ट पोर्ट: 47989। पोर्ट के साथ IPv6 के लिए [2001:db8::1]:47989 का उपयोग करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Done</source>
+            <translation>हो गया</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit</source>
+            <translation>संपादित करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Edit address</source>
+            <translation>पता संपादित करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Enter a valid host and a port from 1 to 65535.</source>
+            <translation>एक मान्य होस्ट और 1 से 65535 तक का पोर्ट दर्ज करें।</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>IP address or hostname</source>
+            <translation>IP पता या होस्टनाम</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Label (optional)</source>
+            <translation>लेबल (वैकल्पिक)</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Manual</source>
+            <translation>मैन्युअल</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Not verified</source>
+            <translation>सत्यापित नहीं</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Remove</source>
+            <translation>हटाएँ</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Save</source>
+            <translation>सहेजें</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>This address is already listed.</source>
+            <translation>यह पता पहले से सूचीबद्ध है।</translation>
+        </message>
+        <message>
+            <location filename="../gui/SelectAddressDialog.qml"></location>
+            <source>Try available addresses automatically</source>
+            <translation>उपलब्ध पतों का स्वचालित रूप से प्रयास करें</translation>
+        </message>
     </context>
     <context>
         <name>Session</name>
@@ -4415,6 +4693,16 @@
             <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
             <translation>वीडियो डिकोडर आरंभ करने में असमर्थ. कृपया अपनी स्ट्रीमिंग सेटिंग जांचें और पुनः प्रयास करें।</translation>
         </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>Streaming over the remote direct connection.</source>
+            <translation>रिमोट सीधे कनेक्शन के माध्यम से स्ट्रीमिंग हो रही है।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The remote direct connection is no longer available.</source>
+            <translation>रिमोट सीधा कनेक्शन अब उपलब्ध नहीं है।</translation>
+        </message>
     </context>
     <context>
         <name>SettingsView</name>
@@ -4498,6 +4786,11 @@
             <location filename="../gui/SettingsSearchControl.qml"></location>
             <source>No matching settings</source>
             <translation>कोई मेल खाती सेटिंग नहीं</translation>
+        </message>
+        <message>
+            <location filename="../gui/SettingsView.qml"></location>
+            <source>Shortcuts</source>
+            <translation>शॉर्टकट</translation>
         </message>
     </context>
     <context>
@@ -4676,6 +4969,69 @@
             <location filename="../gui/StreamSegue.qml"></location>
             <source>Press %1 to disconnect your session</source>
             <translation>अपने सत्र को डिस्कनेक्ट करने के लिए %1 दबाएँ</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayController</name>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>An error occurred while reading the recording file.</source>
+            <translation>रिकॉर्डिंग फ़ाइल पढ़ते समय त्रुटि हुई।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Import a stylus recording before starting replay.</source>
+            <translation>रीप्ले शुरू करने से पहले स्टाइलस रिकॉर्डिंग आयात करें।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 contains a value outside the supported range.</source>
+            <translation>पंक्ति %1 में समर्थित सीमा से बाहर का मान है।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has a timestamp earlier than the previous sample.</source>
+            <translation>पंक्ति %1 का टाइमस्टैम्प पिछले नमूने से पहले का है।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has an invalid format.</source>
+            <translation>पंक्ति %1 का प्रारूप अमान्य है।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording exceeds the 200000 sample limit.</source>
+            <translation>रिकॉर्डिंग 200000 नमूनों की सीमा से अधिक है।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file could not be opened.</source>
+            <translation>रिकॉर्डिंग फ़ाइल खोली नहीं जा सकी।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not contain stylus samples.</source>
+            <translation>रिकॉर्डिंग फ़ाइल में स्टाइलस नमूने नहीं हैं।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not exist.</source>
+            <translation>रिकॉर्डिंग फ़ाइल मौजूद नहीं है।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file exceeds the 64 MiB limit.</source>
+            <translation>रिकॉर्डिंग फ़ाइल 64 MiB की सीमा से अधिक है।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The selected replay speed is not supported.</source>
+            <translation>चयनित रीप्ले गति समर्थित नहीं है।</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>This is not a supported stylus recording.</source>
+            <translation>यह एक समर्थित स्टाइलस रिकॉर्डिंग नहीं है।</translation>
         </message>
     </context>
     <context>

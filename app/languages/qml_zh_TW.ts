@@ -2683,6 +2683,11 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.</source>
+            <translation>透過路由器上的 VPN 或網狀網路串流時，若出現突發掉幀，可將視訊封包大小調低至 1200 或 1024 位元組。手動指定大小後，也會停用遠端主機的自動上限。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Renders surround sound with Apple's spatial audio on headphones and built-in speakers. Disable it if you don't want binaural processing, such as with USB or Bluetooth speakers.</source>
             <translation>在耳機和內建喇叭上，使用 Apple 的空間音訊轉譯環繞音效。如果不需要雙耳處理（例如使用 USB 或藍牙喇叭時），請將其停用。</translation>
         </message>
@@ -2695,6 +2700,16 @@
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Spatial audio</source>
             <translation>空間音訊</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Takes effect the next time a stream starts.</source>
+            <translation>下次開始串流時生效。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Video packet size</source>
+            <translation>視訊封包大小</translation>
         </message>
     </context>
     <context>
@@ -3006,6 +3021,11 @@
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
             <source>Mouse</source>
             <translation>滑鼠</translation>
+        </message>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp"></location>
+            <source>Compact labels</source>
+            <translation>精簡模式</translation>
         </message>
     </context>
     <context>
@@ -4683,6 +4703,11 @@
             <source>Streaming over the remote direct connection.</source>
             <translation>正在透過異地直連串流。</translation>
         </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The remote direct connection is no longer available.</source>
+            <translation>異地直連已無法使用。</translation>
+        </message>
     </context>
     <context>
         <name>SettingsView</name>
@@ -4949,6 +4974,69 @@
             <location filename="../gui/StreamSegue.qml"></location>
             <source>Press %1 to disconnect your session</source>
             <translation>按下 %1 以中斷您的工作階段</translation>
+        </message>
+    </context>
+    <context>
+        <name>StylusReplayController</name>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>An error occurred while reading the recording file.</source>
+            <translation>讀取錄製檔案時發生錯誤。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Import a stylus recording before starting replay.</source>
+            <translation>請先匯入手寫筆錄製檔案再開始重播。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 contains a value outside the supported range.</source>
+            <translation>第 %1 行包含超出支援範圍的值。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has a timestamp earlier than the previous sample.</source>
+            <translation>第 %1 行的時間戳記早於上一個樣本。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>Line %1 has an invalid format.</source>
+            <translation>第 %1 行的格式無效。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording exceeds the 200000 sample limit.</source>
+            <translation>錄製檔案超過 200000 個樣本的上限。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file could not be opened.</source>
+            <translation>無法開啟錄製檔案。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not contain stylus samples.</source>
+            <translation>錄製檔案中沒有手寫筆樣本。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file does not exist.</source>
+            <translation>錄製檔案不存在。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The recording file exceeds the 64 MiB limit.</source>
+            <translation>錄製檔案超過 64 MiB 的上限。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>The selected replay speed is not supported.</source>
+            <translation>不支援所選的重播速度。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/input/stylusreplay.cpp"></location>
+            <source>This is not a supported stylus recording.</source>
+            <translation>這不是支援的手寫筆錄製檔案。</translation>
         </message>
     </context>
     <context>

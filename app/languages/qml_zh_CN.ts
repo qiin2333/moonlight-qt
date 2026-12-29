@@ -2683,6 +2683,11 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Lower this when streaming through a router-based VPN or mesh network causes bursty frame loss (1200 or 1024 bytes). A custom size also disables the automatic cap for remote hosts.</source>
+            <translation>通过路由器上的 VPN 或组网服务串流时，如果出现突发丢帧，可将视频包大小调低至 1200 或 1024 字节。手动指定大小后，远程主机的自动上限也会停用。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Renders surround sound with Apple's spatial audio on headphones and built-in speakers. Disable it if you don't want binaural processing, such as with USB or Bluetooth speakers.</source>
             <translation>在耳机和内置扬声器上，使用 Apple 的空间音频渲染环绕声。如果不需要双耳处理（例如使用 USB 或蓝牙扬声器时），请将其禁用。</translation>
         </message>
@@ -2695,6 +2700,16 @@
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Spatial audio</source>
             <translation>空间音频</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Takes effect the next time a stream starts.</source>
+            <translation>下次开始串流时生效。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Video packet size</source>
+            <translation>视频包大小</translation>
         </message>
     </context>
     <context>
@@ -3006,6 +3021,11 @@
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
             <source>Mouse</source>
             <translation>鼠标</translation>
+        </message>
+        <message>
+            <location filename="../streaming/video/overlaymenupanel.cpp"></location>
+            <source>Compact labels</source>
+            <translation>精简模式</translation>
         </message>
     </context>
     <context>
@@ -4682,6 +4702,11 @@
             <location filename="../streaming/session.cpp"></location>
             <source>Streaming over the remote direct connection.</source>
             <translation>正在通过异地直连串流。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The remote direct connection is no longer available.</source>
+            <translation>异地直连已不可用。</translation>
         </message>
     </context>
     <context>
