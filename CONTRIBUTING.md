@@ -29,13 +29,17 @@
 
 ## 更新翻译
 
-新增或修改界面文案后，在仓库根目录运行以下命令。需要 Python 3.9+ 和 Qt 6 的 `lupdate`。
+新增或修改界面文案时，**只提供英文原文和中文译文即可提交 PR**，其余语言由仓库维护者补齐。
+英文原文直接写在源码的 `qsTr()` 或 `tr()` 中，无需单独创建英文翻译文件。
+中文可按你熟悉的语言版本提交，简体用 `zh_CN`，繁体用 `zh_TW`。
+
+以简体中文为例，在仓库根目录运行以下命令。需要 Python 3.9+ 和 Qt 6 的 `lupdate`。
 
 ```sh
-python scripts/update_translations.py
+python scripts/update_translations.py zh_CN
 ```
 
-默认更新全部语言。只维护部分语言时可运行 `python scripts/update_translations.py zh_CN ja`。
+这条命令只更新 `app/languages/qml_zh_CN.ts`。同时更新简繁中文时可传入 `zh_CN zh_TW`。
 如果找不到 Qt 6，可用 `--lupdate` 指定可执行文件路径。
 
 脚本按模块追加缺少的必译条目，保留已有译文和来源文件名，移除行号。
@@ -44,9 +48,11 @@ python scripts/update_translations.py
 填好译文、去掉对应的 `type="unfinished"` 后，运行下面的只读检查。
 
 ```sh
-python scripts/lint_translations.py --all
+python scripts/lint_translations.py zh_CN
 ```
 
+维护者可运行 `python scripts/update_translations.py` 更新全部语言，补齐译文后用
+`python scripts/lint_translations.py --all` 检查全部语言。
 旧文案不会自动删除。可用 `python scripts/lint_translations.py --all --unused` 查看清单，
 确认没有动态引用后再删除。更新脚本只改 `.ts`，不编译 `.qm`。
 
