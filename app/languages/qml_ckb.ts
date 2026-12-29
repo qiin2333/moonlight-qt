@@ -257,7 +257,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>HD Haptics</source>
-            <translation>HD Haptics</translation>
+            <translation>لەرزینی وردی HD</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -801,7 +801,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video AI-Enhancement (Not supported by the GPU)</source>
-            <translation>Video AI-Enhancement (لەلایەن GPU پشتگیری ناکرێت)</translation>
+            <translation>ڤیدیۆ AI-بەرزکردنەوە (لەلایەن GPU پشتگیری ناکرێت)</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -1297,7 +1297,7 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Enable V-Sync to use frame pacing.</source>
-            <translation>V-Sync چالاک بکە بۆ بەکارهێنانی frame pacing.</translation>
+            <translation>V-Sync چالاک بکە بۆ بەکارهێنانی پەیسکردنی چوارچێوە.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>

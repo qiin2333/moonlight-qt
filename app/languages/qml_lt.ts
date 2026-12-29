@@ -257,7 +257,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>HD Haptics</source>
-            <translation>HD Haptics</translation>
+            <translation>HD lytėjimo atsakas</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -1016,12 +1016,12 @@
         <message>
             <location filename="../gui/computermodel.cpp"></location>
             <source>Online</source>
-            <translation>Online</translation>
+            <translation>Prisijungęs</translation>
         </message>
         <message>
             <location filename="../gui/computermodel.cpp"></location>
             <source>Offline</source>
-            <translation>Offline</translation>
+            <translation>Neprisijungęs</translation>
         </message>
         <message>
             <location filename="../gui/computermodel.cpp"></location>
@@ -1445,7 +1445,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>DualSense Haptics</source>
-            <translation>DualSense Haptics</translation>
+            <translation>„DualSense“ lytėjimo atsakas</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1817,7 +1817,7 @@
         <message>
             <location filename="../gui/settings/HdrBrightnessCard.qml"></location>
             <source>Peak</source>
-            <translation>Peak</translation>
+            <translation>Didžiausias ryškumas</translation>
         </message>
         <message>
             <location filename="../gui/settings/HdrBrightnessCard.qml"></location>
@@ -2183,7 +2183,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>DualSense haptics</source>
-            <translation>DualSense haptics</translation>
+            <translation>„DualSense“ lytėjimo atsakas</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -3253,12 +3253,12 @@
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>Online</source>
-            <translation>Online</translation>
+            <translation>Prisijungęs</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>Offline</source>
-            <translation>Offline</translation>
+            <translation>Neprisijungęs</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

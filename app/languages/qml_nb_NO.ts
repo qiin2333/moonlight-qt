@@ -112,7 +112,7 @@
         <message>
             <location filename="../gui/settings/AboutSettingsPage.qml"></location>
             <source>QQ Group</source>
-            <translation>QQ Group</translation>
+            <translation>QQ-gruppe</translation>
         </message>
         <message>
             <location filename="../gui/settings/AboutSettingsPage.qml"></location>
@@ -232,12 +232,12 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Innebygd berøringsstøtte</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Pen</source>
-            <translation>Native Pen</translation>
+            <translation>Innebygd pennestøtte</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -257,7 +257,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>HD Haptics</source>
-            <translation>HD Haptics</translation>
+            <translation>HD-vibrasjon</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -277,7 +277,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Audio Haptics</source>
-            <translation>Audio Haptics</translation>
+            <translation>Lydbasert vibrasjon</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -641,7 +641,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video bitrate</source>
-            <translation>Video bitrate</translation>
+            <translation>Bithastighet for video</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -691,7 +691,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Note:</source>
-            <translation>Note:</translation>
+            <translation>Merk:</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -1003,7 +1003,7 @@
         <message>
             <location filename="../gui/settings/CommunityLicenseNotice.qml"></location>
             <source>— AlkaidLab Open Source Community Maintainers</source>
-            <translation>— AlkaidLab Open Source Community Maintainers</translation>
+            <translation>— Vedlikeholderne i AlkaidLabs fellesskap for åpen kildekode</translation>
         </message>
         <message>
             <location filename="../gui/settings/CommunityLicenseNotice.qml"></location>
@@ -1435,7 +1435,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Smart Bitrate</source>
-            <translation>Smart Bitrate</translation>
+            <translation>Smart bithastighet</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1445,7 +1445,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>DualSense Haptics</source>
-            <translation>DualSense Haptics</translation>
+            <translation>Haptisk tilbakemelding fra DualSense</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1455,7 +1455,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Audio Haptics</source>
-            <translation>Audio Haptics</translation>
+            <translation>Lydbasert vibrasjon</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1465,12 +1465,12 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Innebygd berøringsstøtte</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Pen</source>
-            <translation>Native Pen</translation>
+            <translation>Innebygd pennestøtte</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -2880,7 +2880,7 @@
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
             <source>Bitrate</source>
-            <translation>Bitrate</translation>
+            <translation>Bithastighet</translation>
         </message>
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
@@ -4631,7 +4631,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Bitrate: %1</source>
-            <translation>Bitrate: %1</translation>
+            <translation>Bithastighet: %1</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -5064,7 +5064,7 @@
         <message>
             <location filename="../streaming/video/stylusreplaypanel.cpp"></location>
             <source>Start Replay</source>
-            <translation>Start Replay</translation>
+            <translation>Start avspilling</translation>
         </message>
         <message>
             <location filename="../streaming/video/stylusreplaypanel.cpp"></location>

@@ -1242,7 +1242,7 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
-            <translation>ปกติแล้วโหมดเต็มจอจะให้ประสิทธิภาพดีที่สุด แต่ borderless windowed อาจจะดีกว่ากับฟีดเจอร์บางอย่างเช่น macOS Spaces หรือ %1 หรือการอัดสกรีนชอท หรืิอโอเวอร์เลย์บนจอ ฯลฯ</translation>
+            <translation>โหมดเต็มหน้าจอมักให้ประสิทธิภาพดีที่สุด แต่โหมดหน้าต่างไร้ขอบอาจทำงานร่วมกับฟีเจอร์ต่าง ๆ เช่น macOS Spaces, %1, เครื่องมือจับภาพหน้าจอ และโอเวอร์เลย์ได้ดีกว่า</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
@@ -1252,7 +1252,7 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Borderless windowed</source>
-            <translation>Borderless windowed</translation>
+            <translation>หน้าต่างไร้ขอบ</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
@@ -4321,7 +4321,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Error code: %1</source>
-            <translation>Error code: %1</translation>
+            <translation>รหัสข้อผิดพลาด: %1</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4371,7 +4371,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>This PC's GPU doesn't support 10-bit HEVC or AV1 decoding for HDR streaming.</source>
-            <translation>การ์ดจอของคุณไม่รองรับการถอดรหัสแบบ HEVC 10 bit สำหรับการสตรีมภาพแบบ HDR</translation>
+            <translation>GPU ของคอมพิวเตอร์เครื่องนี้ไม่รองรับการถอดรหัส HEVC หรือ AV1 แบบ 10 บิตสำหรับการสตรีม HDR</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>

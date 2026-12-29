@@ -2313,7 +2313,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Anime (Pipw)</source>
-            <translation>एनीमे (पिपव)</translation>
+            <translation>एनीमे (Pipw)</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -3492,7 +3492,7 @@
         <message>
             <location filename="../gui/settings/PerfStatsEditorPanel.qml"></location>
             <source>Cancel</source>
-            <translation>रद्द करना</translation>
+            <translation>रद्द करें</translation>
         </message>
         <message>
             <location filename="../gui/settings/PerfStatsEditorPanel.qml"></location>
@@ -4079,7 +4079,7 @@
         <message>
             <location filename="../main.cpp"></location>
             <source>&amp;No</source>
-            <translation>&amp;No</translation>
+            <translation>&amp;नहीं</translation>
         </message>
         <message>
             <location filename="../main.cpp"></location>
@@ -4094,7 +4094,7 @@
         <message>
             <location filename="../main.cpp"></location>
             <source>Cancel</source>
-            <translation>रद्द करना</translation>
+            <translation>रद्द करें</translation>
         </message>
         <message>
             <location filename="../main.cpp"></location>
@@ -5069,7 +5069,7 @@
         <message>
             <location filename="../streaming/video/stylusreplaypanel.cpp"></location>
             <source>Stop Replay</source>
-            <translation>दोबारा खेलना बंद करें</translation>
+            <translation>रीप्ले रोकें</translation>
         </message>
         <message>
             <location filename="../streaming/video/stylusreplaypanel.cpp"></location>
@@ -5698,7 +5698,7 @@
         <message>
             <location filename="../gui/CloseActionDialog.qml"></location>
             <source>Cancel</source>
-            <translation>रद्द करना</translation>
+            <translation>रद्द करें</translation>
         </message>
         <message>
             <location filename="../gui/CloseActionDialog.qml"></location>

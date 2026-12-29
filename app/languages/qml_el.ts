@@ -232,12 +232,12 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Εγγενής υποστήριξη αφής</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Pen</source>
-            <translation>Native Pen</translation>
+            <translation>Εγγενής υποστήριξη γραφίδας</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -272,7 +272,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Immersive Audio</source>
-            <translation>Immersive Audio</translation>
+            <translation>Καθηλωτικός ήχος</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -711,7 +711,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video AI-Enhancement</source>
-            <translation>Βελτίωση AI-Video</translation>
+            <translation>Βελτίωση βίντεο με AI</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -801,12 +801,12 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video AI-Enhancement (Not supported by the GPU)</source>
-            <translation>Βελτίωση AI-Video (Δεν υποστηρίζεται από την GPU)</translation>
+            <translation>Βελτίωση βίντεο με AI (Δεν υποστηρίζεται από την GPU)</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video AI-Enhancement (Experimental)</source>
-            <translation>Video AI-Enhancement (Πειραματικό)</translation>
+            <translation>Βελτίωση βίντεο με AI (πειραματική)</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -1420,7 +1420,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>HarmonyOS Tablet</source>
-            <translation>HarmonyOS Tablet</translation>
+            <translation>Tablet με HarmonyOS</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1465,12 +1465,12 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Εγγενής υποστήριξη αφής</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Pen</source>
-            <translation>Native Pen</translation>
+            <translation>Εγγενής υποστήριξη γραφίδας</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1510,7 +1510,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Immersive Audio</source>
-            <translation>Immersive Audio</translation>
+            <translation>Καθηλωτικός ήχος</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1812,7 +1812,7 @@
         <message>
             <location filename="../gui/settings/HdrBrightnessCard.qml"></location>
             <source>Full frame</source>
-            <translation>Full frame</translation>
+            <translation>Πλήρες καρέ</translation>
         </message>
         <message>
             <location filename="../gui/settings/HdrBrightnessCard.qml"></location>

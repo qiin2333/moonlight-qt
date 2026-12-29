@@ -2313,7 +2313,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Anime (Pipw)</source>
-            <translation>アニメ (ピップ)</translation>
+            <translation>アニメ (Pipw)</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

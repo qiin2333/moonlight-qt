@@ -232,14 +232,21 @@ Column {
                 ListElement { text: "Nederlands"; val: StreamingPreferences.LANG_NL }
                 ListElement { text: "Svenska"; val: StreamingPreferences.LANG_SV }
                 ListElement { text: "Türkçe"; val: StreamingPreferences.LANG_TR }
+                ListElement { text: "Українська"; val: StreamingPreferences.LANG_UK }
                 ListElement { text: "繁體中文"; val: StreamingPreferences.LANG_ZH_TW }
                 ListElement { text: "Português"; val: StreamingPreferences.LANG_PT }
                 ListElement { text: "Português do Brasil"; val: StreamingPreferences.LANG_PT_BR }
                 ListElement { text: "Ελληνικά"; val: StreamingPreferences.LANG_EL }
                 ListElement { text: "Italiano"; val: StreamingPreferences.LANG_IT }
+                ListElement { text: "हिन्दी"; val: StreamingPreferences.LANG_HI }
                 ListElement { text: "Język polski"; val: StreamingPreferences.LANG_PL }
                 ListElement { text: "Čeština"; val: StreamingPreferences.LANG_CS }
+                ListElement { text: "עברית"; val: StreamingPreferences.LANG_HE }
+                ListElement { text: "کوردیی ناوەندی"; val: StreamingPreferences.LANG_CKB }
+                ListElement { text: "Lietuvių"; val: StreamingPreferences.LANG_LT }
+                ListElement { text: "Eesti"; val: StreamingPreferences.LANG_ET }
                 ListElement { text: "Български"; val: StreamingPreferences.LANG_BG }
+                ListElement { text: "Esperanto"; val: StreamingPreferences.LANG_EO }
                 ListElement { text: "தமிழ்"; val: StreamingPreferences.LANG_TA }
             }
         }

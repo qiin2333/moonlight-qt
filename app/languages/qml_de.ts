@@ -232,12 +232,12 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Native Touch-Eingabe</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Pen</source>
-            <translation>Native Pen</translation>
+            <translation>Native Stifteingabe</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -1465,12 +1465,12 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Native Touch-Eingabe</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Pen</source>
-            <translation>Native Pen</translation>
+            <translation>Native Stifteingabe</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>

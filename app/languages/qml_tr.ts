@@ -1101,7 +1101,7 @@
         <message>
             <location filename="../gui/computermodel.cpp"></location>
             <source>HTTPS Port: %1</source>
-            <translation>HTTPS Port: %1</translation>
+            <translation>HTTPS bağlantı noktası: %1</translation>
         </message>
     </context>
     <context>
@@ -1400,7 +1400,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Android Tablet</source>
-            <translation>Android Tablet</translation>
+            <translation>Android tablet</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1420,7 +1420,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>HarmonyOS Tablet</source>
-            <translation>HarmonyOS Tablet</translation>
+            <translation>HarmonyOS tablet</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>

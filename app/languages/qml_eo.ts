@@ -257,7 +257,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>HD Haptics</source>
-            <translation>HD Haptics</translation>
+            <translation>HD-tuŝa retrokuplo</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -277,7 +277,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Audio Haptics</source>
-            <translation>Audio Haptics</translation>
+            <translation>Sonaj vibroj</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -287,7 +287,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Clipboard Sync</source>
-            <translation>Clipboard Sync</translation>
+            <translation>Sinkronigo de la tondujo</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -641,7 +641,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video bitrate</source>
-            <translation>Video bitrate</translation>
+            <translation>Videobitrapido</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -1435,7 +1435,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Smart Bitrate</source>
-            <translation>Smart Bitrate</translation>
+            <translation>Inteligenta bitrapido</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1445,7 +1445,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>DualSense Haptics</source>
-            <translation>DualSense Haptics</translation>
+            <translation>Tuŝa retrokuplo de DualSense</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1455,7 +1455,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Audio Haptics</source>
-            <translation>Audio Haptics</translation>
+            <translation>Sonaj vibroj</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1515,7 +1515,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Clipboard Sync</source>
-            <translation>Clipboard Sync</translation>
+            <translation>Sinkronigo de la tondujo</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -2880,7 +2880,7 @@
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
             <source>Bitrate</source>
-            <translation>Bitrate</translation>
+            <translation>Bitrapido</translation>
         </message>
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
@@ -2995,7 +2995,7 @@
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
             <source>Paste Clipboard</source>
-            <translation>Algluu Tondujo</translation>
+            <translation>Alglui la enhavon de la tondujo</translation>
         </message>
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
@@ -4631,7 +4631,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Bitrate: %1</source>
-            <translation>Bitrapideco: %1</translation>
+            <translation>Bitrapido: %1</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4714,7 +4714,7 @@
         <message>
             <location filename="../gui/SettingsView.qml"></location>
             <source>Streaming</source>
-            <translation>Streaming</translation>
+            <translation>Elsendado</translation>
         </message>
         <message>
             <location filename="../gui/SettingsView.qml"></location>

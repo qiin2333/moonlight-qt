@@ -262,7 +262,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Super Menu</source>
-            <translation>Super Menu</translation>
+            <translation>Super nabídka</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -711,7 +711,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video AI-Enhancement</source>
-            <translation>Video AI-Enhancement</translation>
+            <translation>Vylepšení videa pomocí AI</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -801,12 +801,12 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video AI-Enhancement (Not supported by the GPU)</source>
-            <translation>Video AI-Enhancement (nepodporováno GPU)</translation>
+            <translation>Vylepšení videa pomocí AI (nepodporováno GPU)</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video AI-Enhancement (Experimental)</source>
-            <translation>Video AI-Enhancement (experimentální)</translation>
+            <translation>Vylepšení videa pomocí AI (experimentální)</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -1046,7 +1046,7 @@
         <message>
             <location filename="../gui/computermodel.cpp"></location>
             <source>Status: %1</source>
-            <translation>Status: %1</translation>
+            <translation>Stav: %1</translation>
         </message>
         <message>
             <location filename="../gui/computermodel.cpp"></location>
@@ -1287,17 +1287,17 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing</source>
-            <translation>Frame pacing</translation>
+            <translation>Rovnoměrné časování snímků</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
-            <translation>Frame pacing snižuje mikro zadrhávání odložením obrázků, které přijdou příliš brzy</translation>
+            <translation>Rovnoměrné časování snímků omezuje drobné záseky tím, že odloží zobrazení snímků, které dorazí příliš brzy.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Enable V-Sync to use frame pacing.</source>
-            <translation>Povolte V-Sync, aby bylo možné používat snímkovou stimulaci.</translation>
+            <translation>Pro rovnoměrné časování snímků zapněte V-Sync.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
@@ -1435,7 +1435,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Smart Bitrate</source>
-            <translation>Smart Bitrate</translation>
+            <translation>Chytrý datový tok</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1460,7 +1460,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Super Menu</source>
-            <translation>Super Menu</translation>
+            <translation>Super nabídka</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -5064,7 +5064,7 @@
         <message>
             <location filename="../streaming/video/stylusreplaypanel.cpp"></location>
             <source>Start Replay</source>
-            <translation>Spusťte přehrávání</translation>
+            <translation>Spustit přehrávání</translation>
         </message>
         <message>
             <location filename="../streaming/video/stylusreplaypanel.cpp"></location>
