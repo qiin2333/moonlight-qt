@@ -792,7 +792,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
-            <translation>Növelje a kép tisztaságának növelése érdekében. Csökkenjen a jobb teljesítmény érdekében az alsó kategóriás eszközökön és a lassabb hálózatokon.</translation>
+            <translation>Növelje a felbontást az élesebb kép érdekében. Csökkentse a jobb teljesítmény érdekében gyengébb eszközökön és lassabb hálózatokon.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -808,7 +808,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
-            <translation>Növelje a gördülékenyebb videofolyamot. Csökkenjen a jobb teljesítmény érdekében az alsó kategóriás eszközökön.</translation>
+            <translation>Növelje a képkockasebességet a folyamatosabb videó érdekében. Csökkentse a jobb teljesítmény érdekében gyengébb eszközökön.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>

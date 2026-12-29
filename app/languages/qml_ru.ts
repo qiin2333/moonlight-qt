@@ -1259,7 +1259,7 @@
         <message>
             <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>Above screen refresh rate: latency may drop; load and power use may rise.</source>
-            <translation>Выше частоты экрана: возможны снижение задержки и рост нагрузки.</translation>
+            <translation>Частота кадров выше частоты обновления экрана. Задержка может снизиться, а нагрузка и энергопотребление — вырасти.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplayPresetDialog.qml"></location>

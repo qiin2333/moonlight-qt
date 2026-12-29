@@ -792,7 +792,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
-            <translation>品質が高いほどラグとクラッシュが発生しやすくなります</translation>
+            <translation>解像度を上げると映像が鮮明になります。低スペックのデバイスや低速ネットワークでは、解像度を下げるとパフォーマンスが向上します。</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>

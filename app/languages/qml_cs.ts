@@ -792,7 +792,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
-            <translation>Zvyšte přo zlepšení ostrosti obrazu. Snižte pro lepší výkon na levnějších zařízeních nebo pomalejších sítích.</translation>
+            <translation>Zvyšte rozlišení pro ostřejší obraz. Snižte ho pro lepší výkon na méně výkonných zařízeních a pomalejších sítích.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>

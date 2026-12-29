@@ -792,7 +792,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
-            <translation>Establecer unos valores demasiado altos puede causar retraso o cierres inesperados.</translation>
+            <translation>Aumenta la resolución para mejorar la nitidez de la imagen. Redúcela para mejorar el rendimiento en dispositivos menos potentes y redes más lentas.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -808,7 +808,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
-            <translation>Incrementar para una experiencia mas fluida en la transmisión. Disminuir para una mejoría en el rendimiento en dispositivos de gama de entrada.</translation>
+            <translation>Aumenta la frecuencia de fotogramas para obtener una transmisión más fluida. Redúcela para mejorar el rendimiento en dispositivos menos potentes.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>

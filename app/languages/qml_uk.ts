@@ -792,7 +792,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
-            <translation>Вибір надто високого значення для свого пристрою може викликати сповільнення на нешвидких мережах, або вильоти на менш потужних пристроях.</translation>
+            <translation>Збільште роздільну здатність для чіткішого зображення. Зменште її для кращої продуктивності на менш потужних пристроях і в повільніших мережах.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -808,7 +808,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
-            <translation>Збільшіть для плавнішого відео потоку. Зменшіть для кращої продуктивності на повільних пристроях.</translation>
+            <translation>Збільште частоту кадрів для плавнішого відео. Зменште її для кращої продуктивності на менш потужних пристроях.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>

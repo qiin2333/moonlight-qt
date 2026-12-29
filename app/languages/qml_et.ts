@@ -792,7 +792,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
-            <translation>Suurenda pildi selguse parandamiseks. Vähenda parema jõudluse saavutamiseks nõrgematel seadmetel ja aegematel võrkudel.</translation>
+            <translation>Suurenda eraldusvõimet teravama pildi saamiseks. Vähenda seda parema jõudluse saavutamiseks nõrgematel seadmetel ja aeglasemates võrkudes.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -808,7 +808,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
-            <translation>Suurenda sujuvama videosoo saavutamiseks. Vähenda parema jõudluse saavutamiseks nõrgematel seadmetel.</translation>
+            <translation>Suurenda kaadrisagedust sujuvama videovoo saavutamiseks. Vähenda seda parema jõudluse saavutamiseks nõrgematel seadmetel.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>

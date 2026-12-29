@@ -129,9 +129,9 @@ NavigableDialog {
                 Layout.minimumWidth: 60
                 placeholderText: dialog.resolution ? qsTr("Width") : "FPS"
                 Accessible.name: dialog.resolution ? placeholderText : qsTranslate("BasicSettingsPage", "Stream frame rate")
-                maximumLength: 4
                 inputMethodHints: Qt.ImhDigitsOnly
-                validator: RegularExpressionValidator { regularExpression: /[1-9][0-9]{0,3}/ }
+                // Keep extra digits visible so a value like 10000 cannot silently become 1000.
+                validator: RegularExpressionValidator { regularExpression: /[0-9]+/ }
                 onAccepted: {
                     if (dialog.resolution)
                         second.forceActiveFocus()
@@ -147,9 +147,8 @@ NavigableDialog {
                 Layout.minimumWidth: 60
                 placeholderText: qsTr("Height")
                 Accessible.name: placeholderText
-                maximumLength: 4
                 inputMethodHints: Qt.ImhDigitsOnly
-                validator: RegularExpressionValidator { regularExpression: /[1-9][0-9]{0,3}/ }
+                validator: RegularExpressionValidator { regularExpression: /[0-9]+/ }
                 onAccepted: dialog.add(dialog.inputValue)
             }
             HardButton {

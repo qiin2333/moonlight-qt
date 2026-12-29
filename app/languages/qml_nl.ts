@@ -792,7 +792,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
-            <translation>Te hoge instellingen kunnen crashes en haperingen veroorzaken.</translation>
+            <translation>Verhoog de resolutie voor een scherper beeld. Verlaag de resolutie voor betere prestaties op minder krachtige apparaten en tragere netwerken.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -808,7 +808,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
-            <translation>Verhogen voor een vloeiendere video stream. Verlagen voor betere prestaties op minder krachtige apparaten.</translation>
+            <translation>Verhoog de beeldsnelheid voor een vloeiendere videostream. Verlaag de beeldsnelheid voor betere prestaties op minder krachtige apparaten.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>

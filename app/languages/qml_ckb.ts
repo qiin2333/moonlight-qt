@@ -808,7 +808,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
-            <translation>بۆ ڤیدیۆیەکی خاوتر زیای بکە. بۆ باشترکردنی کارایی لەسەر ئامێرە لاوازەکان کەمیکەرەوە.</translation>
+            <translation>بۆ ئەوەی ڤیدیۆکە ڕەوانتر بێت، ڕێژەی چوارچێوە زیاد بکە. بۆ کارایی باشتر لەسەر ئامێرە لاوازەکان، کەمی بکەوە.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
