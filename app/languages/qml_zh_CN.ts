@@ -535,16 +535,6 @@
         <name>BasicSettingsPage</name>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Setting values too high for your PC or network connection may cause lag, stuttering, or errors.</source>
-            <translation>如果你的计算机或网络连接设置的值过高，可能会导致延迟，卡顿或错误。</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolution and FPS</source>
-            <translation>分辨率和 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native</source>
             <translation>原生</translation>
         </message>
@@ -552,11 +542,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native (Excluding Notch)</source>
             <translation>原生(不包括刻痕)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom</source>
-            <translation>自定义</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -580,43 +565,9 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
-            <translation>自定义分辨率不受 GeForce Experience 的正式支持，因此不会设置主机的分辨率。你需要在游戏中手动设置。</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
-            <translation>使用当前计算机或主机不支持的分辨率可能会导致串流错误。</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom resolution:</source>
-            <translation>输入自定义分辨率:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom (%1 FPS)</source>
-            <translation>自定义(%1 FPS)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom frame rate:</source>
-            <translation>输入自定义帧率:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>%1 FPS</source>
             <translation>%1 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>30 FPS</source>
-            <translation>30 帧</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>60 FPS</source>
-            <translation>60 帧</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -645,11 +596,6 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Video bitrate</source>
-            <translation>视频码率</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video bitrate limit</source>
             <translation>视频码率上限</translation>
         </message>
@@ -672,11 +618,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>The highest video bitrate ABR may select. FEC adds extra bandwidth.</source>
             <translation>自动调整码率时允许使用的最高视频码率。FEC 冗余会额外占用带宽。</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Lower the bitrate on slower connections. Raise the bitrate to increase image quality.</source>
-            <translation>在较慢的连接上降低比特率。提高比特率以提高图像质量。</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -847,6 +788,47 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>FPS</source>
             <translation>帧</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream resolution</source>
+            <translation>串流分辨率</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+            <translation>高分辨率提升图像清晰度，低分辨率提升在低端设备和较慢网络中的串流体验。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Manage resolutions…</source>
+            <translation>管理分辨率…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Stream frame rate</source>
+            <translation>串流帧率</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+            <translation>高帧数提升视频流流畅度，低帧数提升在低端设备中的串流体验。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Edit favorite frame rates…</source>
+            <translation>编辑常用帧率…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream bitrate</source>
+            <translation>串流码率</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Higher bitrate improves image quality but uses more bandwidth; lower bitrate is better for slower or unstable networks. Lower it first if streaming stutters, and raise it when the image is too soft and the network is stable; for 1080p60, start around 10–20 Mbps.</source>
+            <translation>高码率画质更清晰，但更占带宽；低码率适合较慢或不稳定的网络。画面卡顿时先降低码率，画质不够清晰且网络稳定时再提高；1080p60 可先从 10–20 Mbps 试起。</translation>
         </message>
     </context>
     <context>
@@ -1230,6 +1212,69 @@
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Waiting for Sunshine. Keep both devices on the same network.</source>
             <translation>正在等待 Sunshine 响应。请让两台设备保持连接到同一局域网。</translation>
+        </message>
+    </context>
+    <context>
+        <name>DisplayPresetDialog</name>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Resolution list</source>
+            <translation>分辨率列表</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Favorite frame rates</source>
+            <translation>常用帧率</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom sizes. Removing the resolution in use from this list keeps the current settings unchanged.</source>
+            <translation>添加预设或自定义尺寸。从列表移除当前使用的分辨率，不会更改当前设置。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom frame rates. Removing a favorite keeps the current frame rate unchanged.</source>
+            <translation>添加预设或自定义帧率。移除常用帧率不会更改当前串流帧率。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width</source>
+            <translation>宽</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height</source>
+            <translation>高</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add</source>
+            <translation>添加</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This resolution already exists</source>
+            <translation>该分辨率已存在</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This frame rate already exists</source>
+            <translation>该帧率已存在</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Above screen refresh rate: latency may drop; load and power use may rise.</source>
+            <translation>高于屏幕刷新率：延迟可能降低，负载与功耗可能增加。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width must be an even number</source>
+            <translation>宽度必须为偶数</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height must be an even number</source>
+            <translation>高度必须为偶数</translation>
         </message>
     </context>
     <context>
@@ -4262,6 +4307,7 @@
         </message>
         <message>
             <location filename="../gui/SelectAddressDialog.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>Remove</source>
             <translation>移除</translation>
         </message>

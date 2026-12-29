@@ -530,16 +530,6 @@
         <name>BasicSettingsPage</name>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Setting values too high for your PC or network connection may cause lag, stuttering, or errors.</source>
-            <translation>Nustačius per aukštas kompiuterio ar tinklo ryšio vertes, gali atsirasti delsa, mikčiojimas ar klaidų.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolution and FPS</source>
-            <translation>Rezoliucija ir FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native</source>
             <translation>Gimtoji</translation>
         </message>
@@ -547,11 +537,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native (Excluding Notch)</source>
             <translation>Savasis (išskyrus Notch)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom</source>
-            <translation>Pasirinktinis</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -575,43 +560,9 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
-            <translation>„GeForce Experience“ tinkintų skyrų oficialiai nepalaiko, todėl nenustatys pagrindinio kompiuterio ekrano skiriamosios gebos. Žaidimo metu turėsite jį nustatyti rankiniu būdu.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
-            <translation>Dėl rezoliucijų, kurių nepalaiko jūsų klientas arba pagrindinis kompiuteris, gali atsirasti srautinio perdavimo klaidų.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom resolution:</source>
-            <translation>Įveskite tinkintą skiriamąją gebą:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom (%1 FPS)</source>
-            <translation>Pasirinktinis (%1 FPS)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom frame rate:</source>
-            <translation>Įveskite tinkintą kadrų dažnį:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>%1 FPS</source>
             <translation>%1 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>30 FPS</source>
-            <translation>30 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>60 FPS</source>
-            <translation>60 FPS</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -640,11 +591,6 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Video bitrate</source>
-            <translation>Vaizdo įrašo pralaidumas</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video bitrate limit</source>
             <translation>Vaizdo įrašo pralaidumo riba</translation>
         </message>
@@ -667,11 +613,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>The highest video bitrate ABR may select. FEC adds extra bandwidth.</source>
             <translation>Galima pasirinkti didžiausią vaizdo įrašo pralaidumą ABR. FEC prideda papildomo pralaidumo.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Lower the bitrate on slower connections. Raise the bitrate to increase image quality.</source>
-            <translation>Sumažinkite lėtesnių ryšių pralaidumą. Padidinkite bitų spartą, kad pagerintumėte vaizdo kokybę.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -842,6 +783,47 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>FPS</source>
             <translation>FPS</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream resolution</source>
+            <translation>Srauto skiriamoji geba</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+            <translation>Padidinkite, kad pagerintumėte vaizdo aiškumą. Sumažinkite geresniam našumui silpnesniuose įrenginiuose ir lėtesniuose tinkluose.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Manage resolutions…</source>
+            <translation>Valdyti raiškas…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Stream frame rate</source>
+            <translation>Srauto kadrų dažnis</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+            <translation>Padidinkite, kad vaizdo srautas būtų sklandesnis. Sumažinkite geresniam našumui silpnesniuose įrenginiuose.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Edit favorite frame rates…</source>
+            <translation>Redaguoti mėgstamus kadrų dažnius…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream bitrate</source>
+            <translation>Srauto bitų sparta</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Higher bitrate improves image quality but uses more bandwidth; lower bitrate is better for slower or unstable networks. Lower it first if streaming stutters, and raise it when the image is too soft and the network is stable; for 1080p60, start around 10–20 Mbps.</source>
+            <translation>Aukštesnė bitų sparta pagerina vaizdo kokybę, bet naudoja daugiau pralaidumo; žemesnė bitų sparta tinkamesnė lėtesniems arba nestabiliems tinklams. Jei srautas stringa, pirmiausia sumažinkite, o kai vaizdas per blankus ir tinklas stabilus, padidinkite; 1080p60 pradėkite nuo maždaug 10–20 Mbps.</translation>
         </message>
     </context>
     <context>
@@ -1225,6 +1207,69 @@
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Waiting for Sunshine. Keep both devices on the same network.</source>
             <translation>Laukiama Sunshine. Laikykite abu įrenginius tame pačiame tinkle.</translation>
+        </message>
+    </context>
+    <context>
+        <name>DisplayPresetDialog</name>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Resolution list</source>
+            <translation>Raiškų sąrašas</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Favorite frame rates</source>
+            <translation>Mėgstami kadrų dažniai</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom sizes. Removing the resolution in use from this list keeps the current settings unchanged.</source>
+            <translation>Pridėkite iš anksto nustatytų arba pasirinktinių dydžių. Pašalinus šiuo metu naudojamą raišką iš šio sąrašo, dabartiniai nustatymai lieka nepakeisti.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom frame rates. Removing a favorite keeps the current frame rate unchanged.</source>
+            <translation>Pridėkite iš anksto nustatytų arba pasirinktinių kadrų dažnių. Pašalinus mėgstamą dažnį, dabartinis kadrų dažnis lieka nepakeistas.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width</source>
+            <translation>Plotis</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height</source>
+            <translation>Aukštis</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add</source>
+            <translation>Pridėti</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This resolution already exists</source>
+            <translation>Tokia raiška jau yra</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This frame rate already exists</source>
+            <translation>Toks kadrų dažnis jau yra</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Above screen refresh rate: latency may drop; load and power use may rise.</source>
+            <translation>Viršija ekrano atnaujinimo dažnį. Delsa gali sumažėti, bet apkrova ir energijos sąnaudos gali padidėti.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width must be an even number</source>
+            <translation>Plotis turi būti lyginis skaičius</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height must be an even number</source>
+            <translation>Aukštis turi būti lyginis skaičius</translation>
         </message>
     </context>
     <context>
@@ -4257,6 +4302,7 @@
         </message>
         <message>
             <location filename="../gui/SelectAddressDialog.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>Remove</source>
             <translation>Pašalinti</translation>
         </message>

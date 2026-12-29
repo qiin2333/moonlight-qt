@@ -530,16 +530,6 @@
         <name>BasicSettingsPage</name>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Setting values too high for your PC or network connection may cause lag, stuttering, or errors.</source>
-            <translation>PC 또는 네트워크 연결보다 너무 높은 값을 설정하면 지연, 끊김 또는 오류가 발생할 수 있습니다.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolution and FPS</source>
-            <translation>해상도 및 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native</source>
             <translation>기본</translation>
         </message>
@@ -547,11 +537,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native (Excluding Notch)</source>
             <translation>기본 (노치 제외)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom</source>
-            <translation>사용자 정의</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -575,43 +560,9 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
-            <translation>사용자 지정 해상도는 GeForce Experience에서 공식적으로 지원되지 않으므로 해당 설정은 호스트 디스플레이의 해상도를 설정하지 않습니다. 게임 중에 수동으로 설정해야합니다.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
-            <translation>클라이언트 또는 호스트 PC에서 지원하지 않는 해상도로 인해 스트리밍 오류가 발생할 수 있습니다.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom resolution:</source>
-            <translation>사용자 정의 해상도 입력:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Custom (%1 FPS)</source>
-            <translation>사용자 정의 (%1 FPS)</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Enter a custom frame rate:</source>
-            <translation>사용자 정의 프레임 레이트 입력:</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>%1 FPS</source>
             <translation>%1 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>30 FPS</source>
-            <translation>30 FPS</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>60 FPS</source>
-            <translation>60 FPS</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -640,11 +591,6 @@
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Video bitrate</source>
-            <translation>비디오 비트레이트</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video bitrate limit</source>
             <translation>비디오 비트레이트 한도</translation>
         </message>
@@ -667,11 +613,6 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>The highest video bitrate ABR may select. FEC adds extra bandwidth.</source>
             <translation>ABR이 선택할 수 있는 최대 비디오 비트레이트입니다. FEC를 사용하면 대역폭이 추가로 필요합니다.</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
-            <source>Lower the bitrate on slower connections. Raise the bitrate to increase image quality.</source>
-            <translation>느린 연결에서는 비트레이트를 낮추십시오. 이미지 품질을 높이려면 비트레이트를 높이십시오.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -842,6 +783,47 @@
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>FPS</source>
             <translation>FPS</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream resolution</source>
+            <translation>해상도 설정</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</source>
+            <translation>해상도가 높을수록 선명하지만 저사양기기를 사용하거나 네트워크 연결이 느리다면 해상도를 낮추십시오.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Manage resolutions…</source>
+            <translation>해상도 관리…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Stream frame rate</source>
+            <translation>FPS 설정</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Increase for a smoother video stream. Decrease for better performance on lower end devices.</source>
+            <translation>높을수록 화면이 더 부드러워집니다. 저사양 기기에서는 낮추는것이 좋습니다.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Edit favorite frame rates…</source>
+            <translation>즐겨찾는 프레임률 편집…</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Stream bitrate</source>
+            <translation>비트레이트 타겟 지정</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/BasicSettingsPage.qml"></location>
+            <source>Higher bitrate improves image quality but uses more bandwidth; lower bitrate is better for slower or unstable networks. Lower it first if streaming stutters, and raise it when the image is too soft and the network is stable; for 1080p60, start around 10–20 Mbps.</source>
+            <translation>높은 비트레이트는 화질을 높이지만 더 많은 대역폭을 사용합니다. 낮은 비트레이트는 느리거나 불안정한 네트워크에 적합합니다. 스트리밍이 끊기면 먼저 낮추고, 네트워크가 안정적인데 화질이 흐릴 때 높이세요. 1080p60은 약 10–20 Mbps부터 시작하세요.</translation>
         </message>
     </context>
     <context>
@@ -1225,6 +1207,69 @@
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Waiting for Sunshine. Keep both devices on the same network.</source>
             <translation>Sunshine을 기다리는 중입니다. 두 기기를 같은 네트워크에 유지하십시오.</translation>
+        </message>
+    </context>
+    <context>
+        <name>DisplayPresetDialog</name>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Resolution list</source>
+            <translation>해상도 목록</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Favorite frame rates</source>
+            <translation>즐겨찾는 프레임률</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom sizes. Removing the resolution in use from this list keeps the current settings unchanged.</source>
+            <translation>기본 해상도나 사용자 지정 해상도를 추가하세요. 사용 중인 해상도를 목록에서 삭제해도 현재 설정은 유지됩니다.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add presets or custom frame rates. Removing a favorite keeps the current frame rate unchanged.</source>
+            <translation>기본 프레임률이나 사용자 지정 프레임률을 추가하세요. 즐겨찾기에서 삭제해도 현재 프레임률은 유지됩니다.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width</source>
+            <translation>너비</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height</source>
+            <translation>높이</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Add</source>
+            <translation>추가</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This resolution already exists</source>
+            <translation>이미 있는 해상도입니다</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>This frame rate already exists</source>
+            <translation>이미 있는 프레임률입니다</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Above screen refresh rate: latency may drop; load and power use may rise.</source>
+            <translation>화면 주사율보다 높습니다. 지연 시간은 줄어들 수 있지만 부하와 전력 소비는 증가할 수 있습니다.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Width must be an even number</source>
+            <translation>너비는 짝수여야 합니다</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
+            <source>Height must be an even number</source>
+            <translation>높이는 짝수여야 합니다</translation>
         </message>
     </context>
     <context>
@@ -4257,6 +4302,7 @@
         </message>
         <message>
             <location filename="../gui/SelectAddressDialog.qml"></location>
+            <location filename="../gui/settings/DisplayPresetDialog.qml"></location>
             <source>Remove</source>
             <translation>제거</translation>
         </message>

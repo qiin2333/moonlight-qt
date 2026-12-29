@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../app/gui/settings"
+import "../../app/gui/settings/DisplayPresets.js" as Presets
 
 TestCase {
     name: "SettingsLocalization"
@@ -10,6 +11,30 @@ TestCase {
 
     FontLoader { source: "../../app/res/fonts/Manrope-Regular.ttf" }
     FontLoader { source: "../../app/res/fonts/Manrope-ExtraBold.ttf" }
+
+    function test_displayPresets() {
+        const sizes = Presets.normalized(["3840x2160", "1080x1920", "1080x1920", "invalid",
+                                         "320x240", "7680x4320", "7682x400", "320x238",
+                                         "318x240", "320x4322", "321x240", "320x241"], true)
+        compare(sizes, ["320x240", "1080x1920", "3840x2160", "7680x4320"])
+        compare(Presets.aspect("1080x1920"), "9:16")
+        compare(Presets.aspect("1920x1200"), "16:10")
+        compare(Presets.aspect("3440x1440"), "21.5:9")
+        const rates = Presets.normalized(["120", "9", "60", "120", "10", "1000", "1001", "12.5"], false)
+        compare(rates, ["10", "60", "120", "1000"])
+        compare(Presets.choices(rates, "90"), ["10", "60", "90", "120", "1000"])
+        compare(Presets.choices(rates, "60"), rates)
+        compare(Presets.choices([], "117"), ["117"])
+        compare(Presets.choices([], ""), [])
+        compare(Presets.choices([], "9999"), ["9999"])
+        compare(Presets.choices([], "1921x1081"), ["1921x1081"])
+        compare(Presets.normalized(["1921x1081", "320x240", "bad"], true, true), ["320x240", "1921x1081"])
+        compare(Presets.normalized(["9999", "60", "60"], false, true), ["60", "9999"])
+        compare(rates, ["10", "60", "120", "1000"])
+        verify(!Presets.aboveRefreshRate("120", 0))
+        verify(!Presets.aboveRefreshRate("63", 60))
+        verify(Presets.aboveRefreshRate("64", 60))
+    }
 
     Component {
         id: toggleComponent
@@ -48,6 +73,10 @@ TestCase {
     }
 
     function test_compiledChinese() {
+        compare(qsTranslate("BasicSettingsPage", "Stream resolution"), "串流分辨率")
+        compare(qsTranslate("BasicSettingsPage", "Stream frame rate"), "串流帧率")
+        compare(qsTranslate("DisplayPresetDialog", "Resolution list"), "分辨率列表")
+        compare(qsTranslate("DisplayPresetDialog", "Favorite frame rates"), "常用帧率")
         compare(qsTranslate("SettingsView", "Settings"), "设置")
         compare(qsTranslate("SettingsView", "Streaming"), "串流")
         compare(qsTranslate("SettingsView", "Compatibility and diagnostics"), "兼容性与诊断")
