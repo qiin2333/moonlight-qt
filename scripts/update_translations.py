@@ -89,6 +89,8 @@ def prepare_catalog(path, sources):
             child.tail = tail
     text = '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n'
     text += ET.tostring(root, encoding="unicode", short_empty_elements=False) + "\n"
+    # XML 解析器会把字面回车归一化为换行，先保留文案中的回车引用。
+    text = text.replace("\r", "&#13;")
     if b"\r\n" in original:
         text = text.replace("\n", "\r\n")
     data = text.encode("utf-8")
