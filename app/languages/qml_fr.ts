@@ -691,7 +691,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Note:</source>
-            <translation>Note:</translation>
+            <translation>Note :</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -1287,17 +1287,17 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing</source>
-            <translation>Frame pacing</translation>
+            <translation>Cadencement des images</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
-            <translation>Le frame pacing réduit les micro-saccades en retardant les images qui arrivent trop tôt</translation>
+            <translation>Le cadencement des images réduit les micro-saccades en retardant l’affichage des images reçues trop tôt.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Enable V-Sync to use frame pacing.</source>
-            <translation>Activez V-Sync pour utiliser la stimulation des images.</translation>
+            <translation>Activez la synchronisation verticale pour utiliser le cadencement des images.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>

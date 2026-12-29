@@ -232,7 +232,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Вградено сензорно управление</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -257,7 +257,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>HD Haptics</source>
-            <translation>HD Haptics</translation>
+            <translation>HD тактилна обратна връзка</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -1465,7 +1465,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Вградено сензорно управление</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -2539,7 +2539,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Renderer</source>
-            <translation>Renderer</translation>
+            <translation>Модул за рендиране</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

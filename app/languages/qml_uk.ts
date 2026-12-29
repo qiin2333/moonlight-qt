@@ -257,7 +257,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>HD Haptics</source>
-            <translation>HD Haptics</translation>
+            <translation>Тактильний відгук HD</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -277,7 +277,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Audio Haptics</source>
-            <translation>Audio Haptics</translation>
+            <translation>Вібрація за звуком</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -1355,7 +1355,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>macOS Enhanced</source>
-            <translation>macOS Enhanced</translation>
+            <translation>Покращена версія для macOS</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1445,7 +1445,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>DualSense Haptics</source>
-            <translation>DualSense Haptics</translation>
+            <translation>Тактильний відгук DualSense</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1455,7 +1455,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Audio Haptics</source>
-            <translation>Audio Haptics</translation>
+            <translation>Вібрація за звуком</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>

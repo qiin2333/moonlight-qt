@@ -257,7 +257,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>HD Haptics</source>
-            <translation>HD Haptics</translation>
+            <translation>משוב הפטי באיכות HD</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -1445,7 +1445,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>DualSense Haptics</source>
-            <translation>DualSense Haptics</translation>
+            <translation>משוב הפטי של DualSense</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -2018,7 +2018,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Language</source>
-            <translation>שָׂפָה</translation>
+            <translation>שפה</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -3088,7 +3088,7 @@
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>Wake PC</source>
-            <translation>Wake PC</translation>
+            <translation>הפעל את המחשב מרחוק</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
@@ -3492,7 +3492,7 @@
         <message>
             <location filename="../gui/settings/PerfStatsEditorPanel.qml"></location>
             <source>Cancel</source>
-            <translation>לְבַטֵל</translation>
+            <translation>ביטול</translation>
         </message>
         <message>
             <location filename="../gui/settings/PerfStatsEditorPanel.qml"></location>
@@ -4079,7 +4079,7 @@
         <message>
             <location filename="../main.cpp"></location>
             <source>&amp;No</source>
-            <translation>&amp;No</translation>
+            <translation>&amp;לא</translation>
         </message>
         <message>
             <location filename="../main.cpp"></location>
@@ -4094,7 +4094,7 @@
         <message>
             <location filename="../main.cpp"></location>
             <source>Cancel</source>
-            <translation>לְבַטֵל</translation>
+            <translation>ביטול</translation>
         </message>
         <message>
             <location filename="../main.cpp"></location>
@@ -5698,7 +5698,7 @@
         <message>
             <location filename="../gui/CloseActionDialog.qml"></location>
             <source>Cancel</source>
-            <translation>לְבַטֵל</translation>
+            <translation>ביטול</translation>
         </message>
         <message>
             <location filename="../gui/CloseActionDialog.qml"></location>

@@ -232,12 +232,12 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Sisseehitatud puutetugi</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Pen</source>
-            <translation>Native Pen</translation>
+            <translation>Pliiatsi sisseehitatud tugi</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -257,7 +257,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>HD Haptics</source>
-            <translation>HD Haptics</translation>
+            <translation>HD-taktiiltagasiside</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -541,7 +541,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native</source>
-            <translation>Native</translation>
+            <translation>Algne</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -1101,7 +1101,7 @@
         <message>
             <location filename="../gui/computermodel.cpp"></location>
             <source>HTTPS Port: %1</source>
-            <translation>HTTPS Port: %1</translation>
+            <translation>HTTPS-port: %1</translation>
         </message>
     </context>
     <context>
@@ -1445,7 +1445,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>DualSense Haptics</source>
-            <translation>DualSense Haptics</translation>
+            <translation>DualSense’i taktiiltagasiside</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1465,12 +1465,12 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Sisseehitatud puutetugi</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Pen</source>
-            <translation>Native Pen</translation>
+            <translation>Pliiatsi sisseehitatud tugi</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>

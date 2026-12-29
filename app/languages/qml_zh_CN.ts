@@ -586,7 +586,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Resolutions that are not supported by your client or host PC may cause streaming errors.</source>
-            <translation>使用当前计算机或主机不支持的分辨率可能会导致流式传输错误。</translation>
+            <translation>使用当前计算机或主机不支持的分辨率可能会导致串流错误。</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -691,7 +691,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>This feature effectively upscales, reduces compression artifacts and enhances the clarity of streamed content.</source>
-            <translation>此功能有效提高分辨率，减少压缩伪影并增强流式传输内容的质量。</translation>
+            <translation>提高画面分辨率，减少压缩伪影，让串流画面更清晰。</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -816,7 +816,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Stream Resolution Scale</source>
-            <translation>流分辨率缩放</translation>
+            <translation>串流分辨率缩放</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -1292,12 +1292,12 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing</source>
-            <translation>帧速调节</translation>
+            <translation>帧平滑</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
-            <translation>通过延迟过早进入的帧来减少卡顿</translation>
+            <translation>延后显示过早到达的帧，减少画面轻微卡顿。</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
@@ -1923,7 +1923,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Use %1 to toggle pointer region lock while streaming.</source>
-            <translation>串流时可以使用 %1 切换此项。</translation>
+            <translation>串流时按 %1 切换指针区域锁定。</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -1968,7 +1968,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Mute host PC speakers while streaming</source>
-            <translation>流式传输启动时将主机的扬声器静音</translation>
+            <translation>串流时将主机扬声器静音</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -1983,7 +1983,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Mutes Moonlight's audio when you switch out of the stream with %1 or click on a different window.</source>
-            <translation>当你用 %1 键离开流式传输或者点击其他窗口时，Moonlight 将静音。</translation>
+            <translation>按 %1 切出串流窗口或点击其他窗口时，Moonlight 会静音。</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2003,22 +2003,22 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Sunshine Foundation display control</source>
-            <translation>Sunshine Foundation 显示器控制</translation>
+            <translation>Foundation Sunshine 显示器控制</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Optimize game settings for streaming</source>
-            <translation>优化游戏设置以进行流式传输</translation>
+            <translation>为串流优化游戏设置</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Quit app on host PC after ending stream</source>
-            <translation>流式传输结束后退出主机上的应用程序</translation>
+            <translation>结束串流后退出主机上的应用</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>This will close the app or game you are streaming when you end your stream. You will lose any unsaved progress!</source>
-            <translation>当你结束流式传输时，这将关闭正在运行的应用程序或游戏。这会导致你失去所有未保存的游戏进度！</translation>
+            <translation>结束串流时会关闭主机上正在串流的应用或游戏。所有未保存的进度都将丢失！</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2148,7 +2148,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
-            <translation>这样可以捕获系统范围的键盘快捷键，例如 %1，这些快捷键通常在流式传输时由客户端系统处理。</translation>
+            <translation>捕获 %1 等系统快捷键。串流时，这些快捷键通常由本机操作系统处理。</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -3048,7 +3048,7 @@
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-            <translation>此计算机的互联网连接被阻塞。当连接到此网络时，互联网上的流式传输可能无法工作。</translation>
+            <translation>当前网络阻止了 Moonlight 连接，可能无法通过互联网串流。</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
@@ -3118,7 +3118,7 @@
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-            <translation>此版本 Moonlight 不支持 %1 版本的 GeForce Experience，请更新 Moonlight 以支持从 %1 串流。</translation>
+            <translation>当前版本的 Moonlight 不支持 %1 上的 GeForce Experience 版本。请更新 Moonlight 后再从 %1 串流。</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
@@ -3133,12 +3133,12 @@
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>If you are trying to stream over the Internet, install the Moonlight Internet Hosting Tool on your gaming PC and run the included Internet Streaming Tester to check your gaming PC's Internet connection.</source>
-            <translation>如果你想通过互联网进行流式传输，请在你的主机上安装 Moonlight Internet Hosting 工具，并运行包含的互联网流式传输测试程序来检查你主机的互联网连接。</translation>
+            <translation>如需通过互联网串流，请在游戏主机上安装 Moonlight Internet Hosting Tool，并运行附带的 Internet Streaming Tester 检查主机的网络连接。</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>Your PC's current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-            <translation>此计算机当前的网络连接似乎被阻塞了。当连接到此网络时，互联网上的流式传输可能无法工作。</translation>
+            <translation>当前网络似乎阻止了 Moonlight 连接，可能无法通过互联网串流。</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
@@ -4301,7 +4301,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Something went wrong on your host PC when starting the stream.</source>
-            <translation>主机启动流式传输时出现问题。</translation>
+            <translation>主机启动串流时出现问题。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4331,12 +4331,12 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-            <translation>在 %1 安装的 GeForce Experience 版本不受当前版本的 Moonlight 支持。你必须升级 Moonlight 才能从 %1 串流。</translation>
+            <translation>当前版本的 Moonlight 不支持 %1 上的 GeForce Experience 版本。请更新 Moonlight 后再从 %1 串流。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Your settings selection to force software decoding may cause poor streaming performance.</source>
-            <translation>你选择的用于强制软件解码的设置可能会导致流式传输性能不佳。</translation>
+            <translation>强制使用软件解码可能会降低串流性能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4346,7 +4346,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force HEVC without GPU support. This may cause poor streaming performance.</source>
-            <translation>根据你的选择使用软件解码，以在没有显卡支持的情况下强制 HEVC。这可能会导致流式传输性能不佳。</translation>
+            <translation>本机显卡不支持你强制启用的 HEVC，已改用软件解码，可能会降低串流性能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4356,7 +4356,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force AV1 without GPU support. This may cause poor streaming performance.</source>
-            <translation>由于你选择在没有显卡支持的情况下强制使用 AV1，因此目前使用软件解码。这可能会导致视频流解码处理性能不佳。</translation>
+            <translation>本机显卡不支持你强制启用的 AV1，已改用软件解码，可能会降低串流性能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4376,7 +4376,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>This PC's GPU doesn't support 10-bit HEVC or AV1 decoding for HDR streaming.</source>
-            <translation>这台电脑的显卡不支持包含 HDR 的 HEVC 或 AV1 Main10 解码。</translation>
+            <translation>本机显卡不支持 HDR 串流所需的 10 位 HEVC 或 AV1 解码。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4396,7 +4396,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force H.264 without GPU support. This may cause poor streaming performance.</source>
-            <translation>使用软件解码，因为你选择强制使用没有 GPU 支持的 H.264。这可能会导致较差的流性能。</translation>
+            <translation>本机显卡不支持你强制启用的 H.264，已改用软件解码，可能会降低串流性能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4526,7 +4526,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force HDR without GPU support. This may cause poor streaming performance.</source>
-            <translation>由于您选择强制使用未经 GPU 支持的 HDR，因此将采用软件解码。这可能会导致串流性能不佳。</translation>
+            <translation>本机显卡不支持你强制启用的 HDR，已改用软件解码，可能会降低串流性能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4546,7 +4546,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force YUV 4:4:4 without GPU support. This may cause poor streaming performance.</source>
-            <translation>由于您选择强制使用未经 GPU 支持的 YUV 4:4:4，因此将采用软件解码。这可能会导致串流性能不佳。</translation>
+            <translation>本机显卡不支持你强制启用的 YUV 4:4:4，已改用软件解码，可能会降低串流性能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4556,7 +4556,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>GeForce Experience 3.0 or higher is required for 4K streaming.</source>
-            <translation>4K 流式传输需要 GeForce Experience 3.0 或更高版本。</translation>
+            <translation>4K 串流需要 GeForce Experience 3.0 或更高版本。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4576,7 +4576,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Your host PC's GPU doesn't support streaming video resolutions over 4K.</source>
-            <translation>主机的显卡不支持 4K 以上的流式传输视频分辨率。</translation>
+            <translation>主机显卡不支持以超过 4K 的分辨率串流。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4696,7 +4696,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Unable to initialize video decoder. Please check your streaming settings and try again.</source>
-            <translation>无法初始化视频解码器。请检查你的流式传输设置，然后重试。</translation>
+            <translation>无法初始化视频解码器。请检查你的串流设置，然后重试。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4963,7 +4963,7 @@
         <message>
             <location filename="../gui/StreamSegue.qml"></location>
             <source>This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-            <translation>此计算机的互联网连接被阻塞。当连接到此网络时，互联网上的流式传输可能无法工作。</translation>
+            <translation>当前网络阻止了 Moonlight 连接，可能无法通过互联网串流。</translation>
         </message>
         <message>
             <location filename="../gui/StreamSegue.qml"></location>
@@ -5587,7 +5587,7 @@
         <message>
             <location filename="../gui/main.qml"></location>
             <source>This version of Moonlight isn't optimized for your PC. Please download the '%1' version of Moonlight for the best streaming performance.</source>
-            <translation>此版本的 Moonlight 尚未针对你的计算机优化。请下载“%1”版本的 Moonlight，以获得最佳的流式传输性能。</translation>
+            <translation>此版本的 Moonlight 尚未针对你的计算机优化。请下载“%1”版本的 Moonlight，以获得最佳的串流性能。</translation>
         </message>
         <message>
             <location filename="../gui/main.qml"></location>

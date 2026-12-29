@@ -177,7 +177,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Picture and Streaming</source>
-            <translation>圖片和串流媒體</translation>
+            <translation>畫面與串流</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -646,7 +646,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video bitrate</source>
-            <translation>視訊比特率</translation>
+            <translation>視訊位元率</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -816,12 +816,12 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Stream Resolution Scale</source>
-            <translation>碼流分辨率範圍</translation>
+            <translation>串流解析度縮放</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Renders the stream below the selected resolution and upscales it on the client.</source>
-            <translation>將流渲染為低於所選解析度並在客戶端上進行放大。</translation>
+            <translation>以低於所選解析度的畫面串流，再由用戶端放大。</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -831,7 +831,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Used instead of the values above when streaming over the internet.</source>
-            <translation>透過互聯網進行串流傳輸時使用而非上述值。</translation>
+            <translation>透過網際網路串流時，會使用此值取代上方的設定。</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -841,7 +841,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Remote Frame Rate</source>
-            <translation>遠端幀率</translation>
+            <translation>遠端影格率</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -1292,12 +1292,12 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing</source>
-            <translation>影格調步</translation>
+            <translation>影格平滑</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
-            <translation>影格調步能夠延後顯示過早傳入的影格來減小延遲</translation>
+            <translation>延後顯示提早抵達的影格，減少畫面輕微卡頓。</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
@@ -1440,7 +1440,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Smart Bitrate</source>
-            <translation>智慧型比特率</translation>
+            <translation>智慧位元率</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1455,7 +1455,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Precise Frame Sync</source>
-            <translation>精確的幀同步</translation>
+            <translation>精準影格同步</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1913,7 +1913,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Pointer region lock</source>
-            <translation>指標區域鎖定</translation>
+            <translation>游標區域鎖定</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -1923,7 +1923,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Use %1 to toggle pointer region lock while streaming.</source>
-            <translation>串流時可以使用 %1 切換此項。</translation>
+            <translation>串流時按 %1 切換游標區域鎖定。</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2003,7 +2003,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Sunshine Foundation display control</source>
-            <translation>Sunshine 基礎顯示控制</translation>
+            <translation>Foundation Sunshine 顯示器控制</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2138,7 +2138,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>You can toggle this while streaming using %1.</source>
-            <translation>您可以在使用 %1 進行串流傳輸時切換此功能。</translation>
+            <translation>串流時按 %1 即可切換此功能。</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -3005,7 +3005,7 @@
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
             <source>Pointer Region Lock</source>
-            <translation>指針區域鎖定</translation>
+            <translation>游標區域鎖定</translation>
         </message>
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
@@ -3048,7 +3048,7 @@
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-            <translation>Moonlight 無法由這台電腦的網路連線進行連接。在連線到此網路時，網際網路上的串流傳輸可能無法使用。</translation>
+            <translation>目前的網路封鎖了 Moonlight 的連線，可能無法透過網際網路串流。</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
@@ -3118,7 +3118,7 @@
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-            <translation>此 Moonlight 版本不支援 %1 上的 GeForce Experience 版本。您必須更新 Moonlight 才能從 %1 串流傳輸。</translation>
+            <translation>目前的 Moonlight 不支援 %1 上的 GeForce Experience 版本。請更新 Moonlight 後再從 %1 串流。</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
@@ -3548,7 +3548,7 @@
         <message>
             <location filename="../gui/settings/PeripheralsSettingsPage.qml"></location>
             <source>Share local gamepads and other peripherals with the streaming host. Forwarding is confirmed per device during a stream and can be stopped at any time.</source>
-            <translation>與串流媒體主機共享本地遊戲手把和其他週邊設備。轉發在串流期間按設備進行確認，並且可以隨時停止。</translation>
+            <translation>讓串流主機直接使用本機的手把等周邊裝置。串流時可逐一確認要轉發的裝置，並可隨時停止轉發。</translation>
         </message>
         <message>
             <location filename="../gui/settings/PeripheralsSettingsPage.qml"></location>
@@ -3558,7 +3558,7 @@
         <message>
             <location filename="../gui/settings/PeripheralsSettingsPage.qml"></location>
             <source>When off, streaming will not discover or start any USB forwarding service.</source>
-            <translation>關閉時，串流媒體不會發現或啟動任何 USB 轉發服務。</translation>
+            <translation>關閉後，串流時不會搜尋或啟動任何 USB 轉發服務。</translation>
         </message>
         <message>
             <location filename="../gui/settings/PeripheralsSettingsPage.qml"></location>
@@ -4145,7 +4145,7 @@
         <message>
             <location filename="../gui/ScreenCombinationModeSelector.qml"></location>
             <source>Activate the selected display for streaming.</source>
-            <translation>啟動選定的顯示以進行串流傳輸。</translation>
+            <translation>啟用所選的顯示器以進行串流。</translation>
         </message>
         <message>
             <location filename="../gui/ScreenCombinationModeSelector.qml"></location>
@@ -4331,12 +4331,12 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-            <translation>此 Moonlight 版本不支援 %1 上的 GeForce Experience 版本。您必須更新 Moonlight 才能從 %1 串流傳輸。</translation>
+            <translation>目前的 Moonlight 不支援 %1 上的 GeForce Experience 版本。請更新 Moonlight 後再從 %1 串流。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Your settings selection to force software decoding may cause poor streaming performance.</source>
-            <translation>您選取強制軟體解碼的設定可能會導致串流媒體效能不佳。</translation>
+            <translation>強制使用軟體解碼可能會降低串流效能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4346,7 +4346,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force HEVC without GPU support. This may cause poor streaming performance.</source>
-            <translation>由於你選取使用 GPU 不支援的 HEVC 格式，因此使用軟體進行解碼。這可能會導致串流效能不佳。</translation>
+            <translation>本機顯示卡不支援您強制啟用的 HEVC，已改用軟體解碼，可能會降低串流效能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4356,7 +4356,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force AV1 without GPU support. This may cause poor streaming performance.</source>
-            <translation>使用軟體解碼係依您的選取項目以強制啟用沒有 GPU 支援的 AV1，這可能導致較低的串流效能。</translation>
+            <translation>本機顯示卡不支援您強制啟用的 AV1，已改用軟體解碼，可能會降低串流效能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4376,7 +4376,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>This PC's GPU doesn't support 10-bit HEVC or AV1 decoding for HDR streaming.</source>
-            <translation>這個電腦的 GPU 不支援 10-bit HEVC 或 AV1 HDR 串流解碼。</translation>
+            <translation>本機顯示卡不支援 HDR 串流所需的 10 位元 HEVC 或 AV1 解碼。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4396,7 +4396,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force H.264 without GPU support. This may cause poor streaming performance.</source>
-            <translation>由於你選取強制使用 GPU 不支援的 H.264 格式，因此使用軟體進行解碼。這可能會導致串流效能不佳。</translation>
+            <translation>本機顯示卡不支援您強制啟用的 H.264，已改用軟體解碼，可能會降低串流效能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4526,7 +4526,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force HDR without GPU support. This may cause poor streaming performance.</source>
-            <translation>由於您選擇在GPU不支援的情況強制啟用 HDR，正在使用軟體解碼。這可能會導致串流效能不佳。</translation>
+            <translation>本機顯示卡不支援您強制啟用的 HDR，已改用軟體解碼，可能會降低串流效能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4546,7 +4546,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force YUV 4:4:4 without GPU support. This may cause poor streaming performance.</source>
-            <translation>由於您選擇在GPU不支援的情況強制啟用 YUV 4:4:4，正在使用軟體解碼。這可能會導致串流效能不佳。</translation>
+            <translation>本機顯示卡不支援您強制啟用的 YUV 4:4:4，已改用軟體解碼，可能會降低串流效能。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4576,7 +4576,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Your host PC's GPU doesn't support streaming video resolutions over 4K.</source>
-            <translation>您的主機電腦 GPU 不支援 4K 視訊串流。</translation>
+            <translation>主機顯示卡不支援以超過 4K 的解析度串流。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4636,7 +4636,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Bitrate: %1</source>
-            <translation>位元速率：%1</translation>
+            <translation>位元率：%1</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4963,7 +4963,7 @@
         <message>
             <location filename="../gui/StreamSegue.qml"></location>
             <source>This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</source>
-            <translation>此電腦的網路連線遭到封鎖。在連線到此網路時，網際網路上的串流傳輸可能無法使用。</translation>
+            <translation>目前的網路封鎖了 Moonlight 的連線，可能無法透過網際網路串流。</translation>
         </message>
         <message>
             <location filename="../gui/StreamSegue.qml"></location>

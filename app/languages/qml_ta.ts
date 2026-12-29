@@ -576,7 +576,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Custom resolutions are not officially supported by GeForce Experience, so it will not set your host display resolution. You will need to set it manually while in game.</source>
-            <translation>தனிப்பயன் தீர்மானங்கள் சியிபோர்ச் அனுபவத்தால் அதிகாரப்பூர்வமாக ஆதரிக்கப்படவில்லை, எனவே இது உங்கள் புரவலன் காட்சி தீர்மானத்தை அமைக்காது. விளையாட்டில் இருக்கும்போது நீங்கள் அதை கைமுறையாக அமைக்க வேண்டும்.</translation>
+            <translation>தனிப்பயன் தெளிவுத்திறன்களை GeForce Experience அதிகாரப்பூர்வமாக ஆதரிக்காததால், ஹோஸ்ட் திரையின் தெளிவுத்திறனை அது அமைக்காது. விளையாட்டில் நீங்களே அதை அமைக்க வேண்டும்.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -2128,7 +2128,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
-            <translation>குறிப்பு: சியிபோர்ச் அனுபவத்தில் ஒரு பிழை காரணமாக, உங்கள் புரவலன் கணினியில் பல மானிட்டர்கள் இருந்தால் இந்த விருப்பம் சரியாக வேலை செய்யாது.</translation>
+            <translation>குறிப்பு: GeForce Experience இல் உள்ள பிழை காரணமாக, உங்கள் ஹோஸ்ட் கணினியில் பல திரைகள் இருந்தால் இந்த விருப்பம் சரியாகச் செயல்படாமல் போகலாம்.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2148,7 +2148,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
-            <translation>குறிப்பு: சாளரங்களில் உள்ள Ctrl+Alt+DEL போன்ற சில விசைப்பலகை குறுக்குவழிகளை Moonlight உட்பட எந்தவொரு பயன்பாட்டினாலும் தடுக்க முடியாது.</translation>
+            <translation>குறிப்பு: Windows இல் Ctrl+Alt+Del போன்ற சில விசைப்பலகைக் குறுக்குவழிகளை Moonlight உட்பட எந்தச் செயலியாலும் இடைமறிக்க முடியாது.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2574,7 +2574,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>The performance overlay is not supported on Steam Link or Raspberry Pi.</source>
-            <translation>செயல்திறன் மேலடுக்கு நீராவி இணைப்பு அல்லது ராச்பெர்ரி பையில் ஆதரிக்கப்படவில்லை.</translation>
+            <translation>Steam Link அல்லது Raspberry Pi சாதனங்களில் செயல்திறன் மேலடுக்கைக் காட்ட முடியாது.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2649,7 +2649,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Some macOS shortcuts may require system keyboard capture and may still be handled by macOS.</source>
-            <translation>சில மேகோஸ் ஷார்ட்கட்களுக்கு சிஸ்டம் கீபோர்டு கேப்சர் தேவைப்படலாம் மற்றும் மேகோஸால் இன்னும் கையாளப்படலாம்.</translation>
+            <translation>சில macOS குறுக்குவழிகளுக்குக் கணினி விசைப்பலகை உள்ளீட்டைப் பிடிக்க வேண்டியிருக்கலாம். அப்போதும் macOS அவற்றைக் கையாளக்கூடும்.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2797,7 +2797,7 @@
         <message>
             <location filename="../backend/nvhttp.cpp"></location>
             <source>Missing audio capture device. Reinstalling GeForce Experience should resolve this error.</source>
-            <translation>ஆடியோ பிடிப்பு சாதனம் காணவில்லை. சியிபோர்ச் அனுபவத்தை மீண்டும் நிறுவுவது இந்த பிழையை தீர்க்க வேண்டும்.</translation>
+            <translation>ஆடியோவைப் பதிவு செய்யும் சாதனம் கிடைக்கவில்லை. GeForce Experience ஐ மீண்டும் நிறுவினால் இந்தப் பிழை சரியாகும்.</translation>
         </message>
     </context>
     <context>
@@ -3113,7 +3113,7 @@
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-            <translation>%1 இல் உள்ள சியிபோர்ச் அனுபவத்தின் பதிப்பு இந்த Moonlightயால் ஆதரிக்கப்படவில்லை. %1 இலிருந்து ச்ட்ரீம் செய்ய நீங்கள் Moonlightயைப் புதுப்பிக்க வேண்டும்.</translation>
+            <translation>%1 இல் உள்ள GeForce Experience பதிப்பை இந்த Moonlight பதிப்பு ஆதரிக்கவில்லை. %1 இலிருந்து ஸ்ட்ரீம் செய்ய Moonlight ஐப் புதுப்பிக்க வேண்டும்.</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
@@ -3331,7 +3331,7 @@
         <message>
             <location filename="../backend/computermanager.cpp"></location>
             <source>GeForce Experience returned error: %1</source>
-            <translation>சியிபோர்ச் பட்டறிவு திரும்பியது பிழை: %1</translation>
+            <translation>GeForce Experience வழங்கிய பிழை: %1</translation>
         </message>
     </context>
     <context>
@@ -4326,7 +4326,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.</source>
-            <translation>%1 இல் உள்ள சியிபோர்ச் அனுபவத்தின் பதிப்பு இந்த Moonlightயால் ஆதரிக்கப்படவில்லை. %1 இலிருந்து ச்ட்ரீம் செய்ய நீங்கள் Moonlightயைப் புதுப்பிக்க வேண்டும்.</translation>
+            <translation>%1 இல் உள்ள GeForce Experience பதிப்பை இந்த Moonlight பதிப்பு ஆதரிக்கவில்லை. %1 இலிருந்து ஸ்ட்ரீம் செய்ய Moonlight ஐப் புதுப்பிக்க வேண்டும்.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4341,17 +4341,17 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force HEVC without GPU support. This may cause poor streaming performance.</source>
-            <translation>சி.பீ.யூ உதவி இல்லாமல் HEVC ஐ கட்டாயப்படுத்த உங்கள் தேர்வு காரணமாக மென்பொருள் டிகோடிங்கைப் பயன்படுத்துதல். இது மோசமான ச்ட்ரீமிங் செயல்திறனை ஏற்படுத்தக்கூடும்.</translation>
+            <translation>நீங்கள் கட்டாயமாக இயக்கிய HEVC அம்சத்தை GPU ஆதரிக்காததால் மென்பொருள் டிகோடிங் பயன்படுத்தப்படுகிறது. இதனால் ஸ்ட்ரீமிங் செயல்திறன் குறையலாம்.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Your host software or GPU doesn't support encoding AV1.</source>
-            <translation>உங்கள் புரவலன் மென்பொருள் அல்லது சி.பீ.யூ குறியீட்டு AV1 ஐ ஆதரிக்காது.</translation>
+            <translation>உங்கள் ஹோஸ்ட் மென்பொருள் அல்லது GPU, AV1 குறியாக்கத்தை ஆதரிக்கவில்லை.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force AV1 without GPU support. This may cause poor streaming performance.</source>
-            <translation>சி.பீ.யூ உதவி இல்லாமல் AV1 ஐ கட்டாயப்படுத்த உங்கள் தேர்வு காரணமாக மென்பொருள் டிகோடிங்கைப் பயன்படுத்துதல். இது மோசமான ச்ட்ரீமிங் செயல்திறனை ஏற்படுத்தக்கூடும்.</translation>
+            <translation>நீங்கள் கட்டாயமாக இயக்கிய AV1 அம்சத்தை GPU ஆதரிக்காததால் மென்பொருள் டிகோடிங் பயன்படுத்தப்படுகிறது. இதனால் ஸ்ட்ரீமிங் செயல்திறன் குறையலாம்.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4366,12 +4366,12 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>This PC's GPU doesn't support AV1 Main10 decoding for HDR streaming.</source>
-            <translation>இந்த கணினியின் சி.பீ.யூ HDR ச்ட்ரீமிங்கிற்கான AV1 மெயின் 10 டிகோடிங்கை ஆதரிக்கவில்லை.</translation>
+            <translation>HDR ஸ்ட்ரீமிங்கிற்குத் தேவையான AV1 Main10 டிகோடிங்கை இந்தக் கணினியின் GPU ஆதரிக்கவில்லை.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>This PC's GPU doesn't support 10-bit HEVC or AV1 decoding for HDR streaming.</source>
-            <translation>இந்த கணினியின் சி.பீ.யூ HDR ச்ட்ரீமிங்கிற்கான 10-பிட் HEVC அல்லது AV1 டிகோடிங்கை ஆதரிக்கவில்லை.</translation>
+            <translation>HDR ஸ்ட்ரீமிங்கிற்குத் தேவையான 10-bit HEVC அல்லது AV1 டிகோடிங்கை இந்தக் கணினியின் GPU ஆதரிக்கவில்லை.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4391,7 +4391,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force H.264 without GPU support. This may cause poor streaming performance.</source>
-            <translation>சி.பீ.யூ உதவி இல்லாமல் H.264 ஐ கட்டாயப்படுத்த உங்கள் தேர்வு காரணமாக மென்பொருள் டிகோடிங்கைப் பயன்படுத்துதல். இது மோசமான ச்ட்ரீமிங் செயல்திறனை ஏற்படுத்தக்கூடும்.</translation>
+            <translation>நீங்கள் கட்டாயமாக இயக்கிய H.264 அம்சத்தை GPU ஆதரிக்காததால் மென்பொருள் டிகோடிங் பயன்படுத்தப்படுகிறது. இதனால் ஸ்ட்ரீமிங் செயல்திறன் குறையலாம்.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4516,17 +4516,17 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Your client GPU doesn't support H.264 decoding. This may cause poor streaming performance.</source>
-            <translation>உங்கள் கிளையன்ட் சி.பீ.யூ H.264 டிகோடிங்கை ஆதரிக்கவில்லை. இது மோசமான ச்ட்ரீமிங் செயல்திறனை ஏற்படுத்தக்கூடும்.</translation>
+            <translation>உங்கள் கிளையன்ட் GPU, H.264 டிகோடிங்கை ஆதரிக்கவில்லை. இதனால் ஸ்ட்ரீமிங் செயல்திறன் குறையலாம்.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force HDR without GPU support. This may cause poor streaming performance.</source>
-            <translation>சி.பீ.யூ உதவி இல்லாமல் எச்.டி.ஆரை கட்டாயப்படுத்த உங்கள் தேர்வு காரணமாக மென்பொருள் டிகோடிங்கைப் பயன்படுத்துதல். இது மோசமான ச்ட்ரீமிங் செயல்திறனை ஏற்படுத்தக்கூடும்.</translation>
+            <translation>நீங்கள் கட்டாயமாக இயக்கிய HDR அம்சத்தை GPU ஆதரிக்காததால் மென்பொருள் டிகோடிங் பயன்படுத்தப்படுகிறது. இதனால் ஸ்ட்ரீமிங் செயல்திறன் குறையலாம்.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>This PC's GPU doesn't support HEVC Main10 decoding for HDR streaming.</source>
-            <translation>இந்த கணினியின் சி.பீ.யூ எச்.டி.ஆர் ச்ட்ரீமிங்கிற்கான HEVC மெயின் 10 டிகோடிங்கை ஆதரிக்கவில்லை.</translation>
+            <translation>HDR ஸ்ட்ரீமிங்கிற்குத் தேவையான HEVC Main10 டிகோடிங்கை இந்தக் கணினியின் GPU ஆதரிக்கவில்லை.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4541,17 +4541,17 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Using software decoding due to your selection to force YUV 4:4:4 without GPU support. This may cause poor streaming performance.</source>
-            <translation>சி.பீ.யூ உதவி இல்லாமல் YUV 4:4:4 ஐ கட்டாயப்படுத்த உங்கள் தேர்வு காரணமாக மென்பொருள் டிகோடிங்கைப் பயன்படுத்துதல். இது மோசமான ச்ட்ரீமிங் செயல்திறனை ஏற்படுத்தக்கூடும்.</translation>
+            <translation>நீங்கள் கட்டாயமாக இயக்கிய YUV 4:4:4 அம்சத்தை GPU ஆதரிக்காததால் மென்பொருள் டிகோடிங் பயன்படுத்தப்படுகிறது. இதனால் ஸ்ட்ரீமிங் செயல்திறன் குறையலாம்.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>This PC's GPU doesn't support YUV 4:4:4 decoding for selected video codec.</source>
-            <translation>இந்தக் கணினியின் சி.பீ.யூ YUV 4:4:4 தேர்ந்தெடுக்கப்பட்ட வீடியோ கோடெக்கிற்கான டிகோடிங்கை ஆதரிக்கவில்லை.</translation>
+            <translation>தேர்ந்தெடுத்த வீடியோ கோடெக்கிற்கான YUV 4:4:4 டிகோடிங்கை இந்தக் கணினியின் GPU ஆதரிக்கவில்லை.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>GeForce Experience 3.0 or higher is required for 4K streaming.</source>
-            <translation>4K ச்ட்ரீமிங்கிற்கு சியிபோர்ச் பட்டறிவு 3.0 அல்லது அதற்கு மேற்பட்டது தேவை.</translation>
+            <translation>4K ஸ்ட்ரீமிங்கிற்கு GeForce Experience 3.0 அல்லது அதற்குப் பிந்தைய பதிப்பு தேவை.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4571,17 +4571,17 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Your host PC's GPU doesn't support streaming video resolutions over 4K.</source>
-            <translation>உங்கள் புரவலன் கணினியின் சி.பீ.யூ 4K க்கு மேல் ச்ட்ரீமிங் வீடியோ தீர்மானங்களை ஆதரிக்கவில்லை.</translation>
+            <translation>உங்கள் ஹோஸ்ட் கணினியின் GPU, 4K-ஐ விட அதிகமான தெளிவுத்திறனில் வீடியோ ஸ்ட்ரீமிங்கை ஆதரிக்கவில்லை.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Your selection to force hardware decoding cannot be satisfied due to missing hardware decoding support on this PC's GPU.</source>
-            <translation>இந்த கணினியின் சி.பீ.யுவில் வன்பொருள் டிகோடிங் ஆதரவைக் காணவில்லை என்பதால் வன்பொருள் டிகோடிங்கை கட்டாயப்படுத்துவதற்கான உங்கள் தேர்வை திருப்திப்படுத்த முடியாது.</translation>
+            <translation>இந்தக் கணினியின் GPU வன்பொருள் டிகோடிங்கை ஆதரிக்காததால், நீங்கள் தேர்ந்தெடுத்தபடி வன்பொருள் டிகோடிங்கைக் கட்டாயப்படுத்த முடியாது.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Your codec selection and force hardware decoding setting are not compatible. This PC's GPU lacks support for decoding your chosen codec.</source>
-            <translation>உங்கள் கோடெக் தேர்வு மற்றும் படை வன்பொருள் டிகோடிங் அமைப்பு பொருந்தாது. இந்த கணினியின் சி.பீ.யுவின் நீங்கள் தேர்ந்தெடுத்த கோடெக்கை டிகோடிங் செய்வதற்கான உதவி இல்லை.</translation>
+            <translation>நீங்கள் தேர்ந்தெடுத்த கோடெக்கும் வன்பொருள் டிகோடிங்கைக் கட்டாயப்படுத்தும் அமைப்பும் பொருந்தவில்லை. இந்தக் கணினியின் GPU தேர்ந்தெடுத்த கோடெக்கை டிகோட் செய்ய முடியாது.</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>

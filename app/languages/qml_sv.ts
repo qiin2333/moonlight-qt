@@ -232,12 +232,12 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Inbyggt pekstöd</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Native Pen</source>
-            <translation>Native Pen</translation>
+            <translation>Inbyggt pennstöd</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -257,7 +257,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>HD Haptics</source>
-            <translation>HD Haptics</translation>
+            <translation>HD-vibrationer</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -277,7 +277,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>Audio Haptics</source>
-            <translation>Audio Haptics</translation>
+            <translation>Ljudbaserade vibrationer</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -801,7 +801,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Video AI-Enhancement (Not supported by the GPU)</source>
-            <translation>Video AI-Enhancement (stöds inte av GPU)</translation>
+            <translation>Video AI-förbättring (stöds inte av GPU)</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -836,7 +836,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Remote Frame Rate</source>
-            <translation>Remote Frame Rate</translation>
+            <translation>Fjärrdatorns bildfrekvens</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -1267,7 +1267,7 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Stretch presentation</source>
-            <translation>Stretch presentation</translation>
+            <translation>Sträck ut bilden</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
@@ -1287,17 +1287,17 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing</source>
-            <translation>Ramtempo</translation>
+            <translation>Jämn bildvisning</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
-            <translation>Ramtempo minskar micro-stutter genom att fördröja bildrutor som kommer in för tidigt</translation>
+            <translation>Jämn bildvisning minskar små ryck genom att fördröja bildrutor som kommer för tidigt.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Enable V-Sync to use frame pacing.</source>
-            <translation>Aktivera V-Sync för att använda ramstimulering.</translation>
+            <translation>Aktivera V-Sync för att använda jämn bildvisning.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
@@ -1445,7 +1445,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>DualSense Haptics</source>
-            <translation>DualSense Haptics</translation>
+            <translation>Haptisk återkoppling för DualSense</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1455,7 +1455,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Audio Haptics</source>
-            <translation>Audio Haptics</translation>
+            <translation>Ljudbaserade vibrationer</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1465,12 +1465,12 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Touch</source>
-            <translation>Native Touch</translation>
+            <translation>Inbyggt pekstöd</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Native Pen</source>
-            <translation>Native Pen</translation>
+            <translation>Inbyggt pennstöd</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1908,7 +1908,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Pointer region lock</source>
-            <translation>Lås pekarområde</translation>
+            <translation>Lås muspekaren till ett område</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -1918,7 +1918,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Use %1 to toggle pointer region lock while streaming.</source>
-            <translation>Du kan växla detta under strömning genom att använda %1.</translation>
+            <translation>Tryck på %1 under strömning för att låsa eller låsa upp muspekaren.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -2940,7 +2940,7 @@
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
             <source>Scanning</source>
-            <translation>Scanning</translation>
+            <translation>Söker</translation>
         </message>
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
@@ -3000,7 +3000,7 @@
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
             <source>Pointer Region Lock</source>
-            <translation>Pointer Region Lock</translation>
+            <translation>Lås muspekaren till ett område</translation>
         </message>
         <message>
             <location filename="../streaming/video/overlaymenupanel.cpp"></location>
@@ -4416,7 +4416,7 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Scanning</source>
-            <translation>Scanning</translation>
+            <translation>Söker</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
@@ -4714,7 +4714,7 @@
         <message>
             <location filename="../gui/SettingsView.qml"></location>
             <source>Streaming</source>
-            <translation>Streaming</translation>
+            <translation>Strömning</translation>
         </message>
         <message>
             <location filename="../gui/SettingsView.qml"></location>
@@ -4865,7 +4865,7 @@
         <message>
             <location filename="../streaming/input/keyboard.cpp"></location>
             <source>Toggle pointer region lock</source>
-            <translation>Växla pekarens områdeslås</translation>
+            <translation>Växla områdeslås för muspekaren</translation>
         </message>
         <message>
             <location filename="../streaming/input/keyboard.cpp"></location>
@@ -5064,7 +5064,7 @@
         <message>
             <location filename="../streaming/video/stylusreplaypanel.cpp"></location>
             <source>Start Replay</source>
-            <translation>Starta replay</translation>
+            <translation>Starta uppspelning</translation>
         </message>
         <message>
             <location filename="../streaming/video/stylusreplaypanel.cpp"></location>

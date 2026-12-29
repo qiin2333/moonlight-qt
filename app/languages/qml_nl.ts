@@ -1287,17 +1287,17 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing</source>
-            <translation>Beeld­tempo</translation>
+            <translation>Gelijkmatige beeldweergave</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
-            <translation>Frame pacing verminderd het stotteren door frames te vertragen die te vroeg aan komen</translation>
+            <translation>Gelijkmatige beeldweergave vermindert kleine haperingen door frames die te vroeg aankomen iets later te tonen.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Enable V-Sync to use frame pacing.</source>
-            <translation>Schakel V-Sync in om framestimulatie te gebruiken.</translation>
+            <translation>Schakel V-Sync in voor een gelijkmatige beeldweergave.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
@@ -1400,7 +1400,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Android Tablet</source>
-            <translation>Android Tablet</translation>
+            <translation>Android-tablet</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1420,7 +1420,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>HarmonyOS Tablet</source>
-            <translation>HarmonyOS Tablet</translation>
+            <translation>HarmonyOS-tablet</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1948,12 +1948,12 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>5.1 surround sound</source>
-            <translation>5.1 surround sound</translation>
+            <translation>5.1-surroundgeluid</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>7.1 surround sound</source>
-            <translation>7.1 surround sound</translation>
+            <translation>7.1-surroundgeluid</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

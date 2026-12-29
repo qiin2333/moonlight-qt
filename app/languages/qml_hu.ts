@@ -257,7 +257,7 @@
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
             <source>HD Haptics</source>
-            <translation>HD Haptics</translation>
+            <translation>HD rezgésvisszajelzés</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemSettingsPage.qml"></location>
@@ -1445,7 +1445,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>DualSense Haptics</source>
-            <translation>DualSense Haptics</translation>
+            <translation>DualSense rezgésvisszajelzés</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1485,7 +1485,7 @@
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
             <source>Gyro Aim</source>
-            <translation>Gyro Aim</translation>
+            <translation>Giroszkópos célzás</translation>
         </message>
         <message>
             <location filename="../gui/settings/EcosystemPlatformCatalog.qml"></location>
@@ -1611,7 +1611,7 @@
         <message>
             <location filename="../streaming/filemappingclient.cpp"></location>
             <source> body=%1</source>
-            <translation> body=%1</translation>
+            <translation> választörzs=%1</translation>
         </message>
         <message>
             <location filename="../streaming/filemappingclient.cpp"></location>
@@ -2539,7 +2539,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Renderer</source>
-            <translation>Renderer</translation>
+            <translation>Megjelenítő</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

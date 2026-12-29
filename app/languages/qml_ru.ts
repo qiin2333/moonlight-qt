@@ -1287,17 +1287,17 @@
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing</source>
-            <translation>Frame pacing (см. описание)</translation>
+            <translation>Равномерный вывод кадров</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Frame pacing reduces micro-stutter by delaying frames that come in too early</source>
-            <translation>Frame pacing улучшает плавность при стриме через интернет, Wi-Fi, и другие каналы с нестабильной задержкой (пингом), но увеличивает задержку. При стриме через проводной LAN желательно отключить</translation>
+            <translation>Кадры, пришедшие слишком рано, отображаются чуть позже, чтобы уменьшить микрофризы.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
             <source>Enable V-Sync to use frame pacing.</source>
-            <translation>Включите V-Sync, чтобы использовать синхронизацию кадров.</translation>
+            <translation>Включите V-Sync для равномерного вывода кадров.</translation>
         </message>
         <message>
             <location filename="../gui/settings/DisplaySettingsPage.qml"></location>
@@ -2313,7 +2313,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Anime (Pipw)</source>
-            <translation>Аниме (Пипв)</translation>
+            <translation>Аниме (Pipw)</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

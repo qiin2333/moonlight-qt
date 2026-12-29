@@ -3253,12 +3253,12 @@
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>Online</source>
-            <translation>Online</translation>
+            <translation>In linea</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>Offline</source>
-            <translation>Offline</translation>
+            <translation>Non in linea</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
