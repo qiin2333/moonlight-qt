@@ -25,9 +25,6 @@ void ComputerSeeker::start(int timeout)
 
     // If we don't know this computer by name, address, or UUID, try adding it
     // manually and see if we can find it by address, hostname, or mDNS.
-    //
-    // NB: We don't do this unconditionally because it will wipe out the user's
-    // manual address if they pass another reachable hostname/address.
     if (!findMatchingComputer()) {
         m_ComputerManager->addNewHostManually(m_ComputerName);
     }
@@ -57,7 +54,7 @@ bool ComputerSeeker::matchComputer(NvComputer *computer) const
 
     const auto uniqueAddresses = computer->uniqueAddresses();
     for (const NvAddress& addr : uniqueAddresses) {
-        if (addr.address().toLower() == value || addr.toString().toLower() == value) {
+        if (addr.matchesHostInput(m_ComputerName)) {
             return true;
         }
     }

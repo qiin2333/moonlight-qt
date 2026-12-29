@@ -1,6 +1,9 @@
 #pragma once
 
 #include <QHostAddress>
+#include <QVector>
+
+class QSettings;
 
 #define DEFAULT_HTTP_PORT 47989
 #define DEFAULT_HTTPS_PORT 47984
@@ -21,6 +24,8 @@ public:
 
     bool isNull() const;
     QString toString() const;
+    static NvAddress parse(const QString& input);
+    bool matchesHostInput(const QString& input) const;
 
     bool operator==(const NvAddress& other) const
     {
@@ -36,4 +41,24 @@ public:
 private:
     QString m_Address;
     uint16_t m_Port;
+};
+
+// Per-host user settings. Discovery and polling never replace this list.
+struct HostAddresses
+{
+    QVector<QPair<NvAddress, QString>> manual;
+    NvAddress preferred;
+
+    int indexOf(const NvAddress& address) const;
+    bool add(const NvAddress& address, const QString& label = {});
+    QVector<NvAddress> candidates(const NvAddress& active, const NvAddress& local,
+                                  const NvAddress& remote, const NvAddress& ipv6,
+                                  bool prioritizeLan) const;
+    void load(QSettings& settings);
+    void save(QSettings& settings) const;
+
+    bool operator==(const HostAddresses& other) const
+    {
+        return manual == other.manual && preferred == other.preferred;
+    }
 };

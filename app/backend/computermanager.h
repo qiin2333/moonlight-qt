@@ -229,6 +229,10 @@ public:
     Q_INVOKABLE void stopPollingAsync();
 
     Q_INVOKABLE void addNewHostManually(QString address);
+    Q_INVOKABLE QVariantMap hostAddressStatus(const QString& uuid);
+    Q_INVOKABLE QString normalizeHostAddress(const QString& input) const;
+    Q_INVOKABLE bool saveHostAddresses(const QString& uuid, quint32 revision,
+                                       const QVariantList& manual, const QString& preferred);
 
     void addNewHost(NvAddress address, bool mdns, QString name = QString(), NvAddress mdnsIpv6Address = NvAddress());
 
@@ -249,6 +253,7 @@ public:
 
 signals:
     void computerStateChanged(NvComputer* computer);
+    void hostAddressStatusChanged(const QString& uuid);
 
     void pairingCompleted(NvComputer* computer, QString error);
     void directApproval(QString uuid);

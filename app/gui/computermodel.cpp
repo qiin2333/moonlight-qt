@@ -87,20 +87,31 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
 
         QString pairname = NvComputer::getPairname(computer->uuid);
         QString pairnameInfo = pairname.isEmpty() ? tr("Unknown") : pairname;
-        
-        return tr("Name: %1").arg(computer->name) + '\n' +
-               tr("Status: %1").arg(state) + '\n' +
+
+        QStringList manual;
+        for (const auto& entry : std::as_const(computer->routes.manual)) {
+            manual.append(entry.first.toString());
+        }
+        return tr("Name: %1").arg(computer->name) + '\n' + tr("Status: %1").arg(state) + '\n' +
                tr("Active Address: %1").arg(computer->activeAddress.toString()) + '\n' +
-               tr("UUID: %1").arg(computer->uuid) + '\n' +
-               tr("Pair Name: %1").arg(pairnameInfo) + '\n' +
-               tr("Local Address: %1").arg(computer->localAddress.toString()) + '\n' +
+               tr("UUID: %1").arg(computer->uuid) + '\n' + tr("Pair Name: %1").arg(pairnameInfo) +
+               '\n' + tr("Local Address: %1").arg(computer->localAddress.toString()) + '\n' +
                tr("Remote Address: %1").arg(computer->remoteAddress.toString()) + '\n' +
                tr("IPv6 Address: %1").arg(computer->ipv6Address.toString()) + '\n' +
-               tr("Manual Address: %1").arg(computer->manualAddress.toString()) + '\n' +
-               tr("MAC Address: %1").arg(computer->macAddress.isEmpty() ? tr("Unknown") : QString(computer->macAddress.toHex(':'))) + '\n' +
-               tr("Pair State: %1").arg(pairState) + '\n' +
-               tr("Running Game ID: %1").arg(computer->state == NvComputer::CS_ONLINE ? QString::number(computer->currentGameId) : tr("Unknown")) + '\n' +
-               tr("HTTPS Port: %1").arg(computer->state == NvComputer::CS_ONLINE ? QString::number(computer->activeHttpsPort) : tr("Unknown"));
+               tr("Manual Address: %1").arg(manual.join(", ")) + '\n' +
+               tr("MAC Address: %1")
+                   .arg(computer->macAddress.isEmpty() ? tr("Unknown")
+                                                       : QString(computer->macAddress.toHex(':'))) +
+               '\n' + tr("Pair State: %1").arg(pairState) + '\n' +
+               tr("Running Game ID: %1")
+                   .arg(computer->state == NvComputer::CS_ONLINE
+                            ? QString::number(computer->currentGameId)
+                            : tr("Unknown")) +
+               '\n' +
+               tr("HTTPS Port: %1")
+                   .arg(computer->state == NvComputer::CS_ONLINE
+                            ? QString::number(computer->activeHttpsPort)
+                            : tr("Unknown"));
     }
     default:
         return QVariant();
@@ -171,66 +182,6 @@ QVariantList ComputerModel::getConnectionAddressesForComputer(int computerIndex)
     // 和 AppView 那边共用一份构造逻辑：两边喂的是同一个 QML 组件，
     // 条目形状和「哪一项算选中」的判定必须一致。
     return AppModel::buildConnectionAddressList(m_Computers[computerIndex]);
-}
-
-bool ComputerModel::hasMultipleConnectionAddresses(int computerIndex) const
-{
-    if (computerIndex < 0 || computerIndex >= m_Computers.count()) {
-        qWarning() << "Invalid computer index for hasMultipleConnectionAddresses:" << computerIndex;
-        return false;
-    }
-
-    // 数的是全部已知地址，不只是验证过的 —— 用户应该总能从所有地址里挑。
-    return m_Computers[computerIndex]->uniqueAddresses().count() > 1;
-}
-
-bool ComputerModel::setActiveAddressForComputer(int computerIndex, QString address, int port)
-{
-    if (computerIndex < 0 || computerIndex >= m_Computers.count()) {
-        qWarning() << "Invalid computer index for setActiveAddressForComputer:" << computerIndex;
-        return false;
-    }
-
-    if (address.isEmpty() || port <= 0) {
-        qWarning() << "Invalid address for setActiveAddressForComputer:" << address << port;
-        return false;
-    }
-
-    NvComputer* computer = m_Computers[computerIndex];
-    NvAddress selectedAddress(address, static_cast<uint16_t>(port));
-
-    // Verify the address is one of the known addresses
-    bool found = false;
-    for (const NvAddress& addr : computer->uniqueAddresses()) {
-        if (addr == selectedAddress) {
-            found = true;
-            break;
-        }
-    }
-    if (!found) {
-        qWarning() << "Address is not a known address:" << selectedAddress.toString();
-        return false;
-    }
-
-    computer->pinAddress(selectedAddress);
-
-    emit dataChanged(createIndex(computerIndex, 0), createIndex(computerIndex, 0));
-    return true;
-}
-
-bool ComputerModel::resetToAutomaticAddressForComputer(int computerIndex)
-{
-    if (computerIndex < 0 || computerIndex >= m_Computers.count()) {
-        qWarning() << "Invalid computer index for resetToAutomaticAddressForComputer:" << computerIndex;
-        return false;
-    }
-
-    if (!m_Computers[computerIndex]->resetToAutomaticAddress()) {
-        return false;
-    }
-
-    emit dataChanged(createIndex(computerIndex, 0), createIndex(computerIndex, 0));
-    return true;
 }
 
 void ComputerModel::deleteComputer(int computerIndex)

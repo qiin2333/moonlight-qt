@@ -31,7 +31,7 @@ Dialog {
     header: Item {
         // 没设 title 的对话框（绝大多数消息框）不占高度
         visible: control.title !== ""
-        implicitHeight: visible ? titleText.implicitHeight + Theme.spaceXl + Theme.spaceMd : 0
+        implicitHeight: control.title !== "" ? titleText.implicitHeight + Theme.spaceXl + Theme.spaceMd : 0
 
         Text {
             id: titleText

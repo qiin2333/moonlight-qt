@@ -66,17 +66,8 @@ public:
     QVector<NvAddress>
     uniqueAddresses() const;
 
-    void
-    pinAddress(const NvAddress& address);
-
-    bool
-    resetToAutomaticAddress();
-
-    void
-    markAddressTestSucceeded(const NvAddress& address);
-
-    bool
-    hasAddressTestSucceeded(const NvAddress& address) const;
+    // Caller holds the host lock when building a consistent UI snapshot.
+    QVector<NvAddress> addressesLocked() const;
 
     void
     serialize(QSettings& settings, bool serializeApps) const;
@@ -103,11 +94,7 @@ public:
     ComputerState state;
     PairState pairState;
     NvAddress activeAddress;
-    // 用户手动固定的连接地址。空表示自动选择。和 activeAddress 一样只活在
-    // 会话内（不序列化）：activeAddress 本来就是重启后靠轮询重建的。
-    // uniqueAddresses() 把它排在最前，所以轮询每次都先试它 —— 固定地址
-    // 短暂掉线回退到别的地址后，恢复可达时会自动固定回来。
-    NvAddress pinnedAddress;
+    quint32 addressRevision = 0;
     NvAddress easyTierAddress; // Temporary endpoint owned by the direct-route runtime.
     QString directApprovalCode;
     qint64 directApprovalDeadline = 0;
@@ -135,7 +122,7 @@ public:
     NvAddress localAddress;
     NvAddress remoteAddress;
     NvAddress ipv6Address;
-    NvAddress manualAddress;
+    HostAddresses routes;
     QByteArray macAddress;
     QString name;
     bool hasCustomName;
@@ -153,6 +140,8 @@ public:
     static QString getPairname(const QString& uuid);
 
 private:
+    bool m_RetiredActiveAddress = false;
+    bool updateLocked(const NvComputer& that, bool updateEasyTierAddress);
     uint16_t externalPort;
     QVector<NvAddress> m_TestedAddresses;
     mutable bool m_HasActiveAddressReachability = false;

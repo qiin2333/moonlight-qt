@@ -1,4 +1,5 @@
 #include "backend/pairedcertificate.h"
+#include "backend/nvaddress.h"
 #include "settings/compatfetcher.h"
 #include "versionutils.h"
 
@@ -58,6 +59,75 @@ int main(int argc, char* argv[])
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDirectory.path());
     QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, settingsDirectory.path());
     QSettings settings;
+    const auto local = NvAddress::parse("192.168.2.5");
+    const auto remote = NvAddress::parse(" Home.Example.org:50000 ");
+    const auto ipv6 = NvAddress::parse("[2001:db8::1]:48000");
+    const auto scoped = NvAddress::parse("fe80::7%12");
+    ok &= require(!scoped.isNull() && NvAddress::parse(scoped.toString()) == scoped,
+                  QStringLiteral("IPv6 scope survives a save and reload"), err);
+    const QString expanded = QStringLiteral("2001:0db8:0:0:0:0:0:1");
+    ok &= require(NvAddress::parse(expanded).matchesHostInput(expanded) &&
+                      ipv6.matchesHostInput(expanded) && ipv6.matchesHostInput("2001:DB8::1") &&
+                      ipv6.matchesHostInput("[2001:0db8::1]:48000") &&
+                      !ipv6.matchesHostInput("[2001:db8::1]:47989") &&
+                      !ipv6.matchesHostInput("2001:db8::2") &&
+                      scoped.matchesHostInput("fe80:0:0:0:0:0:0:7%12") &&
+                      !scoped.matchesHostInput("fe80::7%13"),
+                  QStringLiteral("CLI IPv6 matching preserves explicit ports and scopes"), err);
+    ok &= require(remote.matchesHostInput("HOME.example.org") &&
+                      remote.matchesHostInput("home.example.org:50000") &&
+                      !remote.matchesHostInput("home.example.org:50001"),
+                  QStringLiteral("CLI hostname matching preserves explicit ports"), err);
+    ok &= require(local.port() == DEFAULT_HTTP_PORT && remote.address() == "home.example.org" &&
+                      remote.port() == 50000 && ipv6.toString() == "[2001:db8::1]:48000" &&
+                      NvAddress::parse("2001:db8::1").port() == DEFAULT_HTTP_PORT,
+                  QStringLiteral("host names, IPv4 and IPv6 with optional ports"), err);
+    for (const char* invalid : { "", ":5000", "host:", "host:0", "host:65536", "host:abc",
+                                 "host/path", "user@host", "[::1", "http://host", "a b" }) {
+        ok &= require(NvAddress::parse(invalid).isNull(),
+                      QStringLiteral("invalid address accepted: %1").arg(invalid), err);
+    }
+    settings.beginWriteArray("hosts", 1);
+    settings.setArrayIndex(0);
+    settings.setValue("manualaddress", local.address());
+    settings.setValue("manualport", local.port());
+    settings.endArray();
+    settings.beginReadArray("hosts");
+    settings.setArrayIndex(0);
+    HostAddresses routes;
+    routes.load(settings);
+    settings.endArray();
+    ok &= require(routes.indexOf(local) == 0 && routes.add(remote, " Office ") &&
+                      !routes.add(NvAddress::parse("HOME.example.org:50000")) && routes.add(ipv6) &&
+                      routes.add(NvAddress::parse("home.example.org:50001")),
+                  QStringLiteral("migrate single endpoint, deduplicate by host and port"), err);
+    routes.preferred = ipv6;
+    settings.beginWriteArray("hosts", 1);
+    settings.setArrayIndex(0);
+    routes.save(settings);
+    settings.endArray();
+    settings.sync();
+    QSettings saved;
+    saved.beginReadArray("hosts");
+    saved.setArrayIndex(0);
+    HostAddresses restored;
+    restored.load(saved);
+    ok &= require(restored == routes && restored.manual.at(1).second == "Office" &&
+                      saved.value("manualaddress").toString() == local.address(),
+                  QStringLiteral("persist all endpoints, labels, priority and legacy key"), err);
+    saved.endArray();
+    const auto order = restored.candidates(remote, local, remote, ipv6, true);
+    ok &= require(order.size() == 4 && order.at(0) == ipv6 && order.at(1) == local &&
+                      order.at(2) == remote && order.last().port() == 50001,
+                  QStringLiteral("preferred precedes LAN, active and manual fallback addresses"),
+                  err);
+    restored.preferred = {};
+    restored.manual.removeAt(1);
+    restored.save(settings);
+    routes.load(settings);
+    ok &= require(routes == restored && routes.indexOf(remote) < 0 &&
+                      routes.candidates(local, local, {}, {}, false).first() == local,
+                  QStringLiteral("return to automatic selection and remove a manual route"), err);
     ok &= require(CompatFetcher::isGfeVersionSupported("99.0"),
                   QStringLiteral("missing compatibility data remains permissive"), err);
     settings.setValue("latestsupportedversion-v1", "3.27");

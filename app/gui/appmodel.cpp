@@ -5,26 +5,18 @@
 #include <QWriteLocker>
 
 namespace {
-QString getAddressType(const NvAddress& address,
-                       const NvAddress& localAddress,
-                       const NvAddress& remoteAddress,
-                       const NvAddress& manualAddress,
-                       const NvAddress& ipv6Address)
+QString getAddressType(const NvAddress& address, const NvComputer& computer, bool manual)
 {
-    if (address == localAddress) {
+    if (address == computer.localAddress) {
         return AppModel::tr("Local network");
     }
-    if (address == remoteAddress) {
+    if (address == computer.remoteAddress) {
         return AppModel::tr("Remote network");
     }
-    if (address == manualAddress) {
-        return AppModel::tr("Manual");
-    }
-    if (address == ipv6Address) {
+    if (address == computer.ipv6Address) {
         return AppModel::tr("IPv6 network");
     }
-
-    return AppModel::tr("Other network");
+    return manual ? AppModel::tr("Manual") : AppModel::tr("Other network");
 }
 }
 
@@ -279,97 +271,43 @@ QVariantList AppModel::buildConnectionAddressList(NvComputer* computer)
         return addresses;
     }
 
-    QVector<NvAddress> allAddresses = computer->uniqueAddresses();
-
-    NvAddress localAddress;
-    NvAddress remoteAddress;
-    NvAddress manualAddress;
-    NvAddress ipv6Address;
-    NvAddress pinnedAddress;
-
-    {
-        QReadLocker lock(&computer->lock);
-        localAddress = computer->localAddress;
-        remoteAddress = computer->remoteAddress;
-        manualAddress = computer->manualAddress;
-        ipv6Address = computer->ipv6Address;
-        pinnedAddress = computer->pinnedAddress;
+    QReadLocker lock(&computer->lock);
+    const auto& routes = computer->routes;
+    // Keep the editor stable while polling switches the active endpoint.
+    auto allAddresses = computer->addressesLocked();
+    for (const auto& entry : routes.manual) {
+        allAddresses.removeAll(entry.first);
+        allAddresses.append(entry.first);
     }
+    QVariantMap automatic;
+    automatic["uuid"] = computer->uuid;
+    automatic["revision"] = computer->addressRevision;
+    automatic["endpoint"] = QString();
+    automatic["display"] = tr("Auto (default)");
+    automatic["isActive"] = routes.preferred.isNull();
+    automatic["isAuto"] = true;
+    automatic["isManual"] = false;
+    addresses.append(automatic);
 
-    // Add "Auto (default)" option
-    QVariantMap autoItem;
-    autoItem["address"] = "";
-    autoItem["port"] = 0;
-    autoItem["display"] = tr("Auto (default)");
-    autoItem["type"] = tr("Automatic selection with fallback");
-    // 没固定地址就是自动模式。这一位是弹窗预选的依据 —— 光看 activeAddress
-    // 分不出「自动选中的」和「用户固定的」。
-    autoItem["isActive"] = pinnedAddress.isNull();
-    autoItem["isAuto"] = true;
-    addresses.append(autoItem);
-
-    for (const NvAddress& address : allAddresses) {
+    for (const auto& address : allAddresses) {
+        const int index = routes.indexOf(address);
+        const QString label = index >= 0 ? routes.manual.at(index).second : QString();
+        const bool discovered = address == computer->localAddress ||
+                                address == computer->remoteAddress ||
+                                address == computer->ipv6Address;
         QVariantMap item;
-        item["address"] = address.address();
-        item["port"] = static_cast<int>(address.port());
-        item["display"] = address.toString();
-        item["type"] = getAddressType(address, localAddress, remoteAddress, manualAddress, ipv6Address);
-        // 具体条目只在「被固定」时算选中；自动模式下选中的是上面的「自动」项，
-        // 实际生效的地址交给轮询，不在这里标。
-        item["isActive"] = !pinnedAddress.isNull() && address == pinnedAddress;
+        item["endpoint"] = address.toString();
+        item["label"] = label;
+        item["display"] =
+            label.isEmpty() ? address.toString() : label + "  ·  " + address.toString();
+        item["type"] = getAddressType(address, *computer, index >= 0);
+        item["isActive"] = address == routes.preferred;
         item["isAuto"] = false;
-        item["isTested"] = computer->hasAddressTestSucceeded(address);
+        item["isManual"] = index >= 0;
+        item["isDiscovered"] = discovered;
         addresses.append(item);
     }
-
     return addresses;
-}
-
-bool AppModel::hasMultipleConnectionAddresses()
-{
-    if (!m_Computer) {
-        return false;
-    }
-    return m_Computer->uniqueAddresses().count() > 1;
-}
-
-bool AppModel::setActiveAddress(QString address, int port)
-{
-    if (!m_Computer) {
-        return false;
-    }
-
-    if (address.isEmpty() || port <= 0) {
-        return false;
-    }
-
-    NvAddress selectedAddress(address, static_cast<uint16_t>(port));
-
-    // Verify the address is one of the known addresses
-    bool found = false;
-    for (const NvAddress& addr : m_Computer->uniqueAddresses()) {
-        if (addr == selectedAddress) {
-            found = true;
-            break;
-        }
-    }
-    if (!found) {
-        qWarning() << "Address is not a known address:" << selectedAddress.toString();
-        return false;
-    }
-
-    m_Computer->pinAddress(selectedAddress);
-
-    return true;
-}
-
-bool AppModel::resetToAutomaticAddress()
-{
-    if (!m_Computer) {
-        return false;
-    }
-
-    return m_Computer->resetToAutomaticAddress();
 }
 
 void AppModel::handleComputerStateChanged(NvComputer* computer)

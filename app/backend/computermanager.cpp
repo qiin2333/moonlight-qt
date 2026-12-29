@@ -72,11 +72,15 @@ private:
                 return false;
             newState.localAddress = newState.remoteAddress = newState.ipv6Address = {};
             newState.activeHttpsPort = address.port() - 5;
-        } else
-            m_Computer->markAddressTestSucceeded(address);
+        }
         newState.easyTierAddress = direct ? address : NvAddress();
+        QWriteLocker lock(&m_Computer->lock);
+        // A user may have removed this endpoint while serverinfo was in flight.
+        if (!direct && !m_Computer->addressesLocked().contains(address)) {
+            return false;
+        }
         // Publish the route marker and active endpoint under the same host lock.
-        changed = m_Computer->update(newState, true);
+        changed |= m_Computer->updateLocked(newState, true);
         return true;
     }
 
@@ -141,12 +145,17 @@ private:
         // Always fetch the applist the first time
         int pollsSinceLastAppListFetch = POLLS_PER_APPLIST_FETCH;
         while (!isInterruptionRequested()) {
+            quint32 addressRevision;
+            {
+                QReadLocker lock(&m_Computer->lock);
+                addressRevision = m_Computer->addressRevision;
+            }
             bool stateChanged = false;
             bool online = false;
             bool wasOnline = m_Computer->state == NvComputer::CS_ONLINE;
 #ifdef HAVE_EASYTIER
             EasyTier::Host host;
-            NvAddress pinned, local, lastDirect;
+            NvAddress preferred, local, lastDirect;
             quint64 enrollmentGeneration;
             int directFailures = 0;
             QJsonObject record;
@@ -161,7 +170,7 @@ private:
                 }
                 directFailures = m_Computer->directFailures;
                 host = { m_Computer->uuid, m_Computer->serverCert };
-                pinned = m_Computer->pinnedAddress;
+                preferred = m_Computer->routes.preferred;
                 local = m_Computer->localAddress;
                 lastDirect = m_Computer->easyTierAddress;
                 enrollmentGeneration = m_Computer->directEnrollmentGeneration;
@@ -170,17 +179,17 @@ private:
             // outside the host lock because the UI reads the same host state.
             record = EasyTier::readRecord(host);
             const qint64 deadline = qint64(record.value("until").toDouble());
-            bool eligible = !host.certificate.isNull() && pinned.isNull() &&
-                            !record.value("config").toObject().isEmpty();
+            const bool eligible =
+                !host.certificate.isNull() && !record.value("config").toObject().isEmpty();
             if (eligible && !lastDirect.isNull()) {
                 route = EasyTier::current(host);
-                if (route) {
+                // Only automatic mode can reuse the direct route ahead of the
+                // ordinary candidates. A preference still allows fallback below.
+                if (route && preferred.isNull()) {
                     if (EasyTier::onLan(local))
                         online = tryPollComputer(&nam, local, stateChanged);
                     if (!online) {
                         online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
-                        if (online)
-                            attempt.invalidate();
                     }
                     if (online)
                         attempt.invalidate();
@@ -372,6 +381,10 @@ private:
             // FIXME: QWaitCondition would be better.
             for (int i = 0; i < 30 && !isInterruptionRequested(); i++) {
                 QThread::msleep(100);
+                QReadLocker lock(&m_Computer->lock);
+                if (m_Computer->addressRevision != addressRevision) {
+                    break;
+                }
             }
         }
     }
@@ -707,6 +720,7 @@ void ComputerManager::handleComputerStateChanged(NvComputer* computer)
             return;
     }
     emit computerStateChanged(computer);
+    emit hostAddressStatusChanged(computer->uuid);
 
     if (computer->pendingQuit && computer->currentGameId == 0) {
         computer->pendingQuit = false;
@@ -910,10 +924,8 @@ QVariantMap ComputerManager::directConnectionStatus(QString uuid)
         } else if (discoveryRefreshError && lan) {
             state = "discoveryError";
         } else if (enrolled) {
-            if (!computer->pinnedAddress.isNull())
-                state = "pinned";
-            else if (online && !computer->easyTierAddress.isNull() &&
-                     computer->easyTierAddress == computer->activeAddress)
+            if (online && !computer->easyTierAddress.isNull() &&
+                computer->easyTierAddress == computer->activeAddress)
                 state = "direct";
             else if (online)
                 state = lan ? "lan" : "ready";
@@ -1093,18 +1105,94 @@ void ComputerManager::stopPollingAsync()
     }
 }
 
+QVariantMap ComputerManager::hostAddressStatus(const QString& uuid)
+{
+    QReadLocker hosts(&m_Lock);
+    const auto* computer = m_KnownHosts.value(uuid);
+    if (!computer) {
+        return {};
+    }
+    QReadLocker lock(&computer->lock);
+    // Temporary direct endpoints and retired addresses can still be in use,
+    // but must not become selectable or be written to the manual address list.
+    const auto& active = computer->activeAddress;
+    const bool online = computer->state == NvComputer::CS_ONLINE && !active.isNull();
+    QStringList tested;
+    for (const auto& address : computer->m_TestedAddresses) {
+        tested.append(address.toString());
+    }
+    return { { "current", online ? active.toString() : QString() },
+             { "direct", online && active == computer->easyTierAddress },
+             { "tested", tested } };
+}
+
+QString ComputerManager::normalizeHostAddress(const QString& input) const
+{
+    const NvAddress address = NvAddress::parse(input);
+    return address.isNull() ? QString() : address.toString();
+}
+
+bool ComputerManager::saveHostAddresses(const QString& uuid, quint32 revision,
+                                        const QVariantList& manual, const QString& preferred)
+{
+    HostAddresses updated;
+    for (const auto& value : manual) {
+        const auto item = value.toMap();
+        if (!updated.add(NvAddress::parse(item.value("endpoint").toString()),
+                         item.value("label").toString())) {
+            return false;
+        }
+    }
+
+    NvComputer* computer;
+    {
+        QReadLocker hosts(&m_Lock);
+        computer = m_KnownHosts.value(uuid);
+        if (!computer) {
+            return false;
+        }
+        QWriteLocker lock(&computer->lock);
+        if (computer->addressRevision != revision) {
+            return false;
+        }
+        const auto& current = computer->routes;
+        const auto active = computer->activeAddress;
+        const bool removedActive = current.indexOf(active) >= 0 && updated.indexOf(active) < 0;
+        const bool keepActive = !removedActive && !computer->m_RetiredActiveAddress &&
+                                active != computer->easyTierAddress;
+        const auto available =
+            updated.candidates(keepActive ? active : NvAddress(), computer->localAddress,
+                               computer->remoteAddress, computer->ipv6Address, false);
+        if (!preferred.isEmpty()) {
+            updated.preferred = NvAddress::parse(preferred);
+            if (updated.preferred.isNull() || (!available.contains(updated.preferred) &&
+                                               updated.preferred != current.preferred)) {
+                return false;
+            }
+        }
+        if (available.isEmpty() && updated.preferred.isNull()) {
+            return false;
+        }
+        if (current == updated) {
+            return true;
+        }
+        // Never pair an unverified IP with the previous endpoint's HTTPS port.
+        // Polling publishes the new active address and port together after UUID validation.
+        const bool resetToAuto = updated.preferred.isNull() && !current.preferred.isNull();
+        computer->m_RetiredActiveAddress = !available.contains(active) || resetToAuto;
+        computer->routes = updated;
+        ++computer->addressRevision;
+    }
+    clientSideAttributeUpdated(computer);
+    return true;
+}
+
 void ComputerManager::addNewHostManually(QString address)
 {
-    QUrl url = QUrl::fromUserInput("moonlight://" + address);
-    if (url.isValid() && !url.host().isEmpty() && url.scheme() == "moonlight") {
-        // If there wasn't a port specified, use the default
-        addNewHost(NvAddress(url.host(), url.port(DEFAULT_HTTP_PORT)), false);
-    }
-    else if (QHostAddress(address).protocol() == QAbstractSocket::IPv6Protocol) {
-        // The user specified an IPv6 literal without URL escaping, so use the default port
-        addNewHost(NvAddress(address, DEFAULT_HTTP_PORT), false);
-    }
-    else {
+    const NvAddress endpoint = NvAddress::parse(address);
+    if (!endpoint.isNull()) {
+        addNewHost(endpoint, false);
+    } else {
         emit computerAddCompleted(false, false);
     }
 }
@@ -1274,7 +1362,7 @@ private:
             }
         }
         else {
-            newComputer->manualAddress = m_Address;
+            newComputer->routes.add(m_Address);
         }
 
         QHostAddress hostAddress(m_Address.address());

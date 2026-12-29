@@ -95,7 +95,6 @@ NavigableDialog {
         case "expired": return qsTr("Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.")
         case "lan": return qsTr("Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.")
         case "ready": return qsTr("Authorized. The PC is reachable at another address, so the remote direct connection is on standby.")
-        case "pinned": return qsTr("Authorized. Select Automatic in the connection IP menu to allow remote direct connections.")
         case "direct": return qsTr("Connected through the remote direct connection.")
         case "searching": return qsTr("Checking the host addresses and trying a remote direct connection.") + natSuffix()
         case "portConflict": return qsTr("Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.")

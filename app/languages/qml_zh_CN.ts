@@ -4215,6 +4215,78 @@
     <context>
         <name>SelectAddressDialog</name>
         <message>
+            <source>Add address</source>
+            <translation>添加地址</translation>
+        </message>
+        <message>
+            <source>Edit address</source>
+            <translation>编辑地址</translation>
+        </message>
+        <message>
+            <source>Enter a valid host and a port from 1 to 65535.</source>
+            <translation>请输入有效的 IP 或主机名，端口范围为 1 至 65535。</translation>
+        </message>
+        <message>
+            <source>This address is already listed.</source>
+            <translation>这个地址已在列表中。</translation>
+        </message>
+        <message>
+            <source>Manual</source>
+            <translation>手动添加</translation>
+        </message>
+        <message>
+            <source>Could not save addresses. Reopen this dialog and try again.</source>
+            <translation>无法保存地址，请重新打开此窗口后重试。</translation>
+        </message>
+        <message>
+            <source>IP address or hostname</source>
+            <translation>IP 地址或主机名</translation>
+        </message>
+        <message>
+            <source>Try available addresses automatically</source>
+            <translation>自动尝试可用地址</translation>
+        </message>
+        <message>
+            <source>Connected</source>
+            <translation>当前连接</translation>
+        </message>
+        <message>
+            <source>Not verified</source>
+            <translation>尚未验证</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>编辑</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Default port: 47989. For IPv6 with a port, use [2001:db8::1]:47989.</source>
+            <translation>默认端口为 47989。IPv6 带端口时请使用 [2001:db8::1]:47989 格式。</translation>
+        </message>
+        <message>
+            <source>Choose a preferred address. If it is unavailable, Moonlight will try the others.</source>
+            <translation>选中一个地址作为首选。首选地址不可用时，会自动尝试其他地址。</translation>
+        </message>
+        <message>
+            <source>Label (optional)</source>
+            <translation>备注（可选）</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>完成</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>保存</translation>
+        </message>
+        <message>
             <location filename="../gui/SelectAddressDialog.qml" line="+51"></location>
             <source>Select Connection IP</source>
             <translation>选择连接 IP</translation>

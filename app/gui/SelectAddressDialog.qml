@@ -1,138 +1,360 @@
-import QtQuick 2.9
+import QtQuick
 import QtQuick.Controls
-
+import QtQuick.Layouts
+import ComputerManager 1.0
 import "theme"
 
-// 连接 IP 选择框。PcView（对某台主机切地址）和 AppView（在应用列表里切当前主机的
-// 地址）用的是同一个框：两边 model 给出的条目形状本来就一样
-// （address / port / display / type / isActive / isTested），只有提示语和「自动」
-// 这一项不同，所以做成参数。
-//
-// 选中结果通过 addressSelected 抛给调用方 —— 落地方式两边不一样
-// （computerModel.setActiveAddressForComputer vs appModel.setActiveAddress + 自动开关），
-// 那部分不属于这个框。
 NavigableDialog {
     id: control
 
-    // 条目数组。约定每项含 address / port / display / type / isActive；
-    // isTested 缺省视为已验证，isAuto 标记「自动选择」这种没有具体地址的伪条目。
-    property var addresses: []
-
-    // 列表上方那句提示，调用方自己填（PcView 要带主机名）
     property string promptText: ""
+    property var addresses: []
+    property string preferred: ""
+    property int editIndex: -1
+    property bool editing: false
+    property string errorMessage: ""
+    property var connectionInfo: ({})
+    readonly property string connectedEndpoint: connectionInfo.current || ""
+    readonly property bool showSeparateConnection: connectedEndpoint !== "" &&
+        (connectionInfo.direct || !addresses.some(function(item) {
+            return item.endpoint === control.connectedEndpoint
+        }))
 
-    signal addressSelected(var address)
-
-    // 打开时预选哪一项：model 已经用 isActive 标好了当前生效的条目
-    // （没固定地址时是「自动」，否则是被固定的那个），调用方不用自己算。
-    readonly property int activeIndex: {
-        for (var i = 0; i < addresses.length; i++) {
-            if (addresses[i].isActive) {
-                return i
-            }
+    // Update only live status. Replacing the model would discard pending edits.
+    Connections {
+        target: control.visible ? ComputerManager : null
+        function onHostAddressStatusChanged(uuid) {
+            if (control.addresses.length && control.addresses[0].uuid === uuid)
+                control.connectionInfo = ComputerManager.hostAddressStatus(uuid)
         }
-        return 0
     }
 
-    readonly property var currentAddress:
-        addressCombo.currentIndex >= 0 && addressCombo.currentIndex < addresses.length
-            ? addresses[addressCombo.currentIndex]
-            : null
-
-    readonly property bool hasAutoEntry: {
-        for (var i = 0; i < addresses.length; i++) {
-            if (addresses[i].isAuto) {
-                return true
-            }
-        }
-        return false
-    }
-
-    title: qsTr("Select Connection IP")
-    standardButtons: DialogButtonBox.Ok | DialogButtonBox.Cancel
+    title: editing ? (editIndex < 0 ? qsTr("Add address") : qsTr("Edit address"))
+                   : qsTr("Select Connection IP")
+    width: Math.min(620, Overlay.overlay.width - 88)
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    // 宽度显式给，别让内容撑：下面的 Column 要按 availableWidth 排版，
-    // 两边互相依赖就成环了。
-    width: Math.max(320, Math.min(560, parent ? parent.width - 80 : 480))
-
-    onOpened: {
-        addressCombo.currentIndex = activeIndex
-
-        // 地址下拉是内容区唯一一个可聚焦的控件。这两页都不跑 UI 导航模式，手柄发的是
-        // 真方向键，不接管上下的话会被 ComboBox 拿去换地址，底下的确定 / 取消永远
-        // 到不了。按钮由 standardButtons 生成，要等对话框建好才取得到，所以放在这里。
-        addressCombo.navDownItem = standardButton(DialogButtonBox.Ok)
-        addressCombo.forceActiveFocus(Qt.TabFocusReason)
+    // Keep edits local until Save. Resolve the PC by UUID even if the grid reorders.
+    function showAddresses(items) {
+        if (!items.length)
+            return
+        addresses = items
+        connectionInfo = ComputerManager.hostAddressStatus(items[0].uuid)
+        preferred = ""
+        editing = false
+        errorMessage = ""
+        routes.currentIndex = 0
+        for (var i = 0; i < items.length; ++i) {
+            if (items[i].isActive) {
+                preferred = items[i].endpoint
+                routes.currentIndex = i
+            }
+        }
+        open()
     }
 
-    onAccepted: {
-        if (control.currentAddress) {
-            control.addressSelected(control.currentAddress)
+    function edit(index) {
+        editIndex = index
+        endpoint.text = index < 0 ? "" : addresses[index].endpoint
+        labelField.text = index < 0 ? "" : addresses[index].label
+        errorMessage = ""
+        editing = true
+        endpoint.forceActiveFocus()
+        endpoint.selectAll()
+    }
+
+    function addressDescription(item) {
+        if (item.isAuto)
+            return qsTr("Try available addresses automatically")
+        var type = item.isManual && !item.isDiscovered ? qsTr("Manual") : item.type
+        if (!showSeparateConnection && item.endpoint === connectedEndpoint)
+            return type + "  ·  " + qsTr("Connected")
+        if (!connectionInfo.tested || connectionInfo.tested.indexOf(item.endpoint) < 0)
+            return type + "  ·  " + qsTr("Not verified")
+        return type
+    }
+
+    function backToList(index) {
+        errorMessage = ""
+        editing = false
+        routes.currentIndex = Math.max(0, Math.min(index, addresses.length - 1))
+        routes.forceActiveFocus()
+    }
+
+    function removeManual(items, index) {
+        var previous = items[index]
+        if (previous.isDiscovered) {
+            // Removing a manual entry must not hide a matching LAN/WAN address.
+            items[index] = Object.assign({}, previous, {isManual: false, label: "", display: previous.endpoint})
+        } else {
+            items.splice(index, 1)
         }
     }
 
-    Column {
-        width: control.availableWidth
+    function remove(index) {
+        var items = addresses.slice()
+        if (preferred === items[index].endpoint)
+            preferred = ""
+        removeManual(items, index)
+        addresses = items
+        backToList(index)
+    }
+
+    function applyEdit() {
+        var value = ComputerManager.normalizeHostAddress(endpoint.text)
+        if (!value) {
+            errorMessage = qsTr("Enter a valid host and a port from 1 to 65535.")
+            return
+        }
+        var items = addresses.slice()
+        for (var i = 1; i < items.length; ++i) {
+            if (i !== editIndex && items[i].endpoint === value) {
+                errorMessage = qsTr("This address is already listed.")
+                return
+            }
+        }
+        var previous = editIndex < 0 ? null : items[editIndex]
+        var unchanged = previous && previous.endpoint === value
+        var item = unchanged ? Object.assign({}, previous) :
+                   { isManual: true, endpoint: value, type: qsTr("Manual") }
+        item.label = labelField.text.trim()
+        item.display = item.label ? item.label + "  ·  " + value : value
+        var index = editIndex
+        if (previous) {
+            if (preferred === previous.endpoint)
+                preferred = value
+            if (!unchanged && previous.isDiscovered) {
+                removeManual(items, index)
+                index = -1
+            }
+        }
+        if (index < 0)
+            index = items.length
+        items[index] = item
+        addresses = items
+        backToList(index)
+    }
+
+    function save() {
+        var manual = addresses.filter(function(item) { return item.isManual })
+        if (!ComputerManager.saveHostAddresses(addresses[0].uuid, addresses[0].revision, manual, preferred)) {
+            errorMessage = qsTr("Could not save addresses. Reopen this dialog and try again.")
+            return
+        }
+        accept()
+    }
+
+    onOpened: routes.forceActiveFocus()
+    onClosed: addresses = []
+
+    contentItem: ColumnLayout {
         spacing: Theme.spaceMd
 
         Text {
-            width: parent.width
-            text: control.promptText
+            Layout.fillWidth: true
+            text: control.editing ? qsTr("IP address or hostname") : control.promptText
+            textFormat: Text.PlainText
             color: Theme.text
             font.family: Theme.fontSans
             font.pointSize: Theme.fontRowTitle
-            font.weight: Font.DemiBold
+            font.bold: true
             wrapMode: Text.Wrap
         }
 
-        // 走 AutoResizingComboBox 而不是裸 ComboBox：方角背景和方角展开面板都在
-        // 那个文件里统一定义，裸 ComboBox 会退回 FluentWinUI3 的圆角面板。
-        AutoResizingComboBox {
-            id: addressCombo
-            width: parent.width
-            maximumWidth: parent.width
-            popup.width: width
-            model: control.addresses
-            textRole: "display"
+        Text {
+            Layout.fillWidth: true
+            visible: !control.editing && control.showSeparateConnection
+            text: qsTr("Connected") + (control.connectionInfo.direct ? "  ·  EasyTier" : "")
+                  + "  ·  " + control.connectedEndpoint
+            textFormat: Text.PlainText
+            elide: Text.ElideMiddle
+            color: Theme.accentStrong
+            font.family: Theme.fontMono
+            font.pointSize: Theme.fontBody
         }
 
-        // 地址类型 / 未验证告警：都是机读信息，走等宽
+        ListView {
+            id: routes
+            visible: !control.editing
+            Layout.fillWidth: true
+            readonly property real listSpace: Overlay.overlay.height - 300
+                                              - (control.showSeparateConnection ? 32 : 0)
+            Layout.preferredHeight: 60 * Math.max(2, Math.min(count, 5, Math.floor(listSpace / 60)))
+            model: control.addresses
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar {}
+            Keys.onDownPressed: {
+                if (currentIndex < count - 1)
+                    incrementCurrentIndex()
+                else
+                    addButton.forceActiveFocus()
+            }
+            Keys.onUpPressed: decrementCurrentIndex()
+            Keys.onReturnPressed: control.preferred = control.addresses[currentIndex].endpoint
+            Keys.onEnterPressed: control.preferred = control.addresses[currentIndex].endpoint
+            Keys.onSpacePressed: control.preferred = control.addresses[currentIndex].endpoint
+            Keys.onRightPressed: {
+                if (currentItem && currentItem.editButton.visible)
+                    currentItem.editButton.forceActiveFocus()
+            }
+
+            delegate: Rectangle {
+                id: row
+                property alias editButton: editButton
+                readonly property bool selected: control.preferred === modelData.endpoint
+                width: routes.width - 10
+                height: 60
+                color: selected ? Theme.accentSoft : (choose.hovered ? Theme.surface2 : Theme.surface)
+                border.color: ListView.isCurrentItem && routes.activeFocus ? Theme.accent : Theme.line
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Theme.spaceMd
+                    anchors.rightMargin: Theme.spaceSm
+                    spacing: Theme.spaceSm
+                    AbstractButton {
+                        id: choose
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        activeFocusOnTab: false
+                        Accessible.name: modelData.display
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.checked: row.selected
+                        onClicked: {
+                            routes.currentIndex = index
+                            control.preferred = modelData.endpoint
+                            routes.forceActiveFocus()
+                        }
+                        contentItem: RowLayout {
+                            spacing: Theme.spaceMd
+                            Rectangle {
+                                implicitWidth: 16
+                                implicitHeight: 16
+                                radius: 8
+                                color: "transparent"
+                                border.color: row.selected ? Theme.accent : Theme.textFaint
+                                border.width: row.selected ? 5 : 1
+                            }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 2
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: modelData.display
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideMiddle
+                                    font.family: Theme.fontMono
+                                    font.pointSize: Theme.fontBody
+                                    color: row.selected ? Theme.accentStrong : Theme.text
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: control.addressDescription(modelData)
+                                    color: Theme.textDim
+                                    elide: Text.ElideRight
+                                    font.family: Theme.fontSans
+                                    font.pointSize: Theme.fontCaption
+                                }
+                            }
+                        }
+                    }
+                    HardButton {
+                        id: editButton
+                        visible: !!modelData.isManual
+                        text: qsTr("Edit")
+                        Layout.preferredWidth: Math.max(62, contentItem.implicitWidth + leftPadding + rightPadding)
+                        onClicked: control.edit(index)
+                        KeyNavigation.left: routes
+                        KeyNavigation.right: removeButton
+                        Keys.onReturnPressed: clicked()
+                    }
+                    HardButton {
+                        id: removeButton
+                        visible: !!modelData.isManual
+                        enabled: control.addresses.length > 2 || !!modelData.isDiscovered
+                        text: qsTr("Remove")
+                        palette.buttonText: Theme.danger
+                        Layout.preferredWidth: Math.max(72, contentItem.implicitWidth + leftPadding + rightPadding)
+                        onClicked: control.remove(index)
+                        KeyNavigation.left: editButton
+                        Keys.onReturnPressed: clicked()
+                    }
+                }
+            }
+        }
+
+        HardTextField {
+            id: endpoint
+            visible: control.editing
+            Layout.fillWidth: true
+            placeholderText: "192.168.1.10  /  home.example.com:47989"
+            maximumLength: 260
+            onAccepted: labelField.forceActiveFocus()
+            KeyNavigation.down: labelField
+        }
+
         Text {
-            width: parent.width
-            visible: control.currentAddress !== null
-            // 短路判断直接看 currentAddress，别看 visible：两个绑定都依赖
-            // currentAddress，求值先后没有保证，靠 visible 挡的话在
-            // currentAddress 变成 null 的那一拍可能先算 text 就取空指针成员了。
-            text: control.currentAddress ? qsTr("Type: %1").arg(control.currentAddress.type) : ""
+            Layout.fillWidth: true
+            text: control.editing ? qsTr("Default port: 47989. For IPv6 with a port, use [2001:db8::1]:47989.")
+                                  : qsTr("Choose a preferred address. If it is unavailable, Moonlight will try the others.")
             color: Theme.textDim
-            font.family: Theme.fontMono
+            font.family: Theme.fontSans
             font.pointSize: Theme.fontBody
             wrapMode: Text.Wrap
         }
 
-        Text {
-            width: parent.width
-            // isTested 缺省（undefined）当作已验证，不然没提供这个字段的调用方会
-            // 满屏告警。
-            visible: control.currentAddress !== null
-                     && !control.currentAddress.isAuto
-                     && control.currentAddress.isTested === false
-            text: qsTr("Warning: This address has not been verified by polling yet.")
-            color: Theme.danger
-            font.family: Theme.fontMono
-            font.pointSize: Theme.fontCaption
-            wrapMode: Text.Wrap
+        HardTextField {
+            id: labelField
+            visible: control.editing
+            Layout.fillWidth: true
+            placeholderText: qsTr("Label (optional)")
+            maximumLength: 48
+            onAccepted: control.applyEdit()
+            KeyNavigation.up: endpoint
+            KeyNavigation.down: saveButton
         }
 
         Text {
-            width: parent.width
-            visible: control.hasAutoEntry
-            text: qsTr("\"Auto\" uses the default address selection with automatic fallback. Selecting a specific IP will pin the connection to that address.")
-            color: Theme.textFaint
-            font.family: Theme.fontMono
-            font.pointSize: Theme.fontCaption
+            Layout.fillWidth: true
+            visible: text.length > 0
+            text: control.errorMessage
+            color: Theme.danger
+            font.pointSize: Theme.fontBody
             wrapMode: Text.Wrap
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.spaceSm
+            HardButton {
+                id: addButton
+                visible: !control.editing
+                text: qsTr("Add address")
+                onClicked: control.edit(-1)
+                KeyNavigation.up: routes
+                KeyNavigation.right: cancelButton
+                Keys.onReturnPressed: clicked()
+            }
+            Item { Layout.fillWidth: true }
+            HardButton {
+                id: cancelButton
+                text: qsTr("Cancel")
+                onClicked: control.editing ? control.backToList(routes.currentIndex) : control.reject()
+                KeyNavigation.up: control.editing ? labelField : routes
+                KeyNavigation.right: saveButton
+                Keys.onReturnPressed: clicked()
+            }
+            HardButton {
+                id: saveButton
+                primary: true
+                text: control.editing ? qsTr("Done") : qsTr("Save")
+                enabled: control.editing ? endpoint.text.trim().length > 0 : control.addresses.length > 1
+                onClicked: control.editing ? control.applyEdit() : control.save()
+                KeyNavigation.up: control.editing ? labelField : routes
+                KeyNavigation.left: cancelButton
+                Keys.onReturnPressed: clicked()
+            }
         }
     }
 }

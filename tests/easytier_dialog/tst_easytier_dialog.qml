@@ -21,7 +21,7 @@ TestCase {
             if (uuid !== "test-host") return {}
             return {name: "Living room", state: state, code: code, failures: failures,
                     canEnroll: ["disabled", "expired", "unavailable", "rejected"].includes(state),
-                    canDisable: ["pending", "retrying", "discoveryError", "direct", "lan", "ready", "pinned"].includes(state)}
+                    canDisable: ["pending", "retrying", "discoveryError", "direct", "lan", "ready"].includes(state)}
         }
         function setDirectConnectionEnabled(uuid, enabled) {
             lastHost = uuid
@@ -78,6 +78,14 @@ TestCase {
         verify(panel.statusText().length > 0)
         press("disableButton")
         compare(panel.phase, "disabled")
+    }
+    function test_standbyToDirectFallback() {
+        backend.state = "ready"
+        panel.refresh()
+        verify(panel.statusText().includes("standby"))
+        backend.state = "direct"
+        panel.refresh()
+        verify(panel.statusText().includes("Connected through"))
     }
     function test_natHintAfterRepeatedFailures() {
         backend.state = "retrying"
