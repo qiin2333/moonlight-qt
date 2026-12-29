@@ -821,22 +821,22 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Remote overrides</source>
-            <translation>Fjärrstyrda åsidosättanden</translation>
+            <translation>Inställningar för strömning över internet</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Used instead of the values above when streaming over the internet.</source>
-            <translation>Används istället för värdena ovan vid streaming över internet.</translation>
+            <translation>Dessa värden ersätter värdena ovan när du strömmar över internet.</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Remote Resolution</source>
-            <translation>Fjärrupplösning</translation>
+            <translation>Upplösning vid strömning över internet</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Remote Frame Rate</source>
-            <translation>Fjärrdatorns bildfrekvens</translation>
+            <translation>Bildfrekvens vid strömning över internet</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
