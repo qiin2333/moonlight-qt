@@ -1,7 +1,6 @@
 #include "waylandqtsdlbridge.h"
 #include "waylandstreamwindow.h"
 
-#include <QByteArray>
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -19,6 +18,7 @@ namespace {
 
 constexpr char SdlWaylandDisplayProperty[] = "SDL.video.wayland.wl_display";
 constexpr char SdlForeignWindowOpenGlHint[] = "SDL_VIDEO_FOREIGN_WINDOW_OPENGL";
+constexpr char SdlForeignWindowVulkanHint[] = "SDL_VIDEO_FOREIGN_WINDOW_VULKAN";
 constexpr char SdlWaylandScaleToDisplayHint[] = "SDL_VIDEO_WAYLAND_SCALE_TO_DISPLAY";
 
 SDL_Window* ImportedSdlWindow = nullptr;
@@ -197,7 +197,7 @@ QWindow* createStreamWindow(const QString& title, const QRect& geometry, QScreen
     return window;
 }
 
-SDL_Window* wrapStreamWindow(QWindow* window)
+SDL_Window* wrapStreamWindow(QWindow* window, bool preferVulkan)
 {
     if (window == nullptr || !isNativeWayland()) {
         return nullptr;
@@ -210,16 +210,28 @@ SDL_Window* wrapStreamWindow(QWindow* window)
         return nullptr;
     }
 
-    // SDL2's compatibility entry point forwards this wl_surface through the
-    // sdl2-compat.external_window property. Create it as OpenGL-capable so the
-    // normal renderer fallback path remains usable; Vulkan can reconfigure an
-    // external window without replacing its native surface.
-    const char* oldHintValue = SDL_GetHint(SdlForeignWindowOpenGlHint);
-    const bool hadOldHint = oldHintValue != nullptr;
-    const QByteArray oldHint = oldHintValue ? QByteArray(oldHintValue) : QByteArray();
-    SDL_SetHint(SdlForeignWindowOpenGlHint, "1");
-    SDL_Window* sdlWindow = SDL_CreateWindowFrom(surface);
-    SDL_SetHint(SdlForeignWindowOpenGlHint, hadOldHint ? oldHint.constData() : nullptr);
+    // SDL creates an EGL surface immediately for an OpenGL import. Vulkan may
+    // then request a second explicit-sync object on the same wl_surface, which
+    // disconnects the entire Wayland client. Import with just the probed API.
+    auto importWindow = [surface](const char* hint) {
+        const bool changed = SDL_SetHint(hint, "1") == SDL_TRUE;
+        SDL_Window* imported = SDL_CreateWindowFrom(surface);
+        if (changed) {
+            SDL_ResetHint(hint);
+        }
+        return imported;
+    };
+
+    SDL_Window* sdlWindow;
+    if (SDL_GetHint(SdlForeignWindowOpenGlHint) || SDL_GetHint(SdlForeignWindowVulkanHint)) {
+        // Respect explicit overrides without adding a conflicting graphics flag.
+        sdlWindow = SDL_CreateWindowFrom(surface);
+    } else {
+        sdlWindow = preferVulkan ? importWindow(SdlForeignWindowVulkanHint) : nullptr;
+        if (!sdlWindow) {
+            sdlWindow = importWindow(SdlForeignWindowOpenGlHint);
+        }
+    }
     if (sdlWindow != nullptr) {
         ImportedSdlWindow = sdlWindow;
         ImportedQtWindow = window;

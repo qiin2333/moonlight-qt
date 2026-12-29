@@ -431,6 +431,9 @@ private:
     Uint32 m_FullScreenFlag;
     QQuickWindow* m_QtWindow;
     QWindow* m_WaylandStreamWindow;
+#ifdef HAS_QT_SDL_WAYLAND_BRIDGE
+    bool m_WaylandPreferVulkan = false;
+#endif
     WaylandWindowSnapshot m_WaylandWindowSnapshot;
     bool m_WaylandOverlayShortcutPressed;
     bool m_UnexpectedTermination;

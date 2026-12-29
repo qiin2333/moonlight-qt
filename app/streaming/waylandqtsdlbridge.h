@@ -41,7 +41,7 @@ bool configureSdlVideo();
 // Create the Qt-owned Wayland toplevel and wrap its wl_surface in an SDL_Window.
 QWindow* createStreamWindow(const QString& title, const QRect& geometry, QScreen* screen,
                             Qt::WindowStates initialStates, bool fullScreen);
-SDL_Window* wrapStreamWindow(QWindow* window);
+SDL_Window* wrapStreamWindow(QWindow* window, bool preferVulkan);
 bool isStreamWindowMinimized(QWindow* window);
 
 // Re-expose the surviving Qt GUI behind the stream before SDL destroys its

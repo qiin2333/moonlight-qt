@@ -663,6 +663,7 @@ jobs:
         git clone https://github.com/libsdl-org/SDL.git SDL3
         cd SDL3
         git checkout $SDL3_REV
+        bash "$GITHUB_WORKSPACE/scripts/apply-sdl3-wayland-fix.sh"
         cmake -DSDL_KMSDRM=OFF -DSDL_TEST_LIBRARY=OFF -DSDL_INSTALL_DOCS=OFF -S . -B build
         cmake --build build -j$(nproc)
         sudo cmake --install build
