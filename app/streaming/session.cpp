@@ -2087,6 +2087,10 @@ bool Session::initialize(QQuickWindow* qtWindow, const QSize& decoderLimit)
         // Populate decoder-dependent properties.
         // Must be done after validateLaunch() since m_StreamConfig is finalized.
         ret = populateDecoderProperties(testWindow);
+#ifdef HAS_QT_SDL_WAYLAND_BRIDGE
+        // The renderer probe may have switched the test window from Vulkan to GL.
+        m_WaylandPreferVulkan = (SDL_GetWindowFlags(testWindow) & SDL_WINDOW_VULKAN) != 0;
+#endif
     }
 
     SDL_DestroyWindow(testWindow);
@@ -5334,7 +5338,8 @@ void Session::exec()
         m_WaylandStreamWindow = WaylandQtSdlBridge::createStreamWindow(
             windowTitle, QRect(x, y, width, height),
             m_QtWindow != nullptr ? m_QtWindow->screen() : nullptr, initialStates, m_IsFullScreen);
-        m_Window = WaylandQtSdlBridge::wrapStreamWindow(m_WaylandStreamWindow);
+        m_Window =
+            WaylandQtSdlBridge::wrapStreamWindow(m_WaylandStreamWindow, m_WaylandPreferVulkan);
     } else
 #endif
     {
