@@ -54,11 +54,12 @@ def find_lupdate(explicit):
     raise ValueError("找不到 Qt 6 lupdate，请用 --lupdate 指定路径")
 
 
-def messages(path):
-    for context in ET.parse(path).findall("context"):
+def messages(root, *, inactive=False):
+    for context in root.findall("context"):
         for message in context.findall("message"):
             translation = message.find("translation")
-            if translation is not None and translation.get("type") in ("obsolete", "vanished"):
+            status = translation.get("type") if translation is not None else None
+            if (status in ("obsolete", "vanished")) != inactive:
                 continue
             key = (context.findtext("name"), message.findtext("source"),
                    message.findtext("comment", ""))
@@ -77,20 +78,22 @@ def extract(tool):
         if run.returncode or b"error:" in run.stdout.lower():
             raise ValueError(run.stdout.decode(errors="replace").strip() or "lupdate 执行失败")
         result = {}
-        for key, message in messages(path):
-            location = message.find("location")
-            file = (path.parent / location.get("filename")).resolve().relative_to(ROOT)
-            result[key] = f"{file.as_posix()}:{location.get('line')}"
+        for key, message in messages(ET.parse(path)):
+            for location in message.findall("location"):
+                file = (path.parent / location.get("filename")).resolve().relative_to(ROOT)
+                location.set("filename", file.as_posix())
+            result[key] = message
         if not result:
             raise ValueError("未提取到任何翻译条目")
-        if not any(".qml:" in location for location in result.values()):
+        if not any(loc.get("filename").endswith(".qml") for msg in result.values()
+                   for loc in msg.findall("location")):
             raise ValueError("未提取到 QML 翻译条目，请检查 lupdate 是否支持 QML")
         return result
 
 
-def check(sources, path, unused=False):
+def check(sources, root, unused=False):
     catalog = {}
-    for key, message in messages(path):
+    for key, message in messages(root):
         if key in catalog and key in sources and not unused:
             yield key, "重复"
         catalog[key] = message.find("translation")
@@ -132,32 +135,46 @@ def print_stats(sources, languages, issues):
     print(f"合计 {sum(required.values())} 个必译 Key，{total - len(failed)}/{total} 通过")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def parse_args(description, update=False):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("languages", nargs="*", help="语言代码，如 zh_CN ja")
-    parser.add_argument("--all", action="store_true", help="检查所有语言")
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--unused", action="store_true", help="仅列出源码中未提取到的 Key，需人工核实动态调用")
-    mode.add_argument("--stats", action="store_true", help="按模块汇总必译条目的覆盖情况")
+    parser.add_argument("--all", action="store_true", help="选择所有语言")
+    if not update:
+        mode = parser.add_mutually_exclusive_group()
+        mode.add_argument("--unused", action="store_true", help="仅列出源码中未提取到的 Key，需人工核实动态调用")
+        mode.add_argument("--stats", action="store_true", help="按模块汇总必译条目的覆盖情况")
     parser.add_argument("--lupdate", help="Qt 6 lupdate 可执行文件路径")
     args = parser.parse_args()
     files = {p.stem[4:]: p for p in LANGUAGES.glob("qml_*.ts")}
     if args.all and args.languages:
         parser.error("--all 不能与语言代码同时使用")
-    languages = sorted(files) if args.all else sorted(set(args.languages or ["zh_CN", "zh_TW"]))
+    if args.all or (update and not args.languages):
+        languages = sorted(files)
+    else:
+        languages = sorted(set(args.languages or ["zh_CN", "zh_TW"]))
     if not files or not set(languages) <= files.keys():
         parser.error("可用语言：" + ", ".join(sorted(files)))
 
-    sources = extract(find_lupdate(args.lupdate))
+    return args, {lang: files[lang] for lang in languages}
+
+
+def lint(sources, files, unused=False, stats=False):
+    languages = list(files)
     issues = defaultdict(list)
-    for lang in languages:
-        for issue in check(sources, files[lang], args.unused):
+    numbered = []
+    for lang, path in files.items():
+        root = ET.parse(path)
+        if not unused and root.find(".//location[@line]") is not None:
+            numbered.append(lang)
+        for issue in check(sources, root, unused):
             issues[issue].append(lang)
     print("检查语言：" + ", ".join(languages))
-    if args.stats:
+    if numbered:
+        print("翻译文件含源码行号，请运行 python scripts/update_translations.py " + " ".join(numbered))
+    if stats:
         print_stats(sources, languages, issues)
-        return int(bool(issues))
-    if args.unused and issues:
+        return int(bool(issues or numbered))
+    if unused and issues:
         print("以下条目未被 lupdate 提取，请先核实动态引用。")
     for (key, problem), langs in sorted(issues.items()):
         context, source, comment = key
@@ -166,10 +183,19 @@ def main():
         affected = ", ".join(langs)
         if other and len(other) < len(langs):
             affected = f"除 {', '.join(other)} 外的 {len(langs)} 种语言"
-        print(f"{sources.get(key, 'app/languages')} [{context}] {problem} [{affected}] {source!r}{suffix}")
+        where = "app/languages"
+        if key in sources:
+            loc = sources[key].find("location")
+            where = f"{loc.get('filename')}:{loc.get('line')}"
+        print(f"{where} [{context}] {problem} [{affected}] {source!r}{suffix}")
     print(f"{len(sources)} 个源码条目，{len(languages)} 种语言，"
           f"{len({key for key, _ in issues})} 个条目有问题")
-    return int(bool(issues))
+    return int(bool(issues or numbered))
+
+
+def main():
+    args, files = parse_args(__doc__)
+    return lint(extract(find_lupdate(args.lupdate)), files, args.unused, args.stats)
 
 
 if __name__ == "__main__":
