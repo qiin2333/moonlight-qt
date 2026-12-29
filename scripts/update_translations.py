@@ -4,10 +4,27 @@
 from copy import deepcopy
 import os
 from pathlib import Path
+import shutil
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 from lint_translations import ROOT, extract, find_lupdate, lint, messages, optional, parse_args
+
+
+def write_catalog(path, data):
+    # 同目录保证替换不跨文件系统，Windows 上替换前必须关闭临时文件。
+    if not os.access(path, os.W_OK):
+        raise PermissionError(f"翻译文件不可写：{path}")
+    output = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    temp = Path(output.name)
+    try:
+        with output:
+            output.write(data)
+        shutil.copymode(path, temp)
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def update(path, sources):
@@ -16,6 +33,7 @@ def update(path, sources):
     root = ET.fromstring(original, parser)
     contexts = {c.findtext("name"): c for c in root.findall("context")}
     catalog = dict(messages(root))
+    inactive = dict(messages(root, inactive=True))
 
     # Qt 相对位置可能省略文件名。先展开，避免清理行号后丢失旧条目的来源。
     previous = None
@@ -34,9 +52,15 @@ def update(path, sources):
     for key, template in sources.items():
         context, source, _ = key
         message = catalog.get(key)
+        if message is None and optional(context, source):
+            continue
+        if message is None and key in inactive:
+            message = inactive[key]
+            translation = message.find("translation")
+            del translation.attrib["type"]
+            if not "".join(translation.itertext()).strip():
+                translation.set("type", "unfinished")
         if message is None:
-            if optional(context, source):
-                continue
             if context not in contexts:
                 node = ET.SubElement(root, "context")
                 ET.SubElement(node, "name").text = context
@@ -61,7 +85,7 @@ def update(path, sources):
         text = text.replace("\n", "\r\n")
     data = text.encode("utf-8")
     if data != original:
-        path.write_bytes(data)
+        write_catalog(path, data)
         print(f"{path.name} 已更新，新增 {added} 条")
     return catalog.keys() - sources.keys()
 

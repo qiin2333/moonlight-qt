@@ -54,11 +54,12 @@ def find_lupdate(explicit):
     raise ValueError("找不到 Qt 6 lupdate，请用 --lupdate 指定路径")
 
 
-def messages(root):
+def messages(root, *, inactive=False):
     for context in root.findall("context"):
         for message in context.findall("message"):
             translation = message.find("translation")
-            if translation is not None and translation.get("type") in ("obsolete", "vanished"):
+            status = translation.get("type") if translation is not None else None
+            if (status in ("obsolete", "vanished")) != inactive:
                 continue
             key = (context.findtext("name"), message.findtext("source"),
                    message.findtext("comment", ""))
