@@ -3,7 +3,6 @@
 #ifdef MOONLIGHT_ENABLE_FUNCTION_TESTS
 
 #include <QByteArray>
-#include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
 #include <QStringList>
@@ -17,11 +16,6 @@ namespace {
 constexpr char DataMagic[] = "SUNSHINE_STYLUS_DAT\t1";
 constexpr std::uint16_t RotationUnknown = 0xFFFF;
 constexpr std::uint8_t TiltUnknown = 0xFF;
-
-QString replayText(const char* text)
-{
-    return QCoreApplication::translate("StylusReplayController", text);
-}
 
 void trimLineEnding(QByteArray& line)
 {
@@ -39,15 +33,15 @@ bool StylusReplayController::loadFile(const QString& path, QString& error)
     QFile file(path);
     const QFileInfo fileInfo(file);
     if (!fileInfo.exists() || !fileInfo.isFile()) {
-        error = replayText("The recording file does not exist.");
+        error = tr("The recording file does not exist.");
         return false;
     }
     if (fileInfo.size() > MaxFileBytes) {
-        error = replayText("The recording file exceeds the 64 MiB limit.");
+        error = tr("The recording file exceeds the 64 MiB limit.");
         return false;
     }
     if (!file.open(QIODevice::ReadOnly)) {
-        error = replayText("The recording file could not be opened.");
+        error = tr("The recording file could not be opened.");
         return false;
     }
 
@@ -57,7 +51,7 @@ bool StylusReplayController::loadFile(const QString& path, QString& error)
         firstLine.remove(0, 3);
     }
     if (firstLine != DataMagic) {
-        error = replayText("This is not a supported stylus recording.");
+        error = tr("This is not a supported stylus recording.");
         return false;
     }
 
@@ -86,7 +80,7 @@ bool StylusReplayController::loadFile(const QString& path, QString& error)
 
         const QStringList fields = line.simplified().split(QLatin1Char(' '));
         if (fields.size() != 8 || fields[0] != QStringLiteral("P")) {
-            error = replayText("Line %1 has an invalid format.").arg(lineNumber);
+            error = tr("Line %1 has an invalid format.").arg(lineNumber);
             return false;
         }
 
@@ -112,17 +106,15 @@ bool StylusReplayController::loadFile(const QString& path, QString& error)
                 !std::isfinite(pressure) || pressure < 0.0 || pressure > 1.0 ||
                 (rotation > 359 && rotation != RotationUnknown) ||
                 (tilt < 0 || (tilt > 90 && tilt != TiltUnknown))) {
-            error = replayText("Line %1 contains a value outside the supported range.")
-                    .arg(lineNumber);
+            error = tr("Line %1 contains a value outside the supported range.").arg(lineNumber);
             return false;
         }
         if (havePreviousTimestamp && timestamp < previousTimestamp) {
-            error = replayText("Line %1 has a timestamp earlier than the previous sample.")
-                    .arg(lineNumber);
+            error = tr("Line %1 has a timestamp earlier than the previous sample.").arg(lineNumber);
             return false;
         }
         if (samples.size() >= MaxSamples) {
-            error = replayText("The recording exceeds the 200000 sample limit.");
+            error = tr("The recording exceeds the 200000 sample limit.");
             return false;
         }
 
@@ -140,11 +132,11 @@ bool StylusReplayController::loadFile(const QString& path, QString& error)
     }
 
     if (file.error() != QFileDevice::NoError) {
-        error = replayText("An error occurred while reading the recording file.");
+        error = tr("An error occurred while reading the recording file.");
         return false;
     }
     if (samples.empty()) {
-        error = replayText("The recording file does not contain stylus samples.");
+        error = tr("The recording file does not contain stylus samples.");
         return false;
     }
 
@@ -159,11 +151,11 @@ bool StylusReplayController::start(std::uint64_t nowUs, int speed, QString& erro
 {
     error.clear();
     if (!isLoaded()) {
-        error = replayText("Import a stylus recording before starting replay.");
+        error = tr("Import a stylus recording before starting replay.");
         return false;
     }
     if (speed != 1 && speed != 2 && speed != 4) {
-        error = replayText("The selected replay speed is not supported.");
+        error = tr("The selected replay speed is not supported.");
         return false;
     }
 

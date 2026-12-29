@@ -41,7 +41,7 @@ TestCase {
                 { key: "ui", title: qsTranslate("SettingsView", "Interface"), icon: "" },
                 { key: "gamepad", title: "Gamepad Settings", icon: "" },
                 { key: "peripherals", title: "Peripherals Settings", icon: "" },
-                { key: "software", title: "Software Settings", icon: "" },
+                { key: "host", title: qsTranslate("SettingsView", "Host Settings"), icon: "" },
                 { key: "ecosystem", title: "AlkaidLab Ecosystem", icon: "" }
             ]
         }
@@ -49,7 +49,8 @@ TestCase {
 
     function test_compiledChinese() {
         compare(qsTranslate("SettingsView", "Settings"), "设置")
-        compare(qsTranslate("SettingsView", "Software Settings"), "软件设置")
+        compare(qsTranslate("SettingsView", "Streaming"), "串流")
+        compare(qsTranslate("SettingsView", "Compatibility and diagnostics"), "兼容性与诊断")
         compare(qsTranslate("SettingsView", "Interface"), "界面")
         compare(qsTranslate("SettingsView", "Shortcuts"), "快捷键")
         compare(qsTranslate("ShortcutReference", "Keyboard shortcuts while streaming"), "串流中的键盘快捷键")
@@ -57,6 +58,10 @@ TestCase {
         compare(qsTranslate("ShortcutReference", "Hold %1").arg("LB"), "长按 LB")
         compare(qsTranslate("ShortcutReference", "Requires the overlay menu to be enabled."), "需要启用悬浮菜单。")
         compare(qsTranslate("LegacySettingsPage", "Language"), "语言")
+        compare(qsTranslate("LegacySettingsPage", "Software Settings"), "软件设置")
+        compare(qsTranslate("LegacySettingsPage", "Video packet size"), "视频包大小")
+        compare(qsTranslate("OverlayMenuPanel", "Compact labels"), "精简模式")
+        compare(qsTranslate("StylusReplayController", "Line %1 has an invalid format.").arg(7), "第 7 行格式无效。")
         compare(qsTranslate("LegacySettingsPage", "Absolute mouse mode"), "绝对鼠标模式")
         compare(qsTranslate("LegacySettingsPage", "Display remote cursor locally"), "在本地显示远程光标")
         compare(qsTranslate("LegacySettingsPage", "Pointer region lock"), "指针区域锁定")
