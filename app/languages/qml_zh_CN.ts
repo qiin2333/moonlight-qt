@@ -5599,6 +5599,194 @@
         </message>
     </context>
     <context>
+        <name>PartnershipCard</name>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Streaming technology partnerships</source>
+            <translation>串流技术合作</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>AlkaidLab develops streaming hosts, cross-platform clients, and virtual device drivers. We welcome product integration and joint development projects.</source>
+            <translation>AlkaidLab 研发串流服务端、跨平台客户端和虚拟设备驱动。&#10;欢迎技术交流、联合研发与商务合作。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Explore partnerships</source>
+            <translation>了解合作</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Partner with AlkaidLab</source>
+            <translation>与 AlkaidLab 合作</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>AlkaidLab is an open-source team based in China working on high-performance remote streaming and real-time interaction. We have helped bring cloud PCs to market and optimized streaming for a range of TVs and phones.</source>
+            <translation>AlkaidLab（瑶光流梦）是一支专注于高性能远程串流与实时交互的中国开源团队。我们曾深度参与云电脑项目的研发与商业落地，也为多个品牌的电视和手机做过串流优化。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>When the picture is sharp but controls feel sluggish, we trace each input through host encoding, network transport, client decoding, and rendering to find the bottleneck.</source>
+            <translation>遇到“画面清楚，操作却慢半拍”的问题，我们会从按键输入一路查到画面显示，对照主机编码、跨网传输、终端解码和渲染各环节的耗时，找出瓶颈。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Product integration and joint development</source>
+            <translation>产品适配与联合研发</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Audio and video codecs</source>
+            <translation>音视频编解码</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Tune codecs for different GPUs and mobile chips to balance quality, latency, and power use.</source>
+            <translation>针对不同显卡和移动芯片调优编解码，平衡画质、延迟与功耗。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Rendering and image enhancement</source>
+            <translation>图形渲染与画质增强</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Optimize frame pacing, upscaling, and high refresh rate presentation.</source>
+            <translation>优化帧同步、超分辨率和高刷新率显示，减少画面抖动。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>HDR and color management</source>
+            <translation>HDR 与色彩管理</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Process dynamic metadata, tone mapping, and brightness calibration for different displays.</source>
+            <translation>适配不同屏幕，处理动态元数据、色调映射与亮度校准。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Virtual displays and drivers</source>
+            <translation>虚拟显示与驱动开发</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Develop Windows virtual display drivers for GPU capture, multi-display layouts, and dynamic resolution.</source>
+            <translation>开发虚拟显示驱动，支持 GPU 采集、多屏布局和动态分辨率。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Touch and input systems</source>
+            <translation>触控与输入系统</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Optimize keyboard and mouse input and support precision touchpads, multitouch, and pen pressure and tilt.</source>
+            <translation>优化键鼠响应，适配触控板、多指触控与手写笔压感、倾斜检测。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Controllers and haptics</source>
+            <translation>游戏手柄与触觉反馈</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Tune motion aiming and audio-driven haptics to distinguish engine rumble from short impacts.</source>
+            <translation>调校体感瞄准与音频转振动，让玩家分辨引擎轰鸣和短促撞击。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Real-time and spatial audio</source>
+            <translation>实时音频与空间音频</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Optimize multichannel audio capture and playback, spatial audio, microphone return, and audio device switching.</source>
+            <translation>优化多声道采集与播放、空间音频、麦克风回传和音频设备切换。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Peripheral virtualization and remote collaboration</source>
+            <translation>外设虚拟化与远程协同</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Use a local pen tablet to edit remote models and open project files through mapped folders.</source>
+            <translation>用手边的数位板远程修改模型，通过文件夹映射直接读取项目文件。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Network acceleration and relay partnerships</source>
+            <translation>网络加速与中继合作</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Foundation Sunshine uses direct P2P connections. Public nodes help devices discover each other without relaying streams. We invite game acceleration providers and carriers to test cross-network connections with us.</source>
+            <translation>Foundation Sunshine 仅支持 P2P 直连，公共节点只负责发现设备，不中转数据。欢迎加速器厂商和运营商共同测试跨网连接。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Real-time transport on poor networks</source>
+            <translation>实时传输与弱网优化</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Analyze jitter and packet loss and test adaptive bitrate, forward error correction, and frame recovery.</source>
+            <translation>针对抖动与丢包，结合自适应码率、前向纠错和丢帧恢复减少卡顿。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Route selection and relay scheduling</source>
+            <translation>智能选路与中继调度</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Compare routes across ISPs and evaluate low-latency relays when direct connections fail.</source>
+            <translation>对比跨网线路，评估直连失败时中继方案的连接成功率和时延。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Planning a product or tackling a specific problem? Tell us about your target devices, use case, and what you want to improve.</source>
+            <translation>如果你在规划新产品，或正在解决一个具体问题，欢迎来信聊聊目标设备、使用场景和想要改善的体验。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Could not open the website. Visit %1 in your browser.</source>
+            <translation>无法打开网页，请在浏览器中访问 %1。</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Contact email</source>
+            <translation>联系邮箱</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Copied</source>
+            <translation>已复制</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Copy</source>
+            <translation>复制</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Visit website</source>
+            <translation>访问官网</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>GitHub profile</source>
+            <translation>GitHub 主页</translation>
+        </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Close</source>
+            <translation>关闭</translation>
+        </message>
+    </context>
+    <context>
         <name>main</name>
         <message>
             <location filename="../gui/main.qml"></location>
@@ -5714,22 +5902,6 @@
             <location filename="../gui/main.qml"></location>
             <source>No keyboard? Press %1 to open the on-screen keyboard.</source>
             <translation>没有键盘？按 %1 打开屏幕键盘。</translation>
-        </message>
-        <message>
-            <location filename="../gui/main.qml"></location>
-            <source>No host PC of your own?</source>
-            <translation>还没有自己的主机？</translation>
-        </message>
-        <message>
-            <location filename="../gui/main.qml"></location>
-            <source>Procriva Cloud rents out cloud hosts that are ready to stream.</source>
-            <extracomment>Procriva Cloud is a product name and must not be translated.</extracomment>
-            <translation>Procriva Cloud 提供开箱即用的云主机，租一台就能直接串流。</translation>
-        </message>
-        <message>
-            <location filename="../gui/main.qml"></location>
-            <source>Learn more</source>
-            <translation>了解一下</translation>
         </message>
         <message>
             <location filename="../gui/CloseActionDialog.qml"></location>
