@@ -39,7 +39,7 @@
         <file>gui/theme/MicroLabel.qml</file>
         <file>gui/theme/HardButton.qml</file>
         <file>gui/theme/CompactButton.qml</file>
-        <file>gui/theme/ChoiceRow.qml</file>
+        <file>gui/theme/SelectableRow.qml</file>
         <file>gui/theme/HardLink.qml</file>
         <file>gui/theme/HardCheckBox.qml</file>
         <file>gui/theme/HardSwitch.qml</file>

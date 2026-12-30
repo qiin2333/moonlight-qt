@@ -222,7 +222,7 @@ ChoiceDialog {
                     currentItem.editButton.forceActiveFocus(Qt.TabFocusReason)
             }
 
-            delegate: ChoiceRow {
+            delegate: SelectableRow {
                 id: row
                 required property var modelData
                 height: stackActions ? control.stackedRowHeight : control.rowHeight

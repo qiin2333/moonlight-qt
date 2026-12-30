@@ -5,7 +5,7 @@ FocusRing 1.0 FocusRing.qml
 MicroLabel 1.0 MicroLabel.qml
 HardButton 1.0 HardButton.qml
 CompactButton 1.0 CompactButton.qml
-ChoiceRow 1.0 ChoiceRow.qml
+SelectableRow 1.0 SelectableRow.qml
 HardCheckBox 1.0 HardCheckBox.qml
 HardSwitch 1.0 HardSwitch.qml
 HardSlider 1.0 HardSlider.qml

@@ -196,7 +196,7 @@ ChoiceDialog {
             Keys.onDeletePressed: dialog.removeAt(currentIndex)
             Keys.onReturnPressed: if (currentItem) dialog.choose(currentItem.modelData)
             Keys.onEnterPressed: if (currentItem) dialog.choose(currentItem.modelData)
-            delegate: ChoiceRow {
+            delegate: SelectableRow {
                 id: row
                 required property string modelData
                 height: dialog.rowHeight
