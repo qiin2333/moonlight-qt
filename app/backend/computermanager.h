@@ -236,7 +236,7 @@ public:
     Q_INVOKABLE bool saveHostAddresses(const QString& uuid, quint32 revision,
                                        const QVariantList& manual, const QString& preferred);
 
-    void addNewHost(NvAddress address, bool mdns, QString name = QString());
+    void addNewHost(NvAddress address, bool mdns, NvAddress advertisedIpv6 = {});
 
     QString generatePinString();
 

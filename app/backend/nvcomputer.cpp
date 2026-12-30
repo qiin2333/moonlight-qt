@@ -572,20 +572,26 @@ NvComputer::MergeResult NvComputer::mergeEndpoint(const NvComputer& incoming, bo
     QWriteLocker guard(&lock);
     if (uuid.isEmpty() || uuid != incoming.uuid || serverCert != incoming.serverCert)
         return MergeResult::Rejected;
-    const bool added =
-        mdns ? routes.remember(incoming.activeAddress) : routes.add(incoming.activeAddress);
-    // A slower IPv4 discovery may finish STUN after IPv6 already brought
-    // this host online. Refresh the fallback without moving the active path.
-    const bool refreshed =
-        mdns && !incoming.remoteAddress.isNull() && incoming.remoteAddress != remoteAddress;
-    if (!added && !refreshed)
-        return MergeResult::Unchanged;
-    if (refreshed)
-        remoteAddress = incoming.remoteAddress;
-    if (mdns)
+    if (mdns) {
+        // A separate task may have won the race to publish this host.
+        // Merge WAN hints without promoting them to verified endpoints.
+        auto refresh = [](NvAddress& current, const NvAddress& hint) {
+            if (hint.isNull() || hint == current)
+                return false;
+            current = hint;
+            return true;
+        };
+        bool changed = routes.remember(incoming.activeAddress);
+        changed |= refresh(remoteAddress, incoming.remoteAddress);
+        changed |= refresh(ipv6Address, incoming.ipv6Address);
+        if (!changed)
+            return MergeResult::Unchanged;
         ++discoveryRevision;
-    else
+    } else {
+        if (!routes.add(incoming.activeAddress))
+            return MergeResult::Unchanged;
         ++addressRevision;
+    }
     return MergeResult::Changed;
 }
 

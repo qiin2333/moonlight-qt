@@ -37,6 +37,17 @@ int main(int argc, char** argv)
             host.mergeEndpoint(discovery, true) != Result::Unchanged)
             return 8;
     }
+    discovery.ipv6Address = NvAddress::parse("[2001:db8::123]:48123");
+    if (host.mergeEndpoint(discovery, true) != Result::Changed ||
+        host.routes.discovered.contains(discovery.ipv6Address) ||
+        !host.connectionOrder(false).contains(discovery.ipv6Address) || host.activeAddress != lan ||
+        host.activeHttpsPort != 48883)
+        return 9;
+    host.serialize(settings, false);
+    NvComputer restored(settings);
+    if (restored.ipv6Address != discovery.ipv6Address ||
+        restored.routes.discovered.contains(discovery.ipv6Address))
+        return 10;
     discovery.uuid = "different";
     if (host.mergeEndpoint(discovery, false) != Result::Rejected || host.update(discovery) ||
         host.activeAddress != lan)

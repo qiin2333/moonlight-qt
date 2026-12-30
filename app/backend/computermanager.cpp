@@ -638,11 +638,22 @@ void ComputerManager::startPollingComputer(NvComputer* computer)
 void ComputerManager::handleMdnsServiceResolved(MdnsPendingComputer* computer,
                                                 QVector<QHostAddress>& addresses)
 {
+    // Keep the legacy WAN hint even on IPv4-only networks. Only the
+    // endpoint that answers serverinfo enters the verified discovery list.
+    NvAddress advertisedIpv6;
+    for (const auto& ip : std::as_const(addresses)) {
+        if (ip.isInSubnet(QHostAddress("2000::"), 3) &&
+            !ip.isInSubnet(QHostAddress("2002::"), 16) &&
+            !ip.isInSubnet(QHostAddress("2001::"), 32)) {
+            advertisedIpv6 = NvAddress(ip, computer->port());
+            break;
+        }
+    }
     const auto endpoints = HostRoute::discoveryCandidates(addresses, computer->port());
     // Resolve each endpoint independently. A shared DNS name is not proof
     // that two responders have the same UUID or paired certificate.
     for (const auto& endpoint : endpoints)
-        addNewHost(endpoint, true, computer->hostname());
+        addNewHost(endpoint, true, advertisedIpv6);
 
     m_PendingResolution.removeOne(computer);
     computer->deleteLater();
@@ -1152,9 +1163,10 @@ class PendingAddTask : public QObject, public QRunnable
     Q_OBJECT
 
 public:
-    PendingAddTask(ComputerManager* computerManager, QString name, NvAddress address, bool mdns)
-        : m_ComputerManager(computerManager), m_Name(name), m_Address(address), m_Mdns(mdns),
-          m_AboutToQuit(false)
+    PendingAddTask(ComputerManager* computerManager, NvAddress address, bool mdns,
+                   NvAddress advertisedIpv6)
+        : m_ComputerManager(computerManager), m_AdvertisedIpv6(advertisedIpv6), m_Address(address),
+          m_Mdns(mdns), m_AboutToQuit(false)
     {
         connect(this, &PendingAddTask::computerAddCompleted,
                 computerManager, &ComputerManager::computerAddCompleted);
@@ -1229,8 +1241,7 @@ private:
         // Use the placeholder UID for the initial poll, then we'll switch to the real one if it's not GFE
         NvHTTP http(m_Address, 0, QSslCertificate(), false);
 
-        qInfo() << "Checking endpoint" << m_Address.toString() << (m_Mdns ? "mDNS" : "manual")
-                << m_Name;
+        qInfo() << "Checking endpoint" << m_Address.toString() << (m_Mdns ? "mDNS" : "manual");
 
         // Perform initial serverinfo fetch over HTTP since we don't know which cert to use
         QString serverInfo = fetchServerInfo(http);
@@ -1269,6 +1280,7 @@ private:
         }
 
         if (m_Mdns) {
+            newComputer->ipv6Address = m_AdvertisedIpv6;
             newComputer->routes.remember(m_Address);
             if (QHostAddress(m_Address.address()).protocol() == QAbstractSocket::IPv4Protocol)
                 newComputer->localAddress = m_Address;
@@ -1320,17 +1332,17 @@ private:
     }
 
     ComputerManager* m_ComputerManager;
-    QString m_Name;
+    NvAddress m_AdvertisedIpv6;
     NvAddress m_Address;
     bool m_Mdns;
     bool m_AboutToQuit;
 };
 
-void ComputerManager::addNewHost(NvAddress address, bool mdns, QString name)
+void ComputerManager::addNewHost(NvAddress address, bool mdns, NvAddress advertisedIpv6)
 {
     // Punt to a worker thread to avoid stalling the
     // UI while waiting for serverinfo query to complete
-    PendingAddTask* addTask = new PendingAddTask(this, name, address, mdns);
+    PendingAddTask* addTask = new PendingAddTask(this, address, mdns, advertisedIpv6);
     QThreadPool::globalInstance()->start(addTask);
 }
 
