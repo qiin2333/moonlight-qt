@@ -139,6 +139,17 @@ jobs:
         fi
         popd
 
+    - name: Test performance overlay at multiple display scales
+      if: matrix.arch == 'arm64'
+      run: |
+        mkdir -p "$RUNNER_TEMP/overlay_stats_bar"
+        cd "$RUNNER_TEMP/overlay_stats_bar"
+        qmake "$GITHUB_WORKSPACE/tests/overlay_stats_bar/overlay_stats_bar.pro"
+        make -j"$(sysctl -n hw.ncpu)"
+        for scale in 1 1.5 2; do
+          QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR="$scale" ./overlay_stats_bar
+        done
+
     - name: Test macOS clipboard file transfers
       run: |
         for test in clipboard_payload_routing file_materializer; do

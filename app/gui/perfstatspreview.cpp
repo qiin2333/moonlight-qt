@@ -60,6 +60,7 @@ void PerfStatsPreview::start(QQuickWindow* host, const QString& language)
     }
     m_Bar = bar;
 
+    connect(host, &QWindow::screenChanged, this, &PerfStatsPreview::updateGeometry);
     connect(host, &QWindow::widthChanged, this, &PerfStatsPreview::updateGeometry);
     connect(host, &QWindow::heightChanged, this, &PerfStatsPreview::updateGeometry);
     connect(host, &QWindow::xChanged, this, &PerfStatsPreview::updateGeometry);
@@ -203,9 +204,9 @@ void PerfStatsPreview::pushSample()
     sample.totalFps = 60;
     sample.codec = QStringLiteral("HEVC 10-bit HDR");
     sample.enhancement = m_Prefs->videoEnhancement;
-    sample.receivedFps = m_Tick == 0 ? 59.8 : 59.9;
+    sample.receivedFps = 60.0;
     sample.decodedFps = 59.9;
-    sample.renderedFps = 59.9;
+    sample.renderedFps = m_Tick == 0 ? 59.8 : 59.9;
     sample.processingStatsValid = true;
     sample.decodeMsValid = true;
     sample.renderMsValid = true;
@@ -213,7 +214,7 @@ void PerfStatsPreview::pushSample()
     sample.rttValid = true;
     sample.rtt = 4;
     sample.rttVariance = 1;
-    sample.lossPct = 0.04;
+    sample.lossPct = 0;
     sample.bandwidthValid = true;
     sample.bandwidthMbps = m_Tick == 0 ? 28.64 : 28.71;
     sample.decodeMs = m_Tick == 0 ? 1.82 : 1.84;

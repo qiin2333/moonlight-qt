@@ -33,16 +33,15 @@ struct MetricDef
     int descriptionCount;
 };
 
-// 字段默认顺序沿用旧性能覆盖层的绘制顺序：分辨率@帧率、编码格式、增强、
-// 接收/解码/渲染帧率、网络数据、渲染/解码耗时与主机编码耗时。
+// 设置与统计条共享默认顺序，用户保存的顺序优先。
 constexpr const char* kMetricIds[] = { "spec",      "codec",     "enhance",  "rx",
                                        "decodeFps", "renderFps", "rtt",      "loss",
-                                       "bitrate",   "renderMs",  "decodeMs", "hostMs" };
+                                       "bitrate",   "hostMs",    "decodeMs", "renderMs" };
 constexpr int kMetricCount = 12;
 
 // clang-format off
 constexpr LocalNames kRxNames[] = {
-    {"en", "Received FPS", "Rx"}, {"bg", "Получени FPS", "Получено"},
+    {"en", "Received FPS", "Receive"}, {"bg", "Получени FPS", "Получено"},
     {"ckb", "FPS وەرگیراوە", "وەرگیراوە"}, {"cs", "Přijaté FPS", "Přijato"},
     {"de", "Empfangene FPS", "Empfang"}, {"el", "Ληφθέντα FPS", "Λήψη"},
     {"eo", "Ricevitaj FPS", "Ricevo"}, {"es", "FPS recibidos", "Recibido"},
@@ -60,7 +59,7 @@ constexpr LocalNames kRxNames[] = {
     {"zh-TW", "接收影格率", "接收"},
 };
 constexpr LocalNames kRttNames[] = {
-    {"en", "Network latency", "Latency"}, {"bg", "Мрежово закъснение", "Закъснение"},
+    {"en", "Round-trip time", "RTT"}, {"bg", "Мрежово закъснение", "Закъснение"},
     {"ckb", "دواخستنی تۆڕ", "دواخستن"}, {"cs", "Síťová latence", "Latence"},
     {"de", "Netzwerklatenz", "Latenz"}, {"el", "Καθυστέρηση δικτύου", "Καθυστέρηση"},
     {"eo", "Retra prokrasto", "Prokrasto"}, {"es", "Latencia de red", "Latencia"},
@@ -74,11 +73,11 @@ constexpr LocalNames kRttNames[] = {
     {"ru", "Задержка сети", "Задержка"}, {"sv", "Nätverksfördröjning", "Fördröjning"},
     {"ta", "நெட்வொர்க் தாமதம்", "தாமதம்"}, {"th", "ความหน่วงเครือข่าย", "หน่วง"},
     {"tr", "Ağ gecikmesi", "Gecikme"}, {"uk", "Затримка мережі", "Затримка"},
-    {"vi", "Độ trễ mạng", "Trễ"}, {"zh-CN", "网络延迟", "延迟"},
+    {"vi", "Độ trễ mạng", "Trễ"}, {"zh-CN", "往返时延 (RTT)", "往返时延"},
     {"zh-TW", "網路延遲", "延遲"},
 };
 constexpr LocalNames kLossNames[] = {
-    {"en", "Frame loss", "Loss"}, {"bg", "Загуба на кадри", "Загуба"},
+    {"en", "Network frame loss", "Frame loss"}, {"bg", "Загуба на кадри", "Загуба"},
     {"ckb", "لەدەستدانی چوارچێوە", "لەدەستدان"}, {"cs", "Ztráta snímků", "Ztráta"},
     {"de", "Bildverlust", "Verlust"}, {"el", "Απώλεια καρέ", "Απώλεια"},
     {"eo", "Perdo de kadroj", "Perdo"}, {"es", "Pérdida de fotogramas", "Pérdida"},
@@ -92,11 +91,11 @@ constexpr LocalNames kLossNames[] = {
     {"ru", "Потеря кадров", "Потеря"}, {"sv", "Förlorade bildrutor", "Förlust"},
     {"ta", "இழப்பு", "இழப்பு"}, {"th", "เฟรมสูญหาย", "สูญหาย"},
     {"tr", "Kare kaybı", "Kayıp"}, {"uk", "Втрата кадрів", "Втрата"},
-    {"vi", "Mất khung hình", "Mất"}, {"zh-CN", "丢帧比例", "丢帧"},
+    {"vi", "Mất khung hình", "Mất"}, {"zh-CN", "网络丢帧率", "网络丢帧"},
     {"zh-TW", "丟影格比例", "丟格"},
 };
 constexpr LocalNames kBitrateNames[] = {
-    {"en", "Live bitrate", "Bitrate"}, {"bg", "Скорост на предаване", "Скорост"},
+    {"en", "Video receive rate", "Rate"}, {"bg", "Скорост на предаване", "Скорост"},
     {"ckb", "ڕێژەی بیت ڕاستەوخۆ", "ڕێژەی بیت"}, {"cs", "Aktuální bitová rychlost", "Bitová rychlost"},
     {"de", "Aktuelle Bitrate", "Bitrate"}, {"el", "Τρέχων ρυθμός bit", "Ρυθμός bit"},
     {"eo", "Nuna bitrate", "Bitrate"}, {"es", "Tasa de bits actual", "Tasa de bits"},
@@ -110,7 +109,7 @@ constexpr LocalNames kBitrateNames[] = {
     {"ru", "Текущий битрейт", "Битрейт"}, {"sv", "Aktuell bithastighet", "Bithastighet"},
     {"ta", "தற்போதைய பிட்ரேட்", "பிட்ரேட்"}, {"th", "บิตเรตปัจจุบัน", "บิตเรต"},
     {"tr", "Güncel bit hızı", "Bit hızı"}, {"uk", "Поточний бітрейт", "Бітрейт"},
-    {"vi", "Tốc độ bit hiện tại", "Tốc độ bit"}, {"zh-CN", "实时码率", "码率"},
+    {"vi", "Tốc độ bit hiện tại", "Tốc độ bit"}, {"zh-CN", "视频接收速率", "接收速率"},
     {"zh-TW", "即時位元率", "位元率"},
 };
 constexpr LocalNames kDecodeFpsNames[] = {
@@ -150,7 +149,7 @@ constexpr LocalNames kRenderFpsNames[] = {
     {"zh-TW", "渲染影格率", "渲染"},
 };
 constexpr LocalNames kSpecNames[] = {
-    {"en", "Video format", "Format"}, {"bg", "Видео формат", "Формат"},
+    {"en", "Resolution and frame rate", "Format"}, {"bg", "Видео формат", "Формат"},
     {"ckb", "فۆرماتی ڤیدیۆ", "فۆرمات"}, {"cs", "Video formát", "Formát"},
     {"de", "Videoformat", "Format"}, {"el", "Μορφή βίντεο", "Μορφή"},
     {"eo", "Videoformato", "Formato"}, {"es", "Formato de vídeo", "Formato"},
@@ -241,7 +240,7 @@ constexpr LocalNames kRenderMsNames[] = {
     {"zh-TW", "渲染耗時", "渲染"},
 };
 constexpr LocalNames kHostMsNames[] = {
-    {"en", "Encode time", "Encode"}, {"bg", "Време за кодиране", "Кодиране"},
+    {"en", "Host processing time", "Host"}, {"bg", "Време за кодиране", "Кодиране"},
     {"ckb", "کاتی کۆدکردن", "کۆدکردن"}, {"cs", "Čas kódování", "Kódování"},
     {"de", "Kodierzeit", "Kodierung"}, {"el", "Χρόνος κωδικοποίησης", "Κωδικοποίηση"},
     {"eo", "Kodada tempo", "Kodado"}, {"es", "Tiempo de codificación", "Codificación"},
@@ -255,7 +254,7 @@ constexpr LocalNames kHostMsNames[] = {
     {"ru", "Время кодирования", "Кодирование"}, {"sv", "Kodningstid", "Kodning"},
     {"ta", "குறியாக்க நேரம்", "குறியாக்கம்"}, {"th", "เวลาเข้ารหัส", "เข้ารหัส"},
     {"tr", "Kodlama süresi", "Kodlama"}, {"uk", "Час кодування", "Кодування"},
-    {"vi", "Thời gian mã hóa", "Mã hóa"}, {"zh-CN", "编码耗时", "编码"},
+    {"vi", "Thời gian mã hóa", "Mã hóa"}, {"zh-CN", "主机处理耗时", "主机"},
     {"zh-TW", "編碼耗時", "編碼"},
 };
 constexpr const char* kRxDescriptions[] = {
@@ -273,11 +272,11 @@ constexpr const char* kRxDescriptions[] = {
     "Фактически полученные видеокадры.", "Faktiskt mottagna videobildrutor.",
     "உண்மையில் பெறப்பட்ட வீடியோ பிரேம்கள்.", "เฟรมวิดีโอที่ได้รับจริง",
     "Gerçekte alınan video kareleri.", "Фактично отримані відеокадри.",
-    "Số khung hình video thực sự nhận được.", "实际接收的视频帧。",
+    "Số khung hình video thực sự nhận được.", "每秒实际接收的视频帧数。",
     "實際接收的視訊影格。",
 };
 constexpr const char* kRttDescriptions[] = {
-    "Latest round-trip time and jitter.", "Последно време за двупосочно закъснение и трептене.",
+    "Estimated round-trip time to the host.", "Последно време за двупосочно закъснение и трептене.",
     "دواکەوتنی گەڕانەوەی دواهەم و جیتر.", "Poslední doba odezvy tam a zpět a její kolísání.",
     "Zuletzt gemessene Umlaufzeit und Jitter.", "Τελευταίος χρόνος μετάβασης μετ’ επιστροφής και διακύμανση.",
     "Lasta rondvetura tempo kaj tremo.", "Última latencia de ida y vuelta y fluctuación.",
@@ -291,7 +290,7 @@ constexpr const char* kRttDescriptions[] = {
     "Последнее время кругового обхода и джиттер.", "Senaste tur-och-retur-tid och jitter.",
     "சமீபத்திய சுற்றுப் பயண நேரம் மற்றும் ஜிட்டர்.", "เวลาไป-กลับล่าสุดและความแปรปรวนของความหน่วง",
     "En son gidiş-dönüş gecikmesi ve jitter.", "Останній час проходження туди й назад та джитер.",
-    "Độ trễ khứ hồi gần nhất và độ dao động.", "最近的往返时延和抖动。",
+    "Độ trễ khứ hồi gần nhất và độ dao động.", "通过控制连接估算的网络往返时延。",
     "最近的往返延遲和抖動。",
 };
 constexpr const char* kLossDescriptions[] = {
@@ -309,7 +308,7 @@ constexpr const char* kLossDescriptions[] = {
     "Пропущенные видеокадры за период измерения.", "Saknade videobildrutor under mätintervallet.",
     "மாதிரி எடுப்பு காலத்தில் விடுபட்ட வீடியோ பிரேம்கள்.", "เฟรมวิดีโอที่ขาดหายไปในช่วงการสุ่มตัวอย่าง",
     "Örnekleme aralığında eksik video kareleri.", "Відсутні відеокадри у вікні вимірювання.",
-    "Khung hình video bị thiếu trong khoảng đo mẫu.", "统计窗口内缺失的视频帧。",
+    "Khung hình video bị thiếu trong khoảng đo mẫu.", "统计窗口内缺失的视频帧占总帧数的比例。",
     "統計視窗內缺失的視訊影格。",
 };
 constexpr const char* kBitrateDescriptions[] = {
@@ -471,7 +470,7 @@ constexpr const char* kHostMsDescriptions[] = {
     "Среднее время обработки каждого кадра на хосте.", "Genomsnittlig tid som värddatorn lägger på att behandla varje bildruta.",
     "ஒவ்வொரு பிரேமையும் செயலாக்க ஹோஸ்ட் எடுத்துக்கொள்ளும் சராசரி நேரம்.", "เวลาเฉลี่ยที่โฮสต์ใช้ประมวลผลแต่ละเฟรม",
     "Ana makinenin her kareyi işlemek için harcadığı ortalama süre.", "Середній час обробки кожного кадру на хості.",
-    "Thời gian trung bình máy chủ xử lý mỗi khung hình.", "主机端每帧的平均编码处理耗时。",
+    "Thời gian trung bình máy chủ xử lý mỗi khung hình.", "主机上报的每帧平均处理耗时。",
     "主機端每影格的平均編碼處理耗時。",
 };
 // clang-format on
@@ -544,8 +543,10 @@ inline const LocalNames* findNames(const MetricDef* metric, const QString& lang)
 // 键存在就是明确覆盖，值可以是空串（统计条只显示数值、不显示名字）；
 // 没有键才回落到默认名。
 inline QString resolveLabel(const QString& id, const QString& lang, bool compact,
-                            const QJsonObject& overrides)
+                            const QJsonObject& overrides, bool* overridden = nullptr)
 {
+    if (overridden)
+        *overridden = false;
     const MetricDef* metric = findMetric(id);
     if (metric == nullptr) {
         return id;
@@ -561,7 +562,9 @@ inline QString resolveLabel(const QString& id, const QString& lang, bool compact
     const QString field = compact ? QStringLiteral("short") : QStringLiteral("full");
     const QJsonObject langOverrides = overrides.value(canonicalLang).toObject();
     const QJsonObject metricOverrides = langOverrides.value(id).toObject();
-    if (metricOverrides.contains(field)) {
+    if (metricOverrides.value(field).isString()) {
+        if (overridden)
+            *overridden = true;
         return metricOverrides.value(field).toString();
     }
     return QString::fromUtf8(compact ? names->shortName : names->full);

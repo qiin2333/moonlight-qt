@@ -15,8 +15,6 @@ import SdlGamepadKeyNavigation 1.0
 // 用硬投影。页面本身不滚动，列表在面板内部滚动。
 //
 // 所有修改即时写入 StreamingPreferences，由 SettingsView 离开时统一保存。
-// 文字一律用 Theme 的点字号；只有预览里的统计条用 15px，和 OverlayStatsBar 的
-// QPainter 字号一致。
 Item {
     id: editor
 
@@ -103,9 +101,14 @@ Item {
     readonly property real positionPanelHeight: tabBarHeight + toolbarHeight + Theme.spaceLg + 34 * 2 + 7 + Theme.spaceLg
 
     // ---- 数据 ----
+    function isNameMap(value) {
+        return value !== null && typeof value === "object" && !Array.isArray(value)
+    }
+
     function refreshFromPrefs() {
         try {
-            overrides = JSON.parse(StreamingPreferences.perfStatsNames || "{}")
+            var names = JSON.parse(StreamingPreferences.perfStatsNames || "{}")
+            overrides = isNameMap(names) ? names : ({})
         }
         catch (e) {
             overrides = ({})
@@ -115,7 +118,8 @@ Item {
         var defaults = PerfStatsCatalog.metricIds()
         var parsed = []
         try {
-            parsed = JSON.parse(StreamingPreferences.perfStatsOrder || "[]")
+            var order = JSON.parse(StreamingPreferences.perfStatsOrder || "[]")
+            parsed = Array.isArray(order) ? order : []
         }
         catch (e) {
             parsed = []
@@ -134,7 +138,8 @@ Item {
         orderList = normalized
 
         try {
-            hiddenList = JSON.parse(StreamingPreferences.perfStatsHidden || "[]")
+            var hidden = JSON.parse(StreamingPreferences.perfStatsHidden || "[]")
+            hiddenList = Array.isArray(hidden) ? hidden : []
         }
         catch (e) {
             hiddenList = []
@@ -150,7 +155,7 @@ Item {
     function nameValue(metricId, field) {
         var lang = overrides[editingLanguage]
         var item = lang ? lang[metricId] : null
-        if (item && item[field] !== undefined) {
+        if (item && typeof item[field] === "string") {
             return item[field]
         }
         return PerfStatsCatalog.defaultName(metricId, editingLanguage, field === "short")
@@ -158,14 +163,18 @@ Item {
 
     function hasNameOverride(metricId, field) {
         var lang = overrides[editingLanguage]
-        return !!(lang && lang[metricId] && lang[metricId][field] !== undefined)
+        return !!(lang && lang[metricId] && typeof lang[metricId][field] === "string")
     }
 
     function setNameOverride(metricId, field, value) {
         var root = JSON.parse(JSON.stringify(overrides || {}))
         var defaultValue = PerfStatsCatalog.defaultName(metricId, editingLanguage, field === "short")
-        root[editingLanguage] = root[editingLanguage] || {}
-        root[editingLanguage][metricId] = root[editingLanguage][metricId] || {}
+        if (!isNameMap(root[editingLanguage])) {
+            root[editingLanguage] = {}
+        }
+        if (!isNameMap(root[editingLanguage][metricId])) {
+            root[editingLanguage][metricId] = {}
+        }
         if (value === defaultValue) {
             delete root[editingLanguage][metricId][field]
             if (Object.keys(root[editingLanguage][metricId]).length === 0) {
@@ -956,6 +965,7 @@ Item {
                                                     // 设计稿 .fieldbox input：surface2 底、line2 描边、聚焦 2px accent2
                                                     TextField {
                                                         id: nameField
+                                                        clip: true
                                                         anchors.fill: parent
                                                         // 关掉 FluentWinUI3 的圆角焦点环，焦点由背景的 2px 描边表达
                                                         readonly property Item __focusFrameTarget: null
