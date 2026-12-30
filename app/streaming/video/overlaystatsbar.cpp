@@ -455,14 +455,27 @@ QSize OverlayStatsBar::layoutFields(int availableWidth)
             f.valueWidth = small.horizontalAdvance(f.value);
             number = f.valueWidth + 2;
         }
-        const int fixed = number + (metric ? iconWidth + 5 + f.unitWidth : 0);
+        int fixed = number + (metric ? iconWidth + 5 + f.unitWidth : 0);
         // 窄窗口下首个规格标题也要给月相留位。
         const bool besideMoon = !metric && blocks.size() == 1 && blocks.first().cells.size() == 1;
         const int reserved = besideMoon ? kMoon + kGap : 0;
-        const int labelLimit = qBound(0, limit - reserved - fixed - 10, 144);
+        const auto labelLimit = [&] {
+            return qBound(0, limit - reserved - fixed - 10, 144);
+        };
         f.labelWidth = small.horizontalAdvance(f.label);
-        if (f.labelWidth > labelLimit) {
-            f.label = small.elidedText(f.label, Qt::ElideRight, labelLimit);
+        if (f.labelWidth > labelLimit()) {
+            QString visible = small.elidedText(f.label, Qt::ElideRight, labelLimit());
+            // 标题里原有的 FPS 被截掉时，恢复单位并为它重新留位。
+            if (f.group == "frames" && f.unit.isEmpty() &&
+                !visible.contains("FPS", Qt::CaseInsensitive)) {
+                f.unit = QStringLiteral("FPS");
+                const int extra = qMax(0, small.horizontalAdvance(f.unit) - f.unitWidth);
+                f.unitWidth += extra;
+                fixed += extra;
+                if (extra > 0)
+                    visible = small.elidedText(f.label, Qt::ElideRight, labelLimit());
+            }
+            f.label = visible;
             f.labelWidth = small.horizontalAdvance(f.label);
         }
         if (!f.label.isEmpty())

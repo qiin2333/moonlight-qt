@@ -175,6 +175,36 @@ private slots:
         QCOMPARE(snapshot(prefix + "A", prefix + "A"), snapshot(prefix + "A", prefix + "B"));
     }
 
+    void elidedFpsUnit()
+    {
+        TestBar bar;
+        PerfStatsBarConfig config;
+        config.compact = true;
+        config.order = QStringList{ "rx" };
+        bar.setDisplayed(true);
+        bar.pushSample(sample());
+        const QString padding(80, 'M');
+        for (QString layout : { "horizontal", "vertical" }) {
+            config.layout = layout;
+            for (int width : { 240, 1920 }) {
+                bar.updateGeometry(0, 0, width, 900);
+                for (bool prefix : { false, true }) {
+                    const QString title = prefix ? "fps " + padding : padding + " (FPS)";
+                    config.overrides = QJsonObject{
+                        { "en", QJsonObject{ { "rx", QJsonObject{ { "short", title } } } } }
+                    };
+                    bar.setConfig(config);
+                    const auto& field = bar.m_Fields.last();
+                    QCOMPARE(field.label.contains("FPS", Qt::CaseInsensitive), prefix);
+                    QCOMPARE(field.unit, prefix ? QString() : QStringLiteral("FPS"));
+                    if (!prefix)
+                        QVERIFY(field.unitWidth >=
+                                QFontMetrics(bar.m_SecondaryFont).horizontalAdvance(field.unit));
+                }
+            }
+        }
+    }
+
     void customLabels()
     {
         TestBar bar;
