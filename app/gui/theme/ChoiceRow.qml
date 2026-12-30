@@ -6,6 +6,7 @@ import "."
 Rectangle {
     id: row
 
+    required property int index
     required property string title
     required property bool selected
     property string subtitle: ""
@@ -17,6 +18,8 @@ Rectangle {
     signal chosen()
 
     readonly property ListView view: ListView.view
+    readonly property bool scrolling: view && view.contentHeight > view.height
+    width: view ? view.width - (scrolling ? view.ScrollBar.vertical.width + Theme.spaceXs : 0) : 0
     readonly property bool focused: ListView.isCurrentItem && view.activeFocus
                                     && !edit.activeFocus && !remove.activeFocus
     color: selected ? Theme.accentSoft : choose.hovered ? Theme.surface2 : Theme.surface
@@ -98,6 +101,7 @@ Rectangle {
             Layout.alignment: Qt.AlignRight
             visible: text.length > 0
             Accessible.name: text + " " + row.title
+            onActiveFocusChanged: if (activeFocus) row.view.currentIndex = row.index
             KeyNavigation.left: row.view
             KeyNavigation.right: remove
         }
@@ -106,6 +110,7 @@ Rectangle {
             visible: text.length > 0
             destructive: true
             Accessible.name: text + " " + row.title
+            onActiveFocusChanged: if (activeFocus) row.view.currentIndex = row.index
             KeyNavigation.left: edit.visible ? edit : row.view
         }
     }

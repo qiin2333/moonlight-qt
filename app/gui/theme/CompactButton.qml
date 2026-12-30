@@ -9,7 +9,8 @@ AbstractButton {
     property bool destructive: false
     readonly property color tint: destructive ? Theme.danger : Theme.accentStrong
 
-    implicitWidth: Math.max(56, implicitContentWidth + 20)
+    property int minimumWidth: 0
+    implicitWidth: Math.max(56, minimumWidth, implicitContentWidth + 20)
     implicitHeight: Math.max(32, implicitContentHeight + 8)
     hoverEnabled: true
     Keys.onReturnPressed: clicked()

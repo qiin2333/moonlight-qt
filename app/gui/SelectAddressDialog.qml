@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import ComputerManager 1.0
 import "theme"
 
-NavigableDialog {
+ChoiceDialog {
     id: control
 
     property string promptText: ""
@@ -31,16 +31,10 @@ NavigableDialog {
 
     title: editing ? (editIndex < 0 ? qsTr("Add address") : qsTr("Edit address"))
                    : qsTr("Select Connection IP")
-    // The custom panel draws its own shadow inside the window margins.
-    leftInset: 0
-    rightInset: 0
-    topInset: 0
-    bottomInset: 0
-    width: Overlay.overlay ? Math.min(620, Overlay.overlay.width - 32) : 620
-    height: Overlay.overlay ? Math.min(implicitHeight, Overlay.overlay.height - 24) : implicitHeight
-    readonly property bool compact: Overlay.overlay && Overlay.overlay.height < 480
-    topPadding: compact ? Theme.spaceMd : Theme.spaceXl
-    bottomPadding: compact ? Theme.spaceMd : Theme.spaceXl
+    preferredWidth: 620
+    rowHeight: 60
+    readonly property int stackedRowHeight: 88
+    compact: Overlay.overlay && Overlay.overlay.height < 480
     closePolicy: editing ? Popup.NoAutoClose : Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     // Keep edits local until Save. Resolve the PC by UUID even if the grid reorders.
@@ -154,7 +148,7 @@ NavigableDialog {
     }
 
     onOpened: {
-        routes.positionViewAtIndex(routes.currentIndex, ListView.Contain)
+        routes.revealCurrent()
         routes.forceActiveFocus()
     }
     onClosed: addresses = []
@@ -212,7 +206,7 @@ NavigableDialog {
             model: control.addresses
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { id: scroll }
+            ScrollBar.vertical: ScrollBar {}
             Keys.onDownPressed: {
                 if (currentIndex < count - 1)
                     incrementCurrentIndex()
@@ -231,9 +225,7 @@ NavigableDialog {
             delegate: ChoiceRow {
                 id: row
                 required property var modelData
-                required property int index
-                width: routes.width - (routes.contentHeight > routes.height ? scroll.width + Theme.spaceXs : 0)
-                height: stackActions ? 88 : 60
+                height: stackActions ? control.stackedRowHeight : control.rowHeight
                 title: modelData.display
                 subtitle: control.addressDescription(modelData)
                 selected: control.preferred === modelData.endpoint
@@ -244,11 +236,9 @@ NavigableDialog {
                 }
                 editButton.text: modelData.isManual ? qsTr("Edit") : ""
                 editButton.onClicked: control.edit(row.index)
-                editButton.onActiveFocusChanged: if (editButton.activeFocus) routes.currentIndex = row.index
                 removeButton.text: modelData.isManual ? qsTr("Remove") : ""
                 removeButton.enabled: control.addresses.length > 2 || !!modelData.isDiscovered
                 removeButton.onClicked: control.remove(row.index)
-                removeButton.onActiveFocusChanged: if (removeButton.activeFocus) routes.currentIndex = row.index
             }
         }
 
@@ -296,6 +286,7 @@ NavigableDialog {
             id: actions
             readonly property bool stacked: !control.editing && control.availableWidth <
                 addButton.implicitWidth + cancelButton.implicitWidth + saveButton.implicitWidth + 3 * columnSpacing
+            readonly property Item upTarget: control.editing ? labelField : stacked ? addButton : routes
             columns: stacked ? 2 : 4
             Layout.fillWidth: true
             Layout.topMargin: control.compact ? 0 : Theme.spaceSm
@@ -319,7 +310,7 @@ NavigableDialog {
                 Layout.fillWidth: actions.stacked
                 text: qsTr("Cancel")
                 onClicked: control.editing ? control.backToList(routes.currentIndex) : control.reject()
-                KeyNavigation.up: control.editing ? labelField : actions.stacked ? addButton : routes
+                KeyNavigation.up: actions.upTarget
                 KeyNavigation.right: saveButton
                 Keys.onReturnPressed: clicked()
             }
@@ -330,7 +321,7 @@ NavigableDialog {
                 text: control.editing ? qsTr("Done") : qsTr("Save")
                 enabled: control.editing ? endpoint.text.trim().length > 0 : control.addresses.length > 1
                 onClicked: control.editing ? control.applyEdit() : control.save()
-                KeyNavigation.up: control.editing ? labelField : actions.stacked ? addButton : routes
+                KeyNavigation.up: actions.upTarget
                 KeyNavigation.left: cancelButton
                 Keys.onReturnPressed: clicked()
             }

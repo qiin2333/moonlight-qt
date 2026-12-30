@@ -5,7 +5,7 @@ import ".."
 import "../theme"
 import "DisplayPresets.js" as Presets
 
-NavigableDialog {
+ChoiceDialog {
     id: dialog
 
     required property bool resolution
@@ -19,16 +19,9 @@ NavigableDialog {
     signal selected(string value)
 
     title: resolution ? qsTr("Resolution list") : qsTr("Favorite frame rates")
-    // The custom panel draws its own shadow inside the window margins.
-    leftInset: 0
-    rightInset: 0
-    topInset: 0
-    bottomInset: 0
-    width: Overlay.overlay ? Math.min(560, Overlay.overlay.width - 32) : 560
-    height: Overlay.overlay ? Math.min(implicitHeight, Overlay.overlay.height - 24) : implicitHeight
-    readonly property bool compact: Overlay.overlay && (Overlay.overlay.height < 520 || availableWidth < 330)
-    topPadding: compact ? Theme.spaceMd : Theme.spaceXl
-    bottomPadding: compact ? Theme.spaceMd : Theme.spaceXl
+    preferredWidth: 560
+    rowHeight: 44
+    compact: Overlay.overlay && (Overlay.overlay.height < 520 || availableWidth < 330)
     standardButtons: Dialog.Close
     readonly property string inputValue: resolution ? first.text + "x" + second.text : first.text
     readonly property bool validInput: Presets.valid(inputValue, resolution)
@@ -192,13 +185,13 @@ NavigableDialog {
             Layout.fillHeight: true
             visible: count > 0
             spacing: Theme.spaceXs
-            Layout.preferredHeight: (44 + spacing) * Math.max(1, Math.min(5, count)) - spacing
+            Layout.preferredHeight: dialog.listHeight(count, spacing)
             boundsBehavior: Flickable.StopAtBounds
             clip: true
             activeFocusOnTab: count > 0
             onHeightChanged: if (visible && currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
             model: dialog.values
-            ScrollBar.vertical: ScrollBar { id: scroll }
+            ScrollBar.vertical: ScrollBar {}
             Keys.onRightPressed: if (currentItem) currentItem.removeButton.forceActiveFocus(Qt.TabFocusReason)
             Keys.onDeletePressed: dialog.removeAt(currentIndex)
             Keys.onReturnPressed: if (currentItem) dialog.choose(currentItem.modelData)
@@ -206,20 +199,18 @@ NavigableDialog {
             delegate: ChoiceRow {
                 id: row
                 required property string modelData
-                required property int index
-                width: list.width - (list.contentHeight > list.height ? scroll.width + Theme.spaceXs : 0)
-                height: 44
+                height: dialog.rowHeight
+                readonly property bool narrow: width < 280
                 title: dialog.label(modelData)
                 selected: modelData === dialog.currentValue
                 selectable: dialog.supportsValue(modelData)
-                detail: dialog.resolution && width >= 280 ? Presets.aspect(modelData) : ""
+                detail: dialog.resolution && !narrow ? Presets.aspect(modelData) : ""
                 warning: !dialog.resolution && Presets.aboveRefreshRate(modelData, dialog.refreshRate)
                          ? dialog.refreshWarning : ""
                 onChosen: dialog.choose(modelData)
                 removeButton.text: qsTranslate("SelectAddressDialog", "Remove")
-                removeButton.implicitWidth: Math.max(width < 280 ? 56 : addButton.width - 2 * Theme.spaceSm, removeButton.implicitContentWidth + 20)
+                removeButton.minimumWidth: row.narrow ? 0 : addButton.width - 2 * Theme.spaceSm
                 removeButton.onClicked: dialog.removeAt(row.index)
-                removeButton.onActiveFocusChanged: if (removeButton.activeFocus) list.currentIndex = row.index
             }
         }
     }
