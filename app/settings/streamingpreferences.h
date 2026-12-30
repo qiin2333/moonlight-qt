@@ -282,6 +282,7 @@ public:
     Q_PROPERTY(bool gameOptimizations MEMBER gameOptimizations NOTIFY gameOptimizationsChanged)
     Q_PROPERTY(bool playAudioOnHost MEMBER playAudioOnHost NOTIFY playAudioOnHostChanged)
     Q_PROPERTY(bool multiController MEMBER multiController NOTIFY multiControllerChanged)
+    Q_PROPERTY(bool disableAwdl MEMBER disableAwdl NOTIFY disableAwdlChanged)
     Q_PROPERTY(bool enableMdns MEMBER enableMdns NOTIFY enableMdnsChanged)
     Q_PROPERTY(bool quitAppAfter MEMBER quitAppAfter NOTIFY quitAppAfterChanged)
     enum MouseMode
@@ -413,6 +414,7 @@ public:
     bool gameOptimizations;
     bool playAudioOnHost;
     bool multiController;
+    bool disableAwdl = false;
     bool enableMdns;
     bool quitAppAfter;
     MouseMode mouseMode;
@@ -527,6 +529,7 @@ signals:
     void playAudioOnHostChanged();
     void multiControllerChanged();
     void unsupportedFpsChanged();
+    void disableAwdlChanged();
     void enableMdnsChanged();
     void quitAppAfterChanged();
     void mouseModeChanged();

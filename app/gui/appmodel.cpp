@@ -13,7 +13,9 @@ QString getAddressType(const NvAddress& address, const NvComputer& computer, boo
     if (address == computer.remoteAddress) {
         return AppModel::tr("Remote network");
     }
-    if (address == computer.ipv6Address) {
+    if (address == computer.ipv6Address ||
+        (computer.routes.discovered.contains(address) &&
+         QHostAddress(address.address()).protocol() == QAbstractSocket::IPv6Protocol)) {
         return AppModel::tr("IPv6 network");
     }
     return manual ? AppModel::tr("Manual") : AppModel::tr("Other network");
@@ -292,9 +294,9 @@ QVariantList AppModel::buildConnectionAddressList(NvComputer* computer)
     for (const auto& address : allAddresses) {
         const int index = routes.indexOf(address);
         const QString label = index >= 0 ? routes.manual.at(index).second : QString();
-        const bool discovered = address == computer->localAddress ||
-                                address == computer->remoteAddress ||
-                                address == computer->ipv6Address;
+        const bool discovered =
+            address == computer->localAddress || address == computer->remoteAddress ||
+            address == computer->ipv6Address || routes.discovered.contains(address);
         QVariantMap item;
         item["endpoint"] = address.toString();
         item["label"] = label;

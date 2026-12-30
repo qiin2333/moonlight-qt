@@ -2,7 +2,6 @@
 #include "boxartmanager.h"
 #ifdef HAVE_EASYTIER
 #include "easytier.h"
-#include <QElapsedTimer>
 #include <QDateTime>
 #endif
 #include "nvcomputer.h"
@@ -17,6 +16,8 @@
 #include <QCoreApplication>
 #include <QRandomGenerator>
 #include <QScopeGuard>
+#include <QElapsedTimer>
+#include <memory>
 
 #define SER_HOSTS "hosts"
 #define SER_HOSTS_BACKUP "hostsbackup"
@@ -48,38 +49,24 @@ private:
     bool tryPollComputer(QNetworkAccessManager* nam, NvAddress address, bool& changed,
                          bool direct = false)
     {
-        NvHTTP http(address, direct ? address.port() - 5 : 0, m_Computer->serverCert,
-                    !m_Computer->isNvidiaServerSoftware, nam, m_Computer->uuid);
-
-        QString serverInfo;
-        try {
-            serverInfo = direct ? http.getPairedServerInfo(NvHTTP::NVLL_NONE, 2000)
-                                : http.getServerInfo(NvHTTP::NVLL_NONE, true);
-        } catch (...) {
+        auto response = m_Computer->queryEndpoint(nam, address, direct);
+        if (!response)
             return false;
-        }
-
-        NvComputer newState(http, serverInfo);
-
-        // Ensure the machine that responded is the one we intended to contact
-        if (m_Computer->uuid != newState.uuid) {
-            qInfo() << "Found unexpected PC" << newState.name << "looking for" << m_Computer->name;
-            return false;
-        }
-
-        if (direct) {
-            if (newState.pairState != NvComputer::PS_PAIRED)
-                return false;
-            newState.localAddress = newState.remoteAddress = newState.ipv6Address = {};
-            newState.activeHttpsPort = address.port() - 5;
-        }
-        newState.easyTierAddress = direct ? address : NvAddress();
+        const auto& newState = *response;
         QWriteLocker lock(&m_Computer->lock);
         // A user may have removed this endpoint while serverinfo was in flight.
-        if (!direct && !m_Computer->addressesLocked().contains(address)) {
+        if (isInterruptionRequested() || m_Revision != m_Computer->addressRevision ||
+            m_Computer->serverCert != newState.serverCert ||
+            (!direct && !m_Computer->addressesLocked().contains(address))) {
             return false;
         }
         // Publish the route marker and active endpoint under the same host lock.
+        if (m_Computer->activeAddress != address || m_Computer->state != NvComputer::CS_ONLINE)
+            qInfo() << "Verified route" << address.toString() << "HTTPS" << newState.activeHttpsPort
+                    << (direct                                    ? "EasyTier"
+                        : address == m_Computer->routes.preferred ? "preferred"
+                        : m_Computer->routes.preferred.isNull()   ? "automatic"
+                                                                  : "fallback");
         changed |= m_Computer->updateLocked(newState, true);
         return true;
     }
@@ -144,18 +131,26 @@ private:
 #endif
         // Always fetch the applist the first time
         int pollsSinceLastAppListFetch = POLLS_PER_APPLIST_FETCH;
+        QElapsedTimer measured;
+        quint32 previousDiscovery = 0;
         while (!isInterruptionRequested()) {
-            quint32 addressRevision;
+            quint32 addressRevision, discovery;
+            bool wasOnline;
             {
                 QReadLocker lock(&m_Computer->lock);
                 addressRevision = m_Computer->addressRevision;
+                discovery = m_Computer->discoveryRevision;
+                wasOnline = m_Computer->state == NvComputer::CS_ONLINE;
             }
             bool stateChanged = false;
             bool online = false;
-            bool wasOnline = m_Computer->state == NvComputer::CS_ONLINE;
+            const bool recheck = !measured.isValid() || measured.elapsed() >= 30000 ||
+                                 previousDiscovery != discovery || m_Revision != addressRevision;
+            previousDiscovery = discovery;
+            m_Revision = addressRevision;
 #ifdef HAVE_EASYTIER
             EasyTier::Host host;
-            NvAddress preferred, local, lastDirect;
+            NvAddress preferred, lastDirect;
             quint64 enrollmentGeneration;
             int directFailures = 0;
             QJsonObject record;
@@ -171,7 +166,6 @@ private:
                 directFailures = m_Computer->directFailures;
                 host = { m_Computer->uuid, m_Computer->serverCert };
                 preferred = m_Computer->routes.preferred;
-                local = m_Computer->localAddress;
                 lastDirect = m_Computer->easyTierAddress;
                 enrollmentGeneration = m_Computer->directEnrollmentGeneration;
             }
@@ -186,18 +180,32 @@ private:
                 // Only automatic mode can reuse the direct route ahead of the
                 // ordinary candidates. A preference still allows fallback below.
                 if (route && preferred.isNull()) {
-                    if (EasyTier::onLan(local))
-                        online = tryPollComputer(&nam, local, stateChanged);
-                    if (!online) {
-                        online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
+                    if (recheck) {
+                        measured.start();
+                        const auto ordinary = m_Computer->connectionOrder(true);
+                        for (const auto& candidate : ordinary) {
+                            if (isInterruptionRequested())
+                                return;
+                            if (HostRoute::onLink(candidate) &&
+                                tryPollComputer(&nam, candidate, stateChanged)) {
+                                online = true;
+                                break;
+                            }
+                        }
                     }
+                    if (!online)
+                        online = tryPollComputer(&nam, route->endpoint, stateChanged, true);
                     if (online)
                         attempt.invalidate();
                 }
             }
 #endif
+            const auto candidates =
+                online ? QVector<NvAddress>() : m_Computer->connectionOrder(recheck);
+            if (recheck)
+                measured.start();
             for (int i = 0; i < (wasOnline ? TRIES_BEFORE_OFFLINING : 1) && !online; i++) {
-                for (auto& address : m_Computer->uniqueAddresses()) {
+                for (const auto& address : candidates) {
                     if (isInterruptionRequested()) {
                         return;
                     }
@@ -347,9 +355,13 @@ private:
             // Check if we failed after all retry attempts
             // Note: we don't need to acquire the read lock here,
             // because we're on the writing thread.
+            if (isInterruptionRequested())
+                return;
             if (!online && m_Computer->state != NvComputer::CS_OFFLINE) {
                 qInfo() << m_Computer->name << "is now offline";
                 QWriteLocker hostLock(&m_Computer->lock);
+                if (m_Revision != m_Computer->addressRevision || isInterruptionRequested())
+                    continue;
                 m_Computer->state = NvComputer::CS_OFFLINE;
                 stateChanged = true;
             }
@@ -382,7 +394,8 @@ private:
             for (int i = 0; i < 30 && !isInterruptionRequested(); i++) {
                 QThread::msleep(100);
                 QReadLocker lock(&m_Computer->lock);
-                if (m_Computer->addressRevision != addressRevision) {
+                if (m_Computer->addressRevision != addressRevision ||
+                    m_Computer->discoveryRevision != discovery) {
                     break;
                 }
             }
@@ -394,7 +407,8 @@ signals:
    void directApproval(QString uuid);
 
    private:
-   NvComputer* m_Computer;
+       quint32 m_Revision = 0;
+       NvComputer* m_Computer;
 };
 
 ComputerManager::ComputerManager(StreamingPreferences* prefs)
@@ -561,42 +575,6 @@ void ComputerManager::saveHosts()
     m_DelayedFlushCondition.wakeOne();
 }
 
-QHostAddress ComputerManager::getBestGlobalAddressV6(QVector<QHostAddress> &addresses)
-{
-    for (const QHostAddress& address : addresses) {
-        if (address.protocol() == QAbstractSocket::IPv6Protocol) {
-            if (address.isInSubnet(QHostAddress("fe80::"), 10)) {
-                // Link-local
-                continue;
-            }
-
-            if (address.isInSubnet(QHostAddress("fec0::"), 10)) {
-                qInfo() << "Ignoring site-local address:" << address;
-                continue;
-            }
-
-            if (address.isInSubnet(QHostAddress("fc00::"), 7)) {
-                qInfo() << "Ignoring ULA:" << address;
-                continue;
-            }
-
-            if (address.isInSubnet(QHostAddress("2002::"), 16)) {
-                qInfo() << "Ignoring 6to4 address:" << address;
-                continue;
-            }
-
-            if (address.isInSubnet(QHostAddress("2001::"), 32)) {
-                qInfo() << "Ignoring Teredo address:" << address;
-                continue;
-            }
-
-            return address;
-        }
-    }
-
-    return QHostAddress();
-}
-
 void ComputerManager::startPolling()
 {
     QWriteLocker lock(&m_Lock);
@@ -660,40 +638,22 @@ void ComputerManager::startPollingComputer(NvComputer* computer)
 void ComputerManager::handleMdnsServiceResolved(MdnsPendingComputer* computer,
                                                 QVector<QHostAddress>& addresses)
 {
-    QHostAddress v6Global = getBestGlobalAddressV6(addresses);
-    bool added = false;
-
-    // Add the host using the IPv4 address
-    for (const QHostAddress& address : std::as_const(addresses)) {
-        if (address.protocol() == QAbstractSocket::IPv4Protocol) {
-            // NB: We don't just call addNewHost() here with v6Global because the IPv6
-            // address may not be reachable (if the user hasn't installed the IPv6 helper yet
-            // or if this host lacks outbound IPv6 capability). We want to add IPv6 even if
-            // it's not currently reachable.
-            addNewHost(NvAddress(address, computer->port()),
-                       true, computer->hostname(),
-                       NvAddress(v6Global, computer->port()));
-            added = true;
+    // Keep the legacy WAN hint even on IPv4-only networks. Only the
+    // endpoint that answers serverinfo enters the verified discovery list.
+    NvAddress advertisedIpv6;
+    for (const auto& ip : std::as_const(addresses)) {
+        if (ip.isInSubnet(QHostAddress("2000::"), 3) &&
+            !ip.isInSubnet(QHostAddress("2002::"), 16) &&
+            !ip.isInSubnet(QHostAddress("2001::"), 32)) {
+            advertisedIpv6 = NvAddress(ip, computer->port());
             break;
         }
     }
-
-    if (!added) {
-        // If we get here, there wasn't an IPv4 address so we'll do it v6-only
-        for (const QHostAddress& address : std::as_const(addresses)) {
-            if (address.protocol() == QAbstractSocket::IPv6Protocol) {
-                // Use a link-local or site-local address for the "local address"
-                if (address.isInSubnet(QHostAddress("fe80::"), 10) ||
-                        address.isInSubnet(QHostAddress("fec0::"), 10) ||
-                        address.isInSubnet(QHostAddress("fc00::"), 7)) {
-                    addNewHost(NvAddress(address, computer->port()),
-                               true, computer->hostname(),
-                               NvAddress(v6Global, computer->port()));
-                    break;
-                }
-            }
-        }
-    }
+    const auto endpoints = HostRoute::discoveryCandidates(addresses, computer->port());
+    // Resolve each endpoint independently. A shared DNS name is not proof
+    // that two responders have the same UUID or paired certificate.
+    for (const auto& endpoint : endpoints)
+        addNewHost(endpoint, true, advertisedIpv6);
 
     m_PendingResolution.removeOne(computer);
     computer->deleteLater();
@@ -1156,6 +1116,7 @@ bool ComputerManager::saveHostAddresses(const QString& uuid, quint32 revision,
             return false;
         }
         const auto& current = computer->routes;
+        updated.discovered = current.discovered;
         const auto active = computer->activeAddress;
         const bool removedActive = current.indexOf(active) >= 0 && updated.indexOf(active) < 0;
         const bool keepActive = !removedActive && !computer->m_RetiredActiveAddress &&
@@ -1202,13 +1163,10 @@ class PendingAddTask : public QObject, public QRunnable
     Q_OBJECT
 
 public:
-    PendingAddTask(ComputerManager* computerManager, QString name, NvAddress address, NvAddress mdnsIpv6Address, bool mdns)
-        : m_ComputerManager(computerManager),
-          m_Name(name),
-          m_Address(address),
-          m_MdnsIpv6Address(mdnsIpv6Address),
-          m_Mdns(mdns),
-          m_AboutToQuit(false)
+    PendingAddTask(ComputerManager* computerManager, NvAddress address, bool mdns,
+                   NvAddress advertisedIpv6)
+        : m_ComputerManager(computerManager), m_AdvertisedIpv6(advertisedIpv6), m_Address(address),
+          m_Mdns(mdns), m_AboutToQuit(false)
     {
         connect(this, &PendingAddTask::computerAddCompleted,
                 computerManager, &ComputerManager::computerAddCompleted);
@@ -1283,85 +1241,50 @@ private:
         // Use the placeholder UID for the initial poll, then we'll switch to the real one if it's not GFE
         NvHTTP http(m_Address, 0, QSslCertificate(), false);
 
-        if (m_Mdns) {
-            if (m_MdnsIpv6Address.isNull()) {
-                qInfo() << "Processing new PC" << m_Name << "from mDNS with local address" << m_Address.toString();
-            }
-            else {
-                qInfo() << "Processing new PC" << m_Name << "from mDNS with local address" << m_Address.toString()
-                        << "and IPv6 address" << m_MdnsIpv6Address.toString();
-            }
-        }
-        else {
-            qInfo() << "Processing new PC at" << m_Address.toString() << "from user";
-        }
+        qInfo() << "Checking endpoint" << m_Address.toString() << (m_Mdns ? "mDNS" : "manual");
 
         // Perform initial serverinfo fetch over HTTP since we don't know which cert to use
         QString serverInfo = fetchServerInfo(http);
-        if (serverInfo.isEmpty() && !m_MdnsIpv6Address.isNull()) {
-            // Retry using the global IPv6 address if the IPv4 or link-local IPv6 address fails
-            http.setAddress(m_MdnsIpv6Address);
-            serverInfo = fetchServerInfo(http);
-        }
         if (serverInfo.isEmpty()) {
             return;
         }
 
         // Create initial newComputer using HTTP serverinfo with no pinned cert
-        NvComputer* newComputer = new NvComputer(http, serverInfo);
+        auto newComputer = std::make_unique<NvComputer>(http, serverInfo);
+        if (newComputer->uuid.trimmed().isEmpty()) {
+            if (!m_Mdns)
+                emit computerAddCompleted(false, false);
+            return;
+        }
         http.setTrueUid(!newComputer->isNvidiaServerSoftware);
         http.setHostUuid(newComputer->uuid);
 
-        // Check if we have a record of this host UUID to pull the pinned cert
-        NvComputer* existingComputer;
+        // Only carry the identity across network I/O. The host can be
+        // deleted or replaced before the request completes.
+        bool known;
         {
             QReadLocker lock(&m_ComputerManager->m_Lock);
-            existingComputer = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
-            if (existingComputer != nullptr) {
-                http.setServerCert(existingComputer->serverCert);
+            auto* existing = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
+            known = existing != nullptr;
+            if (existing) {
+                QReadLocker hostLock(&existing->lock);
+                http.setServerCert(existing->serverCert);
             }
         }
 
-        // Fetch serverinfo again over HTTPS with the pinned cert
-        if (existingComputer != nullptr) {
-            Q_ASSERT(http.httpsPort() != 0);
+        if (known) {
             serverInfo = fetchServerInfo(http);
-            if (serverInfo.isEmpty()) {
+            if (serverInfo.isEmpty())
                 return;
-            }
-
-            // Update the polled computer with the HTTPS information
-            NvComputer httpsComputer(http, serverInfo);
-            newComputer->update(httpsComputer);
+            newComputer = std::make_unique<NvComputer>(http, serverInfo);
         }
 
-        // Update addresses depending on the context
         if (m_Mdns) {
-            // Only update local address if we actually reached the PC via this address.
-            // If we reached it via the IPv6 address after the local address failed,
-            // don't store the non-working local address.
-            if (http.address() == m_Address) {
+            newComputer->ipv6Address = m_AdvertisedIpv6;
+            newComputer->routes.remember(m_Address);
+            if (QHostAddress(m_Address.address()).protocol() == QAbstractSocket::IPv4Protocol)
                 newComputer->localAddress = m_Address;
-            }
-
-            // Get the WAN IP address using STUN if we're on mDNS over IPv4
-            if (QHostAddress(newComputer->localAddress.address()).protocol() == QAbstractSocket::IPv4Protocol) {
-                quint32 addr;
-                int err = LiFindExternalAddressIP4("stun.moonlight-stream.org", 3478, &addr);
-                if (err == 0) {
-                    newComputer->setRemoteAddress(QHostAddress(qFromBigEndian(addr)));
-                }
-                else {
-                    qWarning() << "STUN failed to get WAN address:" << err;
-                }
-            }
-
-            if (!m_MdnsIpv6Address.isNull()) {
-                Q_ASSERT(QHostAddress(m_MdnsIpv6Address.address()).protocol() == QAbstractSocket::IPv6Protocol);
-                newComputer->ipv6Address = m_MdnsIpv6Address;
-            }
-        }
-        else {
+        } else {
             newComputer->routes.add(m_Address);
         }
 
@@ -1371,91 +1294,55 @@ private:
                 hostAddress.isInSubnet(QHostAddress("172.16.0.0"), 12) ||
                 hostAddress.isInSubnet(QHostAddress("192.168.0.0"), 16);
 
+        // Do network I/O before publishing the pointer. A new host can
+        // otherwise be removed while the STUN query is still in progress.
+        if ((m_Mdns || !known) && addressIsSiteLocalV4 && newComputer->remoteAddress.isNull() &&
+            newComputer->getActiveAddressReachability() != NvComputer::RI_VPN) {
+            quint32 addr;
+            int err = LiFindExternalAddressIP4("stun.moonlight-stream.org", 3478, &addr);
+            if (!err)
+                newComputer->setRemoteAddress(QHostAddress(qFromBigEndian(addr)));
+            else
+                qWarning() << "STUN failed to get WAN address:" << err;
+        }
+
+        using Result = NvComputer::MergeResult;
+        Result result = Result::Rejected;
+        NvComputer* host;
         {
-            // Check if this PC already exists using opportunistic read lock
-            m_ComputerManager->m_Lock.lockForRead();
-            NvComputer* existingComputer = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
-
-            // If it doesn't already exist, convert to a write lock in preparation for updating.
-            //
-            // NB: ComputerManager's lock protects the host map itself, not the elements inside.
-            // Those are protected by their individual locks. Since we only mutate the map itself
-            // when the PC doesn't exist, we need the lock in write-mode for that case only.
-            if (existingComputer == nullptr) {
-                m_ComputerManager->m_Lock.unlock();
-                m_ComputerManager->m_Lock.lockForWrite();
-
-                // Since we had to unlock to lock for write, someone could have raced and added
-                // this PC before us. We have to check again whether it already exists.
-                existingComputer = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
-            }
-
-            if (existingComputer != nullptr) {
-                // Fold it into the existing PC
-                bool changed = existingComputer->update(*newComputer);
-                delete newComputer;
-
-                // Drop the lock before notifying
-                m_ComputerManager->m_Lock.unlock();
-
-                // For non-mDNS clients, let them know it succeeded
-                if (!m_Mdns) {
-                    emit computerAddCompleted(true, false);
-                }
-
-                // Tell our client if something changed
-                if (changed) {
-                    qInfo() << existingComputer->name << "is now at" << existingComputer->activeAddress.toString();
-                    emit computerStateChanged(existingComputer);
-                }
-            }
-            else {
-                // Store this in our active sets
-                m_ComputerManager->m_KnownHosts[newComputer->uuid] = newComputer;
-
-                // Start polling if enabled (write lock required)
-                m_ComputerManager->startPollingComputer(newComputer);
-
-                // Drop the lock before notifying
-                m_ComputerManager->m_Lock.unlock();
-
-                // If this wasn't added via mDNS but it is a RFC 1918 IPv4 address and not a VPN,
-                // go ahead and do the STUN request now to populate an external address.
-                if (!m_Mdns && addressIsSiteLocalV4 && newComputer->getActiveAddressReachability() != NvComputer::RI_VPN) {
-                    quint32 addr;
-                    int err = LiFindExternalAddressIP4("stun.moonlight-stream.org", 3478, &addr);
-                    if (err == 0) {
-                        newComputer->setRemoteAddress(QHostAddress(qFromBigEndian(addr)));
-                    }
-                    else {
-                        qWarning() << "STUN failed to get WAN address:" << err;
-                    }
-                }
-
-                // For non-mDNS clients, let them know it succeeded
-                if (!m_Mdns) {
-                    emit computerAddCompleted(true, false);
-                }
-
-                // Tell our client about this new PC
-                emit computerStateChanged(newComputer);
+            QWriteLocker lock(&m_ComputerManager->m_Lock);
+            host = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
+            if (host) {
+                result = host->mergeEndpoint(*newComputer, m_Mdns);
+                if (result == Result::Changed)
+                    qInfo() << "Merged endpoint" << m_Address.toString()
+                            << "without switching route";
+            } else if (!known) {
+                // Don't resurrect a host deleted during verification.
+                host = newComputer.release();
+                m_ComputerManager->m_KnownHosts.insert(host->uuid, host);
+                m_ComputerManager->startPollingComputer(host);
+                result = Result::Changed;
             }
         }
+        if (!m_Mdns)
+            emit computerAddCompleted(result != Result::Rejected, false);
+        if (result == Result::Changed)
+            emit computerStateChanged(host);
     }
 
     ComputerManager* m_ComputerManager;
-    QString m_Name;
+    NvAddress m_AdvertisedIpv6;
     NvAddress m_Address;
-    NvAddress m_MdnsIpv6Address;
     bool m_Mdns;
     bool m_AboutToQuit;
 };
 
-void ComputerManager::addNewHost(NvAddress address, bool mdns, QString name, NvAddress mdnsIpv6Address)
+void ComputerManager::addNewHost(NvAddress address, bool mdns, NvAddress advertisedIpv6)
 {
     // Punt to a worker thread to avoid stalling the
     // UI while waiting for serverinfo query to complete
-    PendingAddTask* addTask = new PendingAddTask(this, name, address, mdnsIpv6Address, mdns);
+    PendingAddTask* addTask = new PendingAddTask(this, address, mdns, advertisedIpv6);
     QThreadPool::globalInstance()->start(addTask);
 }
 

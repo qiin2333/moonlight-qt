@@ -1311,7 +1311,7 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
     : m_Preferences(preferences ? preferences : StreamingPreferences::get()),
       m_IsFullScreen(m_Preferences->windowMode != StreamingPreferences::WM_WINDOWED ||
                      !WMUtils::isRunningDesktopEnvironment()),
-      m_Computer(computer), m_App(app), m_LaunchDisplayName(std::move(launchDisplayName)),
+      m_Computer(&m_SessionHost), m_App(app), m_LaunchDisplayName(std::move(launchDisplayName)),
       m_LaunchUseVdd(launchUseVdd), m_Window(nullptr), m_VideoDecoder(nullptr),
       m_DecoderLock(SDL_CreateMutex()), m_AudioLock(SDL_CreateMutex()), m_AudioMuted(false),
       m_PlaybackVolume(m_Preferences->playbackVolume), m_QtWindow(nullptr),
@@ -1336,8 +1336,9 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
       m_FileMappingSessionId(QUuid::createUuid().toString(QUuid::WithoutBraces)),
       m_MenuCloseTicks(0), m_MicStream(nullptr)
 {
-#ifdef HAVE_EASYTIER
     QReadLocker hostLock(&computer->lock);
+    m_SessionHost = *computer;
+#ifdef HAVE_EASYTIER
     if (!computer->easyTierAddress.isNull() && computer->activeAddress == computer->easyTierAddress)
         m_DirectRoute = EasyTier::current({ computer->uuid, computer->serverCert });
 #endif
@@ -4558,6 +4559,25 @@ struct PreparedServerInformation
     SERVER_INFORMATION info;
 };
 
+std::unique_ptr<NvComputer> verifyStreamHost(const NvComputer* computer,
+                                             const NvAddress& directEndpoint,
+                                             const ReconnectBudget* budget)
+{
+    const bool direct = !directEndpoint.isNull();
+    const auto candidates =
+        direct ? QVector<NvAddress>{ directEndpoint } : computer->connectionOrder(!budget);
+    QNetworkAccessManager manager;
+    for (const auto& endpoint : candidates) {
+        if (budget && budget->stopped())
+            return {};
+        auto response = computer->queryEndpoint(&manager, endpoint, direct, budget);
+        if (response && response->pairState == NvComputer::PS_PAIRED &&
+            !response->serverCert.isNull())
+            return response;
+    }
+    return {};
+}
+
 HostConnectionInfoSnapshot captureHostConnectionInfoSnapshot(NvComputer* computer)
 {
     HostConnectionInfoSnapshot snapshot;
@@ -4634,6 +4654,7 @@ void prepareServerInformation(const HostConnectionInfoSnapshot& snapshot,
     prepared->address = snapshot.address.address().toUtf8();
     prepared->appVersion = snapshot.appVersion.toUtf8();
     prepared->info.address = prepared->address.constData();
+    qInfo() << "RTSP and media destination" << prepared->address;
     prepared->info.serverInfoAppVersion = prepared->appVersion.constData();
     prepared->info.serverCodecModeSupport = snapshot.serverCodecModeSupport;
 
@@ -4653,11 +4674,6 @@ void prepareServerInformation(const HostConnectionInfoSnapshot& snapshot,
 // Called in a non-main thread
 bool Session::startConnectionAsync(const ReconnectBudget* budget)
 {
-    // The UI should have ensured the old game was already quit
-    // if we decide to stream a different game.
-    Q_ASSERT(m_Computer->currentGameId == 0 ||
-             m_Computer->currentGameId == m_App.id);
-
     bool enableGameOptimizations;
     if (m_Computer->isNvidiaServerSoftware) {
         // GFE will set all settings to 720p60 if it doesn't recognize
@@ -4680,10 +4696,10 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         enableGameOptimizations = m_Preferences->gameOptimizations;
     }
 
-    HostConnectionInfoSnapshot hostConnectionInfo = captureHostConnectionInfoSnapshot(m_Computer);
+    NvAddress directEndpoint;
 #ifdef HAVE_EASYTIER
-    if (hostConnectionInfo.usesEasyTier) {
-        const EasyTier::Host host{ hostConnectionInfo.uuid, hostConnectionInfo.serverCert };
+    if (!m_Computer->easyTierAddress.isNull()) {
+        const EasyTier::Host host{ m_Computer->uuid, m_Computer->serverCert };
         // A monitor route is only a polling lease. Capture an independent
         // lease for this connection attempt before the monitor can stop
         // polling and release its route.
@@ -4699,12 +4715,27 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         }
 
         m_DirectRoute = route;
-        hostConnectionInfo.address = route->endpoint;
-        hostConnectionInfo.httpsPort = route->endpoint.port() - 5;
-    } else {
-        m_DirectRoute.reset();
+        directEndpoint = route->endpoint;
     }
 #endif
+    // The UI can create Session before it finishes quitting a previous game.
+    // Decide launch vs resume only from a fresh, authenticated response.
+    auto verified = verifyStreamHost(m_Computer, directEndpoint, budget);
+    if (!verified) {
+        if (!budget)
+            emit displayLaunchError(tr("Unable to verify a paired connection to this PC."));
+        return false;
+    }
+    if (verified->currentGameId && verified->currentGameId != m_App.id) {
+        if (!budget)
+            emit displayLaunchError(tr(
+                "Another application is running on the host. Quit it before starting this one."));
+        return false;
+    }
+    m_Computer->update(*verified, true);
+    auto hostConnectionInfo = captureHostConnectionInfoSnapshot(m_Computer);
+    qInfo() << "Stream control HTTPS" << hostConnectionInfo.address.toString() << "HTTPS port"
+            << hostConnectionInfo.httpsPort;
     const bool resumingSession = hostConnectionInfo.currentGameId != 0;
 
     QString rtspSessionUrl;

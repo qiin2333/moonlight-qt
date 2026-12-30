@@ -1937,6 +1937,16 @@
         <name>LegacySettingsPage</name>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Requires administrator approval on next launch. AirDrop and AirPlay may be unavailable until Moonlight exits. Skipped when local.moonlightqt.awdl is installed.</source>
+            <translation>下次启动时需要管理员授权。退出 Moonlight 前，隔空投送和隔空播放可能不可用。已安装 local.moonlightqt.awdl 时会跳过此操作。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Disable AWDL at startup</source>
+            <translation>启动时关闭 AWDL</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Absolute mouse mode</source>
             <translation>绝对鼠标模式</translation>
         </message>
@@ -4329,6 +4339,16 @@
     </context>
     <context>
         <name>Session</name>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>Another application is running on the host. Quit it before starting this one.</source>
+            <translation>主机正在运行其他应用。请先退出该应用，再启动此应用。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>Unable to verify a paired connection to this PC.</source>
+            <translation>无法验证与这台电脑的配对连接。</translation>
+        </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>No video received from host.</source>

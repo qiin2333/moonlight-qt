@@ -175,7 +175,10 @@ jobs:
           popd
         done
 
-    - name: Test update manifest and feed logic
+    - name: Test AWDL guard with simulated interfaces
+      run: python3 tests/awdl_guard/test_guard.py
+
+    - name: Test update manifest, feed and host routing logic
       run: |
         # 清单验签直接链接 OpenSSL；取流测试只连本机随机端口，不访问外网。
         # 仓库自带 OpenSSL dylib 的 install_name 是 @loader_path/../Frameworks，
@@ -184,7 +187,7 @@ jobs:
         cp "$GITHUB_WORKSPACE/libs/mac/lib/libssl.3.dylib" \
            "$GITHUB_WORKSPACE/libs/mac/lib/libcrypto.3.dylib" \
            "$RUNNER_TEMP/Frameworks/"
-        for test in update_manifest update_feed; do
+        for test in update_manifest update_feed host_routes; do
           mkdir -p "$RUNNER_TEMP/$test"
           pushd "$RUNNER_TEMP/$test"
           qmake "$GITHUB_WORKSPACE/tests/$test/$test.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"

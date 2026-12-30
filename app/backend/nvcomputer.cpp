@@ -505,6 +505,55 @@ QVector<NvAddress> NvComputer::uniqueAddresses() const
     return addressesLocked();
 }
 
+// Polling and launch must validate the same identity and use the same
+// forwarded HTTPS port. No host lock is held over network I/O.
+std::unique_ptr<NvComputer> NvComputer::queryEndpoint(QNetworkAccessManager* manager,
+                                                      const NvAddress& address, bool easyTier,
+                                                      const ReconnectBudget* budget) const
+{
+    QReadLocker guard(&lock);
+    NvHTTP http(address, easyTier ? address.port() - 5 : 0, serverCert, !isNvidiaServerSoftware,
+                manager, uuid);
+    guard.unlock();
+    http.setReconnectBudget(budget);
+    try {
+        const auto info = easyTier ? http.getPairedServerInfo(NvHTTP::NVLL_NONE, 2000)
+                                   : http.getServerInfo(NvHTTP::NVLL_NONE, true);
+        auto response = std::make_unique<NvComputer>(http, info);
+        if (response->uuid.isEmpty() || response->uuid != uuid)
+            return {};
+        if (easyTier) {
+            if (response->pairState != PS_PAIRED)
+                return {};
+            response->localAddress = response->remoteAddress = response->ipv6Address = {};
+            response->activeHttpsPort = http.httpsPort();
+            response->easyTierAddress = address;
+        }
+        return response;
+    } catch (const GfeHttpResponseException& e) {
+        qWarning() << "Route rejected" << address.toString() << e.getStatusCode();
+    } catch (const QtNetworkReplyException&) {
+        // An unreachable address is expected during fallback.
+    }
+    return {};
+}
+
+QVector<NvAddress> NvComputer::connectionOrder(bool measure) const
+{
+    QReadLocker guard(&lock);
+    auto candidates = addressesLocked();
+    const auto preferred = routes.preferred;
+    const auto active = state == CS_ONLINE && !m_RetiredActiveAddress ? activeAddress : NvAddress();
+    guard.unlock();
+    if (measure)
+        return HostRoute::measure(candidates, preferred, active);
+    if (!active.isNull() && candidates.removeOne(active))
+        candidates.prepend(active);
+    if (!preferred.isNull() && candidates.removeOne(preferred))
+        candidates.prepend(preferred);
+    return candidates;
+}
+
 QVector<NvAddress> NvComputer::addressesLocked() const
 {
     bool prioritizeLan = false;
@@ -514,6 +563,36 @@ QVector<NvAddress> NvComputer::addressesLocked() const
     const bool skipActive = activeAddress == easyTierAddress || m_RetiredActiveAddress;
     return routes.candidates(skipActive ? NvAddress() : activeAddress, localAddress, remoteAddress,
                              ipv6Address, prioritizeLan);
+}
+
+// Discovery and manual additions contribute candidates only. The monitor
+// owns the active endpoint, HTTPS port and EasyTier marker as one unit.
+NvComputer::MergeResult NvComputer::mergeEndpoint(const NvComputer& incoming, bool mdns)
+{
+    QWriteLocker guard(&lock);
+    if (uuid.isEmpty() || uuid != incoming.uuid || serverCert != incoming.serverCert)
+        return MergeResult::Rejected;
+    if (mdns) {
+        // A separate task may have won the race to publish this host.
+        // Merge WAN hints without promoting them to verified endpoints.
+        auto refresh = [](NvAddress& current, const NvAddress& hint) {
+            if (hint.isNull() || hint == current)
+                return false;
+            current = hint;
+            return true;
+        };
+        bool changed = routes.remember(incoming.activeAddress);
+        changed |= refresh(remoteAddress, incoming.remoteAddress);
+        changed |= refresh(ipv6Address, incoming.ipv6Address);
+        if (!changed)
+            return MergeResult::Unchanged;
+        ++discoveryRevision;
+    } else {
+        if (!routes.add(incoming.activeAddress))
+            return MergeResult::Unchanged;
+        ++addressRevision;
+    }
+    return MergeResult::Changed;
 }
 
 bool NvComputer::update(const NvComputer& that, bool updateEasyTierAddress)
@@ -529,7 +608,8 @@ bool NvComputer::updateLocked(const NvComputer& that, bool updateEasyTierAddress
     bool changed = false;
 
     // UUID may not change or we're talking to a new PC
-    Q_ASSERT(this->uuid == that.uuid);
+    if (uuid.isEmpty() || uuid != that.uuid)
+        return false;
 
 #define ASSIGN_IF_CHANGED(field)       \
     if (this->field != that.field) {   \

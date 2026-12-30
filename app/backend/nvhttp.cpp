@@ -154,6 +154,8 @@ QString NvHTTP::getPairedServerInfo(NvLogLevel logLevel, int timeoutMs)
     const QString serverInfo =
         openConnectionToString(m_BaseUrlHttps, "serverinfo", nullptr, timeoutMs, logLevel);
     verifyResponseStatus(serverInfo);
+    if (!m_Uuid.isEmpty() && getXmlString(serverInfo, "uniqueid") != m_Uuid)
+        throw GfeHttpResponseException(409, "Unexpected paired host UUID");
     return serverInfo;
 }
 
@@ -184,6 +186,9 @@ NvHTTP::getServerInfo(NvLogLevel logLevel, bool fastFail)
                                                     fastFail ? FAST_FAIL_TIMEOUT_MS : REQUEST_TIMEOUT_MS,
                                                     logLevel);
                 verifyResponseStatus(serverInfo);
+                // An unencrypted reply cannot override a paired TLS denial.
+                if (getXmlString(serverInfo, "PairStatus") == "1")
+                    throw;
             }
             else
             {
@@ -202,6 +207,9 @@ NvHTTP::getServerInfo(NvLogLevel logLevel, bool fastFail)
                                             logLevel);
         verifyResponseStatus(serverInfo);
 
+        if (!m_Uuid.isEmpty() && getXmlString(serverInfo, "uniqueid") != m_Uuid)
+            throw GfeHttpResponseException(409, "Unexpected host UUID");
+
         // Populate the HTTPS port
         uint16_t httpsPort = getXmlString(serverInfo, "HttpsPort").toUShort();
         if (httpsPort == 0) {
@@ -216,6 +224,8 @@ NvHTTP::getServerInfo(NvLogLevel logLevel, bool fastFail)
         }
     }
 
+    if (!m_Uuid.isEmpty() && getXmlString(serverInfo, "uniqueid") != m_Uuid)
+        throw GfeHttpResponseException(409, "Unexpected host UUID");
     return serverInfo;
 }
 

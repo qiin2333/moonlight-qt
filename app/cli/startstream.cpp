@@ -61,15 +61,17 @@ public:
                 m_State = StateSeekComputer;
                 m_ComputerManager = event.computerManager;
 
+                // Process later updates here. The first match is handled by
+                // ComputerFound, including when the discovery window expires.
+                q->connect(m_ComputerManager, &ComputerManager::computerStateChanged, q,
+                           &Launcher::onComputerUpdated);
                 m_ComputerSeeker = new ComputerSeeker(m_ComputerManager, m_ComputerName, q);
                 q->connect(m_ComputerSeeker, &ComputerSeeker::computerFound,
                            q, &Launcher::onComputerFound);
                 q->connect(m_ComputerSeeker, &ComputerSeeker::errorTimeout,
                            q, &Launcher::onTimeout);
-                m_ComputerSeeker->start(COMPUTER_SEEK_TIMEOUT);
+                m_ComputerSeeker->start(COMPUTER_SEEK_TIMEOUT, m_Preferences->enableMdns);
 
-                q->connect(m_ComputerManager, &ComputerManager::computerStateChanged,
-                           q, &Launcher::onComputerUpdated);
                 q->connect(m_ComputerManager, &ComputerManager::quitAppCompleted,
                            q, &Launcher::onQuitAppCompleted);
 
@@ -84,6 +86,9 @@ public:
                     m_Computer = event.computer;
                     m_TimeoutTimer->start(APP_SEEK_TIMEOUT);
                     emit q->searchingApp();
+                    // A discovery timer can complete the search without another
+                    // computerStateChanged signal for a cached application.
+                    q->onComputerUpdated(m_Computer);
                 } else {
                     m_State = StateFailure;
                     QString msg = QObject::tr("Computer %1 has not been paired. "
@@ -95,7 +100,7 @@ public:
             break;
         // Occurs when a computer is updated
         case Event::ComputerUpdated:
-            if (m_State == StateSeekApp) {
+            if (m_State == StateSeekApp && event.computer == m_Computer) {
                 int index = getAppIndex();
                 if (-1 != index) {
                     app = m_Computer->appList[index];
