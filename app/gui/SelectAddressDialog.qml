@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import ComputerManager 1.0
 import "theme"
 
-NavigableDialog {
+ChoiceDialog {
     id: control
 
     property string promptText: ""
@@ -31,8 +31,11 @@ NavigableDialog {
 
     title: editing ? (editIndex < 0 ? qsTr("Add address") : qsTr("Edit address"))
                    : qsTr("Select Connection IP")
-    width: Math.min(620, Overlay.overlay.width - 88)
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    preferredWidth: 620
+    rowHeight: 60
+    readonly property int stackedRowHeight: 88
+    compact: Overlay.overlay && Overlay.overlay.height < 480
+    closePolicy: editing ? Popup.NoAutoClose : Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     // Keep edits local until Save. Resolve the PC by UUID even if the grid reorders.
     function showAddresses(items) {
@@ -78,7 +81,7 @@ NavigableDialog {
         errorMessage = ""
         editing = false
         routes.currentIndex = Math.max(0, Math.min(index, addresses.length - 1))
-        routes.forceActiveFocus()
+        routes.forceActiveFocus(Qt.TabFocusReason)
     }
 
     function removeManual(items, index) {
@@ -144,11 +147,20 @@ NavigableDialog {
         accept()
     }
 
-    onOpened: routes.forceActiveFocus()
+    onOpened: {
+        routes.revealCurrent()
+        routes.forceActiveFocus()
+    }
     onClosed: addresses = []
 
     contentItem: ColumnLayout {
-        spacing: Theme.spaceMd
+        spacing: control.compact ? Theme.spaceSm : Theme.spaceMd
+        Keys.onEscapePressed: function(event) {
+            if (control.editing)
+                control.backToList(routes.currentIndex)
+            else
+                event.accepted = false
+        }
 
         Text {
             Layout.fillWidth: true
@@ -158,6 +170,8 @@ NavigableDialog {
             font.family: Theme.fontSans
             font.pointSize: Theme.fontRowTitle
             font.bold: true
+            maximumLineCount: 2
+            elide: Text.ElideRight
             wrapMode: Text.Wrap
         }
 
@@ -177,9 +191,18 @@ NavigableDialog {
             id: routes
             visible: !control.editing
             Layout.fillWidth: true
-            readonly property real listSpace: Overlay.overlay.height - 300
-                                              - (control.showSeparateConnection ? 32 : 0)
-            Layout.preferredHeight: 60 * Math.max(2, Math.min(count, 5, Math.floor(listSpace / 60)))
+            Layout.fillHeight: true
+            spacing: Theme.spaceXs
+            Layout.preferredHeight: (60 + spacing) * Math.max(1, Math.min(count, 5)) - spacing
+            // Narrow rows move their actions below the address after the layout pass.
+            function revealCurrent() {
+                if (visible && currentIndex >= 0) {
+                    forceLayout()
+                    positionViewAtIndex(currentIndex, ListView.Contain)
+                }
+            }
+            onHeightChanged: Qt.callLater(revealCurrent)
+            onWidthChanged: Qt.callLater(revealCurrent)
             model: control.addresses
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -196,91 +219,26 @@ NavigableDialog {
             Keys.onSpacePressed: control.preferred = control.addresses[currentIndex].endpoint
             Keys.onRightPressed: {
                 if (currentItem && currentItem.editButton.visible)
-                    currentItem.editButton.forceActiveFocus()
+                    currentItem.editButton.forceActiveFocus(Qt.TabFocusReason)
             }
 
-            delegate: Rectangle {
+            delegate: SelectableRow {
                 id: row
-                property alias editButton: editButton
-                readonly property bool selected: control.preferred === modelData.endpoint
-                width: routes.width - 10
-                height: 60
-                color: selected ? Theme.accentSoft : (choose.hovered ? Theme.surface2 : Theme.surface)
-                border.color: ListView.isCurrentItem && routes.activeFocus ? Theme.accent : Theme.line
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Theme.spaceMd
-                    anchors.rightMargin: Theme.spaceSm
-                    spacing: Theme.spaceSm
-                    AbstractButton {
-                        id: choose
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        activeFocusOnTab: false
-                        Accessible.name: modelData.display
-                        Accessible.role: Accessible.RadioButton
-                        Accessible.checked: row.selected
-                        onClicked: {
-                            routes.currentIndex = index
-                            control.preferred = modelData.endpoint
-                            routes.forceActiveFocus()
-                        }
-                        contentItem: RowLayout {
-                            spacing: Theme.spaceMd
-                            Rectangle {
-                                implicitWidth: 16
-                                implicitHeight: 16
-                                radius: 8
-                                color: "transparent"
-                                border.color: row.selected ? Theme.accent : Theme.textFaint
-                                border.width: row.selected ? 5 : 1
-                            }
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 2
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: modelData.display
-                                    textFormat: Text.PlainText
-                                    elide: Text.ElideMiddle
-                                    font.family: Theme.fontMono
-                                    font.pointSize: Theme.fontBody
-                                    color: row.selected ? Theme.accentStrong : Theme.text
-                                }
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: control.addressDescription(modelData)
-                                    color: Theme.textDim
-                                    elide: Text.ElideRight
-                                    font.family: Theme.fontSans
-                                    font.pointSize: Theme.fontCaption
-                                }
-                            }
-                        }
-                    }
-                    HardButton {
-                        id: editButton
-                        visible: !!modelData.isManual
-                        text: qsTr("Edit")
-                        Layout.preferredWidth: Math.max(62, contentItem.implicitWidth + leftPadding + rightPadding)
-                        onClicked: control.edit(index)
-                        KeyNavigation.left: routes
-                        KeyNavigation.right: removeButton
-                        Keys.onReturnPressed: clicked()
-                    }
-                    HardButton {
-                        id: removeButton
-                        visible: !!modelData.isManual
-                        enabled: control.addresses.length > 2 || !!modelData.isDiscovered
-                        text: qsTr("Remove")
-                        palette.buttonText: Theme.danger
-                        Layout.preferredWidth: Math.max(72, contentItem.implicitWidth + leftPadding + rightPadding)
-                        onClicked: control.remove(index)
-                        KeyNavigation.left: editButton
-                        Keys.onReturnPressed: clicked()
-                    }
+                required property var modelData
+                height: stackActions ? control.stackedRowHeight : control.rowHeight
+                title: modelData.display
+                subtitle: control.addressDescription(modelData)
+                selected: control.preferred === modelData.endpoint
+                onChosen: {
+                    routes.currentIndex = index
+                    control.preferred = modelData.endpoint
+                    routes.forceActiveFocus()
                 }
+                editButton.text: modelData.isManual ? qsTr("Edit") : ""
+                editButton.onClicked: control.edit(row.index)
+                removeButton.text: modelData.isManual ? qsTr("Remove") : ""
+                removeButton.enabled: control.addresses.length > 2 || !!modelData.isDiscovered
+                removeButton.onClicked: control.remove(row.index)
             }
         }
 
@@ -324,34 +282,46 @@ NavigableDialog {
             wrapMode: Text.Wrap
         }
 
-        RowLayout {
+        GridLayout {
+            id: actions
+            readonly property bool stacked: !control.editing && control.availableWidth <
+                addButton.implicitWidth + cancelButton.implicitWidth + saveButton.implicitWidth + 3 * columnSpacing
+            readonly property Item upTarget: control.editing ? labelField : stacked ? addButton : routes
+            columns: stacked ? 2 : 4
             Layout.fillWidth: true
-            spacing: Theme.spaceSm
+            Layout.topMargin: control.compact ? 0 : Theme.spaceSm
+            columnSpacing: Theme.spaceSm
+            rowSpacing: Theme.spaceSm
             HardButton {
                 id: addButton
+                Layout.columnSpan: actions.stacked ? 2 : 1
+                Layout.fillWidth: actions.stacked
                 visible: !control.editing
                 text: qsTr("Add address")
                 onClicked: control.edit(-1)
                 KeyNavigation.up: routes
+                KeyNavigation.down: actions.stacked ? cancelButton : null
                 KeyNavigation.right: cancelButton
                 Keys.onReturnPressed: clicked()
             }
-            Item { Layout.fillWidth: true }
+            Item { Layout.fillWidth: true; visible: !actions.stacked }
             HardButton {
                 id: cancelButton
+                Layout.fillWidth: actions.stacked
                 text: qsTr("Cancel")
                 onClicked: control.editing ? control.backToList(routes.currentIndex) : control.reject()
-                KeyNavigation.up: control.editing ? labelField : routes
+                KeyNavigation.up: actions.upTarget
                 KeyNavigation.right: saveButton
                 Keys.onReturnPressed: clicked()
             }
             HardButton {
                 id: saveButton
+                Layout.fillWidth: actions.stacked
                 primary: true
                 text: control.editing ? qsTr("Done") : qsTr("Save")
                 enabled: control.editing ? endpoint.text.trim().length > 0 : control.addresses.length > 1
                 onClicked: control.editing ? control.applyEdit() : control.save()
-                KeyNavigation.up: control.editing ? labelField : routes
+                KeyNavigation.up: actions.upTarget
                 KeyNavigation.left: cancelButton
                 Keys.onReturnPressed: clicked()
             }
