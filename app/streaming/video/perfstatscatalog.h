@@ -608,12 +608,6 @@ inline QStringList resolveOrder(const QString& orderJson)
     return order;
 }
 
-inline QStringList resolveHidden(const QString& hiddenJson)
-{
-    QStringList hidden = parseIdList(hiddenJson);
-    return hidden;
-}
-
 inline QString description(const QString& id, const QString& lang)
 {
     const MetricDef* metric = findMetric(id);
@@ -682,13 +676,19 @@ public:
         return new Bridge();
     }
 
-    Q_INVOKABLE QVariantList metricIds() const
+    Q_INVOKABLE QVariantList metricIds(const QString& order = QString()) const
     {
-        QVariantList ids;
-        for (int i = 0; i < kMetricCount; ++i) {
-            ids << QLatin1String(kMetricIds[i]);
-        }
-        return ids;
+        return QJsonArray::fromStringList(resolveOrder(order)).toVariantList();
+    }
+
+    Q_INVOKABLE QVariantList hiddenIds(const QString& hidden) const
+    {
+        return QJsonArray::fromStringList(parseIdList(hidden)).toVariantList();
+    }
+
+    Q_INVOKABLE QVariantMap nameOverrides(const QString& json) const
+    {
+        return parseOverrides(json).toVariantMap();
     }
 
     Q_INVOKABLE QString appLanguage() const { return PerfStatsCatalog::appLanguage(); }
@@ -700,15 +700,7 @@ public:
 
     Q_INVOKABLE QString defaultName(const QString& id, const QString& lang, bool compact) const
     {
-        const MetricDef* metric = findMetric(id);
-        const LocalNames* names = findNames(metric, lang);
-        if (names == nullptr) {
-            names = findNames(metric, QStringLiteral("en"));
-        }
-        if (names == nullptr) {
-            return id;
-        }
-        return QString::fromUtf8(compact ? names->shortName : names->full);
+        return resolveLabel(id, lang, compact, {});
     }
 
     Q_INVOKABLE QString description(const QString& id, const QString& lang) const

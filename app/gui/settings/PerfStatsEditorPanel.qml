@@ -106,44 +106,9 @@ Item {
     }
 
     function refreshFromPrefs() {
-        try {
-            var names = JSON.parse(StreamingPreferences.perfStatsNames || "{}")
-            overrides = isNameMap(names) ? names : ({})
-        }
-        catch (e) {
-            overrides = ({})
-        }
-
-        // 顺序与 C++ 侧 resolveOrder 一致：丢掉未知 id，缺的按目录顺序补在后面
-        var defaults = PerfStatsCatalog.metricIds()
-        var parsed = []
-        try {
-            var order = JSON.parse(StreamingPreferences.perfStatsOrder || "[]")
-            parsed = Array.isArray(order) ? order : []
-        }
-        catch (e) {
-            parsed = []
-        }
-        var normalized = []
-        for (var i = 0; i < parsed.length; ++i) {
-            if (defaults.indexOf(parsed[i]) >= 0 && normalized.indexOf(parsed[i]) < 0) {
-                normalized.push(parsed[i])
-            }
-        }
-        for (var j = 0; j < defaults.length; ++j) {
-            if (normalized.indexOf(defaults[j]) < 0) {
-                normalized.push(defaults[j])
-            }
-        }
-        orderList = normalized
-
-        try {
-            var hidden = JSON.parse(StreamingPreferences.perfStatsHidden || "[]")
-            hiddenList = Array.isArray(hidden) ? hidden : []
-        }
-        catch (e) {
-            hiddenList = []
-        }
+        overrides = PerfStatsCatalog.nameOverrides(StreamingPreferences.perfStatsNames)
+        orderList = PerfStatsCatalog.metricIds(StreamingPreferences.perfStatsOrder)
+        hiddenList = PerfStatsCatalog.hiddenIds(StreamingPreferences.perfStatsHidden)
     }
 
     function persist() {

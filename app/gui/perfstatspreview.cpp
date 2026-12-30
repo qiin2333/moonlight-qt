@@ -154,18 +154,7 @@ void PerfStatsPreview::applyConfig()
         return;
     }
 
-    StreamingPreferences* prefs = m_Prefs;
-
-    PerfStatsBarConfig config;
-    config.enabled = true;
-    config.compact = prefs->perfStatsCompact;
-    config.language = m_Language;
-    config.anchor = prefs->perfStatsAnchor;
-    config.layout = prefs->perfStatsLayout;
-    config.order = PerfStatsCatalog::resolveOrder(prefs->perfStatsOrder);
-    config.hidden = PerfStatsCatalog::resolveHidden(prefs->perfStatsHidden);
-    config.overrides = PerfStatsCatalog::parseOverrides(prefs->perfStatsNames);
-    m_Bar->setConfig(config);
+    m_Bar->setConfig(PerfStatsBarConfig::fromPreferences(*m_Prefs, m_Language));
 }
 
 void PerfStatsPreview::updateGeometry()

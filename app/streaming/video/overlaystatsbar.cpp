@@ -127,6 +127,20 @@ int severity(const QString& id, const PerfStatsSample& s)
 }
 } // namespace
 
+PerfStatsBarConfig PerfStatsBarConfig::fromPreferences(const StreamingPreferences& prefs,
+                                                       const QString& language)
+{
+    PerfStatsBarConfig config;
+    config.compact = prefs.perfStatsCompact;
+    config.language = language;
+    config.anchor = prefs.perfStatsAnchor;
+    config.layout = prefs.perfStatsLayout;
+    config.order = PerfStatsCatalog::resolveOrder(prefs.perfStatsOrder);
+    config.hidden = PerfStatsCatalog::parseIdList(prefs.perfStatsHidden);
+    config.overrides = PerfStatsCatalog::parseOverrides(prefs.perfStatsNames);
+    return config;
+}
+
 OverlayStatsBar::OverlayStatsBar(QWindow* parent, OverlayWindowMode windowMode)
     : OverlayRasterWindow(parent, windowMode)
 {
@@ -252,9 +266,6 @@ QList<OverlayStatsBar::Field> OverlayStatsBar::buildFields() const
     int worst = -1;
     QString issue;
     const bool vertical = m_Config.layout == "vertical";
-    if (!m_HasSample) {
-        return fields;
-    }
 
     const QStringList order =
         !m_Config.order.isEmpty() ? m_Config.order : PerfStatsCatalog::defaultOrder();
@@ -410,10 +421,11 @@ QSize OverlayStatsBar::layoutFields(int availableWidth)
     const bool vertical = m_Config.layout == "vertical";
     const QFontMetrics value(m_ValueFont), small(m_SecondaryFont);
     const int limit = qMax(1, availableWidth - 2 * kPadding);
-    m_UnitWidth = 0;
     m_Dividers.clear();
-    for (const Field& f : m_Fields) {
-        m_UnitWidth = qMax(m_UnitWidth, small.horizontalAdvance(f.unit));
+    int columnWidth = 0;
+    if (vertical) {
+        for (const Field& f : m_Fields)
+            columnWidth = qMax(columnWidth, small.horizontalAdvance(f.unit));
     }
 
     // 只合并相邻同类字段，避免分组打乱用户保存的顺序。
@@ -429,8 +441,9 @@ QSize OverlayStatsBar::layoutFields(int availableWidth)
     for (Field& f : m_Fields) {
         const bool metric = paths.contains(f.id);
         const int iconWidth = f.showIcon ? kIcon + 5 : 0;
-        const int unit = vertical ? m_UnitWidth : small.horizontalAdvance(f.unit);
-        int number = (metric ? value : small).horizontalAdvance(f.value) + 2;
+        f.unitWidth = vertical ? columnWidth : small.horizontalAdvance(f.unit);
+        f.valueWidth = (metric ? value : small).horizontalAdvance(f.value);
+        int number = f.valueWidth + 2;
         if (metric) {
             // 为常见数值预留固定列宽，避免每次采样时整个条左右跳动。
             const QString digits = f.id == "rtt" ? "88" : f.group == "frames" ? "88.8" : "88.88";
@@ -439,17 +452,22 @@ QSize OverlayStatsBar::layoutFields(int availableWidth)
         // 先为值和单位留出空间，再省略标题。规格和编码格式也必须保留值。
         if (f.id == "enhance" && number > 144) {
             f.value = small.elidedText(f.value, Qt::ElideRight, 142);
-            number = small.horizontalAdvance(f.value) + 2;
+            f.valueWidth = small.horizontalAdvance(f.value);
+            number = f.valueWidth + 2;
         }
-        const int fixed = number + (metric ? iconWidth + 5 + unit : 0);
+        const int fixed = number + (metric ? iconWidth + 5 + f.unitWidth : 0);
         // 窄窗口下首个规格标题也要给月相留位。
         const bool besideMoon = !metric && blocks.size() == 1 && blocks.first().cells.size() == 1;
         const int reserved = besideMoon ? kMoon + kGap : 0;
         const int labelLimit = qBound(0, limit - reserved - fixed - 10, 144);
-        if (small.horizontalAdvance(f.label) > labelLimit)
+        f.labelWidth = small.horizontalAdvance(f.label);
+        if (f.labelWidth > labelLimit) {
             f.label = small.elidedText(f.label, Qt::ElideRight, labelLimit);
-        const int label = f.label.isEmpty() ? 0 : small.horizontalAdvance(f.label) + 7;
-        f.width = f.id == "moon" ? kMoon : label + fixed;
+            f.labelWidth = small.horizontalAdvance(f.label);
+        }
+        if (!f.label.isEmpty())
+            f.labelWidth += 7;
+        f.width = f.id == "moon" ? kMoon : f.labelWidth + fixed;
         if (vertical && metric)
             f.width = qMax(f.width, 220);
         f.width = qMin(f.width, limit);
@@ -584,18 +602,8 @@ void OverlayStatsBar::relayout()
                                                    : 0,
                             anchor.startsWith('b') ? m_ParentH - winH : 0);
     setGeometry(QRect(QPoint(m_ParentX, m_ParentY) + m_AnchorOffset, QSize(winW, winH)));
-    requestRepaint();
-}
-
-void OverlayStatsBar::requestRepaint()
-{
-    // update() 只是排队一次异步重绘。记下待重绘状态，让 SDL 主循环在
-    // paintOverlay() 真正执行前继续泵 Qt 事件，否则统计条会滞后一个采样，
-    // 最后一个采样也可能一直画不出来。
-    // 首个采样到达前窗口还藏着，排了也画不出来，别让 SDL 循环为此空转。
-    if (m_HasSample) {
-        m_RepaintPending = true;
-    }
+    // SDL must keep pumping Qt events until paintOverlay consumes this update.
+    m_RepaintPending = true;
     update();
 }
 
@@ -663,19 +671,15 @@ void OverlayStatsBar::paintOverlay(QPainter& painter)
             r.setLeft(r.left() + kIcon + 5);
         }
         if (!vertical) {
-            const int title = f.label.isEmpty() ? 0 : small.horizontalAdvance(f.label) + 7;
-            const int content = title + QFontMetrics(m_ValueFont).horizontalAdvance(f.value) + 5 +
-                                small.horizontalAdvance(f.unit);
+            const int content = f.labelWidth + f.valueWidth + 5 + f.unitWidth;
             r.setWidth(qMin(r.width(), content));
         }
-        const int unitWidth = vertical ? m_UnitWidth : small.horizontalAdvance(f.unit);
-        const QRect unit(r.right() - unitWidth + 1, r.top(), unitWidth, r.height());
+        const QRect unit(r.right() - f.unitWidth + 1, r.top(), f.unitWidth, r.height());
         painter.setPen(f.color == textColor || f.color == mint ? muted : f.color);
         painter.drawText(unit, Qt::AlignVCenter | Qt::AlignLeft, f.unit);
         r.setRight(unit.left() - 6);
         if (!f.label.isEmpty() && f.labelRows > 0) {
-            const int available =
-                qMax(0, r.width() - QFontMetrics(m_ValueFont).horizontalAdvance(f.value) - 5);
+            const int available = qMax(0, r.width() - f.valueWidth - 5);
             painter.drawText(QRect(r.topLeft(), QSize(available, r.height() * f.labelRows)),
                              Qt::AlignVCenter | Qt::AlignLeft | Qt::TextSingleLine, f.label);
         }

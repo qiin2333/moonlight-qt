@@ -10,11 +10,15 @@
 #include <QRect>
 #include <QStringList>
 
+class StreamingPreferences;
+
 // 统计条窗口的样式配置。字段顺序、显隐、名称覆盖都来自用户偏好；
 // anchor 是六处固定位置，layout 是水平/垂直排列。
 struct PerfStatsBarConfig
 {
-    bool enabled = false;
+    static PerfStatsBarConfig fromPreferences(const StreamingPreferences& prefs,
+                                              const QString& language);
+
     bool compact = false;
     QString language = QStringLiteral("en");
     QString anchor = QStringLiteral("tc");
@@ -66,6 +70,9 @@ private:
         QColor color;
         bool showIcon = false;
         int labelRows = 1; // 0 表示标题已由上一行绘制
+        int valueWidth = 0;
+        int unitWidth = 0;
+        int labelWidth = 0;
         int width = 0;
         QRect rect;
     };
@@ -75,7 +82,6 @@ private:
     QString labelFor(const QString& id) const;
     QString resolveAnchor() const;
     void relayout();
-    void requestRepaint();
 
     PerfStatsBarConfig m_Config;
     PerfStatsSample m_Sample;      // 解码线程写入
@@ -83,7 +89,6 @@ private:
     QMutex m_SampleMutex;
     QList<Field> m_Fields;
     QList<QLine> m_Dividers;
-    int m_UnitWidth = 0;
     qreal m_ContentScale = 1;
     bool m_HasSample = false;
     bool m_Displayed = false;

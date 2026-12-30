@@ -3498,25 +3498,16 @@ void Session::applyPerfStatsPreferences()
         return;
     }
 
-    PerfStatsBarConfig config;
-    config.enabled = m_PerfStatsBarRequested.load(std::memory_order_relaxed);
-    config.compact = m_Preferences->perfStatsCompact;
-    config.language = PerfStatsCatalog::resolveBarLanguage(m_Preferences->perfStatsLanguage);
-    config.anchor = m_Preferences->perfStatsAnchor;
-    config.layout = m_Preferences->perfStatsLayout;
-    config.order = PerfStatsCatalog::resolveOrder(m_Preferences->perfStatsOrder);
-    config.hidden = PerfStatsCatalog::resolveHidden(m_Preferences->perfStatsHidden);
-    config.overrides = PerfStatsCatalog::parseOverrides(m_Preferences->perfStatsNames);
-
-    m_PerfStatsBarEnabled.store(config.enabled, std::memory_order_relaxed);
+    const bool enabled = m_PerfStatsBarRequested.load(std::memory_order_relaxed);
+    m_PerfStatsBarEnabled.store(enabled, std::memory_order_relaxed);
     // Keep the legacy text overlay enabled as a fallback for decoders that do
     // not publish structured samples. FFmpeg, PyroWave, and SLVideo publish to
     // the themed bar directly.
 #ifndef STEAM_LINK
-    m_OverlayManager.setOverlayState(Overlay::OverlayDebug,
-                                     config.enabled && !m_PerfStatsBarHasSample);
+    m_OverlayManager.setOverlayState(Overlay::OverlayDebug, enabled && !m_PerfStatsBarHasSample);
 #endif
-    m_PerfStatsBar->setConfig(config);
+    m_PerfStatsBar->setConfig(PerfStatsBarConfig::fromPreferences(
+        *m_Preferences, PerfStatsCatalog::resolveBarLanguage(m_Preferences->perfStatsLanguage)));
     updatePerfStatsBarGeometry();
 }
 
