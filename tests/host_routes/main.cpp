@@ -21,18 +21,28 @@ int main(int argc, char** argv)
     discovery.activeAddress = gateway;
     discovery.activeHttpsPort = 47984;
     using Result = NvComputer::MergeResult;
-    if (host.mergeEndpoint(discovery, true) != Result::Added ||
+    if (host.mergeEndpoint(discovery, true) != Result::Changed ||
         host.mergeEndpoint(discovery, true) != Result::Unchanged || host.activeAddress != lan ||
         host.activeHttpsPort != 48883 || host.routes.preferred != lan ||
         host.routes.manual.size() != 1 || host.discoveryRevision != 1 || host.addressRevision ||
         host.connectionOrder(false) != QVector<NvAddress>{ lan, gateway })
         return 2;
+    // IPv6 won the race, then IPv4 completed STUN. A later discovery
+    // should also refresh the public endpoint even if the LAN IP is unchanged.
+    for (const auto& ip : { "203.0.113.1", "203.0.113.2" }) {
+        discovery.remoteAddress = NvAddress::parse(ip);
+        if (host.mergeEndpoint(discovery, true) != Result::Changed ||
+            host.remoteAddress != discovery.remoteAddress || host.activeAddress != lan ||
+            host.activeHttpsPort != 48883 || host.routes.preferred != lan ||
+            host.mergeEndpoint(discovery, true) != Result::Unchanged)
+            return 8;
+    }
     discovery.uuid = "different";
     if (host.mergeEndpoint(discovery, false) != Result::Rejected || host.update(discovery) ||
         host.activeAddress != lan)
         return 3;
     discovery.uuid = host.uuid;
-    if (host.mergeEndpoint(discovery, false) != Result::Added || host.activeAddress != lan ||
+    if (host.mergeEndpoint(discovery, false) != Result::Changed || host.activeAddress != lan ||
         host.addressRevision != 1)
         return 4;
     host.routes.preferred = {};

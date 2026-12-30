@@ -49,37 +49,10 @@ private:
     bool tryPollComputer(QNetworkAccessManager* nam, NvAddress address, bool& changed,
                          bool direct = false)
     {
-        QReadLocker guard(&m_Computer->lock);
-        NvHTTP http(address, direct ? address.port() - 5 : 0, m_Computer->serverCert,
-                    !m_Computer->isNvidiaServerSoftware, nam, m_Computer->uuid);
-        guard.unlock();
-
-        QString serverInfo;
-        try {
-            serverInfo = direct ? http.getPairedServerInfo(NvHTTP::NVLL_NONE, 2000)
-                                : http.getServerInfo(NvHTTP::NVLL_NONE, true);
-        } catch (const GfeHttpResponseException& e) {
-            qWarning() << "Route rejected" << address.toString() << e.getStatusCode();
+        auto response = m_Computer->queryEndpoint(nam, address, direct);
+        if (!response)
             return false;
-        } catch (...) {
-            return false;
-        }
-
-        NvComputer newState(http, serverInfo);
-
-        // Ensure the machine that responded is the one we intended to contact
-        if (newState.uuid.isEmpty() || m_Computer->uuid != newState.uuid) {
-            qInfo() << "Found unexpected PC" << newState.name << "looking for" << m_Computer->name;
-            return false;
-        }
-
-        if (direct) {
-            if (newState.pairState != NvComputer::PS_PAIRED)
-                return false;
-            newState.localAddress = newState.remoteAddress = newState.ipv6Address = {};
-            newState.activeHttpsPort = address.port() - 5;
-        }
-        newState.easyTierAddress = direct ? address : NvAddress();
+        const auto& newState = *response;
         QWriteLocker lock(&m_Computer->lock);
         // A user may have removed this endpoint while serverinfo was in flight.
         if (isInterruptionRequested() || m_Revision != m_Computer->addressRevision ||
@@ -665,13 +638,7 @@ void ComputerManager::startPollingComputer(NvComputer* computer)
 void ComputerManager::handleMdnsServiceResolved(MdnsPendingComputer* computer,
                                                 QVector<QHostAddress>& addresses)
 {
-    QVector<NvAddress> endpoints;
-    for (const auto& address : std::as_const(addresses)) {
-        for (const auto& endpoint : HostRoute::expand(address, computer->port())) {
-            if (!endpoints.contains(endpoint) && endpoints.size() < 8)
-                endpoints.append(endpoint);
-        }
-    }
+    const auto endpoints = HostRoute::discoveryCandidates(addresses, computer->port());
     // Resolve each endpoint independently. A shared DNS name is not proof
     // that two responders have the same UUID or paired certificate.
     for (const auto& endpoint : endpoints)
@@ -1281,28 +1248,24 @@ private:
         http.setTrueUid(!newComputer->isNvidiaServerSoftware);
         http.setHostUuid(newComputer->uuid);
 
-        // Check if we have a record of this host UUID to pull the pinned cert
-        NvComputer* existingComputer;
+        // Only carry the identity across network I/O. The host can be
+        // deleted or replaced before the request completes.
+        bool known;
         {
             QReadLocker lock(&m_ComputerManager->m_Lock);
-            existingComputer = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
-            if (existingComputer != nullptr) {
-                QReadLocker hostLock(&existingComputer->lock);
-                http.setServerCert(existingComputer->serverCert);
+            auto* existing = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
+            known = existing != nullptr;
+            if (existing) {
+                QReadLocker hostLock(&existing->lock);
+                http.setServerCert(existing->serverCert);
             }
         }
 
-        // Fetch serverinfo again over HTTPS with the pinned cert
-        if (existingComputer != nullptr) {
-            Q_ASSERT(http.httpsPort() != 0);
+        if (known) {
             serverInfo = fetchServerInfo(http);
-            if (serverInfo.isEmpty()) {
+            if (serverInfo.isEmpty())
                 return;
-            }
-
-            // Update the polled computer with the HTTPS information
-            NvComputer httpsComputer(http, serverInfo);
-            newComputer->update(httpsComputer);
+            newComputer = std::make_unique<NvComputer>(http, serverInfo);
         }
 
         if (m_Mdns) {
@@ -1321,7 +1284,7 @@ private:
 
         // Do network I/O before publishing the pointer. A new host can
         // otherwise be removed while the STUN query is still in progress.
-        if (!existingComputer && addressIsSiteLocalV4 &&
+        if ((m_Mdns || !known) && addressIsSiteLocalV4 && newComputer->remoteAddress.isNull() &&
             newComputer->getActiveAddressReachability() != NvComputer::RI_VPN) {
             quint32 addr;
             int err = LiFindExternalAddressIP4("stun.moonlight-stream.org", 3478, &addr);
@@ -1331,63 +1294,29 @@ private:
                 qWarning() << "STUN failed to get WAN address:" << err;
         }
 
+        using Result = NvComputer::MergeResult;
+        Result result = Result::Rejected;
+        NvComputer* host;
         {
-            // Check if this PC already exists using opportunistic read lock
-            m_ComputerManager->m_Lock.lockForRead();
-            NvComputer* existingComputer = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
-
-            // If it doesn't already exist, convert to a write lock in preparation for updating.
-            //
-            // NB: ComputerManager's lock protects the host map itself, not the elements inside.
-            // Those are protected by their individual locks. Since we only mutate the map itself
-            // when the PC doesn't exist, we need the lock in write-mode for that case only.
-            if (existingComputer == nullptr) {
-                m_ComputerManager->m_Lock.unlock();
-                m_ComputerManager->m_Lock.lockForWrite();
-
-                // Since we had to unlock to lock for write, someone could have raced and added
-                // this PC before us. We have to check again whether it already exists.
-                existingComputer = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
-            }
-
-            if (existingComputer != nullptr) {
-                const auto result = existingComputer->mergeEndpoint(*newComputer, m_Mdns);
-
-                // Drop the lock before notifying
-                m_ComputerManager->m_Lock.unlock();
-
-                // For non-mDNS clients, let them know it succeeded
-                if (!m_Mdns) {
-                    emit computerAddCompleted(result != NvComputer::MergeResult::Rejected, false);
-                }
-
-                // Tell our client if something changed
-                if (result == NvComputer::MergeResult::Added) {
+            QWriteLocker lock(&m_ComputerManager->m_Lock);
+            host = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
+            if (host) {
+                result = host->mergeEndpoint(*newComputer, m_Mdns);
+                if (result == Result::Changed)
                     qInfo() << "Merged endpoint" << m_Address.toString()
                             << "without switching route";
-                    emit computerStateChanged(existingComputer);
-                }
-            }
-            else {
-                // Store this in our active sets
-                auto* added = newComputer.release();
-                m_ComputerManager->m_KnownHosts[added->uuid] = added;
-
-                // Start polling if enabled (write lock required)
-                m_ComputerManager->startPollingComputer(added);
-
-                // Drop the lock before notifying
-                m_ComputerManager->m_Lock.unlock();
-
-                // For non-mDNS clients, let them know it succeeded
-                if (!m_Mdns) {
-                    emit computerAddCompleted(true, false);
-                }
-
-                // Tell our client about this new PC
-                emit computerStateChanged(added);
+            } else if (!known) {
+                // Don't resurrect a host deleted during verification.
+                host = newComputer.release();
+                m_ComputerManager->m_KnownHosts.insert(host->uuid, host);
+                m_ComputerManager->startPollingComputer(host);
+                result = Result::Changed;
             }
         }
+        if (!m_Mdns)
+            emit computerAddCompleted(result != Result::Rejected, false);
+        if (result == Result::Changed)
+            emit computerStateChanged(host);
     }
 
     ComputerManager* m_ComputerManager;

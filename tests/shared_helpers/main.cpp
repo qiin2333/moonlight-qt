@@ -111,6 +111,13 @@ int main(int argc, char* argv[])
                       QStringLiteral("no auxiliary Wi-Fi scopes for LAN discovery"), err);
     }
 #endif
+    QVector<QHostAddress> records;
+    for (int i = 1; i <= 10; ++i)
+        records.append(QHostAddress(QStringLiteral("2001:db8::%1").arg(i)));
+    records.append(QHostAddress(local.address()));
+    const auto limited = HostRoute::discoveryCandidates(records, local.port());
+    ok &= require(limited.size() == 8 && limited.contains(local),
+                  QStringLiteral("late IPv4 answer survives the discovery limit"), err);
     QTcpServer listener;
     if (listener.listen(QHostAddress::LocalHost, 0)) {
         const NvAddress good(QHostAddress(QHostAddress::LocalHost), listener.serverPort());

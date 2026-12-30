@@ -505,6 +505,39 @@ QVector<NvAddress> NvComputer::uniqueAddresses() const
     return addressesLocked();
 }
 
+// Polling and launch must validate the same identity and use the same
+// forwarded HTTPS port. No host lock is held over network I/O.
+std::unique_ptr<NvComputer> NvComputer::queryEndpoint(QNetworkAccessManager* manager,
+                                                      const NvAddress& address, bool easyTier,
+                                                      const ReconnectBudget* budget) const
+{
+    QReadLocker guard(&lock);
+    NvHTTP http(address, easyTier ? address.port() - 5 : 0, serverCert, !isNvidiaServerSoftware,
+                manager, uuid);
+    guard.unlock();
+    http.setReconnectBudget(budget);
+    try {
+        const auto info = easyTier ? http.getPairedServerInfo(NvHTTP::NVLL_NONE, 2000)
+                                   : http.getServerInfo(NvHTTP::NVLL_NONE, true);
+        auto response = std::make_unique<NvComputer>(http, info);
+        if (response->uuid.isEmpty() || response->uuid != uuid)
+            return {};
+        if (easyTier) {
+            if (response->pairState != PS_PAIRED)
+                return {};
+            response->localAddress = response->remoteAddress = response->ipv6Address = {};
+            response->activeHttpsPort = http.httpsPort();
+            response->easyTierAddress = address;
+        }
+        return response;
+    } catch (const GfeHttpResponseException& e) {
+        qWarning() << "Route rejected" << address.toString() << e.getStatusCode();
+    } catch (const QtNetworkReplyException&) {
+        // An unreachable address is expected during fallback.
+    }
+    return {};
+}
+
 QVector<NvAddress> NvComputer::connectionOrder(bool measure) const
 {
     QReadLocker guard(&lock);
@@ -539,16 +572,21 @@ NvComputer::MergeResult NvComputer::mergeEndpoint(const NvComputer& incoming, bo
     QWriteLocker guard(&lock);
     if (uuid.isEmpty() || uuid != incoming.uuid || serverCert != incoming.serverCert)
         return MergeResult::Rejected;
-    if (mdns) {
-        if (!routes.remember(incoming.activeAddress))
-            return MergeResult::Unchanged;
+    const bool added =
+        mdns ? routes.remember(incoming.activeAddress) : routes.add(incoming.activeAddress);
+    // A slower IPv4 discovery may finish STUN after IPv6 already brought
+    // this host online. Refresh the fallback without moving the active path.
+    const bool refreshed =
+        mdns && !incoming.remoteAddress.isNull() && incoming.remoteAddress != remoteAddress;
+    if (!added && !refreshed)
+        return MergeResult::Unchanged;
+    if (refreshed)
+        remoteAddress = incoming.remoteAddress;
+    if (mdns)
         ++discoveryRevision;
-    } else {
-        if (!routes.add(incoming.activeAddress))
-            return MergeResult::Unchanged;
+    else
         ++addressRevision;
-    }
-    return MergeResult::Added;
+    return MergeResult::Changed;
 }
 
 bool NvComputer::update(const NvComputer& that, bool updateEasyTierAddress)

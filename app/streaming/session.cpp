@@ -4559,6 +4559,25 @@ struct PreparedServerInformation
     SERVER_INFORMATION info;
 };
 
+std::unique_ptr<NvComputer> verifyStreamHost(const NvComputer* computer,
+                                             const NvAddress& directEndpoint,
+                                             const ReconnectBudget* budget)
+{
+    const bool direct = !directEndpoint.isNull();
+    const auto candidates =
+        direct ? QVector<NvAddress>{ directEndpoint } : computer->connectionOrder(!budget);
+    QNetworkAccessManager manager;
+    for (const auto& endpoint : candidates) {
+        if (budget && budget->stopped())
+            return {};
+        auto response = computer->queryEndpoint(&manager, endpoint, direct, budget);
+        if (response && response->pairState == NvComputer::PS_PAIRED &&
+            !response->serverCert.isNull())
+            return response;
+    }
+    return {};
+}
+
 HostConnectionInfoSnapshot captureHostConnectionInfoSnapshot(NvComputer* computer)
 {
     HostConnectionInfoSnapshot snapshot;
@@ -4655,11 +4674,6 @@ void prepareServerInformation(const HostConnectionInfoSnapshot& snapshot,
 // Called in a non-main thread
 bool Session::startConnectionAsync(const ReconnectBudget* budget)
 {
-    // The UI should have ensured the old game was already quit
-    // if we decide to stream a different game.
-    Q_ASSERT(m_Computer->currentGameId == 0 ||
-             m_Computer->currentGameId == m_App.id);
-
     bool enableGameOptimizations;
     if (m_Computer->isNvidiaServerSoftware) {
         // GFE will set all settings to 720p60 if it doesn't recognize
@@ -4682,42 +4696,10 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         enableGameOptimizations = m_Preferences->gameOptimizations;
     }
 
-    // Revalidate before a side-effecting launch/resume. Never retry the
-    // launch itself on another path (the host might already have started it).
-    if (m_Computer->easyTierAddress.isNull()) {
-        const auto candidates = m_Computer->connectionOrder(!budget);
-        bool verified = false;
-        QNetworkAccessManager manager;
-        for (const auto& endpoint : candidates) {
-            if (budget && budget->stopped())
-                return false;
-            NvHTTP probe(endpoint, 0, m_Computer->serverCert, !m_Computer->isNvidiaServerSoftware,
-                         &manager, m_Computer->uuid);
-            probe.setReconnectBudget(budget);
-            try {
-                NvComputer response(probe, probe.getServerInfo(NvHTTP::NVLL_NONE, true));
-                if (response.uuid != m_Computer->uuid || response.uuid.isEmpty() ||
-                    response.pairState != NvComputer::PS_PAIRED || response.serverCert.isNull())
-                    continue;
-                if (response.currentGameId && response.currentGameId != m_App.id)
-                    break;
-                m_Computer->update(response);
-                verified = true;
-                break;
-            } catch (...) {
-                qWarning() << "Stream route rejected" << endpoint.toString();
-            }
-        }
-        if (!verified) {
-            if (!budget)
-                emit displayLaunchError(tr("Unable to verify a paired connection to this PC."));
-            return false;
-        }
-    }
-    HostConnectionInfoSnapshot hostConnectionInfo = captureHostConnectionInfoSnapshot(m_Computer);
+    NvAddress directEndpoint;
 #ifdef HAVE_EASYTIER
-    if (hostConnectionInfo.usesEasyTier) {
-        const EasyTier::Host host{ hostConnectionInfo.uuid, hostConnectionInfo.serverCert };
+    if (!m_Computer->easyTierAddress.isNull()) {
+        const EasyTier::Host host{ m_Computer->uuid, m_Computer->serverCert };
         // A monitor route is only a polling lease. Capture an independent
         // lease for this connection attempt before the monitor can stop
         // polling and release its route.
@@ -4733,12 +4715,25 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
         }
 
         m_DirectRoute = route;
-        hostConnectionInfo.address = route->endpoint;
-        hostConnectionInfo.httpsPort = route->endpoint.port() - 5;
-    } else {
-        m_DirectRoute.reset();
+        directEndpoint = route->endpoint;
     }
 #endif
+    // The UI can create Session before it finishes quitting a previous game.
+    // Decide launch vs resume only from a fresh, authenticated response.
+    auto verified = verifyStreamHost(m_Computer, directEndpoint, budget);
+    if (!verified) {
+        if (!budget)
+            emit displayLaunchError(tr("Unable to verify a paired connection to this PC."));
+        return false;
+    }
+    if (verified->currentGameId && verified->currentGameId != m_App.id) {
+        if (!budget)
+            emit displayLaunchError(tr(
+                "Another application is running on the host. Quit it before starting this one."));
+        return false;
+    }
+    m_Computer->update(*verified, true);
+    auto hostConnectionInfo = captureHostConnectionInfoSnapshot(m_Computer);
     qInfo() << "Stream control HTTPS" << hostConnectionInfo.address.toString() << "HTTPS port"
             << hostConnectionInfo.httpsPort;
     const bool resumingSession = hostConnectionInfo.currentGameId != 0;

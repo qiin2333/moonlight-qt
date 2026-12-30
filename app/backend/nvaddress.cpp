@@ -235,16 +235,17 @@ static bool physicalLan(const QNetworkInterface& nic)
            (nic.type() == QNetworkInterface::Ethernet || nic.type() == QNetworkInterface::Wifi);
 }
 
-bool HostRoute::onLink(const NvAddress& endpoint)
+static bool isOnLink(const QHostAddress& ip, const QList<QNetworkInterface>& interfaces,
+                     const QHostAddress& local = {})
 {
-    const QHostAddress ip(endpoint.address());
     if (ip.isNull() || ip.isLoopback())
         return false;
-    for (const auto& nic : QNetworkInterface::allInterfaces()) {
+    for (const auto& nic : interfaces) {
         if (!physicalLan(nic))
             continue;
         for (const auto& entry : nic.addressEntries()) {
-            if (entry.prefixLength() <= 0 || entry.ip().protocol() != ip.protocol() ||
+            if ((!local.isNull() && local != entry.ip()) || entry.prefixLength() <= 0 ||
+                entry.ip().protocol() != ip.protocol() ||
                 (ip.protocol() == QAbstractSocket::IPv4Protocol && entry.prefixLength() > 30))
                 continue;
             if (ip.protocol() == QAbstractSocket::IPv6Protocol && ip.isLinkLocal() &&
@@ -256,6 +257,11 @@ bool HostRoute::onLink(const NvAddress& endpoint)
         }
     }
     return false;
+}
+
+bool HostRoute::onLink(const NvAddress& endpoint)
+{
+    return isOnLink(QHostAddress(endpoint.address()), QNetworkInterface::allInterfaces());
 }
 
 QVector<NvAddress> HostRoute::expand(const QHostAddress& address, quint16 port)
@@ -278,6 +284,28 @@ QVector<NvAddress> HostRoute::expand(const QHostAddress& address, quint16 port)
                 scoped.setScopeId(nic.name());
                 result.append(NvAddress(scoped, port));
                 break;
+            }
+        }
+    }
+    return result;
+}
+
+QVector<NvAddress> HostRoute::discoveryCandidates(const QVector<QHostAddress>& addresses,
+                                                  quint16 port)
+{
+    // Reserve a slot for each family regardless of DNS record order.
+    QVector<NvAddress> result;
+    for (const auto& ip : addresses) {
+        for (const auto& endpoint : expand(ip, port)) {
+            if (result.contains(endpoint))
+                continue;
+            if (result.size() < 8)
+                result.append(endpoint);
+            else if (std::none_of(result.cbegin(), result.cend(), [&](const NvAddress& other) {
+                         return QHostAddress(other.address()).protocol() == ip.protocol();
+                     })) {
+                result.last() = endpoint;
+                return result;
             }
         }
     }
@@ -334,29 +362,24 @@ QVector<NvAddress> HostRoute::measure(const QVector<NvAddress>& candidates,
             socket->setProxy(QNetworkProxy::NoProxy);
             ++pending;
             const auto start = timer.elapsed();
-            QObject::connect(socket, &QTcpSocket::connected, &loop, [&, socket, i, start] {
-                times[i].append(int(timer.elapsed() - start));
-                for (const auto& nic : interfaces) {
-                    if (!physicalLan(nic))
-                        continue;
-                    for (const auto& entry : nic.addressEntries()) {
-                        if (entry.ip() == socket->localAddress() && entry.prefixLength() > 0 &&
-                            socket->peerAddress().isInSubnet(entry.ip(), entry.prefixLength()))
-                            samples[i].onLink = true;
-                    }
-                }
-                if (!--pending)
-                    loop.quit();
-            });
-#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
-            const auto errorSignal = &QTcpSocket::errorOccurred;
-#else
-            const auto errorSignal = qOverload<QAbstractSocket::SocketError>(&QTcpSocket::error);
-#endif
-            QObject::connect(socket, errorSignal, &loop, [&](auto) {
-                if (!--pending)
-                    loop.quit();
-            });
+            // Count each socket once, even if a connected peer immediately
+            // closes the connection while other probes are pending.
+            QObject::connect(socket, &QTcpSocket::stateChanged, &loop,
+                             [&, socket, i, start](QAbstractSocket::SocketState state) {
+                                 if (state != QAbstractSocket::ConnectedState &&
+                                     state != QAbstractSocket::UnconnectedState)
+                                     return;
+                                 socket->disconnect(&loop);
+                                 if (state == QAbstractSocket::ConnectedState) {
+                                     times[i].append(int(timer.elapsed() - start));
+                                     if (times[i].size() == 1)
+                                         samples[i].onLink =
+                                             isOnLink(socket->peerAddress(), interfaces,
+                                                      socket->localAddress());
+                                 }
+                                 if (!--pending)
+                                     loop.quit();
+                             });
             socket->connectToHost(endpoint.address(), endpoint.port());
         }
         QTimer::singleShot(180, &loop, &QEventLoop::quit);

@@ -4341,6 +4341,11 @@
         <name>Session</name>
         <message>
             <location filename="../streaming/session.cpp"></location>
+            <source>Another application is running on the host. Quit it before starting this one.</source>
+            <translation>主机正在运行其他应用。请先退出该应用，再启动此应用。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
             <source>Unable to verify a paired connection to this PC.</source>
             <translation>无法验证与这台电脑的配对连接。</translation>
         </message>
