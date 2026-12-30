@@ -7,6 +7,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPixmapCache>
+#include <QScreen>
 #include <QSvgRenderer>
 #include <QThread>
 #include <QtMath>
