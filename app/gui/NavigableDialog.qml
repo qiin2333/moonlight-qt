@@ -7,6 +7,7 @@ import "theme"
 // 内容和按钮由各个调用点自己填，这里只管壳。
 Dialog {
     id: control
+    property bool uppercaseTitle: true
 
     modal: true
     anchors.centerIn: Overlay.overlay
@@ -49,8 +50,8 @@ Dialog {
             font.family: Theme.fontSans
             font.pointSize: Theme.fontCardTitle
             font.weight: Font.ExtraBold
-            font.capitalization: Font.AllUppercase
-            font.letterSpacing: Theme.tracking(Theme.fontCardTitle, 0.08)
+            font.capitalization: control.uppercaseTitle ? Font.AllUppercase : Font.MixedCase
+            font.letterSpacing: control.uppercaseTitle ? Theme.tracking(Theme.fontCardTitle, 0.08) : 0
             elide: Text.ElideRight
         }
 
