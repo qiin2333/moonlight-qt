@@ -505,6 +505,22 @@ QVector<NvAddress> NvComputer::uniqueAddresses() const
     return addressesLocked();
 }
 
+QVector<NvAddress> NvComputer::connectionOrder(bool measure) const
+{
+    QReadLocker guard(&lock);
+    auto candidates = addressesLocked();
+    const auto preferred = routes.preferred;
+    const auto active = state == CS_ONLINE && !m_RetiredActiveAddress ? activeAddress : NvAddress();
+    guard.unlock();
+    if (measure)
+        return HostRoute::measure(candidates, preferred, active);
+    if (!active.isNull() && candidates.removeOne(active))
+        candidates.prepend(active);
+    if (!preferred.isNull() && candidates.removeOne(preferred))
+        candidates.prepend(preferred);
+    return candidates;
+}
+
 QVector<NvAddress> NvComputer::addressesLocked() const
 {
     bool prioritizeLan = false;
@@ -514,6 +530,25 @@ QVector<NvAddress> NvComputer::addressesLocked() const
     const bool skipActive = activeAddress == easyTierAddress || m_RetiredActiveAddress;
     return routes.candidates(skipActive ? NvAddress() : activeAddress, localAddress, remoteAddress,
                              ipv6Address, prioritizeLan);
+}
+
+// Discovery and manual additions contribute candidates only. The monitor
+// owns the active endpoint, HTTPS port and EasyTier marker as one unit.
+NvComputer::MergeResult NvComputer::mergeEndpoint(const NvComputer& incoming, bool mdns)
+{
+    QWriteLocker guard(&lock);
+    if (uuid.isEmpty() || uuid != incoming.uuid || serverCert != incoming.serverCert)
+        return MergeResult::Rejected;
+    if (mdns) {
+        if (!routes.remember(incoming.activeAddress))
+            return MergeResult::Unchanged;
+        ++discoveryRevision;
+    } else {
+        if (!routes.add(incoming.activeAddress))
+            return MergeResult::Unchanged;
+        ++addressRevision;
+    }
+    return MergeResult::Added;
 }
 
 bool NvComputer::update(const NvComputer& that, bool updateEasyTierAddress)
@@ -529,7 +564,8 @@ bool NvComputer::updateLocked(const NvComputer& that, bool updateEasyTierAddress
     bool changed = false;
 
     // UUID may not change or we're talking to a new PC
-    Q_ASSERT(this->uuid == that.uuid);
+    if (uuid.isEmpty() || uuid != that.uuid)
+        return false;
 
 #define ASSIGN_IF_CHANGED(field)       \
     if (this->field != that.field) {   \

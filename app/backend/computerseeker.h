@@ -12,7 +12,7 @@ class ComputerSeeker : public QObject
 public:
     explicit ComputerSeeker(ComputerManager *manager, QString computerName, QObject *parent = nullptr);
 
-    void start(int timeout);
+    void start(int timeout, bool allowDiscoveryWindow = false);
 
 signals:
     void computerFound(NvComputer *computer);
@@ -31,4 +31,5 @@ private:
     ComputerManager *m_ComputerManager;
     QString m_ComputerName;
     QTimer *m_TimeoutTimer;
+    QTimer *m_DiscoveryTimer = nullptr;
 };

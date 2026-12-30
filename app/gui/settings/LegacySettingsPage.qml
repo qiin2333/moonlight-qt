@@ -999,6 +999,15 @@ Column {
         }
 
         ToggleRow {
+            applicable: Qt.platform.os === "osx"
+            title: qsTr("Disable AWDL at startup")
+            description: qsTr("Requires administrator approval on next launch. AirDrop and AirPlay may be unavailable until Moonlight exits. Skipped when local.moonlightqt.awdl is installed.")
+            searchKeywords: "AWDL AirDrop AirPlay"
+            checked: StreamingPreferences.disableAwdl
+            onToggled: function(value) { StreamingPreferences.disableAwdl = value }
+        }
+
+        ToggleRow {
             title: qsTr("Automatically detect blocked connections (Recommended)")
             searchKeywords: "Automatically detect blocked connections (Recommended)"
             checked: StreamingPreferences.detectNetworkBlocking

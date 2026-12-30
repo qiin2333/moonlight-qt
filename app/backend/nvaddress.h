@@ -48,6 +48,8 @@ struct HostAddresses
 {
     QVector<QPair<NvAddress, QString>> manual;
     NvAddress preferred;
+    QVector<NvAddress> discovered;
+    bool remember(const NvAddress& endpoint);
 
     int indexOf(const NvAddress& address) const;
     bool add(const NvAddress& address, const QString& label = {});
@@ -59,6 +61,24 @@ struct HostAddresses
 
     bool operator==(const HostAddresses& other) const
     {
-        return manual == other.manual && preferred == other.preferred;
+        return manual == other.manual && preferred == other.preferred &&
+               discovered == other.discovered;
     }
 };
+
+// TCP timings only determine probe order. The caller must verify serverinfo
+// (including the paired certificate when available) before using any endpoint.
+namespace HostRoute {
+struct Sample
+{
+    NvAddress endpoint;
+    int milliseconds = -1;
+    bool onLink = false;
+};
+QVector<NvAddress> order(QVector<Sample> samples, const NvAddress& preferred,
+                         const NvAddress& active);
+QVector<NvAddress> measure(const QVector<NvAddress>& candidates, const NvAddress& preferred,
+                           const NvAddress& active);
+bool onLink(const NvAddress& endpoint);
+QVector<NvAddress> expand(const QHostAddress& address, quint16 port);
+}

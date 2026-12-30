@@ -68,6 +68,7 @@ public:
 
     // Caller holds the host lock when building a consistent UI snapshot.
     QVector<NvAddress> addressesLocked() const;
+    QVector<NvAddress> connectionOrder(bool measure) const;
 
     void
     serialize(QSettings& settings, bool serializeApps) const;
@@ -95,6 +96,14 @@ public:
     PairState pairState;
     NvAddress activeAddress;
     quint32 addressRevision = 0;
+    quint32 discoveryRevision = 0;
+    enum class MergeResult
+    {
+        Rejected,
+        Unchanged,
+        Added
+    };
+    MergeResult mergeEndpoint(const NvComputer& incoming, bool mdns);
     NvAddress easyTierAddress; // Temporary endpoint owned by the direct-route runtime.
     QString directApprovalCode;
     qint64 directApprovalDeadline = 0;

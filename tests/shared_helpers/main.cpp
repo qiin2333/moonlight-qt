@@ -5,6 +5,8 @@
 
 #include <QCoreApplication>
 #include <QFile>
+#include <QTcpServer>
+#include <QUrl>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QTextStream>
@@ -65,6 +67,62 @@ int main(int argc, char* argv[])
     const auto scoped = NvAddress::parse("fe80::7%12");
     ok &= require(!scoped.isNull() && NvAddress::parse(scoped.toString()) == scoped,
                   QStringLiteral("IPv6 scope survives a save and reload"), err);
+    const auto named = NvAddress::parse("[fe80::7%en9]:48100");
+    QUrl url("https://localhost");
+    url.setHost(named.address());
+    ok &= require(named.address() == "fe80::7%en9" && url.host() == named.address() &&
+                      url.toEncoded().contains("%25en9") &&
+                      HostRoute::expand(QHostAddress(named.address()), named.port()) ==
+                          QVector<NvAddress>{ named },
+                  QStringLiteral("HTTP escapes a named scope once and media uses raw scope"), err);
+    HostAddresses mixed;
+    mixed.add(named, "LAN");
+    mixed.preferred = named;
+    ok &= require(mixed.remember(local) && !mixed.remember(local) && mixed.remember(scoped) &&
+                      mixed.remember(named) && mixed.manual.size() == 1 &&
+                      mixed.candidates(local, local, {}, {}, true) ==
+                          QVector<NvAddress>{ named, local, scoped },
+                  QStringLiteral("mDNS preserves manual endpoint, zone and preference"), err);
+    settings.beginGroup("mixed");
+    mixed.save(settings);
+    HostAddresses copy;
+    copy.load(settings);
+    settings.endGroup();
+    ok &= require(copy == mixed, QStringLiteral("discovery survives CLI restart"), err);
+    const QVector<HostRoute::Sample> paths{ { local, 18, false },
+                                            { named, 7, true },
+                                            { remote, -1, false } };
+    ok &= require(
+        HostRoute::order(paths, {}, local).first() == named &&
+            HostRoute::order(paths, local, named).first() == local &&
+            HostRoute::order(paths, remote, named).at(1) == named &&
+            HostRoute::order({ { local, 5, true }, { named, 7, true } }, {}, named).first() ==
+                named &&
+            HostRoute::order({ { local, 6, true }, { named, -1, true } }, {}, named).first() ==
+                local,
+        QStringLiteral("direct latency, preferred fallback, jitter and outage"), err);
+    ok &= require(
+        HostRoute::order({ { local, 11, false }, { named, 11, true } }, {}, local).first() == named,
+        QStringLiteral("an on-link route wins a tie with the routed incumbent"), err);
+#ifdef Q_OS_MACOS
+    for (const auto& candidate : HostRoute::expand(QHostAddress("fe80::7"), DEFAULT_HTTP_PORT)) {
+        const auto scope = QHostAddress(candidate.address()).scopeId();
+        ok &= require(!scope.isEmpty() && !scope.startsWith("awdl") && !scope.startsWith("llw"),
+                      QStringLiteral("no auxiliary Wi-Fi scopes for LAN discovery"), err);
+    }
+#endif
+    QTcpServer listener;
+    if (listener.listen(QHostAddress::LocalHost, 0)) {
+        const NvAddress good(QHostAddress(QHostAddress::LocalHost), listener.serverPort());
+        QTcpServer closed;
+        closed.listen(QHostAddress::LocalHost, 0);
+        const NvAddress bad(QHostAddress(QHostAddress::LocalHost), closed.serverPort());
+        closed.close();
+        ok &= require(HostRoute::measure({ bad, good }, {}, bad).first() == good,
+                      QStringLiteral("real loopback TCP fallback"), err);
+    } else {
+        ok = false;
+    }
     const QString expanded = QStringLiteral("2001:0db8:0:0:0:0:0:1");
     ok &= require(NvAddress::parse(expanded).matchesHostInput(expanded) &&
                       ipv6.matchesHostInput(expanded) && ipv6.matchesHostInput("2001:DB8::1") &&

@@ -335,6 +335,7 @@ HEADERS += \
     gui/perfstatspreview.h \
     backend/pairedcertificate.h \
     SDL_compat.h \
+    backend/awdlguard.h \
     backend/nvaddress.h \
     backend/nvapp.h \
     backend/usbforwardingenvironment.h \
