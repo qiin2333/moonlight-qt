@@ -205,6 +205,36 @@ private slots:
         }
     }
 
+    void verticalUnitAlignment()
+    {
+        TestBar bar;
+        PerfStatsBarConfig config;
+        config.compact = true;
+        config.layout = "vertical";
+        const QString title = QString(80, 'M') + " (FPS)";
+        config.overrides =
+            QJsonObject{ { "en", QJsonObject{ { "rx", QJsonObject{ { "short", title } } } } } };
+        bar.setDisplayed(true);
+        bar.pushSample(sample());
+        for (int width : { 240, 1600 }) {
+            bar.updateGeometry(0, 0, width, 900);
+            for (const auto& order : { QStringList{ "rtt", "rx" }, QStringList{ "rx", "rtt" } }) {
+                config.order = order;
+                bar.setConfig(config);
+                QList<int> positions;
+                for (const auto& field : bar.m_Fields) {
+                    if (!order.contains(field.id))
+                        continue;
+                    QCOMPARE(field.unit,
+                             field.id == "rx" ? QStringLiteral("FPS") : QStringLiteral("ms"));
+                    positions.append(field.rect.right() - field.unitWidth + 1);
+                }
+                QCOMPARE(positions.size(), 2);
+                QCOMPARE(positions.first(), positions.last());
+            }
+        }
+    }
+
     void customLabels()
     {
         TestBar bar;

@@ -428,20 +428,14 @@ QSize OverlayStatsBar::layoutFields(int availableWidth)
             columnWidth = qMax(columnWidth, small.horizontalAdvance(f.unit));
     }
 
-    // 只合并相邻同类字段，避免分组打乱用户保存的顺序。
-    struct Block
-    {
-        QString group;
-        QList<Field*> cells;
-        int width = 0;
+    const auto labelLimit = [limit](int fixed) {
+        return qBound(0, limit - fixed - 10, 144);
     };
-    QList<Block> blocks;
-    int fullWidth = 0;
-    int widest = 0;
+    // 先测量不含单位和标题的宽度。FPS 可能随长标题一起被截断，
+    // 必须在排版第一行之前将恢复的单位计入整列宽度。
     for (Field& f : m_Fields) {
         const bool metric = paths.contains(f.id);
         const int iconWidth = f.showIcon ? kIcon + 5 : 0;
-        f.unitWidth = vertical ? columnWidth : small.horizontalAdvance(f.unit);
         f.valueWidth = (metric ? value : small).horizontalAdvance(f.value);
         int number = f.valueWidth + 2;
         if (metric) {
@@ -455,27 +449,42 @@ QSize OverlayStatsBar::layoutFields(int availableWidth)
             f.valueWidth = small.horizontalAdvance(f.value);
             number = f.valueWidth + 2;
         }
-        int fixed = number + (metric ? iconWidth + 5 + f.unitWidth : 0);
+        f.width = number + (metric ? iconWidth + 5 : 0);
+        f.labelWidth = small.horizontalAdvance(f.label);
+        if (f.group == "frames" && f.unit.isEmpty()) {
+            const int available = labelLimit(f.width + columnWidth);
+            if (f.labelWidth > available && !small.elidedText(f.label, Qt::ElideRight, available)
+                                                 .contains("FPS", Qt::CaseInsensitive)) {
+                if (vertical)
+                    columnWidth = qMax(columnWidth, small.horizontalAdvance(QStringLiteral("FPS")));
+                else
+                    f.unit = QStringLiteral("FPS");
+            }
+        }
+    }
+
+    // 只合并相邻同类字段，避免分组打乱用户保存的顺序。
+    struct Block
+    {
+        QString group;
+        QList<Field*> cells;
+        int width = 0;
+    };
+    QList<Block> blocks;
+    int fullWidth = 0;
+    int widest = 0;
+    for (Field& f : m_Fields) {
+        const bool metric = paths.contains(f.id);
+        f.unitWidth = vertical ? columnWidth : small.horizontalAdvance(f.unit);
+        const int fixed = f.width + (metric ? f.unitWidth : 0);
         // 窄窗口下首个规格标题也要给月相留位。
         const bool besideMoon = !metric && blocks.size() == 1 && blocks.first().cells.size() == 1;
-        const int reserved = besideMoon ? kMoon + kGap : 0;
-        const auto labelLimit = [&] {
-            return qBound(0, limit - reserved - fixed - 10, 144);
-        };
-        f.labelWidth = small.horizontalAdvance(f.label);
-        if (f.labelWidth > labelLimit()) {
-            QString visible = small.elidedText(f.label, Qt::ElideRight, labelLimit());
-            // 标题里原有的 FPS 被截掉时，恢复单位并为它重新留位。
-            if (f.group == "frames" && f.unit.isEmpty() &&
-                !visible.contains("FPS", Qt::CaseInsensitive)) {
+        const int available = labelLimit(fixed + (besideMoon ? kMoon + kGap : 0));
+        if (f.labelWidth > available) {
+            f.label = small.elidedText(f.label, Qt::ElideRight, available);
+            // 其他行撑宽单位列后，以最终可见的标题判断是否需要补回 FPS。
+            if (vertical && f.group == "frames" && !f.label.contains("FPS", Qt::CaseInsensitive))
                 f.unit = QStringLiteral("FPS");
-                const int extra = qMax(0, small.horizontalAdvance(f.unit) - f.unitWidth);
-                f.unitWidth += extra;
-                fixed += extra;
-                if (extra > 0)
-                    visible = small.elidedText(f.label, Qt::ElideRight, labelLimit());
-            }
-            f.label = visible;
             f.labelWidth = small.horizontalAdvance(f.label);
         }
         if (!f.label.isEmpty())
