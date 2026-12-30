@@ -19,8 +19,16 @@ NavigableDialog {
     signal selected(string value)
 
     title: resolution ? qsTr("Resolution list") : qsTr("Favorite frame rates")
+    // The custom panel draws its own shadow inside the window margins.
+    leftInset: 0
+    rightInset: 0
+    topInset: 0
+    bottomInset: 0
     width: Overlay.overlay ? Math.min(560, Overlay.overlay.width - 32) : 560
     height: Overlay.overlay ? Math.min(implicitHeight, Overlay.overlay.height - 24) : implicitHeight
+    readonly property bool compact: Overlay.overlay && (Overlay.overlay.height < 520 || availableWidth < 330)
+    topPadding: compact ? Theme.spaceMd : Theme.spaceXl
+    bottomPadding: compact ? Theme.spaceMd : Theme.spaceXl
     standardButtons: Dialog.Close
     readonly property string inputValue: resolution ? first.text + "x" + second.text : first.text
     readonly property bool validInput: Presets.valid(inputValue, resolution)
@@ -47,7 +55,6 @@ NavigableDialog {
 
     function label(value) {
         return resolution ? value.replace("x", " × ") : qsTranslate("BasicSettingsPage", "%1 FPS").arg(value)
-            + (Presets.aboveRefreshRate(value, refreshRate) ? " ⚠︎" : "")
     }
 
     function add(value) {
@@ -93,8 +100,9 @@ NavigableDialog {
     }
 
     contentItem: ColumnLayout {
-        spacing: Theme.spaceMd
+        spacing: dialog.compact ? Theme.spaceSm : Theme.spaceMd
         Label {
+            visible: !dialog.compact
             Layout.fillWidth: true
             color: Theme.textDim
             wrapMode: Text.Wrap
@@ -103,20 +111,28 @@ NavigableDialog {
                   : qsTr("Add presets or custom frame rates. Removing a favorite keeps the current frame rate unchanged.")
         }
 
-        Flow {
+        GridLayout {
+            // Balance partial rows when a screen-specific suggestion is added.
+            readonly property int cellWidth: dialog.resolution ? 106 : 50
+            readonly property int capacity: Math.max(1, Math.floor((dialog.availableWidth + columnSpacing) / (cellWidth + columnSpacing)))
+            readonly property int rowCount: Math.max(1, Math.ceil(dialog.suggestions.length / capacity))
+            columns: Math.max(1, Math.ceil(dialog.suggestions.length / rowCount))
+            columnSpacing: 6
+            rowSpacing: 6
             Layout.fillWidth: true
-            visible: !dialog.Overlay.overlay || dialog.Overlay.overlay.height >= 480
-            spacing: Theme.spaceSm
+            visible: !dialog.Overlay.overlay || dialog.Overlay.overlay.height >= 350 + rowCount * 38
             Repeater {
                 model: dialog.suggestions
-                HardButton {
+                CompactButton {
                     required property string modelData
-                    implicitWidth: Math.max(dialog.resolution ? 116 : 62, contentItem.implicitWidth + Theme.spaceLg)
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: dialog.compact ? 28 : implicitHeight
+                    Layout.preferredWidth: 1
+                    Layout.minimumWidth: 0
+                    outlined: true
                     text: dialog.resolution ? modelData.replace("x", "×") : modelData
-                    font.family: Theme.fontMono
                     enabled: dialog.values.indexOf(modelData) < 0
                     onClicked: dialog.add(modelData)
-                    Keys.onReturnPressed: clicked()
                 }
             }
         }
@@ -152,6 +168,7 @@ NavigableDialog {
                 onAccepted: dialog.add(dialog.inputValue)
             }
             HardButton {
+                id: addButton
                 text: qsTr("Add")
                 primary: true
                 enabled: dialog.validInput && !dialog.duplicate
@@ -161,6 +178,7 @@ NavigableDialog {
         }
         Label {
             Layout.fillWidth: true
+            font.pointSize: Theme.fontCaption
             color: dialog.inputError || dialog.aboveRefresh ? Theme.danger : Theme.textDim
             wrapMode: Text.Wrap
             text: dialog.inputError || (dialog.aboveRefresh ? dialog.refreshWarning
@@ -172,51 +190,36 @@ NavigableDialog {
             id: list
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.preferredHeight: 48 * Math.max(1, Math.min(5, count))
+            visible: count > 0
+            spacing: Theme.spaceXs
+            Layout.preferredHeight: (44 + spacing) * Math.max(1, Math.min(5, count)) - spacing
+            boundsBehavior: Flickable.StopAtBounds
             clip: true
             activeFocusOnTab: count > 0
+            onHeightChanged: if (visible && currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
             model: dialog.values
-            ScrollBar.vertical: ScrollBar {}
-            highlight: Rectangle {
-                color: Theme.accentSoft
-                border.color: Theme.accent
-                visible: list.activeFocus
-            }
-            highlightMoveDuration: 0
+            ScrollBar.vertical: ScrollBar { id: scroll }
+            Keys.onRightPressed: if (currentItem) currentItem.removeButton.forceActiveFocus(Qt.TabFocusReason)
             Keys.onDeletePressed: dialog.removeAt(currentIndex)
             Keys.onReturnPressed: if (currentItem) dialog.choose(currentItem.modelData)
             Keys.onEnterPressed: if (currentItem) dialog.choose(currentItem.modelData)
-            delegate: RowLayout {
+            delegate: ChoiceRow {
                 id: row
                 required property string modelData
                 required property int index
-                width: list.width - 14
-                height: 48
-                spacing: Theme.spaceSm
-                HardButton {
-                    Layout.fillWidth: true
-                    text: dialog.label(row.modelData)
-                    primary: row.modelData === dialog.currentValue
-                    font.family: Theme.fontMono
-                    enabled: dialog.supportsValue(row.modelData)
-                    onActiveFocusChanged: if (activeFocus) list.currentIndex = row.index
-                    onClicked: dialog.choose(row.modelData)
-                    Keys.onReturnPressed: clicked()
-                }
-                Label {
-                    visible: dialog.resolution
-                    text: visible ? Presets.aspect(row.modelData) : ""
-                    color: Theme.textDim
-                    font.family: Theme.fontMono
-                }
-                HardButton {
-                    text: qsTranslate("SelectAddressDialog", "Remove")
-                    Accessible.name: text + " " + dialog.label(row.modelData)
-                    palette.buttonText: Theme.danger
-                    onClicked: dialog.removeAt(row.index)
-                    onActiveFocusChanged: if (activeFocus) list.currentIndex = row.index
-                    Keys.onReturnPressed: clicked()
-                }
+                width: list.width - (list.contentHeight > list.height ? scroll.width + Theme.spaceXs : 0)
+                height: 44
+                title: dialog.label(modelData)
+                selected: modelData === dialog.currentValue
+                selectable: dialog.supportsValue(modelData)
+                detail: dialog.resolution && width >= 280 ? Presets.aspect(modelData) : ""
+                warning: !dialog.resolution && Presets.aboveRefreshRate(modelData, dialog.refreshRate)
+                         ? dialog.refreshWarning : ""
+                onChosen: dialog.choose(modelData)
+                removeButton.text: qsTranslate("SelectAddressDialog", "Remove")
+                removeButton.implicitWidth: Math.max(width < 280 ? 56 : addButton.width - 2 * Theme.spaceSm, removeButton.implicitContentWidth + 20)
+                removeButton.onClicked: dialog.removeAt(row.index)
+                removeButton.onActiveFocusChanged: if (removeButton.activeFocus) list.currentIndex = row.index
             }
         }
     }
