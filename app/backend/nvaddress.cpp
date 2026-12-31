@@ -183,7 +183,15 @@ bool HostAddresses::remember(const NvAddress& endpoint, const QVector<NvAddress>
         // sources in candidates(). Withdraw only the old discovery source.
         discovered.removeOne(old);
     }
-    if (!discovered.contains(endpoint) && discovered.size() < 8)
+    // Only displace a failed route from another family/scope if we
+    // still need room after pruning same-link replacements.
+    if (!discovered.contains(endpoint) && discovered.size() >= MaxDiscovered) {
+        for (const auto& old : failedProbes) {
+            if (discovered.removeOne(old))
+                break;
+        }
+    }
+    if (!discovered.contains(endpoint) && discovered.size() < MaxDiscovered)
         discovered.append(endpoint);
     return previous != discovered;
 }
@@ -195,7 +203,7 @@ void HostAddresses::load(QSettings& settings)
     for (const auto& value : settings.value("discoveredEndpoints").toStringList()) {
         const auto endpoint = NvAddress::parse(value);
         if (!endpoint.isNull() && !discovered.contains(endpoint)) {
-            if (discovered.size() >= 8)
+            if (discovered.size() >= MaxDiscovered)
                 discovered.removeFirst();
             discovered.append(endpoint);
         }
@@ -318,7 +326,7 @@ QVector<NvAddress> HostRoute::discoveryCandidates(const QVector<QHostAddress>& a
         for (const auto& endpoint : expand(ip, port)) {
             if (result.contains(endpoint))
                 continue;
-            if (result.size() < 8)
+            if (result.size() < HostAddresses::MaxDiscovered)
                 result.append(endpoint);
             else if (std::none_of(result.cbegin(), result.cend(), [&](const NvAddress& other) {
                          return QHostAddress(other.address()).protocol() == ip.protocol();

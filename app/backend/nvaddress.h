@@ -46,6 +46,7 @@ private:
 // Per-host user settings. Discovery and polling never replace this list.
 struct HostAddresses
 {
+    static constexpr int MaxDiscovered = 8;
     QVector<QPair<NvAddress, QString>> manual;
     NvAddress preferred;
     QVector<NvAddress> discovered;

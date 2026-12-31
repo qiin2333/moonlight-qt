@@ -738,13 +738,18 @@ void ComputerManager::startPolling()
             watcher = new MdnsServiceWatcher(service, cache, m_MdnsBrowser);
             connect(watcher, &MdnsServiceWatcher::addressesChanged, this,
                     &ComputerManager::handleMdnsServiceResolved);
-            connect(m_MdnsServer.data(), &QMdnsEngine::Server::messageReceived, watcher,
-                    &MdnsServiceWatcher::observe);
             connect(watcher, &MdnsServiceWatcher::queryRequested, m_MdnsServer.data(),
                     &QMdnsEngine::Server::sendMessageToAll);
             watcher->start();
         };
         connect(m_MdnsBrowser, &QMdnsEngine::Browser::serviceAdded, this, resolveService);
+        // Run after Browser so a service created by this very packet also
+        // sees the packet's addresses before a later cache flush.
+        connect(m_MdnsServer.data(), &QMdnsEngine::Server::messageReceived, m_MdnsBrowser,
+                [this](const QMdnsEngine::Message& message) {
+                    for (auto* watcher : std::as_const(m_MdnsServices))
+                        watcher->observe(message);
+                });
         connect(m_MdnsBrowser, &QMdnsEngine::Browser::serviceUpdated, this, resolveService);
         connect(m_MdnsBrowser, &QMdnsEngine::Browser::serviceRemoved, this,
                 [this](const QMdnsEngine::Service& service) {
@@ -792,8 +797,9 @@ void ComputerManager::startPollingComputer(NvComputer* computer)
     }
 }
 
-void ComputerManager::handleMdnsServiceResolved(quint16 port,
-                                                const QVector<QHostAddress>& addresses)
+void ComputerManager::handleMdnsServiceResolved(QObject* batch, quint16 port,
+                                                const QVector<QHostAddress>& addresses,
+                                                const QVector<QHostAddress>& candidates)
 {
     // Keep the legacy WAN hint even on IPv4-only networks. Only the
     // endpoint that answers serverinfo enters the verified discovery list.
@@ -810,8 +816,9 @@ void ComputerManager::handleMdnsServiceResolved(quint16 port,
     // Resolve each endpoint independently. A shared DNS name is not proof
     // that two responders have the same UUID or paired certificate.
     const HostRoute::Discovery discovery{ ++m_DiscoverySequence, endpoints, advertisedIpv6, {} };
-    for (const auto& endpoint : endpoints)
-        addNewHost(endpoint, discovery);
+    const auto checks = HostRoute::discoveryCandidates(candidates, port);
+    for (const auto& endpoint : checks)
+        addNewHost(endpoint, discovery, batch);
 }
 
 void ComputerManager::saveHost(NvComputer *computer)
@@ -1527,6 +1534,8 @@ public:
     }
 
 signals:
+    void endpointUnavailable();
+
     void computerAddCompleted(QVariant success, QVariant detectedPortBlocking);
 
     void computerStateChanged(NvComputer* computer);
@@ -1596,6 +1605,8 @@ private:
         // Perform initial serverinfo fetch over HTTP since we don't know which cert to use
         QString serverInfo = fetchServerInfo(http);
         if (serverInfo.isEmpty()) {
+            if (m_Mdns)
+                emit endpointUnavailable();
             return;
         }
 
@@ -1627,20 +1638,26 @@ private:
 
         if (known) {
             serverInfo = fetchServerInfo(http);
-            if (serverInfo.isEmpty())
+            if (serverInfo.isEmpty()) {
+                if (m_Mdns)
+                    emit endpointUnavailable();
                 return;
+            }
             newComputer = std::make_unique<NvComputer>(http, serverInfo);
         }
 
         if (m_Mdns) {
             // An interface may still work even when it is not advertised on
-            // the link that delivered this answer. Recheck only displaced
-            // siblings, outside both locks, against the same UUID and pin.
+            // the link that delivered this answer. At capacity, also check
+            // other families and scopes under the same shared budget.
             const QHostAddress current(m_Address.address());
+            const bool full = previousDiscovery.size() >= HostAddresses::MaxDiscovered &&
+                              !previousDiscovery.contains(m_Address);
             auto keep = [&](const NvAddress& old) {
                 const QHostAddress ip(old.address());
-                return m_Discovery.endpoints.contains(old) || ip.protocol() != current.protocol() ||
-                       ip.scopeId() != current.scopeId();
+                return old == m_Address || m_Discovery.endpoints.contains(old) ||
+                       (!full &&
+                        (ip.protocol() != current.protocol() || ip.scopeId() != current.scopeId()));
             };
             previousDiscovery.erase(
                 std::remove_if(previousDiscovery.begin(), previousDiscovery.end(), keep),
@@ -1712,11 +1729,24 @@ private:
     bool m_AboutToQuit;
 };
 
-void ComputerManager::addNewHost(NvAddress address, HostRoute::Discovery discovery)
+void ComputerManager::addNewHost(NvAddress address, HostRoute::Discovery discovery, QObject* batch,
+                                 int retryMs)
 {
     // Punt to a worker thread to avoid stalling the
     // UI while waiting for serverinfo query to complete
-    auto* addTask = new PendingAddTask(this, address, std::move(discovery));
+    auto* addTask = new PendingAddTask(this, address, discovery);
+    if (batch) {
+        // Only a failed fetch schedules another attempt. Destroying the
+        // batch cancels both queued notifications and pending timers.
+        connect(
+            addTask, &PendingAddTask::endpointUnavailable, batch,
+            [this, batch, address, discovery, retryMs] {
+                QTimer::singleShot(retryMs, batch, [this, batch, address, discovery, retryMs] {
+                    addNewHost(address, discovery, batch, qMin(60000, retryMs * 2));
+                });
+            },
+            Qt::QueuedConnection);
+    }
     QThreadPool::globalInstance()->start(addTask);
 }
 

@@ -49,27 +49,38 @@ public:
 
     void observe(const QMdnsEngine::Message& message)
     {
-        if (!message.isResponse() || m_Window.isActive())
+        if (!message.isResponse())
             return;
         const auto records = message.records();
         for (const auto& record : records) {
+            if (!matchesAddress(record))
+                continue;
             schedule(record);
-            if (m_Window.isActive())
-                break;
+            const auto address = record.address();
+            if (!record.ttl())
+                m_Observed.removeAll(address);
+            else if (!address.isNull() && !m_Observed.contains(address) && m_Observed.size() < 8)
+                m_Observed.append(address);
         }
     }
 
 signals:
     void queryRequested(const QMdnsEngine::Message& message);
-    void addressesChanged(quint16 port, const QVector<QHostAddress>& addresses);
+    void addressesChanged(QObject* batch, quint16 port, const QVector<QHostAddress>& snapshot,
+                          const QVector<QHostAddress>& candidates);
 
 private:
+    bool matchesAddress(const QMdnsEngine::Record& record) const
+    {
+        return record.name() == m_Hostname &&
+               (record.type() == QMdnsEngine::A || record.type() == QMdnsEngine::AAAA);
+    }
+
     void schedule(const QMdnsEngine::Record& record)
     {
         // Read the complete snapshot after the browser has processed cache
         // flushes and siblings. Repeated packets never extend the deadline.
-        if (!m_Window.isActive() && record.name() == m_Hostname &&
-            (record.type() == QMdnsEngine::A || record.type() == QMdnsEngine::AAAA))
+        if (!m_Window.isActive() && matchesAddress(record))
             m_Window.start();
     }
 
@@ -87,21 +98,34 @@ private:
                 addresses.append(address);
             }
         }
+        // A second cache-flush packet can remove a usable sibling. Verify
+        // both, but only the final snapshot protects routes from rechecks.
+        auto candidates = addresses;
+        for (const auto& address : std::as_const(m_Observed)) {
+            if (!seen.contains(address))
+                candidates.append(address);
+        }
+        m_Observed.clear();
+        const QSet<QHostAddress> all(candidates.cbegin(), candidates.cend());
+        if (!seen.isEmpty() && seen == m_LastAddresses && all == m_LastCandidates)
+            return;
+        // Queued failures and retry timers belong to exactly one batch.
+        delete m_Batch;
+        m_Batch = nullptr;
+        m_LastCandidates = all;
+        m_LastAddresses = seen;
         if (seen.isEmpty()) {
             // Losing all records isn't proof of replacement. Keep listening
             // even after the bounded initial query retries have run out.
-            m_LastAddresses.clear();
             if (m_Retries > 0) {
                 --m_Retries;
                 start();
             }
             return;
         }
-        if (seen == m_LastAddresses)
-            return;
-        m_LastAddresses = seen;
         m_Retries = 10;
-        emit addressesChanged(m_Port, addresses);
+        m_Batch = new QObject(this);
+        emit addressesChanged(m_Batch, m_Port, addresses, candidates);
     }
 
     const QByteArray m_Hostname;
@@ -109,5 +133,8 @@ private:
     QMdnsEngine::Cache* const m_Cache;
     QTimer m_Window;
     QSet<QHostAddress> m_LastAddresses;
+    QSet<QHostAddress> m_LastCandidates;
+    QVector<QHostAddress> m_Observed;
+    QObject* m_Batch = nullptr;
     int m_Retries = 10;
 };

@@ -600,12 +600,10 @@ bool NvComputer::rememberDiscovery(const NvAddress& endpoint, const HostRoute::D
     const bool discoveredIpv6 = routes.discovered.contains(ipv6Address);
     const bool discoveredActive = routes.discovered.contains(activeAddress);
     routes.remember(endpoint, discovery.failedProbes);
-    if (discoveredLocal && !routes.discovered.contains(localAddress) &&
-        ip.protocol() == QAbstractSocket::IPv4Protocol)
-        localAddress = endpoint;
-    if (discoveredIpv6 && !routes.discovered.contains(ipv6Address) &&
-        ip.protocol() == QAbstractSocket::IPv6Protocol)
-        ipv6Address = endpoint;
+    if (discoveredLocal && !routes.discovered.contains(localAddress))
+        localAddress = ip.protocol() == QAbstractSocket::IPv4Protocol ? endpoint : NvAddress();
+    if (discoveredIpv6 && !routes.discovered.contains(ipv6Address))
+        ipv6Address = ip.protocol() == QAbstractSocket::IPv6Protocol ? endpoint : NvAddress();
     if (discoveredActive && !routes.discovered.contains(activeAddress) && state == CS_OFFLINE)
         m_RetiredActiveAddress = true;
     return true;

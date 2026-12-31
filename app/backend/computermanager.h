@@ -146,7 +146,8 @@ public:
     Q_INVOKABLE bool saveHostAddresses(const QString& uuid, quint32 revision,
                                        const QVariantList& manual, const QString& preferred);
 
-    void addNewHost(NvAddress address, HostRoute::Discovery discovery = {});
+    void addNewHost(NvAddress address, HostRoute::Discovery discovery = {},
+                    QObject* batch = nullptr, int retryMs = 2000);
 
     QString generatePinString();
 
@@ -181,7 +182,9 @@ private slots:
 
     void handleComputerStateChanged(NvComputer* computer);
 
-    void handleMdnsServiceResolved(quint16 port, const QVector<QHostAddress>& addresses);
+    void handleMdnsServiceResolved(QObject* batch, quint16 port,
+                                   const QVector<QHostAddress>& addresses,
+                                   const QVector<QHostAddress>& candidates);
 
 private:
     QVector<NvComputer*> sortedComputersLocked() const;

@@ -18,6 +18,31 @@ static bool fullDiscoveryList()
            !routes.discovered.contains(before.last());
 }
 
+static bool fullMixedDiscovery(const QString& file, bool replaceIpv6)
+{
+    QSettings settings(file, QSettings::IniFormat);
+    settings.setValue("uuid", "mixed-test");
+    NvComputer host(settings), reply(settings);
+    for (int i = 1; i <= HostAddresses::MaxDiscovered; ++i) {
+        const auto ip = replaceIpv6 ? QStringLiteral("2001:db8::%1").arg(i)
+                                    : QStringLiteral("192.0.2.%1").arg(i);
+        host.routes.remember(NvAddress(QHostAddress(ip), DEFAULT_HTTP_PORT));
+    }
+    const auto stale = host.routes.discovered.last();
+    auto& hint = replaceIpv6 ? host.ipv6Address : host.localAddress;
+    hint = stale;
+    const auto next = NvAddress::parse(replaceIpv6 ? "192.0.2.42" : "[2001:db8::42]:47989");
+    reply.activeAddress = next;
+    if (host.mergeEndpoint(reply, true, { 1, { next }, {}, { stale } }) !=
+            NvComputer::MergeResult::Changed ||
+        !hint.isNull() || host.uniqueAddresses().contains(stale))
+        return false;
+    host.serialize(settings, false);
+    NvComputer restored(settings);
+    return restored.routes.discovered.size() == HostAddresses::MaxDiscovered &&
+           restored.routes.discovered.contains(next) && !restored.uniqueAddresses().contains(stale);
+}
+
 static bool overlappingDiscoveries(const QString& file)
 {
     QSettings settings(file, QSettings::IniFormat);
@@ -142,6 +167,9 @@ int main(int argc, char** argv)
         return 22;
     if (!fullDiscoveryList())
         return 23;
+    if (!fullMixedDiscovery(dir.filePath("full6.ini"), true) ||
+        !fullMixedDiscovery(dir.filePath("full4.ini"), false))
+        return 24;
     QSettings settings(dir.filePath("host.ini"), QSettings::IniFormat);
     settings.setValue("uuid", "paired-host");
     NvComputer host(settings), discovery(settings);
