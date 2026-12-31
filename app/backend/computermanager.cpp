@@ -1,4 +1,5 @@
 #include "computermanager.h"
+#include "mdnsservicewatcher.h"
 #include "boxartmanager.h"
 #ifdef HAVE_EASYTIER
 #include "easytier.h"
@@ -616,12 +617,7 @@ ComputerManager::~ComputerManager()
 
     QWriteLocker lock(&m_Lock);
 
-    // Delete machines that haven't been resolved yet
-    while (!m_PendingResolution.isEmpty()) {
-        MdnsPendingComputer* computer = m_PendingResolution.first();
-        delete computer;
-        m_PendingResolution.removeFirst();
-    }
+    m_MdnsServices.clear(); // Watchers are owned by the browser.
 
     // Delete the browser to stop discovery
     delete m_MdnsBrowser;
@@ -731,23 +727,29 @@ void ComputerManager::startPolling()
     if (m_Prefs->enableMdns) {
         // Start an MDNS query for GameStream hosts
         m_MdnsServer.reset(new QMdnsEngine::Server());
-        m_MdnsBrowser = new QMdnsEngine::Browser(m_MdnsServer.data(), "_nvstream._tcp.local.");
-        auto resolveService = [this](const QMdnsEngine::Service& service) {
-            // A later TXT record often repeats the original SRV endpoint.
-            for (auto* pending : std::as_const(m_PendingResolution)) {
-                if (pending->hostname() == service.hostname() && pending->port() == service.port())
-                    return;
-            }
-            qInfo() << "Discovered mDNS host:" << service.hostname();
-
-            auto* pendingComputer =
-                new MdnsPendingComputer(m_MdnsServer, service, ++m_DiscoverySequence);
-            connect(pendingComputer, &MdnsPendingComputer::resolvedHost,
-                    this, &ComputerManager::handleMdnsServiceResolved);
-            m_PendingResolution.append(pendingComputer);
+        auto* cache = new QMdnsEngine::Cache(m_MdnsServer.data());
+        m_MdnsBrowser =
+            new QMdnsEngine::Browser(m_MdnsServer.data(), "_nvstream._tcp.local.", cache);
+        auto resolveService = [this, cache](const QMdnsEngine::Service& service) {
+            auto& watcher = m_MdnsServices[service.name()];
+            if (watcher && watcher->matches(service))
+                return;
+            delete watcher;
+            watcher = new MdnsServiceWatcher(service, cache, m_MdnsBrowser);
+            connect(watcher, &MdnsServiceWatcher::addressesChanged, this,
+                    &ComputerManager::handleMdnsServiceResolved);
+            connect(m_MdnsServer.data(), &QMdnsEngine::Server::messageReceived, watcher,
+                    &MdnsServiceWatcher::observe);
+            connect(watcher, &MdnsServiceWatcher::queryRequested, m_MdnsServer.data(),
+                    &QMdnsEngine::Server::sendMessageToAll);
+            watcher->start();
         };
         connect(m_MdnsBrowser, &QMdnsEngine::Browser::serviceAdded, this, resolveService);
         connect(m_MdnsBrowser, &QMdnsEngine::Browser::serviceUpdated, this, resolveService);
+        connect(m_MdnsBrowser, &QMdnsEngine::Browser::serviceRemoved, this,
+                [this](const QMdnsEngine::Service& service) {
+                    delete m_MdnsServices.take(service.name());
+                });
     }
     else {
         qWarning() << "mDNS is disabled by user preference";
@@ -790,29 +792,26 @@ void ComputerManager::startPollingComputer(NvComputer* computer)
     }
 }
 
-void ComputerManager::handleMdnsServiceResolved(MdnsPendingComputer* computer,
-                                                QVector<QHostAddress>& addresses)
+void ComputerManager::handleMdnsServiceResolved(quint16 port,
+                                                const QVector<QHostAddress>& addresses)
 {
     // Keep the legacy WAN hint even on IPv4-only networks. Only the
     // endpoint that answers serverinfo enters the verified discovery list.
     NvAddress advertisedIpv6;
-    for (const auto& ip : std::as_const(addresses)) {
+    for (const auto& ip : addresses) {
         if (ip.isInSubnet(QHostAddress("2000::"), 3) &&
             !ip.isInSubnet(QHostAddress("2002::"), 16) &&
             !ip.isInSubnet(QHostAddress("2001::"), 32)) {
-            advertisedIpv6 = NvAddress(ip, computer->port());
+            advertisedIpv6 = NvAddress(ip, port);
             break;
         }
     }
-    const auto endpoints = HostRoute::discoveryCandidates(addresses, computer->port());
+    const auto endpoints = HostRoute::discoveryCandidates(addresses, port);
     // Resolve each endpoint independently. A shared DNS name is not proof
     // that two responders have the same UUID or paired certificate.
-    const HostRoute::Discovery discovery{ computer->sequence(), endpoints, advertisedIpv6 };
+    const HostRoute::Discovery discovery{ ++m_DiscoverySequence, endpoints, advertisedIpv6, {} };
     for (const auto& endpoint : endpoints)
         addNewHost(endpoint, discovery);
-
-    m_PendingResolution.removeOne(computer);
-    computer->deleteLater();
 }
 
 void ComputerManager::saveHost(NvComputer *computer)
@@ -1402,12 +1401,7 @@ void ComputerManager::stopPollingAsync()
         return;
     }
 
-    // Delete machines that haven't been resolved yet
-    while (!m_PendingResolution.isEmpty()) {
-        MdnsPendingComputer* computer = m_PendingResolution.first();
-        computer->deleteLater();
-        m_PendingResolution.removeFirst();
-    }
+    m_MdnsServices.clear(); // Watchers are owned by the browser.
 
     // Delete the browser and server to stop discovery and refresh polling
     delete m_MdnsBrowser;
@@ -1656,8 +1650,8 @@ private:
             for (const auto& old : std::as_const(previousDiscovery)) {
                 // One unreachable address must not consume the whole budget.
                 ReconnectBudget slice{ int(budget.remainingMs() / remaining--) };
-                if (slice.stopped() || newComputer->queryEndpoint(nullptr, old, false, &slice))
-                    m_Discovery.endpoints.append(old);
+                if (!slice.stopped() && !newComputer->queryEndpoint(nullptr, old, false, &slice))
+                    m_Discovery.failedProbes.append(old);
             }
             newComputer->ipv6Address = m_Discovery.advertisedIpv6;
             if (QHostAddress(m_Address.address()).protocol() == QAbstractSocket::IPv4Protocol)

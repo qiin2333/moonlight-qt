@@ -599,7 +599,7 @@ bool NvComputer::rememberDiscovery(const NvAddress& endpoint, const HostRoute::D
     const bool discoveredLocal = routes.discovered.contains(localAddress);
     const bool discoveredIpv6 = routes.discovered.contains(ipv6Address);
     const bool discoveredActive = routes.discovered.contains(activeAddress);
-    routes.remember(endpoint, discovery.endpoints);
+    routes.remember(endpoint, discovery.failedProbes);
     if (discoveredLocal && !routes.discovered.contains(localAddress) &&
         ip.protocol() == QAbstractSocket::IPv4Protocol)
         localAddress = endpoint;

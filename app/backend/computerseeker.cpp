@@ -1,5 +1,6 @@
 #include "computerseeker.h"
 #include "computermanager.h"
+#include "mdnsservicewatcher.h"
 #include <QTimer>
 #include <algorithm>
 
@@ -31,7 +32,7 @@ void ComputerSeeker::start(int timeout, bool allowDiscoveryWindow)
             if (auto* host = findMatchingComputer())
                 onComputerUpdated(host);
         });
-        m_DiscoveryTimer->start(MdnsPendingComputer::ResolutionWindowMs + 1500);
+        m_DiscoveryTimer->start(MdnsServiceWatcher::ResolutionWindowMs + 1500);
     }
     m_TimeoutTimer->start(timeout);
 

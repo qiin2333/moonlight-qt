@@ -49,7 +49,7 @@ struct HostAddresses
     QVector<QPair<NvAddress, QString>> manual;
     NvAddress preferred;
     QVector<NvAddress> discovered;
-    bool remember(const NvAddress& endpoint, const QVector<NvAddress>& advertised = {});
+    bool remember(const NvAddress& endpoint, const QVector<NvAddress>& failedProbes = {});
 
     int indexOf(const NvAddress& address) const;
     bool add(const NvAddress& address, const QString& label = {});
@@ -76,6 +76,8 @@ struct Discovery
     quint64 sequence = 0;
     QVector<NvAddress> endpoints;
     NvAddress advertisedIpv6;
+    // Only these previously discovered routes were checked and failed by this task.
+    QVector<NvAddress> failedProbes;
 };
 
 struct Sample

@@ -5,10 +5,7 @@
 #include "settings/compatfetcher.h"
 
 #include <qmdnsengine/server.h>
-#include <qmdnsengine/cache.h>
 #include <qmdnsengine/browser.h>
-#include <qmdnsengine/service.h>
-#include <qmdnsengine/resolver.h>
 
 #include <QThread>
 #include <QReadWriteLock>
@@ -21,6 +18,7 @@
 class ComputerManager;
 class RemoteInvitation;
 class StreamQualityProbe;
+class MdnsServiceWatcher;
 
 class DelayedFlushThread : public QThread
 {
@@ -37,107 +35,6 @@ public:
 
 private:
     ComputerManager* m_ComputerManager;
-};
-
-class MdnsPendingComputer : public QObject
-{
-    Q_OBJECT
-
-public:
-    static constexpr int ResolutionWindowMs = 2000;
-
-    explicit MdnsPendingComputer(const QSharedPointer<QMdnsEngine::Server> server,
-                                 const QMdnsEngine::Service& service, quint64 sequence)
-        : m_Sequence(sequence), m_Hostname(service.hostname()), m_Port(service.port()),
-          m_ServerWeak(server), m_Resolver(nullptr)
-    {
-        // Start resolving
-        resolve();
-    }
-
-    virtual ~MdnsPendingComputer()
-    {
-        delete m_Resolver;
-    }
-
-    QString hostname()
-    {
-        return m_Hostname;
-    }
-
-    uint16_t port()
-    {
-        return m_Port;
-    }
-    quint64 sequence() const { return m_Sequence; }
-
-private slots:
-    void handleResolvedTimeout()
-    {
-        if (m_Addresses.isEmpty()) {
-            if (m_Retries-- > 0) {
-                // Try again
-                qInfo() << "Resolving" << hostname() << "timed out. Retrying...";
-                resolve();
-            }
-            else {
-                qWarning() << "Giving up on resolving" << hostname() << "after repeated failures";
-                cleanup();
-                // Remove this pending lookup so a subsequent SRV update can retry.
-                emit resolvedHost(this, m_Addresses);
-            }
-        }
-        else {
-            Q_ASSERT(!m_Addresses.isEmpty());
-            emit resolvedHost(this, m_Addresses);
-        }
-    }
-
-    void handleResolvedAddress(const QHostAddress& address)
-    {
-        m_Addresses.push_back(address);
-    }
-
-signals:
-    void resolvedHost(MdnsPendingComputer*,QVector<QHostAddress>&);
-
-private:
-    void cleanup()
-    {
-        // Delete our resolver, so we're guaranteed that nothing is referencing m_Server.
-        delete m_Resolver;
-        m_Resolver = nullptr;
-
-        // Now delete our strong reference that we held on behalf of m_Resolver.
-        // The server may be destroyed after we make this call.
-        m_Server.reset();
-    }
-
-    void resolve()
-    {
-        // Clean up any existing resolver object and server references
-        cleanup();
-
-        // Re-acquire a strong reference if the server still exists.
-        m_Server = m_ServerWeak.toStrongRef();
-        if (!m_Server) {
-            return;
-        }
-
-        m_Resolver = new QMdnsEngine::Resolver(m_Server.data(), m_Hostname);
-        connect(m_Resolver, &QMdnsEngine::Resolver::resolved,
-                this, &MdnsPendingComputer::handleResolvedAddress);
-        QTimer::singleShot(ResolutionWindowMs, this, &MdnsPendingComputer::handleResolvedTimeout);
-    }
-
-    const quint64 m_Sequence;
-    QByteArray m_Hostname;
-    uint16_t m_Port;
-    QWeakPointer<QMdnsEngine::Server> m_ServerWeak;
-    QSharedPointer<QMdnsEngine::Server> m_Server;
-    QMdnsEngine::Resolver* m_Resolver;
-    QVector<QHostAddress> m_Addresses;
-    int m_Retries = 10;
 };
 
 class ComputerPollingEntry
@@ -284,7 +181,7 @@ private slots:
 
     void handleComputerStateChanged(NvComputer* computer);
 
-    void handleMdnsServiceResolved(MdnsPendingComputer* computer, QVector<QHostAddress>& addresses);
+    void handleMdnsServiceResolved(quint16 port, const QVector<QHostAddress>& addresses);
 
 private:
     QVector<NvComputer*> sortedComputersLocked() const;
@@ -307,7 +204,7 @@ private:
     QHash<QString, NvComputer> m_LastSerializedHosts; // Protected by m_DelayedFlushMutex
     QSharedPointer<QMdnsEngine::Server> m_MdnsServer;
     QMdnsEngine::Browser* m_MdnsBrowser;
-    QVector<MdnsPendingComputer*> m_PendingResolution;
+    QHash<QByteArray, MdnsServiceWatcher*> m_MdnsServices;
     quint64 m_DiscoverySequence = 0;
     CompatFetcher m_CompatFetcher;
     DelayedFlushThread* m_DelayedFlushThread;

@@ -165,14 +165,16 @@ QVector<NvAddress> HostAddresses::candidates(const NvAddress& active, const NvAd
     return result;
 }
 
-bool HostAddresses::remember(const NvAddress& endpoint, const QVector<NvAddress>& advertised)
+bool HostAddresses::remember(const NvAddress& endpoint, const QVector<NvAddress>& failedProbes)
 {
     const QHostAddress ip(endpoint.address());
     if (ip.isNull() || !endpoint.port())
         return false;
     const auto previous = discovered;
-    for (const auto& old : previous) {
-        if (old == endpoint || advertised.contains(old))
+    // An overlapping task may have added routes since the probe snapshot.
+    // Absence from this announcement is never sufficient to evict them.
+    for (const auto& old : failedProbes) {
+        if (old == endpoint)
             continue;
         const QHostAddress other(old.address());
         if (ip.protocol() != other.protocol() || ip.scopeId() != other.scopeId())
@@ -181,11 +183,8 @@ bool HostAddresses::remember(const NvAddress& endpoint, const QVector<NvAddress>
         // sources in candidates(). Withdraw only the old discovery source.
         discovered.removeOne(old);
     }
-    if (!discovered.contains(endpoint)) {
-        if (discovered.size() >= 8)
-            discovered.removeFirst();
+    if (!discovered.contains(endpoint) && discovered.size() < 8)
         discovered.append(endpoint);
-    }
     return previous != discovered;
 }
 

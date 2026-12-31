@@ -2,6 +2,48 @@
 #include <QCoreApplication>
 #include <QTemporaryDir>
 
+bool testMdnsWatcher();
+
+static bool fullDiscoveryList()
+{
+    HostAddresses routes;
+    for (int i = 1; i <= 8; ++i)
+        routes.remember(NvAddress::parse(QStringLiteral("192.0.2.%1").arg(i)));
+    const auto before = routes.discovered;
+    const auto next = NvAddress::parse("192.0.2.9");
+    if (before.size() != 8 || routes.remember(next) || routes.discovered != before)
+        return false;
+    return routes.remember(next, { before.last() }) && routes.discovered.size() == 8 &&
+           routes.discovered.first() == before.first() && routes.discovered.last() == next &&
+           !routes.discovered.contains(before.last());
+}
+
+static bool overlappingDiscoveries(const QString& file)
+{
+    QSettings settings(file, QSettings::IniFormat);
+    settings.setValue("uuid", "overlap-test");
+    NvComputer host(settings), reply(settings);
+    const auto stale = NvAddress::parse("192.0.2.1");
+    const auto first = NvAddress::parse("192.0.2.2");
+    const auto second = NvAddress::parse("192.0.2.3");
+    const auto untested = NvAddress::parse("192.0.2.4");
+    host.routes.remember(stale);
+    host.routes.remember(untested);
+    // Both tasks saw the same list. Only B finished probing the stale route;
+    // neither task probed the endpoint that A is about to publish.
+    const HostRoute::Discovery a{ 1, { first }, {}, {} };
+    const HostRoute::Discovery b{ 2, { second }, {}, { stale } };
+    reply.activeAddress = first;
+    if (host.mergeEndpoint(reply, true, a) != NvComputer::MergeResult::Changed)
+        return false;
+    reply.activeAddress = second;
+    if (host.mergeEndpoint(reply, true, b) != NvComputer::MergeResult::Changed)
+        return false;
+    host.serialize(settings, false);
+    NvComputer restored(settings);
+    return restored.routes.discovered == QVector<NvAddress>{ untested, first, second };
+}
+
 static bool replacedDiscovery(const QString& file)
 {
     using Result = NvComputer::MergeResult;
@@ -24,11 +66,11 @@ static bool replacedDiscovery(const QString& file)
             return false;
         reply.activeAddress = moved;
         reply.remoteAddress = wan;
-        if (host.mergeEndpoint(reply, true, { 1, { moved }, {} }) != Result::Changed ||
+        if (host.mergeEndpoint(reply, true, { 1, { moved }, {}, { old } }) != Result::Changed ||
             host.localAddress != moved || host.remoteAddress != wan ||
             host.uniqueAddresses().contains(old) || !host.uniqueAddresses().contains(ipv6))
             return false;
-        const HostRoute::Discovery batch{ 3, { current, sibling }, {} };
+        const HostRoute::Discovery batch{ 3, { current, sibling }, {}, { moved } };
         reply.activeAddress = current;
         if (host.mergeEndpoint(reply, true, batch) != Result::Changed ||
             host.connectionOrder(false).contains(moved) || host.localAddress != current ||
@@ -37,7 +79,8 @@ static bool replacedDiscovery(const QString& file)
         // A slow previous reply must not restore the old port or WAN hint.
         reply.activeAddress = moved;
         reply.remoteAddress = NvAddress::parse("203.0.113.10");
-        if (host.mergeEndpoint(reply, true, { 2, { moved }, {} }) != Result::Unchanged ||
+        if (host.mergeEndpoint(reply, true, { 2, { moved }, {}, { current } }) !=
+                Result::Unchanged ||
             host.remoteAddress != wan || host.routes.discovered.contains(moved))
             return false;
         reply.remoteAddress = {};
@@ -63,13 +106,14 @@ static bool replacedDiscovery(const QString& file)
     restored.routes.preferred = ipv6;
     reply.activeAddress = NvAddress::parse("[2001:db8::2]:48989");
     reply.remoteAddress = reply.ipv6Address = {};
-    if (restored.mergeEndpoint(reply, true, { 4, { reply.activeAddress }, {} }) !=
+    if (restored.mergeEndpoint(reply, true, { 4, { reply.activeAddress }, {}, { ipv6 } }) !=
             Result::Changed ||
         !restored.routes.discovered.contains(current) ||
         !restored.uniqueAddresses().contains(ipv6) || restored.routes.discovered.contains(ipv6))
         return false;
     reply.activeAddress = moved;
-    if (restored.mergeEndpoint(reply, true, { 5, { moved }, {} }) != Result::Changed ||
+    if (restored.mergeEndpoint(reply, true, { 5, { moved }, {}, { current, sibling } }) !=
+            Result::Changed ||
         restored.activeAddress != current || restored.activeHttpsPort != 48984 ||
         !restored.uniqueAddresses().contains(current) || restored.localAddress != overlay)
         return false;
@@ -92,6 +136,12 @@ int main(int argc, char** argv)
         return 1;
     if (!replacedDiscovery(dir.filePath("discovery.ini")))
         return 20;
+    if (!overlappingDiscoveries(dir.filePath("overlap.ini")))
+        return 21;
+    if (!testMdnsWatcher())
+        return 22;
+    if (!fullDiscoveryList())
+        return 23;
     QSettings settings(dir.filePath("host.ini"), QSettings::IniFormat);
     settings.setValue("uuid", "paired-host");
     NvComputer host(settings), discovery(settings);
