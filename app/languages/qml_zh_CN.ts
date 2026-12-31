@@ -541,7 +541,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native (Excluding Notch)</source>
-            <translation>原生(不包括刻痕)</translation>
+            <translation>原生（排除刘海区域）</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
