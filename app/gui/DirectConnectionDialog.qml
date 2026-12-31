@@ -6,6 +6,7 @@ import "theme"
 NavigableDialog {
     id: dialog
     required property var manager
+    signal invite(string uuid)
     property string hostUuid
     property var info: ({})
     property string actionNote
@@ -14,7 +15,6 @@ NavigableDialog {
     property Item retryAction
     property Item disableAction
     readonly property string phase: info.state || ""
-    readonly property string approvalCode: info.code || ""
     // 连续几次都打不通时，多半是两端 NAT 都不给面子；直连没有中继兜底，
     // 这句话得说出来，否则用户只会反复点「重试」。
     readonly property bool natHint: (info.failures || 0) >= 3
@@ -67,12 +67,11 @@ NavigableDialog {
             close.KeyNavigation.down = actions.length > 0 ? actions[0] : null
     }
 
-    function setEnabledForHost(enabled) {
-        const wasAuthorized = info.canDisable && phase !== "pending" && phase !== "credentialError"
+    function disableForHost() {
         actionNote = ""
-        actionError = manager.setDirectConnectionEnabled(hostUuid, enabled)
+        actionError = manager.disableDirectConnection(hostUuid)
                 ? "" : qsTr("Could not save this change. Check the host connection and your credential store, then try again.")
-        if (!enabled && wasAuthorized && !actionError)
+        if (!actionError)
             actionNote = qsTr("Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.")
         refresh()
     }
@@ -83,21 +82,14 @@ NavigableDialog {
 
     function statusText() {
         switch (phase) {
-        case "needsLan": return qsTr("Connect to the same network as this PC to enable remote direct connections.")
-        case "disabled": return qsTr("Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.")
-        case "credentialError": return qsTr("Could not save this change. Check the host connection and your credential store, then try again.")
+        case "disabled": return qsTr("Use a remote invitation from Sunshine to enable access on this device.")
+        case "revoked": return qsTr("Remote access was revoked on the PC. Request a new invitation to reconnect.")
         case "discoveryError": return qsTr("Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.")
-        case "pending": return approvalCode
-                    ? qsTr("Confirm this code in Sunshine on %1.").arg(info.name)
-                    : qsTr("Waiting for Sunshine. Keep both devices on the same network.")
-        case "rejected": return qsTr("Sunshine declined the request. Check that this device is paired and on the same network, then request access again.")
-        case "unavailable": return qsTr("The host does not offer remote access. Enable remote access in a compatible Sunshine version, then try again.")
-        case "expired": return qsTr("Authorization timed out. Check that remote access is enabled in Sunshine and try again on the same network.")
         case "lan": return qsTr("Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.")
         case "ready": return qsTr("Authorized. The PC is reachable at another address, so the remote direct connection is on standby.")
         case "direct": return qsTr("Connected through the remote direct connection.")
         case "searching": return qsTr("Checking the host addresses and trying a remote direct connection.") + natSuffix()
-        case "portConflict": return qsTr("Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.")
+        case "portConflict": return qsTr("Could not reserve local ports for the remote connection. Please try again.")
         case "retrying": return qsTr("The PC is unreachable. Moonlight will retry automatically. Check that Sunshine is running, or retry now.") + natSuffix()
         default: return ""
         }
@@ -108,7 +100,8 @@ NavigableDialog {
     standardButtons: DialogButtonBox.Close
     onOpened: {
         updateDirectionalNavigation()
-        closeButton().forceActiveFocus(Qt.TabFocusReason)
+        const first = enrollAction.visible ? enrollAction : retryAction.visible ? retryAction : closeButton()
+        first.forceActiveFocus(Qt.TabFocusReason)
     }
     onInfoChanged: updateDirectionalNavigation()
     onEnrollActionChanged: updateDirectionalNavigation()
@@ -142,13 +135,6 @@ NavigableDialog {
             color: Theme.text
         }
         Label {
-            visible: dialog.approvalCode.length > 0
-            text: dialog.approvalCode
-            font.pointSize: Theme.fontRowTitle
-            font.bold: true
-            color: Theme.text
-        }
-        Label {
             Layout.fillWidth: true
             visible: dialog.actionError.length > 0
             text: dialog.actionError
@@ -158,17 +144,24 @@ NavigableDialog {
         HardButton {
             objectName: "enrollButton"
             Component.onCompleted: dialog.enrollAction = this
-            visible: !!dialog.info.canEnroll
-            text: dialog.phase === "expired" || dialog.phase === "credentialError" ? qsTr("Retry authorization") : qsTr("Request access")
+            visible: dialog.phase === "disabled" || dialog.phase === "revoked" || dialog.phase === "discoveryError"
+            text: qsTr("Use invitation link")
+            Keys.onReturnPressed: clicked()
+            Keys.onEnterPressed: clicked()
             KeyNavigation.up: dialog.actionAbove(dialog.enrollAction)
             KeyNavigation.down: dialog.actionBelow(dialog.enrollAction)
-            onClicked: dialog.setEnabledForHost(true)
+            onClicked: {
+                dialog.close()
+                dialog.invite(dialog.hostUuid)
+            }
         }
         HardButton {
             objectName: "retryButton"
             Component.onCompleted: dialog.retryAction = this
             visible: dialog.phase === "retrying" || dialog.phase === "portConflict" || dialog.phase === "discoveryError"
             text: dialog.phase === "discoveryError" ? qsTr("Retry discovery") : qsTr("Retry connection")
+            Keys.onReturnPressed: clicked()
+            Keys.onEnterPressed: clicked()
             KeyNavigation.up: dialog.actionAbove(dialog.retryAction)
             KeyNavigation.down: dialog.actionBelow(dialog.retryAction)
             onClicked: {
@@ -180,10 +173,12 @@ NavigableDialog {
             objectName: "disableButton"
             Component.onCompleted: dialog.disableAction = this
             visible: !!dialog.info.canDisable
-            text: dialog.phase === "pending" || dialog.phase === "credentialError" ? qsTr("Cancel request") : qsTr("Disable remote direct connection")
+            text: qsTr("Disable remote direct connection")
+            Keys.onReturnPressed: clicked()
+            Keys.onEnterPressed: clicked()
             KeyNavigation.up: dialog.actionAbove(dialog.disableAction)
             KeyNavigation.down: dialog.actionBelow(dialog.disableAction)
-            onClicked: dialog.setEnabledForHost(false)
+            onClicked: dialog.disableForHost()
         }
     }
 }

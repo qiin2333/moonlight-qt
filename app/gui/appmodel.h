@@ -31,6 +31,7 @@ public:
     Q_INVOKABLE Session* createSessionForApp(int appIndex, const QString& displayId = QString());
 
     Q_INVOKABLE QVariantList getDisplayList();
+    Q_INVOKABLE bool usingRemoteConnection() const;
 
     Q_INVOKABLE int getPhysicalDisplayMode() const;
 

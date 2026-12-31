@@ -7,14 +7,20 @@ import "theme"
 Column {
     id: card
     spacing: Theme.spaceSm
+    property bool compact: false
+    property alias actionButton: learnMore
+    property Item nextAction
+    property Item aboveAction
 
     Rectangle {
+        visible: !card.compact
         width: parent.width
         height: 1
         color: Theme.line
     }
 
     Text {
+        visible: !card.compact
         width: parent.width
         text: qsTr("Streaming technology partnerships")
         color: Theme.accentStrong
@@ -25,6 +31,7 @@ Column {
     }
 
     Text {
+        visible: !card.compact
         width: parent.width
         text: qsTr("AlkaidLab develops streaming hosts, cross-platform clients, and virtual device drivers. We welcome product integration and joint development projects.")
         color: Theme.textSettingsSubtitle
@@ -35,8 +42,10 @@ Column {
 
     HardButton {
         id: learnMore
-        text: qsTr("Explore partnerships")
+        text: card.compact ? qsTr("Partnerships") : qsTr("Explore partnerships")
         focusPolicy: Qt.TabFocus
+        KeyNavigation.right: card.nextAction
+        KeyNavigation.up: card.aboveAction
         onClicked: partnership.open()
         Keys.onReturnPressed: clicked()
         Keys.onEnterPressed: clicked()
@@ -62,8 +71,9 @@ Column {
             fill: Theme.surface
             accentBarWidth: Theme.accentBar
         }
-        width: Math.min(900, Overlay.overlay.width - 2 * Theme.spaceLg)
-        height: Math.min(implicitHeight, Overlay.overlay.height - 2 * Theme.spaceLg)
+        // The Add PC dialog can be constructed before its window has an overlay.
+        width: parent ? Math.min(900, parent.width - 2 * Theme.spaceLg) : 900
+        height: parent ? Math.min(implicitHeight, parent.height - 2 * Theme.spaceLg) : implicitHeight
         closePolicy: Popup.CloseOnEscape
 
         onOpened: {

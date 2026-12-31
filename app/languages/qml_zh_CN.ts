@@ -1095,8 +1095,8 @@
         <name>DirectConnectionDialog</name>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Another PC is using the same direct connection ports. End its stream and disable remote direct connections in its PC menu, then retry here.</source>
-            <translation>另一台电脑正在占用相同的直连端口。请结束那台电脑的串流，在其主机卡片中关闭异地直连，再重试连接这台电脑。</translation>
+            <source>Could not reserve local ports for the remote connection. Please try again.</source>
+            <translation>无法为远程连接分配本地端口，请稍后重试。</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -1106,17 +1106,17 @@
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Authorized. The PC is reachable at another address, so the remote direct connection is on standby.</source>
-            <translation>已授权，当前通过其他地址连接，异地直连待用。</translation>
+            <translation>远程连接已开通，当前通过其他地址连接。</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Authorized. Using the local network now. Moonlight will try a direct connection when other addresses are unreachable.</source>
-            <translation>已授权，当前使用局域网连接。其他地址不可达时，Moonlight 会尝试异地直连。</translation>
+            <translation>远程连接已开通，当前使用局域网。其他地址无法连接时，Moonlight 会自动尝试远程连接。</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Both devices may be behind strict NATs, which can prevent a direct connection.</source>
-            <translation>两端可能都处于严格 NAT 之后，这可能无法建立直连。</translation>
+            <translation>两端的 NAT 限制可能阻止远程连接。</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -1126,7 +1126,7 @@
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Checking the host addresses and trying a remote direct connection.</source>
-            <translation>正在检测主机地址并尝试异地直连。</translation>
+            <translation>正在检查主机地址并尝试远程连接…</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -1136,17 +1136,17 @@
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Connect to the same network as this PC to enable remote direct connections.</source>
-            <translation>请连接到与这台电脑相同的局域网，再启用异地直连。</translation>
+            <translation>请连接到与这台电脑相同的局域网，再开通远程连接。</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Connected through the remote direct connection.</source>
-            <translation>当前正通过异地直连访问这台电脑。</translation>
+            <translation>远程连接已就绪。</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Could not refresh the host's remote connection information. The existing authorization is still kept. Try again on the same network.</source>
-            <translation>无法刷新主机的异地连接信息。现有授权仍会保留。请在同一局域网内重试。</translation>
+            <translation>无法刷新主机的远程连接信息。已保留现有授权，请在同一局域网内重试。</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -1156,22 +1156,22 @@
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Disable remote direct connection</source>
-            <translation>关闭异地直连</translation>
+            <translation>关闭远程连接</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>本机已关闭异地直连。正在进行的串流会保持连接直到结束。如需在主机端撤销授权，请在 Sunshine 中移除本设备的授权。</translation>
+            <translation>已在本机关闭远程连接，当前串流可继续使用。如需撤销本设备的授权，请在主机的 Sunshine 面板中操作。</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Remote direct connection</source>
-            <translation>异地直连</translation>
+            <translation>远程连接</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Remote direct connections are off. Enable remote access in Sunshine on this PC, then request access here.</source>
-            <translation>异地直连已关闭。请先在这台电脑的 Sunshine 中启用远程访问，然后在此申请授权。</translation>
+            <translation>远程连接已关闭。请先在这台电脑的 Sunshine 中启用远程连接，然后在此申请授权。</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -1186,12 +1186,12 @@
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Retry connection</source>
-            <translation>重试连接</translation>
+            <translation>重试</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Retry discovery</source>
-            <translation>重试发现</translation>
+            <translation>重新探测</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -1212,6 +1212,21 @@
             <location filename="../gui/DirectConnectionDialog.qml"></location>
             <source>Waiting for Sunshine. Keep both devices on the same network.</source>
             <translation>正在等待 Sunshine 响应。请让两台设备保持连接到同一局域网。</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Use a remote invitation from Sunshine to enable access on this device.</source>
+            <translation>使用 Sunshine 生成的远程邀请，在这台设备上开通远程连接。</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remote access was revoked on the PC. Request a new invitation to reconnect.</source>
+            <translation>主机已撤销远程授权。请获取新邀请后重新连接。</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Use invitation link</source>
+            <translation>使用邀请链接</translation>
         </message>
     </context>
     <context>
@@ -3353,17 +3368,32 @@
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>Remote direct connection</source>
-            <translation>异地直连</translation>
+            <translation>远程连接</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
-            <translation>立即重试直连</translation>
+            <translation>重新探测</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
             <source>Trying remote direct connection…</source>
-            <translation>正在尝试异地直连…</translation>
+            <translation>正在尝试远程连接…</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Remote connection ready</source>
+            <translation>远程连接已就绪</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Remote access is enabled</source>
+            <translation>远程连接已开通</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Stream quality test</source>
+            <translation>串流质量检测</translation>
         </message>
     </context>
     <context>
@@ -4767,12 +4797,12 @@
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Streaming over the remote direct connection.</source>
-            <translation>正在通过异地直连串流。</translation>
+            <translation>正在通过远程连接串流。</translation>
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>The remote direct connection is no longer available.</source>
-            <translation>异地直连已不可用。</translation>
+            <translation>远程连接已不可用。</translation>
         </message>
     </context>
     <context>
@@ -5805,6 +5835,317 @@
             <source>Close</source>
             <translation>关闭</translation>
         </message>
+        <message>
+            <location filename="../gui/PartnershipCard.qml"></location>
+            <source>Partnerships</source>
+            <translation>合作联系</translation>
+        </message>
+    </context>
+    <context>
+        <name>RemoteInvitationDialog</name>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>In Sunshine, open Remote Connection and copy the invitation link. Only use a link from a PC you trust.</source>
+            <translation>在 Sunshine 面板打开“远程连接”，复制邀请链接。请只使用来自可信主机的邀请。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>The clipboard contains no text.</source>
+            <translation>剪贴板中没有邀请文本。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Invalid invitation. Copy the entire link from Sunshine.</source>
+            <translation>邀请无效，请从 Sunshine 复制完整链接。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>This invitation is for a different PC.</source>
+            <translation>这份邀请来自另一台电脑。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>This invitation has expired. Check the time on both devices and create a new invitation.</source>
+            <translation>邀请已过期。请核对两端时间，然后在主机上重新生成邀请。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Check the date and time on both devices, then try again.</source>
+            <translation>请核对两台设备的日期和时间后重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>The remote connection component could not start. Check your installation.</source>
+            <translation>无法启动远程连接组件。请检查安装是否完整。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Another invitation is still being processed. Please try again shortly.</source>
+            <translation>上一次邀请仍在处理中，请稍后重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Could not reserve local ports for the remote connection. Please try again.</source>
+            <translation>无法为远程连接分配本地端口，请稍后重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Connecting to the remote PC…</source>
+            <translation>正在建立远程连接…</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Pair with “%1” and enable remote access?</source>
+            <translation>要与“%1”配对并开通远程连接吗？</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Connect to the paired PC “%1”?</source>
+            <translation>要连接已配对的“%1”吗？</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Enter this PIN in Sunshine on the PC and confirm pairing.</source>
+            <translation>请在电脑的 Sunshine 面板输入以下 PIN 码并确认配对。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>The PIN did not match. Try pairing again.</source>
+            <translation>PIN 码不匹配，请重新配对。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Check that this code matches the one in Sunshine, then allow this device on the PC.</source>
+            <translation>请在主机的 Sunshine 面板核对以下确认码，然后允许此设备。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Enabling remote access…</source>
+            <translation>正在开通远程连接…</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Pairing is saved. Retry remote access with this invitation?</source>
+            <translation>已保留配对。是否用当前邀请重试开通远程连接？</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Could not save remote access. Check your credential store and try again.</source>
+            <translation>无法保存远程授权。请检查系统凭据存储后重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Pairing is saved, but remote access was not enabled. Request a new invitation.</source>
+            <translation>已配对，但未开通远程连接。请重新获取邀请后重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>The PC identity has changed. Verify it with the owner before removing the saved PC and pairing again.</source>
+            <translation>主机身份已变化。请先向主机所有者核实。确认安全后，移除已保存的主机并重新配对。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Remote access enabled. Opening the app list…</source>
+            <translation>远程连接已开通，正在打开应用列表…</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Remote access is saved. Check both networks and try again. No new invitation is needed.</source>
+            <translation>远程连接已开通，无需重新获取邀请。请检查两端网络后重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Check that the PC is on and both devices are connected, then try again.</source>
+            <translation>请检查主机电源和两端网络后重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Could not reach this PC. Check the connection and request a new invitation.</source>
+            <translation>暂时连不上这台主机。请检查网络并重新获取邀请。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Remote connection</source>
+            <translation>远程连接</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Remote invitation</source>
+            <translation>远程邀请</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Invitation link</source>
+            <translation>邀请链接</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Paste</source>
+            <translation>粘贴</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Close</source>
+            <translation>关闭</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Connect</source>
+            <translation>连接</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Retry</source>
+            <translation>重试</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>New invitation</source>
+            <translation>使用新邀请</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Paste the invitation link shared by the PC owner.</source>
+            <translation>粘贴主机所有者分享的邀请链接。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Remote connection ready</source>
+            <translation>远程连接已就绪</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>This PC is already reachable at another address.</source>
+            <translation>已通过其他地址连接到这台电脑。</translation>
+        </message>
+        <message>
+            <location filename="../gui/RemoteInvitationDialog.qml"></location>
+            <source>Checking the remote connection…</source>
+            <translation>正在探测远程连接…</translation>
+        </message>
+    </context>
+    <context>
+        <name>StreamQualityDialog</name>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Stream quality test</source>
+            <translation>串流质量检测</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>End the active stream before testing.</source>
+            <translation>串流进行中时不能运行此检测。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Wait a few seconds before running another test.</source>
+            <translation>主机刚刚完成过检测，请等待几秒后重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Pair with this PC before testing.</source>
+            <translation>请先与这台电脑配对。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>The connection changed. Test again before applying settings.</source>
+            <translation>连接已变化，请重新检测后再应用设置。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>This PC does not support the test. Update Foundation Sunshine and try again.</source>
+            <translation>当前主机不支持串流质量检测，请升级 Foundation Sunshine 后重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Could not finish the test. Check the connection and try again.</source>
+            <translation>无法完成网络检测，请检查连接后重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Poor</source>
+            <translation>较差</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Fair</source>
+            <translation>一般</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Good</source>
+            <translation>良好</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Excellent</source>
+            <translation>优秀</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Measuring bandwidth…</source>
+            <translation>正在测量稳定带宽…</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Measuring response time…</source>
+            <translation>正在测量响应延迟…</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Bandwidth</source>
+            <translation>稳定带宽</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Response</source>
+            <translation>响应延迟</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Jitter</source>
+            <translation>响应波动</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Recommended: %1 × %2 · %3 FPS · %4 Mbps</source>
+            <translation>稳定推荐　%1 × %2 · %3 FPS · %4 Mbps</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>No stable settings to recommend for this connection.</source>
+            <translation>当前连接没有合适的稳定设置，未修改任何选项。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Includes 35% headroom. Applying saves a fixed resolution, frame rate and bitrate and turns off resolution scaling.</source>
+            <translation>已预留 35% 波动余量。应用后将保存固定的分辨率、帧率和码率，并关闭分辨率缩放。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Close</source>
+            <translation>关闭</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Test again</source>
+            <translation>重新检测</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamQualityDialog.qml"></location>
+            <source>Apply and continue</source>
+            <translation>应用并继续</translation>
+        </message>
     </context>
     <context>
         <name>main</name>
@@ -5962,6 +6303,11 @@
             <location filename="../gui/TrayIcon.qml"></location>
             <source>Exit Moonlight</source>
             <translation>退出 Moonlight</translation>
+        </message>
+        <message>
+            <location filename="../gui/main.qml"></location>
+            <source>Use remote invitation link</source>
+            <translation>使用远程邀请链接</translation>
         </message>
     </context>
 </TS>

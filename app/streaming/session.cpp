@@ -1497,6 +1497,9 @@ void Session::startRemoteUsb(const QString &deviceId)
     NvAddress address;
     uint16_t httpsPort;
     QString uuid;
+#ifdef HAVE_EASYTIER
+    std::shared_ptr<EasyTier::Route> usbRoute;
+#endif
     {
         QReadLocker locker(&m_Computer->lock);
         address = m_Computer->activeAddress;
@@ -1504,6 +1507,16 @@ void Session::startRemoteUsb(const QString &deviceId)
         uuid = m_Computer->uuid;
         config.host = m_Computer->activeAddress.address();
         config.pinnedServerCertificate = m_Computer->serverCert;
+#ifdef HAVE_EASYTIER
+        if (!address.isNull() && address == m_Computer->easyTierAddress) {
+            usbRoute = EasyTier::current({ uuid, config.pinnedServerCertificate });
+            if (!usbRoute || usbRoute->endpoint != address) {
+                locker.unlock();
+                showStreamingToast(tr("The remote direct connection is no longer available."), 3000);
+                return;
+            }
+        }
+#endif
     }
     config.sslConfiguration = identity->getSslConfig();
 
@@ -1522,6 +1535,9 @@ void Session::startRemoteUsb(const QString &deviceId)
     auto result = std::make_shared<Result>();
     // Capture a connection snapshot, never Session or NvComputer, on the worker.
     auto worker = QThread::create([result, address, httpsPort, uuid,
+#ifdef HAVE_EASYTIER
+                                  usbRoute,
+#endif
                                   certificate = config.pinnedServerCertificate] {
         result->localError = UsbForwardingEnvironment::readinessError(
             UsbForwardingEnvironment::probeServices());
@@ -1529,6 +1545,14 @@ void Session::startRemoteUsb(const QString &deviceId)
         try {
             NvHTTP http(address, httpsPort, certificate, true, nullptr, uuid);
             result->capability = http.getUsbForwardingCapability();
+#ifdef HAVE_EASYTIER
+            if (usbRoute && result->capability->available) {
+                if (result->capability->port != usbRoute->remoteUsbPort)
+                    result->capability.reset();
+                else
+                    result->capability->port = usbRoute->localUsbPort();
+            }
+#endif
         } catch (const QtNetworkReplyException& error) {
             result->hostUpdateRequired = error.getError() == QNetworkReply::ContentNotFoundError;
         } catch (const std::exception&) {
@@ -4657,6 +4681,19 @@ void prepareServerInformation(const HostConnectionInfoSnapshot& snapshot,
     qInfo() << "RTSP and media destination" << prepared->address;
     prepared->info.serverInfoAppVersion = prepared->appVersion.constData();
     prepared->info.serverCodecModeSupport = snapshot.serverCodecModeSupport;
+
+#ifdef HAVE_EASYTIER
+    if (snapshot.usesEasyTier) {
+        // Keep the original RTSP URL (including rtspenc) for protocol negotiation.
+        // Only the socket destinations use this route's local forwarding block.
+        const auto base = snapshot.address.port();
+        prepared->info.rtspPortOverride = base + EasyTier::RtspOffset;
+        prepared->info.videoPortOverride = base + EasyTier::VideoOffset;
+        prepared->info.controlPortOverride = base + EasyTier::ControlOffset;
+        prepared->info.audioPortOverride = base + EasyTier::AudioOffset;
+        prepared->info.micPortOverride = base + EasyTier::MicOffset;
+    }
+#endif
 
     if (!snapshot.gfeVersion.isEmpty()) {
         prepared->gfeVersion = snapshot.gfeVersion.toUtf8();

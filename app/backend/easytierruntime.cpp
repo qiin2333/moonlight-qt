@@ -13,23 +13,27 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMutex>
+#include <QNetworkProxy>
+#include <QRandomGenerator>
 #include <QTcpServer>
+#include <QUdpSocket>
 #include <QTemporaryDir>
 #include <QUuid>
 #include <QVector>
 
 namespace EasyTier {
 namespace {
-constexpr int udpOffsets[] = { 9, 10, 11, 12 };
+constexpr int udpOffsets[] = { VideoOffset, ControlOffset, AudioOffset, MicOffset };
+constexpr int tcpOffsets[] = { HttpsOffset, 0, UsbOffset, RtspOffset };
 
 int usbPort(const QJsonObject& config, int base)
 {
     const int configured = config.value("usb_forwarding_port").toInt();
-    return configured >= 1 && configured <= 65535 ? configured : base + 7;
+    return configured >= 1 && configured <= 65535 ? configured : base + UsbOffset;
 }
 
 #ifdef Q_OS_WIN
-const char coreHash[] = "19d4d9df7ae48b14ff86c604821f44fedfd640261d307791a545f7405033c9c1";
+const char coreHash[] = "1836c704690b8021c1c45bf0c591fe49e1e8fdbb0c2a07b9d03c7062cc429866";
 const char wintunHash[] = "e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce";
 
 bool matches(const QString& path, const char* expected)
@@ -52,7 +56,6 @@ QByteArray quoted(const QString& s)
 struct Runtime final : Route
 {
     QTemporaryDir dir;
-    QVector<int> tcpForwardOffsets;
 #ifdef Q_OS_MACOS
     QLibrary library{ QCoreApplication::applicationDirPath() +
                       "/../Frameworks/libeasytier_ffi.dylib" };
@@ -77,7 +80,7 @@ struct Runtime final : Route
         }
     }
 
-    bool running() const
+    bool running() const override
     {
         // Created and Stopped both have running=false in the upstream status.
         // Our FFI build also exposes the underlying instance state.
@@ -154,10 +157,10 @@ struct Runtime final : Route
                written == DWORD(data.size());
     }
 
-    bool running() const { return WaitForSingleObject(process, 0) == WAIT_TIMEOUT; }
+    bool running() const override { return WaitForSingleObject(process, 0) == WAIT_TIMEOUT; }
 #endif
 
-    bool start(const QJsonObject& record, const QString& address)
+    bool start(const QJsonObject& record, bool pairingOnly, std::unique_ptr<QObject> reservations)
     {
 #ifdef Q_OS_MACOS
         if (!dir.isValid())
@@ -172,11 +175,8 @@ struct Runtime final : Route
         auto config = record.value("config").toObject();
         auto hostKey = config.value("host_public_key").toString();
         auto hostIp = config.value("host_virtual_ipv4").toString();
-        int base = config.value("http_port").toInt();
-        const int usbOffset = usbPort(config, base) - base;
-        tcpForwardOffsets = { -5, 0, 21 };
-        if (!tcpForwardOffsets.contains(usbOffset))
-            tcpForwardOffsets.append(usbOffset);
+        remoteHttpPort = config.value("http_port").toInt();
+        remoteUsbPort = usbPort(config, remoteHttpPort);
         const QString trust = dir.filePath("hosts.json");
         auto b64 = [](const QString& hex) {
             return QString::fromLatin1(QByteArray::fromHex(hex.toLatin1()).toBase64());
@@ -185,7 +185,7 @@ struct Runtime final : Route
                            { "groups", QJsonArray() },
                            { "allow_relay", false },
                            { "allowed_proxy_cidrs", QJsonArray() },
-                           { "reusable", true },
+                           { "reusable", false },
                            { "expiry_unix", 4102444800.0 },
                            { "created_at_unix", double(QDateTime::currentSecsSinceEpoch()) } };
         if (!writePrivate(trust, QJsonDocument(QJsonObject{ { hostKey, entry } }).toJson()))
@@ -203,25 +203,32 @@ struct Runtime final : Route
                 "\"tcp://0.0.0.0:0\"]\n[network_identity]\n";
         field("network_name", config.value("network_name").toString());
         toml += "[secure_mode]\nenabled = true\n";
-        field("local_private_key", b64(record.value("secret").toString()));
-        field("local_public_key", b64(record.value("public").toString()));
-        QJsonArray peers = config.value("backups").toArray();
-        peers.prepend(config.value("discovery_peer"));
+        field("local_private_key", b64(config.value("client_private_key").toString(record.value("secret").toString())));
+        field("local_public_key", b64(config.value("client_public_key").toString(record.value("public").toString())));
+        auto peers = config.value("discovery_peers").toArray();
+        if (peers.isEmpty()) {
+            // Records saved before Foundation started issuing tunnel key pairs.
+            peers = config.value("backups").toArray();
+            peers.prepend(config.value("discovery_peer"));
+        }
         for (const auto& peer : peers) {
             toml += "[[peer]]\n";
             field("uri", peer.toString());
         }
-        auto forward = [&](const char* protocol, int offset) {
-            auto port = ":" + QString::number(base + offset);
+        auto forward = [&](const char* protocol, int offset, int destination) {
             toml += "[[port_forward]]\n";
             field("proto", protocol);
-            field("bind_addr", address + port);
-            field("dst_addr", hostIp + port);
+            field("bind_addr", endpoint.address() + ":" + QString::number(endpoint.port() + offset));
+            field("dst_addr", hostIp + ":" + QString::number(destination));
         };
-        for (int offset : tcpForwardOffsets)
-            forward("tcp", offset);
-        for (int offset : udpOffsets)
-            forward("udp", offset);
+        for (int offset : tcpOffsets) {
+            if (!pairingOnly || offset <= 0)
+                forward("tcp", offset, offset == UsbOffset ? remoteUsbPort : remoteHttpPort + offset);
+        }
+        if (!pairingOnly) {
+            for (int offset : udpOffsets)
+                forward("udp", offset, remoteHttpPort + offset);
+        }
         toml += R"([flags]
 no_tun = true
 p2p_only = true
@@ -250,6 +257,7 @@ require_v1 = true
         collect = reinterpret_cast<Collect>(library.resolve("collect_network_infos"));
         freeString = reinterpret_cast<FreeString>(library.resolve("free_string"));
         stop = reinterpret_cast<Stop>(library.resolve("delete_network_instance"));
+        reservations.reset();
         if (!startInstance || !collect || !freeString || !stop ||
             startInstance(toml.constData()) != 0)
             return false;
@@ -265,16 +273,13 @@ require_v1 = true
         if (!job ||
             !SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limit, sizeof(limit)))
             return false;
-        QTcpServer reservation;
-        if (!reservation.listen(QHostAddress::LocalHost))
-            return false;
-        auto cmd = QStringLiteral("\"%1\" --config-file \"%2\" --rpc-portal 127.0.0.1:%3 "
-                                  "--rpc-portal-whitelist 192.0.2.0/24 --disable-env-parsing "
+        // The client owns its core through the job handle. Only Foundation
+        // needs a management portal for its connector status.
+        auto cmd = QStringLiteral("\"%1\" --config-file \"%2\" --rpc-mode disabled "
+                                  "--disable-env-parsing "
                                   "--console-log-level off --file-log-level off")
                        .arg(QDir::toNativeSeparators(core), QDir::toNativeSeparators(path))
-                       .arg(reservation.serverPort())
                        .toStdWString();
-        reservation.close();
         auto systemRoot = qEnvironmentVariable("SystemRoot");
         auto env = (QStringLiteral("SystemRoot=") + systemRoot + QChar(0) + "PATH=" + systemRoot +
                     "/System32" + QChar(0))
@@ -287,17 +292,89 @@ require_v1 = true
                             env.data(), (LPCWSTR)bundle.absolutePath().utf16(), &si, &pi))
             return false;
         process = pi.hProcess;
+        reservations.reset();
         bool ok = AssignProcessToJobObject(job, process) && ResumeThread(pi.hThread) != DWORD(-1);
         if (!ok)
             TerminateProcess(process, 1);
         CloseHandle(pi.hThread);
 #endif
-        endpoint = NvAddress(address, quint16(base));
         return ok;
     }
 };
 QMutex mutex;
 QHash<QByteArray, std::weak_ptr<Runtime>> routes;
+std::weak_ptr<Runtime> invitationRoute;
+
+// The host can be running on this same PC, even when it isn't listening yet.
+// Always use a separate block, including for UDP sockets opened only on launch.
+// Call with mutex held. Account for cores still starting up before their bind.
+std::shared_ptr<Runtime> startRoute(const QJsonObject& record, const QString& address,
+                                    bool pairingOnly, bool* portsInUse)
+{
+    const auto config = record.value("config").toObject();
+    const int remote = config.value("http_port").toInt();
+    if (remote < 6 || remote > 65514)
+        return {};
+    auto active = routes.values();
+    active.append(invitationRoute);
+    // Aligned, disjoint blocks below the usual dynamic port range. Bound the
+    // work under the runtime lock if a local policy prevents all socket binds.
+    constexpr int stride = 32;
+    constexpr int blocks = (45056 - 16384) / stride;
+    static_assert(stride > RtspOffset - HttpsOffset);
+    const int first = QRandomGenerator::global()->bounded(blocks);
+    for (int i = 0; i < 64; ++i) {
+        const int base = 16384 + ((first + i * 31) % blocks) * stride;
+        if (qAbs(base - remote) <= RtspOffset - HttpsOffset ||
+            qAbs(base - usbPort(config, remote)) <= RtspOffset)
+            continue;
+        bool free = true;
+        for (const auto& weak : active) {
+            auto live = weak.lock();
+            if (live && live->endpoint.port() == base) {
+                free = false;
+                break;
+            }
+        }
+        if (!free)
+            continue;
+
+        auto reservations = std::make_unique<QObject>();
+        const QHostAddress loopback(address);
+        for (int offset : tcpOffsets) {
+            if (pairingOnly && offset > 0)
+                continue;
+            auto* socket = new QTcpServer(reservations.get());
+            socket->setProxy(QNetworkProxy::NoProxy);
+            if (!socket->listen(loopback, quint16(base + offset))) {
+                free = false;
+                break;
+            }
+        }
+        if (!free)
+            continue;
+        if (!pairingOnly) {
+            for (int offset : udpOffsets) {
+                auto* socket = new QUdpSocket(reservations.get());
+                socket->setProxy(QNetworkProxy::NoProxy);
+                if (!socket->bind(loopback, quint16(base + offset), QAbstractSocket::DontShareAddress)) {
+                    free = false;
+                    break;
+                }
+            }
+        }
+        if (!free)
+            continue;
+        auto route = std::make_shared<Runtime>();
+        route->endpoint = NvAddress(address, quint16(base));
+        if (!route->start(record, pairingOnly, std::move(reservations)))
+            return {};
+        return route;
+    }
+    if (portsInUse)
+        *portsInUse = true;
+    return {};
+}
 
 QByteArray key(const Host& host)
 {
@@ -311,6 +388,26 @@ std::shared_ptr<Route> current(const Host& host)
     QMutexLocker lock(&mutex);
     auto route = routes.value(key(host)).lock();
     return route && route->running() ? route : nullptr;
+}
+
+std::shared_ptr<Route> startInvitation(const Invitation& invitation, bool& portsInUse)
+{
+    QMutexLocker lock(&mutex);
+    portsInUse = true;
+    if (!invitationRoute.expired())
+        return {};
+#ifdef Q_OS_MACOS
+    const QString address = QStringLiteral("127.0.0.1");
+#else
+    // Use a fresh endpoint, distinct from the persistent host's loopback.
+    const auto nonce = QUuid::createUuid().toRfc4122();
+    const auto address = QStringLiteral("127.255.%1.%2")
+                             .arg(quint8(nonce[0])).arg(1 + quint8(nonce[1]) % 254);
+#endif
+    portsInUse = false;
+    auto route = startRoute({ { "config", invitation.config } }, address, true, &portsInUse);
+    invitationRoute = route;
+    return route;
 }
 
 std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse)
@@ -328,36 +425,9 @@ std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse)
         if (live->running())
             return live;
     }
-    auto route = std::make_shared<Runtime>();
 #ifdef Q_OS_MACOS
-    // Darwin only assigns 127.0.0.1 to lo0 by default. Keep overlapping
-    // forwarding ports exclusive until the previous host releases its lease.
+    // Darwin only assigns 127.0.0.1 to lo0 by default.
     const QString address = QStringLiteral("127.0.0.1");
-    const int base = record.value("config").toObject().value("http_port").toInt();
-    const int usbOffset = usbPort(record.value("config").toObject(), base) - base;
-    QVector<int> tcpForwardOffsets = { -5, 0, 21 };
-    if (!tcpForwardOffsets.contains(usbOffset))
-        tcpForwardOffsets.append(usbOffset);
-    for (const auto& weak : routes) {
-        if (auto other = weak.lock()) {
-            if (!other->running())
-                continue;
-            const int delta = base - other->endpoint.port();
-            auto overlaps = [delta](const auto& currentOffsets, const auto& otherOffsets) {
-                for (int a : currentOffsets)
-                    for (int b : otherOffsets)
-                        if (delta == b - a)
-                            return true;
-                return false;
-            };
-            if (overlaps(tcpForwardOffsets, other->tcpForwardOffsets) ||
-                overlaps(udpOffsets, udpOffsets)) {
-                if (portsInUse)
-                    *portsInUse = true;
-                return {};
-            }
-        }
-    }
 #else
     // Distinct loopback endpoints let hosts with the same base port coexist.
     QString address = QStringLiteral("127.%1.%2.%3")
@@ -365,7 +435,8 @@ std::shared_ptr<Route> acquire(const Host& host, bool* portsInUse)
                           .arg(quint8(digest[1]))
                           .arg(1 + quint8(digest[2]) % 254);
 #endif
-    if (!route->start(record, address)) {
+    auto route = startRoute(record, address, false, portsInUse);
+    if (!route) {
         qWarning() << "EasyTier route startup failed for host" << host.uuid;
         return {};
     }

@@ -15,10 +15,12 @@ public:
         PAIRED,
         PIN_WRONG,
         FAILED,
-        ALREADY_IN_PROGRESS
+        ALREADY_IN_PROGRESS,
+        CERTIFICATE_CHANGED
     };
 
-    explicit NvPairingManager(NvComputer* computer);
+    explicit NvPairingManager(NvComputer* computer, const ReconnectBudget* invitation = nullptr);
+    QString pairName() const { return m_PairName; }
 
     ~NvPairingManager();
 
@@ -54,4 +56,6 @@ private:
     X509* m_Cert;
     EVP_PKEY* m_PrivateKey;
     NvComputer* m_Computer;
+    QString m_PairName;
+    bool m_Invited;
 };

@@ -19,6 +19,8 @@
 #include <QWaitCondition>
 
 class ComputerManager;
+class RemoteInvitation;
+class StreamQualityProbe;
 
 class DelayedFlushThread : public QThread
 {
@@ -217,6 +219,8 @@ class ComputerManager : public QObject
     friend class PendingAddTask;
     friend class PendingPairingTask;
     friend class DelayedFlushThread;
+    friend class RemoteInvitation;
+    Q_PROPERTY(bool invitationsSupported READ invitationsSupported CONSTANT)
 
 public:
     explicit ComputerManager(StreamingPreferences* prefs);
@@ -225,7 +229,14 @@ public:
 
     Q_INVOKABLE QVariantMap directConnectionStatus(QString uuid);
     Q_INVOKABLE void retryDirectConnection(QString uuid);
-    Q_INVOKABLE bool setDirectConnectionEnabled(QString uuid, bool enabled);
+    Q_INVOKABLE bool disableDirectConnection(QString uuid);
+    bool invitationsSupported() const;
+    Q_INVOKABLE QString startInvitation(const QString& link, const QString& expectedUuid);
+    Q_INVOKABLE void respondToInvitation(bool proceed);
+    Q_INVOKABLE QVariantMap remoteOpenStatus(const QString& uuid);
+    Q_INVOKABLE bool startQualityProbe(const QString& uuid);
+    Q_INVOKABLE void cancelQualityProbe();
+    Q_INVOKABLE bool qualityResultCurrent(const QString& uuid, const QString& token);
     Q_INVOKABLE void startPolling();
 
     Q_INVOKABLE void stopPollingAsync();
@@ -258,7 +269,9 @@ signals:
     void hostAddressStatusChanged(const QString& uuid);
 
     void pairingCompleted(NvComputer* computer, QString error);
-    void directApproval(QString uuid);
+    void invitationChanged(QString phase, QString detail);
+    void qualityProgress(int received, int total);
+    void qualityFinished(QString error, QVariantMap result);
 
     void computerAddCompleted(QVariant success, QVariant detectedPortBlocking);
 
@@ -278,7 +291,12 @@ private:
 
     void startPollingComputer(NvComputer* computer);
 
+#ifdef HAVE_EASYTIER
+    RemoteInvitation* m_Invitation = nullptr;
+    QString m_InvitingUuid;
+#endif
     StreamingPreferences* m_Prefs;
+    StreamQualityProbe* m_QualityProbe = nullptr;
     int m_PollingRef;
     QReadWriteLock m_Lock;
     QMap<QString, NvComputer*> m_KnownHosts;

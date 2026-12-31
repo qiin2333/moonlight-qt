@@ -80,6 +80,7 @@ QVector<NvAddress> order(QVector<Sample> samples, const NvAddress& preferred,
 QVector<NvAddress> measure(const QVector<NvAddress>& candidates, const NvAddress& preferred,
                            const NvAddress& active);
 bool onLink(const NvAddress& endpoint);
+QByteArray networkSignature();
 QVector<NvAddress> discoveryCandidates(const QVector<QHostAddress>& addresses, quint16 port);
 QVector<NvAddress> expand(const QHostAddress& address, quint16 port);
 }

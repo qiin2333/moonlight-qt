@@ -1,6 +1,7 @@
 #include "nvaddress.h"
 
 #include <QElapsedTimer>
+#include <QCryptographicHash>
 #include <QEventLoop>
 #include <QNetworkInterface>
 #include <QNetworkProxy>
@@ -262,6 +263,21 @@ static bool isOnLink(const QHostAddress& ip, const QList<QNetworkInterface>& int
 bool HostRoute::onLink(const NvAddress& endpoint)
 {
     return isOnLink(QHostAddress(endpoint.address()), QNetworkInterface::allInterfaces());
+}
+
+QByteArray HostRoute::networkSignature()
+{
+    QStringList entries;
+    for (const auto& nic : QNetworkInterface::allInterfaces()) {
+        if (!nic.flags().testFlag(QNetworkInterface::IsUp) || nic.flags().testFlag(QNetworkInterface::IsLoopBack))
+            continue;
+        for (const auto& entry : nic.addressEntries()) {
+            if (!entry.ip().isLinkLocal())
+                entries << nic.name() + "/" + entry.ip().toString() + "/" + QString::number(entry.prefixLength());
+        }
+    }
+    entries.sort();
+    return QCryptographicHash::hash(entries.join('\n').toUtf8(), QCryptographicHash::Sha256);
 }
 
 QVector<NvAddress> HostRoute::expand(const QHostAddress& address, quint16 port)

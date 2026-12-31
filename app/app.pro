@@ -201,8 +201,8 @@ easytier {
         LIBS += -framework Security
         SOURCES += backend/easytierkeychain.mm
     }
-    SOURCES += backend/easytier.cpp backend/easytierruntime.cpp
-    HEADERS += backend/easytier.h
+    SOURCES += backend/easytier.cpp backend/easytierruntime.cpp backend/easytierprotocol.cpp backend/remoteinvitation.cpp
+    HEADERS += backend/easytier.h backend/easytierprotocol.h backend/remoteinvitation.h
 }
 win32:!winrt {
     DEFINES += HAVE_WINDOWS_RAW_TOUCHPAD HAVE_WINDOWS_PEN_INPUT HAVE_PHYSICAL_DS5_HAPTICS
@@ -265,6 +265,7 @@ SOURCES += \
     backend/identitymanager.cpp \
     backend/nvcomputer.cpp \
     backend/nvhttp.cpp \
+    backend/streamqualityprobe.cpp \
     backend/nvpairingmanager.cpp \
     backend/computermanager.cpp \
     backend/boxartmanager.cpp \
@@ -353,6 +354,8 @@ HEADERS += \
     backend/nvcomputer.h \
     backend/hostphysicaldisplaymode.h \
     backend/nvhttp.h \
+    backend/streamquality.h \
+    backend/streamqualityprobe.h \
     backend/reconnectbudget.h \
     backend/usbforwardingcapability.h \
     backend/nvpairingmanager.h \
