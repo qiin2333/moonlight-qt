@@ -1631,8 +1631,10 @@ private:
             if (existing) {
                 QReadLocker hostLock(&existing->lock);
                 http.setServerCert(existing->serverCert);
-                if (m_Mdns)
+                if (m_Mdns) {
                     previousDiscovery = existing->routes.discovered;
+                    m_Discovery.probeSnapshot = existing->verificationRevisionLocked();
+                }
             }
         }
 

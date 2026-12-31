@@ -8,6 +8,7 @@
 #include <optional>
 #include <QThread>
 #include <QElapsedTimer>
+#include <QHash>
 #include <QReadWriteLock>
 #include <QSettings>
 #include <QRunnable>
@@ -135,6 +136,7 @@ public:
     MergeResult mergeEndpoint(const NvComputer& incoming, bool mdns,
                               const HostRoute::Discovery& discovery = {});
     bool rememberDiscovery(const NvAddress& endpoint, const HostRoute::Discovery& discovery);
+    quint64 verificationRevisionLocked() const { return m_VerificationRevision; }
     void clearDirectEnrollmentLocked();
     NvAddress easyTierAddress; // Temporary endpoint owned by the direct-route runtime.
     bool directEnrolled = false;
@@ -190,6 +192,8 @@ public:
 private:
     quint64 m_LastDiscoveryV4 = 0;
     quint64 m_LastDiscoveryV6 = 0;
+    quint64 m_VerificationRevision = 0;
+    QHash<QString, quint64> m_LastVerification;
     bool m_RetiredActiveAddress = false;
     bool updateLocked(const NvComputer& that, bool updateEasyTierAddress);
     uint16_t externalPort;

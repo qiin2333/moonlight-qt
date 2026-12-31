@@ -79,6 +79,8 @@ struct Discovery
     NvAddress advertisedIpv6;
     // Only these previously discovered routes were checked and failed by this task.
     QVector<NvAddress> failedProbes;
+    // Host verification counter captured with the route list before network I/O.
+    quint64 probeSnapshot = 0;
 };
 
 struct Sample

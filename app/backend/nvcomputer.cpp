@@ -606,10 +606,19 @@ bool NvComputer::rememberDiscovery(const NvAddress& endpoint, const HostRoute::D
     // in that family supersedes its failures, even if this endpoint is current.
     QVector<NvAddress> currentFailures;
     for (const auto& old : discovery.failedProbes) {
-        if (discovery.sequence >= lastSequence(QHostAddress(old.address())))
+        if (discovery.sequence >= lastSequence(QHostAddress(old.address())) &&
+            m_LastVerification.value(old.toString()) <= discovery.probeSnapshot)
             currentFailures.append(old);
     }
     routes.remember(endpoint, currentFailures);
+    for (const auto& old : std::as_const(currentFailures)) {
+        if (!routes.discovered.contains(old))
+            m_LastVerification.remove(old.toString());
+    }
+    // Siblings share a batch sequence. Even an unchanged route has been
+    // reverified since other tasks took their snapshots.
+    if (routes.discovered.contains(endpoint))
+        m_LastVerification.insert(endpoint.toString(), ++m_VerificationRevision);
     if (discoveredLocal && !routes.discovered.contains(localAddress))
         localAddress = ip.protocol() == QAbstractSocket::IPv4Protocol ? endpoint : NvAddress();
     if (discoveredIpv6 && !routes.discovered.contains(ipv6Address))
