@@ -16,7 +16,7 @@ on:
       arm_runner:
         description: Runner for the ARM64 target (Intel can cross-compile)
         type: string
-        default: macos-15
+        default: macos-26
       arm64_only:
         description: Build and execute only the native ARM64 slice; do not package a universal DMG
         type: boolean
@@ -313,7 +313,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: ${{ runner.temp }}/dmg-tools
-        key: macos-15-${{ runner.arch }}-node${{ steps.node.outputs.major }}-create-dmg-${{ env.CREATE_DMG_VERSION }}
+        key: macos-${{ inputs.arm_runner }}-${{ runner.arch }}-node${{ steps.node.outputs.major }}-create-dmg-${{ env.CREATE_DMG_VERSION }}
 
     - name: Install DMG tools
       if: steps.dmg-tools.outputs.cache-hit != 'true'

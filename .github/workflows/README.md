@@ -35,9 +35,9 @@
 - 生成调试符号包
 
 ### macOS 构建
-- PR、主分支、发布均在 macOS 15 Intel runner 上构建 x86_64 和交叉编译 ARM64。Intel 原生测试、ARM64 交叉编译及 Mach-O 双架构检查仍是主流水线的一部分。
+- PR、主分支、发布均在 macOS 26 Apple Silicon runner 上原生构建 ARM64，并交叉编译 x86_64。Intel 原生测试、ARM64 原生测试及 Mach-O 双架构检查仍是主流水线的一部分。
 - 将两个应用合并并签名，挂载最终 DMG 后逐个验证 Mach-O 文件包含两种架构，并在 Intel 上执行应用冒烟测试。
-- 原生 Apple Silicon 验证由独立的 `macos-native-arm64.yml` 每周执行一次，也可在 Actions 中手动选择分支/标签及 `macos-15` 或 `macos-26` runner。只构建 ARM64 并执行原生测试，不重复打包 DMG；不设为主流水线必需检查。发布前如涉及 macOS 原生行为或 ARM64 特有代码，应手动对发布候选 SHA/标签完成原生验收。
+- 原生 Apple Silicon 验证由独立的 `macos-native-arm64.yml` 每周执行一次，也可在 Actions 中手动选择分支/标签及 `macos-26` runner。只构建 ARM64 并执行原生测试，不重复打包 DMG；不设为主流水线必需检查。发布前如涉及 macOS 原生行为或 ARM64 特有代码，应手动对发布候选 SHA/标签完成原生验收。
 - Intel 交叉构建通过不等于 ARM64 运行测试通过；每个 macOS job 的 Summary 会明确标注本次验证模式。
 - 需要 Node.js 和 create-dmg
 

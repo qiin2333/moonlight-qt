@@ -445,7 +445,7 @@ jobs:
       ci_version: ${{ needs.version-tests.outputs.artifact-version }}
       # Build ARM64 natively and cross-build x86_64 on Apple Silicon.
       # Intel remains an independent native validation environment.
-      arm_runner: macos-15
+      arm_runner: macos-26
 
   build-linux:
     needs: cpp-format
