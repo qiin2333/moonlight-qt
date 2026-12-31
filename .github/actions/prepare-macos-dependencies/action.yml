@@ -15,7 +15,7 @@ runs:
       id: toolchain
       shell: bash
       run: |
-        fingerprint=$({ xcodebuild -version && xcrun --sdk macosx --show-sdk-build-version && pwd; } | shasum -a 256)
+        fingerprint=$({ uname -m && xcodebuild -version && xcrun --sdk macosx --show-sdk-build-version && pwd; } | shasum -a 256)
         echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
 
     - name: Restore macOS dependencies

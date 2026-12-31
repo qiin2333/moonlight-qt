@@ -1,0 +1,22 @@
+name: macOS native x86_64 validation
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Keep an independent Intel smoke build away from the top of the hour.
+    - cron: '47 3 * * 4'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-native-x86_64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      ci_version: ''
+      fetch_depth: 0
+      x86_64_only: true
