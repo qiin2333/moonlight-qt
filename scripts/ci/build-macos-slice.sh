@@ -35,12 +35,13 @@ run_qmake_test() {
   popd >/dev/null
 }
 
-pushd "${SOURCE_ROOT}/tests/overlay_button_native_wake" >/dev/null
+mkdir -p "${RUNNER_TEMP}/overlay_button_native_wake-${ARCH}"
+pushd "${RUNNER_TEMP}/overlay_button_native_wake-${ARCH}" >/dev/null
 ccache --zero-stats
-qmake overlay_button_native_wake.pro QMAKE_APPLE_DEVICE_ARCHS="${ARCH}" -after 'QMAKE_CC~=s/^/ccache /' 'QMAKE_CXX~=s/^/ccache /'
+qmake "${SOURCE_ROOT}/tests/overlay_button_native_wake/overlay_button_native_wake.pro" QMAKE_APPLE_DEVICE_ARCHS="${ARCH}" -after 'QMAKE_CC~=s/^/ccache /' 'QMAKE_CXX~=s/^/ccache /'
 make -j"$(sysctl -n hw.ncpu)"
 lipo ./overlay_button_native_wake -verify_arch "${ARCH}"
-if [[ "${ARCH}" == "${host_arch}" ]]; then DYLD_LIBRARY_PATH="${PWD}/../../libs/mac/lib" ./overlay_button_native_wake; fi
+if [[ "${ARCH}" == "${host_arch}" ]]; then DYLD_LIBRARY_PATH="${SOURCE_ROOT}/libs/mac/lib" ./overlay_button_native_wake; fi
 popd >/dev/null
 
 if [[ "${ARCH}" == arm64 ]]; then
