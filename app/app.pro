@@ -251,13 +251,14 @@ macx {
     HEADERS += streaming/audio/dualsensehapticsmac.h
 
     # For libsoundio, the CoreAudio renderer and the physical DualSense haptics endpoint
-    LIBS += -framework CoreAudio -framework AudioUnit -framework AudioToolbox
+    LIBS += -framework SystemConfiguration -framework CoreAudio -framework AudioUnit -framework AudioToolbox
 
     CONFIG += ffmpeg soundio
 }
 
 SOURCES += \
     backend/nvaddress.cpp \
+    backend/networksignature.cpp \
     backend/nvapp.cpp \
     cli/pair.cpp \
     main.cpp \

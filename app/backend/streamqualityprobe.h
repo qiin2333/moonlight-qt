@@ -35,13 +35,15 @@ private:
     const QByteArray m_Nonce;
     QTimer m_Timeout;
     QElapsedTimer m_RequestTime;
-    QElapsedTimer m_BodyTime;
     StreamQuality::Limits m_Limits;
     std::array<double, 4> m_Latency{};
     int m_Round = 0;
     int m_Expected = 0;
     int m_Received = 0;
     int m_Previous = 0;
-    qint64 m_BodyNs = 0;
+    StreamQuality::Transfers m_Transfers;
+    int m_FirstChunk = 0;
+    qint64 m_FirstNs = 0;
+    qint64 m_LastNs = 0;
     QByteArray m_Capabilities;
 };

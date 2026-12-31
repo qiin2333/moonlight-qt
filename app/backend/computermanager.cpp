@@ -141,7 +141,7 @@ private:
         guard.unlock();
         QElapsedTimer elapsed;
         elapsed.start();
-        QVector<NvApp> appList;
+        std::optional<QVector<NvApp>> appList;
         try {
             appList = http.getAppList();
         } catch (...) {
@@ -155,12 +155,13 @@ private:
             endpoint != m_Computer->activeAddress || cert != m_Computer->serverCert ||
             m_Computer->pairState != NvComputer::PS_PAIRED)
             return false;
-        m_Computer->directListFailed = appList.isEmpty() && m_Computer->appList.isEmpty();
-        if (appList.isEmpty())
+        m_Computer->directListFailed = !appList && !m_Computer->appListReady();
+        if (!appList)
             return false;
-        if (direct && m_Computer->appList.isEmpty())
+        if (direct && !m_Computer->appListReady())
             qInfo() << "Initial remote app list loaded in" << elapsed.elapsed() << "ms";
-        changed |= m_Computer->updateAppList(appList);
+        changed |= m_Computer->updateAppList(std::move(*appList));
+        m_Computer->appListRevision = revision;
         return true;
     }
 
@@ -492,7 +493,7 @@ private:
                 }
                 fetchApps = m_Computer->state == NvComputer::CS_ONLINE &&
                             m_Computer->pairState == NvComputer::PS_PAIRED &&
-                            (m_Computer->appList.isEmpty() ||
+                            (!m_Computer->appListReady() ||
                              pollsSinceLastAppListFetch >= POLLS_PER_APPLIST_FETCH);
             }
 
@@ -835,12 +836,22 @@ void ComputerManager::handleComputerStateChanged(NvComputer* computer)
 QVector<NvComputer*> ComputerManager::getComputers()
 {
     QReadLocker lock(&m_Lock);
+    return sortedComputersLocked();
+}
 
-    // Return a sorted host list
+QVector<NvComputer*> ComputerManager::sortedComputersLocked() const
+{
+    // Snapshot each sort key once. Polling may rename a host during the sort.
     auto hosts = QVector<NvComputer*>::fromList(m_KnownHosts.values());
-    std::stable_sort(hosts.begin(), hosts.end(), [](const NvComputer* host1, const NvComputer* host2) {
-        return host1->name.toLower() < host2->name.toLower();
-    });
+    QHash<const NvComputer*, QString> names;
+    for (auto* host : hosts) {
+        QReadLocker lock(&host->lock);
+        names.insert(host, host->name.toLower());
+    }
+    std::stable_sort(hosts.begin(), hosts.end(),
+                     [&names](const NvComputer* host1, const NvComputer* host2) {
+                         return names.value(host1) < names.value(host2);
+                     });
     return hosts;
 }
 
@@ -1173,7 +1184,8 @@ void ComputerManager::respondToInvitation(bool proceed)
 
 QVariantMap ComputerManager::remoteOpenStatus(const QString& uuid)
 {
-    const auto hosts = getComputers();
+    QReadLocker hostsLock(&m_Lock);
+    const auto hosts = sortedComputersLocked();
     for (int i = 0; i < hosts.size(); ++i) {
         const auto host = hosts[i];
         QReadLocker lock(&host->lock);
@@ -1181,7 +1193,7 @@ QVariantMap ComputerManager::remoteOpenStatus(const QString& uuid)
             const bool verified = host->state == NvComputer::CS_ONLINE &&
                                   host->pairState == NvComputer::PS_PAIRED &&
                                   !host->serverCert.isNull();
-            const bool ready = verified && !host->appList.isEmpty();
+            const bool ready = verified && host->appListReady();
             return { { "index", ready ? i : -1 },
                      { "name", host->name },
                      { "verified", verified },

@@ -3,6 +3,7 @@
 #include "easytierprotocol.h"
 #include "nvaddress.h"
 #include <QSslCertificate>
+#include <atomic>
 #include <functional>
 #include <memory>
 
@@ -48,6 +49,7 @@ struct Registration
 {
     Invitation invitation;
     QByteArray proofKey;
+    const std::atomic_bool& cancelled;
     std::function<bool()> current;
 };
 EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObject& expectedRecord,

@@ -57,6 +57,20 @@ private slots:
         QCOMPARE(result.value("jitter").toDouble(), 6.);
         QCOMPARE(result.value("grade").toInt(), 3);
         QVERIFY(measurement({}, MaxBytes + 1, 1).isEmpty());
+        const Limits small{ 8192, 8192 };
+        QCOMPARE(small.followUp(10000000), 0);
+        Transfers transfers;
+        transfers.add(small.first(), small.first(), 10000000, 10000000);
+        const auto oneRead =
+            measurement({ 99, 10, 10, 10 }, transfers.bytes(), transfers.durationNs());
+        QCOMPARE(oneRead.value("mbps").toDouble(), 6.5536);
+        QCOMPARE(oneRead.value("grade").toInt(), 0);
+        transfers.add(131072, 65536, 100000000, 110000000);
+        QCOMPARE(transfers.bytes(), 65536);
+        QCOMPARE(transfers.durationNs(), 10000000LL);
+        transfers.add(32768, 16384, 20000000, 25000000);
+        QCOMPARE(transfers.bytes(), 81920);
+        QCOMPARE(transfers.durationNs(), 15000000LL);
     }
     void invitation()
     {

@@ -11,6 +11,14 @@ int main(int argc, char** argv)
     QSettings settings(dir.filePath("host.ini"), QSettings::IniFormat);
     settings.setValue("uuid", "paired-host");
     NvComputer host(settings), discovery(settings);
+    if (host.appListReady())
+        return 13;
+    host.appListRevision = host.pathRevision;
+    if (!host.appListReady())
+        return 14;
+    ++host.pathRevision;
+    if (host.appListReady())
+        return 15;
     const auto lan = NvAddress::parse("[fe80::12%en7]:48888");
     const auto gateway = NvAddress::parse("192.0.2.20");
     host.routes.add(lan, "wired");

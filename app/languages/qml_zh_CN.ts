@@ -4546,6 +4546,11 @@
         </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
+            <source>The USB port does not match the remote connection. Check the USB forwarding port in Sunshine.</source>
+            <translation>USB 端口与远程连接配置不一致，请检查 Sunshine 的 USB 转发端口。</translation>
+        </message>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
             <source>Could not check host USB forwarding. Try again.</source>
             <translation>无法检查主机 USB 转发，请重试。</translation>
         </message>

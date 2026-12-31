@@ -30,6 +30,7 @@ TestCase {
         function cancelQualityProbe() { ++cancels }
         function qualityResultCurrent(uuid, token) { return current && token === "fresh" }
         function recommendedFixedBitrate(w, h, fps) { return w * h * fps / 6000 }
+        function applyQualityBitrate(kbps) { bitrateKbps = kbps }
         function save() { ++saves }
     }
     StreamQualityDialog { id: panel; manager: actions; preferences: actions; systemInfo: actions }

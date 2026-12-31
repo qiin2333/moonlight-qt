@@ -285,6 +285,7 @@ private slots:
     void handleMdnsServiceResolved(MdnsPendingComputer* computer, QVector<QHostAddress>& addresses);
 
 private:
+    QVector<NvComputer*> sortedComputersLocked() const;
     void saveHosts();
 
     void saveHost(NvComputer* computer);

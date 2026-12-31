@@ -54,7 +54,6 @@ void StreamQualityProbe::request(int bytes)
 {
     m_Expected = bytes;
     m_Received = 0;
-    m_BodyTime.invalidate();
     m_Capabilities.clear();
     QUrl url = m_Url;
     url.setPath(bytes ? "/api/network/probe" : "/api/network/capabilities");
@@ -77,10 +76,6 @@ void StreamQualityProbe::request(int bytes)
     m_RequestTime.start();
     m_Reply = m_Manager.get(req);
     m_Reply->setReadBufferSize(64 * 1024);
-    connect(m_Reply, &QNetworkReply::metaDataChanged, this, [this] {
-        if (m_Expected && !m_BodyTime.isValid())
-            m_BodyTime.start();
-    });
     connect(m_Reply, &QNetworkReply::readyRead, this, &StreamQualityProbe::receive);
     connect(m_Reply, &QNetworkReply::finished, this, &StreamQualityProbe::complete);
     if (bytes)
@@ -95,6 +90,13 @@ void StreamQualityProbe::receive()
     if (chunk.size() > (m_Expected ? m_Expected : 8192) - m_Received) {
         finish("failed");
         return;
+    }
+    if (m_Expected && !chunk.isEmpty()) {
+        m_LastNs = m_RequestTime.nsecsElapsed();
+        if (!m_Received) {
+            m_FirstNs = m_LastNs;
+            m_FirstChunk = int(chunk.size());
+        }
     }
     m_Received += int(chunk.size());
     if (m_Expected)
@@ -139,11 +141,11 @@ void StreamQualityProbe::complete()
     }
     if (reply->rawHeader("X-Bandwidth-Probe-Version") != "1" ||
         reply->rawHeader("X-Bandwidth-Probe-Nonce") != m_Nonce || m_Received != m_Expected ||
-        !m_BodyTime.isValid()) {
+        elapsed <= 0) {
         finish("failed");
         return;
     }
-    m_BodyNs += m_BodyTime.nsecsElapsed();
+    m_Transfers.add(m_Received, m_FirstChunk, m_FirstNs, m_LastNs);
     const int followUp = m_Previous ? 0 : m_Limits.followUp(elapsed);
     m_Previous += m_Received;
     if (followUp) {
@@ -151,6 +153,7 @@ void StreamQualityProbe::complete()
         request(followUp);
         return;
     }
-    const auto result = StreamQuality::measurement(m_Latency, m_Previous, m_BodyNs);
+    const auto result =
+        StreamQuality::measurement(m_Latency, m_Transfers.bytes(), m_Transfers.durationNs());
     finish(result.isEmpty() ? QStringLiteral("failed") : QString(), result);
 }

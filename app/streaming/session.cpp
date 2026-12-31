@@ -1549,9 +1549,12 @@ void Session::startRemoteUsb(const QString &deviceId)
             result->capability = http.getUsbForwardingCapability();
 #ifdef HAVE_EASYTIER
             if (usbRoute && result->capability->available) {
-                if (result->capability->port != usbRoute->remoteUsbPort)
+                if (result->capability->port != usbRoute->remoteUsbPort) {
+                    result->localError =
+                        Session::tr("The USB port does not match the remote connection. Check the "
+                                    "USB forwarding port in Sunshine.");
                     result->capability.reset();
-                else
+                } else
                     result->capability->port = usbRoute->localUsbPort();
             }
 #endif

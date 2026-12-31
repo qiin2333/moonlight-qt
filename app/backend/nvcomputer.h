@@ -5,6 +5,7 @@
 #include "hostphysicaldisplaymode.h"
 
 #include <memory>
+#include <optional>
 #include <QThread>
 #include <QElapsedTimer>
 #include <QReadWriteLock>
@@ -107,6 +108,9 @@ public:
     quint32 addressRevision = 0;
     quint32 discoveryRevision = 0;
     quint64 pathRevision = 0;
+    // An empty list is usable only after a successful fetch on this path.
+    std::optional<quint64> appListRevision;
+    bool appListReady() const { return !appList.isEmpty() || appListRevision == pathRevision; }
     bool foundationHost = false;
     QVariantMap quality;
     QByteArray qualityNetwork;

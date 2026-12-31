@@ -210,7 +210,10 @@ EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObjec
     if (!current())
         return { Status::Invalid };
     QMutexLocker lock(&recordMutex);
-    if (readRecordUnlocked(host) != expectedRecord)
+    // Deletion cancels the invitation before taking recordMutex to forget it.
+    // Never call current() here: it acquires the manager and host locks.
+    if (readRecordUnlocked(host) != expectedRecord ||
+        (registration && registration->cancelled.load()))
         return { Status::Invalid };
     if (record != expectedRecord && !save(host, record))
         return { Status::Storage };

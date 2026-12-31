@@ -70,7 +70,7 @@ NavigableDialog {
         preferences.width = choice.width
         preferences.height = choice.height
         preferences.fps = choice.fps
-        preferences.bitrateKbps = choice.kbps
+        preferences.applyQualityBitrate(choice.kbps)
         preferences.save()
         close()
         continueRequested(hostUuid)

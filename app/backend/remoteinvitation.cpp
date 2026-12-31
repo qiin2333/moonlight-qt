@@ -178,7 +178,7 @@ QString RemoteInvitation::registerDevice(NvHTTP& http)
     using namespace EasyTier;
     const Host host{ m_Invitation.uuid, http.serverCert() };
     const auto expected = readRecord(host);
-    Registration request{ m_Invitation, {}, [&] {
+    Registration request{ m_Invitation, {}, m_Cancelled, [&] {
                              if (!current())
                                  return false;
                              QReadLocker lock(&m_Manager->m_Lock);
