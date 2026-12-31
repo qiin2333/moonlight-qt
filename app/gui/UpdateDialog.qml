@@ -9,6 +9,9 @@ NavigableDialog {
     required property var checker
     required property bool hasBrowser
     property var offer: ({})
+    // Consume the startup prompt once, but keep the toolbar shortcut after Later.
+    property var pendingOffer: null
+    property var availableUpdate: null
     property string preview: ""
     property bool loadingNotes: false
     readonly property string releaseVersion: offer.version || offer.current || ""
@@ -44,8 +47,16 @@ NavigableDialog {
         preview = previewText(text)
         loadingNotes = false
     }
+    function queueOffer(data) {
+        availableUpdate = data.latest ? null : data
+        pendingOffer = data
+    }
+    function reopen() {
+        present(availableUpdate)
+    }
     function present(data) {
-        if (busy || visible) return
+        if (!data || busy || visible) return
+        pendingOffer = null
         offer = data
         preview = previewText(data.notes || "")
         loadingNotes = !preview && !!releaseVersion
@@ -64,6 +75,7 @@ NavigableDialog {
     function skip() {
         if (busy || latest || !opened) return
         if (checker.skipUpdate(offer.version)) {
+            availableUpdate = null
             close()
             skipped(offer.version)
         } else {

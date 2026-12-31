@@ -770,6 +770,24 @@ ApplicationWindow {
                 }
             }
 
+            // The title absorbs the extra width. Keep Add PC and the buttons
+            // to its right in the same place when a check finishes.
+            NavigableToolButton {
+                id: updateButton
+                visible: addPcButton.visible && !!portableUpdateDialog.availableUpdate
+                iconSource: "qrc:/res/fluent/tb-update.svg"
+                icon.color: Theme.accentStrong
+                ToolTip.delay: 500
+                ToolTip.timeout: 3000
+                ToolTip.visible: hovered && !portableUpdateDialog.visible
+                ToolTip.text: portableUpdateDialog.availableUpdate
+                              ? qsTranslate("AboutSettingsPage", "Update available: Version %1")
+                                .arg(portableUpdateDialog.availableUpdate.version) : ""
+                Accessible.name: ToolTip.text
+                onClicked: portableUpdateDialog.reopen()
+                Keys.onDownPressed: stackView.currentItem.forceActiveFocus(Qt.TabFocusReason)
+            }
+
             NavigableToolButton {
                 id: addPcButton
                 visible: stackView.currentItem instanceof PcView
@@ -936,19 +954,16 @@ ApplicationWindow {
         helpUrl: "https://github.com/moonlight-stream/moonlight-docs/wiki/Fixing-Hardware-Decoding-Problems"
     }
 
-    // Keep startup checks out of the toolbar layout. A pending result must
-    // never take focus from pairing, another dialog, or a running stream.
-    property var pendingUpdate: null
+    // A pending result must never take focus from pairing or a running stream.
     Timer {
         interval: 350
         repeat: true
-        running: !!window.pendingUpdate && window.active && window.visible && !window.exiting &&
-                 (stackView.currentItem instanceof PcView || (!!window.pendingUpdate.manual && !!window.settingsItem))
+        running: !!portableUpdateDialog.pendingOffer && window.active && window.visible && !window.exiting &&
+                 (stackView.currentItem instanceof PcView ||
+                  (portableUpdateDialog.pendingOffer.manual && !!window.settingsItem))
         onTriggered: {
             if (stackView.busy || window.Overlay.overlay.visible || portableUpdateDialog.visible) return
-            const data = window.pendingUpdate
-            window.pendingUpdate = null
-            portableUpdateDialog.present(data)
+            portableUpdateDialog.present(portableUpdateDialog.pendingOffer)
         }
     }
 
@@ -963,9 +978,12 @@ ApplicationWindow {
         }
 
         Component.onCompleted: {
-            AutoUpdateChecker.updateOffered.connect(function(data) { window.pendingUpdate = data })
+            AutoUpdateChecker.updateOffered.connect(portableUpdateDialog.queueOffer)
             AutoUpdateChecker.releaseNotesReady.connect(portableUpdateDialog.receiveNotes)
-            AutoUpdateChecker.onUpdateCheckStarted.connect(function() { window.pendingUpdate = null })
+            AutoUpdateChecker.onUpdateCheckStarted.connect(function() { portableUpdateDialog.pendingOffer = null })
+            AutoUpdateChecker.onUpdateCheckFinished.connect(function(available) {
+                if (!available) portableUpdateDialog.availableUpdate = null
+            })
             AutoUpdateChecker.downloadProgress.connect(function(value) { portableUpdateDialog.progress = value })
             AutoUpdateChecker.verifying.connect(function() {
                 portableUpdateDialog.verifying = true

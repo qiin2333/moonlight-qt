@@ -52,6 +52,33 @@ TestCase {
         compare(actions.skipped, "")
         compare(links.count, 0)
     }
+    function test_toolbarOpensPreviewOnly() {
+        const data = {current: "6.6.2", version: "6.7.0", installable: true,
+                      url: "https://example.org/build.zip", notes: "Release notes"}
+        panel.queueOffer(data)
+        verify(!!panel.pendingOffer)
+        panel.reopen()
+        tryVerify(() => panel.opened)
+        compare(panel.pendingOffer, null)
+        compare(actions.installs, 0)
+        panel.later()
+        tryVerify(() => !panel.visible)
+        compare(panel.availableUpdate.version, "6.7.0")
+        panel.reopen()
+        tryVerify(() => panel.opened)
+        verify(item("updateLater").activeFocus)
+        compare(actions.installs, 0)
+        panel.skip()
+        tryVerify(() => !panel.visible)
+        compare(panel.availableUpdate, null)
+        panel.reopen()
+        verify(!panel.visible)
+        compare(actions.installs, 0)
+        compare(links.count, 0)
+        panel.queueOffer({latest: true, current: "6.6.2"})
+        compare(panel.availableUpdate, null)
+        panel.pendingOffer = null
+    }
     function test_releasePreview() {
         show(true)
         verify(panel.loadingNotes)
