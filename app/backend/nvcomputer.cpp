@@ -146,6 +146,9 @@ NvComputer::NvComputer(NvHTTP& http, QString serverInfo)
     }
 
     this->supportsPhysicalDisplayMode = NvHTTP::supportsPhysicalDisplayMode(serverInfo);
+    const auto sunshine = NvHTTP::getXmlString(serverInfo, "SunshineVersion");
+    foundationHost = supportsPhysicalDisplayMode || sunshine.endsWith(QStringLiteral("杂鱼")) ||
+                     sunshine.contains("Foundation", Qt::CaseInsensitive);
     QString codecSupport = NvHTTP::getXmlString(serverInfo, "ServerCodecModeSupport");
     if (!codecSupport.isEmpty()) {
         this->serverCodecModeSupport = codecSupport.toInt();
@@ -538,6 +541,24 @@ std::unique_ptr<NvComputer> NvComputer::queryEndpoint(QNetworkAccessManager* man
     return {};
 }
 
+void NvComputer::clearDirectEnrollmentLocked()
+{
+    ++directEnrollmentGeneration;
+    ++discoveryRevision;
+    directEnrolled = directRevoked = directDiscoveryRefreshError = false;
+    directRetryRequested = directRetryWaiting = directPortsInUse = false;
+    directConnecting = directListFailed = false;
+    directFailures = 0;
+    qualityAge.invalidate();
+    if (!easyTierAddress.isNull() && activeAddress == easyTierAddress) {
+        ++pathRevision;
+        activeAddress = {};
+        activeHttpsPort = 0;
+        state = CS_UNKNOWN;
+    }
+    easyTierAddress = {};
+}
+
 QVector<NvAddress> NvComputer::connectionOrder(bool measure) const
 {
     QReadLocker guard(&lock);
@@ -611,6 +632,13 @@ bool NvComputer::updateLocked(const NvComputer& that, bool updateEasyTierAddress
     if (uuid.isEmpty() || uuid != that.uuid)
         return false;
 
+    if (activeAddress != that.activeAddress || activeHttpsPort != that.activeHttpsPort ||
+        serverCert != that.serverCert || pairState != that.pairState ||
+        (updateEasyTierAddress && easyTierAddress != that.easyTierAddress)) {
+        ++pathRevision;
+        qualityAge.invalidate();
+    }
+
 #define ASSIGN_IF_CHANGED(field)       \
     if (this->field != that.field) {   \
         this->field = that.field;      \
@@ -651,6 +679,7 @@ bool NvComputer::updateLocked(const NvComputer& that, bool updateEasyTierAddress
     ASSIGN_IF_CHANGED(pairState);
     ASSIGN_IF_CHANGED(serverCodecModeSupport);
     ASSIGN_IF_CHANGED(supportsPhysicalDisplayMode);
+    ASSIGN_IF_CHANGED(foundationHost);
     ASSIGN_IF_CHANGED(currentGameId);
     if (updateEasyTierAddress) {
         ASSIGN_IF_CHANGED(easyTierAddress);

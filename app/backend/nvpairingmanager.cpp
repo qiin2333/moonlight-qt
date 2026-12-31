@@ -26,10 +26,13 @@ QString verifyPairingStage(QString response, const char* stage)
 }
 }
 
-NvPairingManager::NvPairingManager(NvComputer* computer) :
-    m_Http(computer),
-    m_Computer(computer)
+NvPairingManager::NvPairingManager(NvComputer* computer, const ReconnectBudget* invitation)
+    : m_Http(computer), m_Computer(computer), m_Invited(invitation != nullptr)
 {
+    if (m_Invited) {
+        m_Http.setReconnectBudget(invitation);
+        m_Http.beginPairingAttempt();
+    }
     QByteArray cert = IdentityManager::get()->getCertificate();
     BIO *bio = BIO_new_mem_buf(cert.data(), -1);
     THROW_BAD_ALLOC_IF_NULL(bio);
@@ -98,7 +101,7 @@ NvPairingManager::encrypt(const QByteArray& plaintext, const QByteArray& key)
 QByteArray
 NvPairingManager::decrypt(const QByteArray& ciphertext, const QByteArray& key)
 {
-    if (ciphertext.isEmpty()) {
+    if (ciphertext.isEmpty() || ciphertext.size() % 16 != 0) {
         return QByteArray();
     }
 
@@ -279,19 +282,16 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
 
     QSslCertificate unverifiedServerCert = QSslCertificate(serverCertStr);
     if (unverifiedServerCert.isNull()) {
-        Q_ASSERT(!unverifiedServerCert.isNull());
-
         qCritical() << "Failed to parse plaincert";
         m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
         return PairState::FAILED;
     }
 
-    // Extract and save pairname if available
-    QString pairname = NvHTTP::getXmlString(getCert, "pairname");
-    if (!pairname.isEmpty()) {
-        NvComputer::savePairname(m_Computer->uuid, pairname);
-        qInfo() << "Saved pairname" << pairname << "for host" << m_Computer->uuid;
-    }
+    if (m_Invited && !m_Computer->serverCert.isNull() &&
+        m_Computer->serverCert != unverifiedServerCert)
+        return PairState::CERTIFICATE_CHANGED;
+
+    m_PairName = NvHTTP::getXmlString(getCert, "pairname");
 
     // Pin this cert for TLS until pairing is complete. If successful, we will propagate
     // the cert into the NvComputer object and persist it.
@@ -402,6 +402,8 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
         return PairState::FAILED;
     }
 
+    if (!m_Invited && !m_PairName.isEmpty())
+        NvComputer::savePairname(m_Computer->uuid, m_PairName);
     serverCert = std::move(unverifiedServerCert);
     return PairState::PAIRED;
 }

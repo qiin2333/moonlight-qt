@@ -202,12 +202,28 @@ int main(int argc, char* argv[])
                   "PyroWave selection and bitrate survive reload with the old automatic flag");
     prefs->setVideoCodecConfig(P::VCC_AUTO);
     ok &= require(prefs->bitrateKbps == 51000, "fallback legacy profile survives reload");
+    ok &= require(!prefs->pyrowaveRequested() &&
+                      prefs->recommendedFixedBitrate(1920, 1080, 60) == 20000,
+                  "Automatic quality estimates use the conventional codec profile");
+    prefs->applyQualityBitrate(32000);
+    ok &= require(prefs->bitrateForCodec(false) == 32000 && prefs->bitrateForCodec(true) == 315000,
+                  "Automatic quality settings leave the PyroWave profile alone");
+    prefs->applyQualityBitrate(51000);
     qputenv("MOONLIGHT_ENABLE_PYROWAVE", "1");
     ok &= require(prefs->pyrowaveRequested(), "Automatic mode honors environment opt-in");
     ok &= require(prefs->bitrateForCodec(true) == 315000,
                   "environment opt-in uses saved PyroWave manual bitrate");
     ok &= require(prefs->bitrateForCodec(false) == 51000,
                   "environment fallback uses saved conventional manual bitrate");
+    ok &= require(prefs->recommendedFixedBitrate(1920, 1080, 60) == 220000,
+                  "explicit environment opt-in estimates the requested profile");
+    prefs->applyQualityBitrate(120000);
+    prefs->save();
+    prefs->reload();
+    ok &=
+        require(prefs->videoCodecConfig == P::VCC_AUTO && prefs->bitrateForCodec(true) == 120000 &&
+                    prefs->bitrateForCodec(false) == 51000,
+                "explicit opt-in updates only the PyroWave bitrate and keeps AUTO");
     qunsetenv("MOONLIGHT_ENABLE_PYROWAVE");
     prefs->save();
     {

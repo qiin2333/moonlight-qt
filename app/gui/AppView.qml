@@ -347,8 +347,12 @@ CenteredGridView {
         appModel.computerLost.connect(computerLost)
         activated = true
 
-        // 从服务端加载显示器列表
-        loadDisplays()
+        // 首次打开远程应用列表时不让同步的显示器查询阻塞首屏。
+        // 用户打开显示器选择器时仍会加载，已选中的实体屏幕也要重新核对。
+        if (appModel.usingRemoteConnection() && selectedDisplayId === "")
+            hostPhysicalDisplayMode = appModel.getPhysicalDisplayMode()
+        else
+            loadDisplays()
 
         // Self-heal the running-game indicator in case our cached state
         // drifted from NvComputer's actual currentGameId while we were

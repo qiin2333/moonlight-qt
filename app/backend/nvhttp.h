@@ -217,7 +217,8 @@ public:
 
     QUrl m_BaseUrlHttp;
     QUrl m_BaseUrlHttps;
-    QNetworkReply* postEnrollment(QString action, QJsonObject body);
+    QNetworkReply* postEnrollment(QString action, QJsonObject body, bool refreshOnly = false);
+    void beginPairingAttempt();
     QString getPairedServerInfo(NvLogLevel logLevel, int timeoutMs);
 
 private:
@@ -232,13 +233,8 @@ private:
                    NvLogLevel logLevel,
                    qint64 maxResponseBytes = 0);
 
-    QNetworkReply*
-    openJsonConnection(QUrl baseUrl,
-                       QString command,
-                       QJsonObject body,
-                       bool post,
-                       int timeoutMs,
-                       NvLogLevel logLevel);
+    QNetworkReply* openJsonConnection(QUrl baseUrl, QString command, QJsonObject body, bool post,
+                                      int timeoutMs, NvLogLevel logLevel, bool refreshOnly = false);
 
     QJsonObject
     openJsonConnectionToObject(QUrl baseUrl,
@@ -254,4 +250,5 @@ private:
     QSslCertificate m_ServerCert;
     bool m_UseTrueUid;
     QString m_Uuid;
+    QString m_PairingId;
 };

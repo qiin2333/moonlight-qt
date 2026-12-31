@@ -3,6 +3,7 @@ import QtQuick 2.9
 import QtQuick.Controls
 import "."
 import "../theme"
+import ".." as Client
 import AutoUpdateChecker 1.0
 import StreamingPreferences 1.0
 import SystemProperties 1.0
@@ -269,6 +270,9 @@ Column {
                 text: qsTr("Legal notice")
                 prominent: true
                 onClicked: aboutPage.revealLegalNotice()
+            }
+            Client.PartnershipCard {
+                compact: true
             }
         }
     }

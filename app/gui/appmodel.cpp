@@ -85,6 +85,15 @@ int AppModel::getPhysicalDisplayMode() const
     return static_cast<int>(m_Computer->physicalDisplayMode);
 }
 
+bool AppModel::usingRemoteConnection() const
+{
+    if (!m_Computer)
+        return false;
+    QReadLocker lock(&m_Computer->lock);
+    return !m_Computer->easyTierAddress.isNull() &&
+           m_Computer->activeAddress == m_Computer->easyTierAddress;
+}
+
 QVariantList AppModel::getDisplayList()
 {
     QVariantList displays;

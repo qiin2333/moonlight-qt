@@ -13,21 +13,18 @@ TestCase {
     QtObject {
         id: backend
         property string state
-        property string code
         property bool writable
         property string lastHost
         property int failures: 0
         function directConnectionStatus(uuid) {
             if (uuid !== "test-host") return {}
-            return {name: "Living room", state: state, code: code, failures: failures,
-                    canEnroll: ["disabled", "expired", "unavailable", "rejected"].includes(state),
-                    canDisable: ["pending", "retrying", "discoveryError", "direct", "lan", "ready"].includes(state)}
+            return {name: "Living room", state: state, failures: failures,
+                    canDisable: ["retrying", "discoveryError", "direct", "lan", "ready"].includes(state)}
         }
-        function setDirectConnectionEnabled(uuid, enabled) {
+        function disableDirectConnection(uuid) {
             lastHost = uuid
             if (!writable) return false
-            state = enabled ? "pending" : "disabled"
-            code = ""
+            state = "disabled"
             return true
         }
         function retryDirectConnection(uuid) {
@@ -41,7 +38,6 @@ TestCase {
     }
     function init() {
         backend.state = "disabled"
-        backend.code = ""
         backend.writable = true
         backend.lastHost = ""
         backend.failures = 0
@@ -55,18 +51,21 @@ TestCase {
     function press(label) {
         const button = findChild(panel.contentItem, label)
         verify(button && button.visible && button.enabled)
+        // A phase change may have moved the disable button into the old retry
+        // position. Wait for the layout pass before sending a pointer event.
+        waitForRendering(panel.contentItem)
         mouseClick(button)
     }
-    function test_authorizeAndReturnToLan() {
+    SignalSpy { id: invited; target: panel; signalName: "invite" }
+    function test_requestUsesInvitation() {
+        invited.clear()
         press("enrollButton")
-        compare(panel.phase, "pending")
-        compare(backend.lastHost, "test-host")
-        backend.code = "12ab34cd"
-        tryCompare(panel, "approvalCode", backend.code)
-        panel.close()
-        panel.showHost("test-host")
-        compare(panel.approvalCode, "12ab34cd")
-        backend.code = ""
+        compare(invited.count, 1)
+        compare(invited.signalArguments[0][0], "test-host")
+        compare(backend.lastHost, "")
+        tryVerify(() => !panel.visible)
+    }
+    function test_authorized() {
         backend.state = "lan"
         tryCompare(panel, "phase", "lan")
         backend.state = "retrying"
@@ -101,23 +100,24 @@ TestCase {
         panel.refresh()
         verify(panel.statusText().indexOf("strict NATs") >= 0)
     }
-    function test_retryAfterFailure_data() {
-        return ["expired", "unavailable", "rejected"].map(state => ({tag: state, phase: state}))
-    }
-    function test_retryAfterFailure(data) {
-        backend.state = data.phase
+    function test_disableFailurePreservesGrant() {
+        backend.state = "direct"
         panel.refresh()
-        verify(panel.statusText().length > 0)
         backend.writable = false
-        press("enrollButton")
+        press("disableButton")
         verify(panel.actionError.length > 0)
-        compare(panel.phase, data.phase)
+        compare(panel.phase, "direct")
         backend.writable = true
-        press("enrollButton")
-        compare(panel.phase, "pending")
-        compare(panel.actionError, "")
         press("disableButton")
         compare(panel.phase, "disabled")
+        compare(panel.actionError, "")
+    }
+    function test_revoked() {
+        backend.state = "revoked"
+        panel.refresh()
+        verify(panel.statusText().includes("revoked"))
+        verify(findChild(panel.contentItem, "enrollButton").visible)
+        verify(!findChild(panel.contentItem, "disableButton").visible)
     }
     function test_removedHost() {
         panel.showHost("unknown-host")

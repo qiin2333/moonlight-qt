@@ -7,6 +7,9 @@
         <file>gui/Brand.js</file>
         <file>gui/PcView.qml</file>
         <file>gui/DirectConnectionDialog.qml</file>
+        <file>gui/RemoteInvitationDialog.qml</file>
+        <file>gui/StreamQualityDialog.qml</file>
+        <file>gui/StreamQuality.js</file>
         <file>gui/AppView.qml</file>
         <file>gui/SettingsView.qml</file>
         <file>gui/SettingsSearchControl.qml</file>

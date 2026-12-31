@@ -5,10 +5,16 @@
 #include "hostphysicaldisplaymode.h"
 
 #include <memory>
+#include <optional>
 #include <QThread>
+#include <QElapsedTimer>
 #include <QReadWriteLock>
 #include <QSettings>
 #include <QRunnable>
+
+namespace EasyTier {
+struct Route;
+}
 
 class CopySafeReadWriteLock : public QReadWriteLock
 {
@@ -101,6 +107,25 @@ public:
     NvAddress activeAddress;
     quint32 addressRevision = 0;
     quint32 discoveryRevision = 0;
+    quint64 pathRevision = 0;
+    // An empty list is usable only after a successful fetch on this path.
+    std::optional<quint64> appListRevision;
+    bool appListReady() const { return !appList.isEmpty() || appListRevision == pathRevision; }
+    bool foundationHost = false;
+    QVariantMap quality;
+    QByteArray qualityNetwork;
+    QElapsedTimer qualityAge;
+    std::weak_ptr<EasyTier::Route> qualityRoute;
+    bool qualityAvailable() const
+    {
+        return state == CS_ONLINE && pairState == PS_PAIRED && !serverCert.isNull() &&
+               !activeAddress.isNull() && activeHttpsPort &&
+               (foundationHost || (directEnrolled && easyTierAddress == activeAddress));
+    }
+    bool qualityFresh() const
+    {
+        return qualityAvailable() && qualityAge.isValid() && qualityAge.elapsed() < 30 * 60 * 1000;
+    }
     enum class MergeResult
     {
         Rejected,
@@ -108,10 +133,11 @@ public:
         Changed
     };
     MergeResult mergeEndpoint(const NvComputer& incoming, bool mdns);
+    void clearDirectEnrollmentLocked();
     NvAddress easyTierAddress; // Temporary endpoint owned by the direct-route runtime.
-    QString directApprovalCode;
-    qint64 directApprovalDeadline = 0;
-    bool directCredentialStoreError = false;
+    bool directEnrolled = false;
+    bool directListFailed = false;
+    bool directRevoked = false;
     bool directDiscoveryRefreshError = false;
     quint64 directEnrollmentGeneration = 0;
     bool directRetryRequested = false;

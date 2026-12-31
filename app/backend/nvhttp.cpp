@@ -53,6 +53,11 @@ NvHTTP::NvHTTP(NvComputer* computer, QNetworkAccessManager* nam) :
 {
 }
 
+void NvHTTP::beginPairingAttempt()
+{
+    m_PairingId = QString::fromLatin1(QUuid::createUuid().toRfc4122().toHex().left(16));
+}
+
 void NvHTTP::setServerCert(QSslCertificate serverCert)
 {
     m_ServerCert = serverCert;
@@ -445,6 +450,8 @@ NvHTTP::getAppList()
         }
     }
 
+    if (xmlReader.hasError() || (!apps.isEmpty() && !apps.last().isInitialized()))
+        throw std::runtime_error("Invalid applist XML");
     return apps;
 }
 
@@ -602,7 +609,8 @@ NvHTTP::openConnectionToString(QUrl baseUrl,
                                int timeoutMs,
                                NvLogLevel logLevel)
 {
-    QNetworkReply* reply = openConnection(baseUrl, command, arguments, timeoutMs, logLevel);
+    const qint64 limit = m_PairingId.isEmpty() ? 0 : 1024 * 1024;
+    QNetworkReply* reply = openConnection(baseUrl, command, arguments, timeoutMs, logLevel, limit);
     QString ret;
 
     QTextStream stream(reply);
@@ -729,12 +737,15 @@ NvHTTP::openConnection(QUrl baseUrl,
         }
     }
 
-    qInfo() << "clientname:" << clientname;
+    if (!m_PairingId.isEmpty())
+        logLevel = NVLL_NONE;
 
     // Use a placeholder UID for GFE allow them to quit games for each other.
-    url.setQuery("uniqueid=" + (m_UseTrueUid ? IdentityManager::get()->getUniqueId() : "0123456789ABCDEF") +
+    const auto uid =
+        m_UseTrueUid ? IdentityManager::get()->getUniqueId() : QStringLiteral("0123456789ABCDEF");
+    url.setQuery("uniqueid=" + (m_PairingId.isEmpty() ? uid : m_PairingId) +
                  "&uuid=" + QUuid::createUuid().toRfc4122().toHex() +
-                 "&clientname=" + clientname +
+                 "&clientname=" + QString::fromLatin1(QUrl::toPercentEncoding(clientname)) +
                  (!arguments.isNull() ? ("&" + arguments) : ""));
 
     QNetworkRequest request(url);
@@ -820,7 +831,7 @@ NvHTTP::openConnection(QUrl baseUrl,
     // Handle error
     if (oversized) {
         delete reply;
-        throw GfeHttpResponseException(400, "USB capability response too large");
+        throw GfeHttpResponseException(400, "Host response too large");
     }
     if (reply->error() != QNetworkReply::NoError)
     {
@@ -869,19 +880,15 @@ NvHTTP::openJsonConnectionToObject(QUrl baseUrl,
     return document.object();
 }
 
-QNetworkReply* NvHTTP::postEnrollment(QString action, QJsonObject body)
+QNetworkReply* NvHTTP::postEnrollment(QString action, QJsonObject body, bool refreshOnly)
 {
     return openJsonConnection(m_BaseUrlHttps, "api/v1/easytier-enrollment/" + action, body, true,
-                              REQUEST_TIMEOUT_MS, NVLL_NONE);
+                              REQUEST_TIMEOUT_MS, NVLL_NONE, refreshOnly);
 }
 
-QNetworkReply*
-NvHTTP::openJsonConnection(QUrl baseUrl,
-                           QString command,
-                           QJsonObject body,
-                           bool post,
-                           int timeoutMs,
-                           NvLogLevel logLevel)
+QNetworkReply* NvHTTP::openJsonConnection(QUrl baseUrl, QString command, QJsonObject body,
+                                          bool post, int timeoutMs, NvLogLevel logLevel,
+                                          bool refreshOnly)
 {
     if (m_ReconnectBudget && m_ReconnectBudget->stopped()) {
         throw QtNetworkReplyException(QNetworkReply::OperationCanceledError, "Reconnect stopped");
@@ -896,6 +903,8 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::ManualRedirectPolicy);
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    if (refreshOnly)
+        request.setRawHeader("X-EasyTier-Refresh-Only", "1");
     request.setSslConfiguration(IdentityManager::get()->getSslConfig());
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
@@ -966,7 +975,8 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
         PairedCertificate::matches(m_ServerCert, reply->sslConfiguration().peerCertificate())) {
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status == 403 || status == 404 || status == 503 ||
-            (status == 409 && command.endsWith(QStringLiteral("/complete"))))
+            ((status == 409 || (refreshOnly && status == 410)) &&
+             command.endsWith(QStringLiteral("/complete"))))
             return reply;
     }
     if (reply->error() != QNetworkReply::NoError)

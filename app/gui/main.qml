@@ -777,7 +777,7 @@ ApplicationWindow {
                     id: newPcShortcut
                     sequences: [StandardKey.New]
                     // 与 settingsShortcut 一致：按钮隐藏时同步停用，避免在其他页面弹出添加对话框。
-                    enabled: addPcButton.visible
+                    enabled: addPcButton.visible && !addPcDialog.visible && !stackView.currentItem.inviting
                     onActivated: addPcButton.clicked()
                 }
 
@@ -1104,8 +1104,11 @@ ApplicationWindow {
         }
 
         onAccepted: {
-            if (editText.text) {
-                ComputerManager.addNewHostManually(editText.text.trim())
+            const input = editText.text.trim()
+            if (input.toLowerCase().startsWith("moonlight://")) {
+                stackView.currentItem.showInvitation(input)
+            } else if (input) {
+                ComputerManager.addNewHostManually(input)
             }
         }
 
@@ -1124,6 +1127,10 @@ ApplicationWindow {
             HardTextField {
                 id: editText
                 placeholderText: "192.168.1.100"
+                echoMode: text.trim().toLowerCase().startsWith("moonlight://") ? TextInput.Password : TextInput.Normal
+                passwordMaskDelay: 0
+                KeyNavigation.priority: KeyNavigation.BeforeItem
+                KeyNavigation.down: inviteButton.visible ? inviteButton : addPcDialog.standardButton(Dialog.Ok)
                 Layout.fillWidth: true
                 Layout.minimumWidth: 260
                 focus: true
@@ -1145,6 +1152,21 @@ ApplicationWindow {
                 font.family: Theme.fontMono
                 font.pointSize: Theme.fontBody
                 Layout.fillWidth: true
+            }
+
+            HardButton {
+                id: inviteButton
+                Layout.fillWidth: true
+                visible: ComputerManager.invitationsSupported
+                text: qsTr("Use remote invitation link")
+                Keys.onReturnPressed: clicked()
+                Keys.onEnterPressed: clicked()
+                KeyNavigation.up: editText
+                KeyNavigation.down: addPcDialog.standardButton(Dialog.Ok)
+                onClicked: {
+                    addPcDialog.close()
+                    stackView.currentItem.showInvitation("")
+                }
             }
 
             PartnershipCard {

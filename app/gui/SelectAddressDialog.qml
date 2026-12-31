@@ -178,8 +178,8 @@ ChoiceDialog {
         Text {
             Layout.fillWidth: true
             visible: !control.editing && control.showSeparateConnection
-            text: qsTr("Connected") + (control.connectionInfo.direct ? "  ·  EasyTier" : "")
-                  + "  ·  " + control.connectedEndpoint
+            text: qsTr("Connected") + "  ·  " + (control.connectionInfo.direct
+                  ? qsTranslate("PcView", "Remote direct connection") : control.connectedEndpoint)
             textFormat: Text.PlainText
             elide: Text.ElideMiddle
             color: Theme.accentStrong

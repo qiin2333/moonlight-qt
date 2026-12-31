@@ -1497,6 +1497,9 @@ void Session::startRemoteUsb(const QString &deviceId)
     NvAddress address;
     uint16_t httpsPort;
     QString uuid;
+#ifdef HAVE_EASYTIER
+    std::shared_ptr<EasyTier::Route> usbRoute;
+#endif
     {
         QReadLocker locker(&m_Computer->lock);
         address = m_Computer->activeAddress;
@@ -1504,6 +1507,17 @@ void Session::startRemoteUsb(const QString &deviceId)
         uuid = m_Computer->uuid;
         config.host = m_Computer->activeAddress.address();
         config.pinnedServerCertificate = m_Computer->serverCert;
+#ifdef HAVE_EASYTIER
+        if (!address.isNull() && address == m_Computer->easyTierAddress) {
+            usbRoute = EasyTier::current({ uuid, config.pinnedServerCertificate });
+            if (!usbRoute || usbRoute->endpoint != address) {
+                locker.unlock();
+                showStreamingToast(tr("The remote direct connection is no longer available."),
+                                   3000);
+                return;
+            }
+        }
+#endif
     }
     config.sslConfiguration = identity->getSslConfig();
 
@@ -1522,13 +1536,28 @@ void Session::startRemoteUsb(const QString &deviceId)
     auto result = std::make_shared<Result>();
     // Capture a connection snapshot, never Session or NvComputer, on the worker.
     auto worker = QThread::create([result, address, httpsPort, uuid,
-                                  certificate = config.pinnedServerCertificate] {
+#ifdef HAVE_EASYTIER
+                                   usbRoute,
+#endif
+                                   certificate = config.pinnedServerCertificate] {
         result->localError = UsbForwardingEnvironment::readinessError(
             UsbForwardingEnvironment::probeServices());
-        if (!result->localError.isEmpty()) return;
+        if (!result->localError.isEmpty())
+            return;
         try {
             NvHTTP http(address, httpsPort, certificate, true, nullptr, uuid);
             result->capability = http.getUsbForwardingCapability();
+#ifdef HAVE_EASYTIER
+            if (usbRoute && result->capability->available) {
+                if (result->capability->port != usbRoute->remoteUsbPort) {
+                    result->localError =
+                        Session::tr("The USB port does not match the remote connection. Check the "
+                                    "USB forwarding port in Sunshine.");
+                    result->capability.reset();
+                } else
+                    result->capability->port = usbRoute->localUsbPort();
+            }
+#endif
         } catch (const QtNetworkReplyException& error) {
             result->hostUpdateRequired = error.getError() == QNetworkReply::ContentNotFoundError;
         } catch (const std::exception&) {
@@ -4838,6 +4867,19 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     if (budget && budget->stopped()) {
         return false;
     }
+#ifdef HAVE_EASYTIER
+    if (hostConnectionInfo.usesEasyTier) {
+        const bool current = m_DirectRoute &&
+                             m_DirectRoute->endpoint == hostConnectionInfo.address &&
+                             m_DirectRoute->running();
+        rtspSessionUrl = current ? m_DirectRoute->localRtspUrl(rtspSessionUrl) : QString();
+        if (rtspSessionUrl.isEmpty()) {
+            if (!budget)
+                emit displayLaunchError(tr("The remote direct connection is no longer available."));
+            return false;
+        }
+    }
+#endif
     prepareServerInformation(hostConnectionInfo, rtspSessionUrl, &preparedHostInfo);
 
     if (m_Preferences->packetSize != 0) {

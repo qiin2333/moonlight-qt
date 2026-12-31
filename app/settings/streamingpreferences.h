@@ -63,6 +63,17 @@ public:
     static int getPyrowaveBitrate(int width, int height, int fps, bool hdr);
     int recommendedBitrateKbps() const;
     Q_INVOKABLE int recommendedBitrateForDisplayMode(int width, int height, int fps) const;
+    Q_INVOKABLE int recommendedFixedBitrate(int width, int height, int fps) const
+    {
+        return pyrowaveRequested() ? getPyrowaveBitrate(width, height, fps, enableHdr)
+                                   : getDefaultBitrate(width, height, fps, enableYUV444);
+    }
+    Q_INVOKABLE void applyQualityBitrate(int kbps)
+    {
+        // AUTO uses the conventional profile unless the user explicitly opts
+        // in via MOONLIGHT_ENABLE_PYROWAVE. Never change codec selection here.
+        setBitrateForCodec(pyrowaveRequested(), kbps);
+    }
     Q_INVOKABLE static bool canFollowScreenResolution(const QSize& resolution,
                                                       const QSize& decoderLimit, int scalePercent);
     static QSize scaleStreamResolution(const QSize& resolution, int scalePercent);

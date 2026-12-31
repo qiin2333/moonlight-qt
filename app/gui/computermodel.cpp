@@ -54,6 +54,15 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
         return static_cast<int>(computer->physicalDisplayMode);
     case SupportsPhysicalDisplayModeRole:
         return computer->supportsPhysicalDisplayMode;
+    case DirectEnrolledRole:
+        return computer->directEnrolled;
+    case QualityAvailableRole:
+        return computer->qualityAvailable();
+    case QualityResultRole:
+        return computer->qualityFresh() ? computer->quality : QVariantMap();
+    case DirectActiveRole:
+        return computer->state == NvComputer::CS_ONLINE && !computer->easyTierAddress.isNull() &&
+               computer->activeAddress == computer->easyTierAddress;
     case DirectConnectingRole:
         return computer->directConnecting;
     case DirectFailuresRole:
@@ -144,6 +153,10 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
     names[HostUuidRole] = "hostUuid";
     names[PhysicalDisplayModeRole] = "physicalDisplayMode";
     names[SupportsPhysicalDisplayModeRole] = "supportsPhysicalDisplayMode";
+    names[DirectEnrolledRole] = "directEnrolled";
+    names[QualityAvailableRole] = "qualityAvailable";
+    names[QualityResultRole] = "qualityResult";
+    names[DirectActiveRole] = "directActive";
     names[DirectConnectingRole] = "directConnecting";
     names[DirectFailuresRole] = "directFailures";
 

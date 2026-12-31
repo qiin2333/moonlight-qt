@@ -21,6 +21,7 @@ import "Brand.js" as Brand
 CenteredGridView {
     // 这一页自带壁纸，main.qml 不用再垫一层
     readonly property bool usesOwnBackground: true
+    readonly property bool inviting: invitation.visible || directDialog.visible || pairDialog.visible || qualityDialog.visible
     property ComputerModel computerModel : createModel()
     readonly property string currentBgUrl: backgroundImage.currentImageUrl
 
@@ -88,25 +89,43 @@ CenteredGridView {
     }
 
     StackView.onDeactivating: {
+        qualityDialog.close()
+        invitation.close()
         ComputerManager.computerAddCompleted.disconnect(addComplete)
     }
 
-    Connections {
-        target: ComputerManager
-        function onDirectApproval(uuid) {
-            if (pcGrid.StackView.status !== StackView.Active)
-                return
-            if (directDialog.visible && directDialog.hostUuid !== uuid)
-                return
-            // A request may have been cancelled since the worker emitted the signal.
-            if (ComputerManager.directConnectionStatus(uuid).code)
-                directDialog.showHost(uuid)
+    function showInvitation(link) {
+        invitation.showInput("", link)
+    }
+
+    RemoteInvitationDialog {
+        id: invitation
+        manager: ComputerManager
+        onReady: function(index, name) {
+            if (pcGrid.StackView.status === StackView.Active)
+                openAppView(index, name, false)
         }
     }
 
     DirectConnectionDialog {
         id: directDialog
         manager: ComputerManager
+        onInvite: function(uuid) { invitation.showInput(uuid, "") }
+    }
+
+    StreamQualityDialog {
+        id: qualityDialog
+        manager: ComputerManager
+        preferences: StreamingPreferences
+        systemInfo: SystemProperties
+        onContinueRequested: function(uuid) {
+            if (pcGrid.StackView.status !== StackView.Active) return
+            const status = ComputerManager.remoteOpenStatus(uuid)
+            if (status.index >= 0)
+                openAppView(status.index, status.name, false)
+            else
+                invitation.waitForHost(uuid, false)
+        }
     }
 
     function pairingComplete(error)
@@ -231,7 +250,7 @@ CenteredGridView {
     // 一旦套上方角卡片和硬投影，月球就从「浮在壁纸上的天体」变成「贴纸」，
     // 而且卡片自带的 hover 高亮块会和头像抢注意力。样式和交互都按改造前保留。
     delegate: NavigableItemDelegate {
-        width: 240; height: 240;
+        width: 240; height: model.qualityResult.mbps ? 268 : 240
         grid: pcGrid
 
         property alias pcContextMenu : pcContextMenuLoader.item
@@ -335,7 +354,7 @@ CenteredGridView {
             width: 160
             height: 160
             color: "transparent"
-            // 「状态未知」和「正在尝试异地直连」都是“客户端正在处理”，共用这个转圈。
+            // 「状态未知」和「正在尝试远程连接」共用这个转圈。
             visible: model.statusUnknown || (!model.online && model.directConnecting)
 
             Image {
@@ -368,7 +387,9 @@ CenteredGridView {
 
             Label {
                 id: pcNameText
+                maximumLineCount: model.qualityResult.mbps ? 1 : 2
                 text: model.name
+                textFormat: Text.PlainText
 
                 width: parent.width
                 font.pointSize: 16
@@ -378,11 +399,23 @@ CenteredGridView {
             }
 
             Label {
-                visible: !model.online && model.directConnecting
+                visible: model.directActive || model.directEnrolled || (!model.online && model.directConnecting)
                 width: parent.width
-                text: qsTr("Trying remote direct connection…")
+                text: model.directActive ? qsTr("Remote connection ready")
+                      : !model.online && model.directConnecting ? qsTr("Trying remote direct connection…")
+                      : qsTr("Remote access is enabled")
                 font.pointSize: Theme.fontBody
+                color: model.directActive ? Theme.accent : Theme.textDim
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+            }
+            Label {
+                visible: !!model.qualityResult.mbps
+                width: parent.width
+                text: visible ? qualityDialog.summary(model.qualityResult) : ""
                 color: Theme.textDim
+                font.family: Theme.fontMono
+                font.pointSize: Theme.fontCaption
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
             }
@@ -431,7 +464,16 @@ CenteredGridView {
                     visible: !model.online && ["searching", "retrying", "portConflict"].indexOf(
                                                           pcContextMenu.directState) >= 0
                     text: qsTr("Retry direct connection")
-                    onTriggered: ComputerManager.retryDirectConnection(model.hostUuid)
+                    onTriggered: {
+                        ComputerManager.retryDirectConnection(model.hostUuid)
+                        invitation.waitForHost(model.hostUuid, false, true)
+                    }
+                }
+                NavigableMenuItem {
+                    visible: model.qualityAvailable
+                    text: qsTr("Stream quality test") + (model.qualityResult.mbps
+                          ? "  ·  " + qualityDialog.summary(model.qualityResult) : "")
+                    onTriggered: qualityDialog.testHost(model.hostUuid, model.name)
                 }
                 NavigableMenuItem {
                     text: qsTr("Select Connection IP")
@@ -496,6 +538,11 @@ CenteredGridView {
                     errorDialog.open()
                 }
                 else if (model.paired) {
+                    if (model.directActive && ComputerManager.remoteOpenStatus(model.hostUuid).index < 0) {
+                        ComputerManager.retryDirectConnection(model.hostUuid)
+                        invitation.waitForHost(model.hostUuid, false)
+                        return
+                    }
                     // Go directly to app view; IP can be changed from there
                     openAppView(index, model.name, false)
                 }
@@ -509,6 +556,9 @@ CenteredGridView {
                     pairDialog.pin = pin
                     pairDialog.open()
                 }
+            } else if (model.directEnrolled) {
+                ComputerManager.retryDirectConnection(model.hostUuid)
+                invitation.waitForHost(model.hostUuid, false)
             } else if (!model.online) {
                 // Using open() here because it may be activated by keyboard
                 openContextMenu(false)
