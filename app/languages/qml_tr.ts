@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>Uzak doğrudan bağlantıyı devre dışı bırak</translation>
+            <source>Remove remote connection</source>
+            <translation>Uzak bağlantıyı kaldır</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>Bu cihazda devre dışı. Etkin bir akış, bağlantısı sona erene kadar onu korur. Bu cihazın ana makineye erişimini iptal etmek için Sunshine'da yetkilendirmesini kaldırın.</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>Uzak bağlantı kaldırıldı. Geçerli yayın sona erene kadar devam eder.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>Sunshine’ın bu cihaza hâlâ uzaktan erişim izni verdiğini kontrol edin.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>“%1” için kaydedilen kimlik bilgileri bu cihazdan kaldırılsın mı? LAN eşleştirmesi ve bilgisayardaki izin korunur. Uzaktan yeniden bağlanmak için yeni bir davet gerekir.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>Doğrudan bağlantıyı yeniden dene</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>Arka planda yeniden deneniyor</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>Uzaktan erişimi kontrol edin</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

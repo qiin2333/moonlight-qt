@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>원격 다이렉트 연결 비활성화</translation>
+            <source>Remove remote connection</source>
+            <translation>원격 연결 삭제</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>이 기기에서 비활성화되었습니다. 실행 중인 스트림은 종료될 때까지 연결을 유지합니다. 호스트에서 이 기기의 접근을 취소하려면 Sunshine에서 해당 승인을 제거하십시오.</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>원격 연결을 삭제했습니다. 진행 중인 스트리밍은 종료할 때까지 유지됩니다.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>Sunshine에서 이 기기의 원격 연결을 여전히 허용하는지 확인하세요.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>이 기기에 저장된 ‘%1’의 원격 연결 정보를 삭제할까요? LAN 페어링과 PC의 승인은 유지됩니다. 원격으로 다시 연결하려면 새 초대가 필요합니다.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>다이렉트 연결 다시 시도</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>백그라운드에서 재시도 중</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>원격 연결 권한 확인</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

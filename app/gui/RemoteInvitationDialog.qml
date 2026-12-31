@@ -14,6 +14,7 @@ NavigableDialog {
     property bool ownsRequest: false
     property bool justSaved: false
     property bool probeOnly: false
+    property bool repeatedFailure: false
     readonly property bool editing: phase === "input"
     readonly property bool confirming: phase === "confirm" || phase === "confirmPair"
     readonly property bool busy: ["connecting", "registering", "opening"].includes(phase)
@@ -36,6 +37,7 @@ NavigableDialog {
         targetUuid = uuid
         justSaved = saved
         probeOnly = checkOnly === true
+        repeatedFailure = false
         phase = "opening"
         if (!visible) open()
         timeout.restart()
@@ -47,6 +49,7 @@ NavigableDialog {
         // timer is stopped synchronously when closing, before the next probe.
         if (!visible || !timeout.running || phase !== "opening") return
         const status = manager.remoteOpenStatus(targetUuid)
+        repeatedFailure = !status.verified && !status.conflict && (status.failures || 0) >= 3
         if (probeOnly && status.verified) {
             timeout.stop()
             phase = status.direct ? "ready" : "reachable"
@@ -86,7 +89,8 @@ NavigableDialog {
         case "opening": return probeOnly ? qsTr("Checking the remote connection…")
                                          : justSaved ? qsTr("Remote access enabled. Opening the app list…") : qsTr("Connecting to the remote PC…")
         case "retryOpen": return justSaved ? qsTr("Remote access is saved. Check both networks and try again. No new invitation is needed.")
-                                           : qsTr("Check that the PC is on and both devices are connected, then try again.")
+                                           : qsTr("Check that the PC is on and both devices are connected, then try again.") +
+                                             (repeatedFailure ? "\n" + qsTranslate("DirectConnectionDialog", "Check that Sunshine still allows remote access for this device.") : "")
         default: return qsTr("Could not reach this PC. Check the connection and request a new invitation.")
         }
     }

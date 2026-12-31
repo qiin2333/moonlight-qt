@@ -254,6 +254,7 @@ CenteredGridView {
         grid: pcGrid
 
         property alias pcContextMenu : pcContextMenuLoader.item
+        readonly property bool retryingRemote: !model.online && model.directEnrolled && model.directFailures > 0
 
         // 右键菜单是异步 Loader 造的，刚进视野的条目上 item 还是 null。四个调用点
         // 以前都直接用，读 null 的成员会抛 TypeError，这一次点击就被静默吃掉 ——
@@ -336,8 +337,7 @@ CenteredGridView {
                 rightMargin: 5
                 bottomMargin: 5
             }
-            visible: !model.statusUnknown && !model.directConnecting &&
-                     (!model.online || !model.paired)
+            visible: !statusUnknownSpinner.visible && (!model.online || !model.paired)
             source: !model.online ? "qrc:/res/warning_FILL1_wght300_GRAD200_opsz24.svg" : "qrc:/res/baseline-lock-24px.svg"
             sourceSize {
                 width: !model.online ? 32 : 28
@@ -354,8 +354,8 @@ CenteredGridView {
             width: 160
             height: 160
             color: "transparent"
-            // 「状态未知」和「正在尝试远程连接」共用这个转圈。
-            visible: model.statusUnknown || (!model.online && model.directConnecting)
+            // Only the initial search animates. Background retries leave the card usable.
+            visible: !retryingRemote && (model.statusUnknown || (!model.online && model.directConnecting))
 
             Image {
                 id: spinnerImage
@@ -376,8 +376,6 @@ CenteredGridView {
             }
         }
 
-        // 直连尝试可能持续几十秒：头像上的转圈表示“在处理”，这里再补一句说明，
-        // 免得用户以为主机真的离线了。
         Column {
             width: parent.width
             anchors.top: pcIcon.bottom
@@ -402,6 +400,8 @@ CenteredGridView {
                 visible: model.directActive || model.directEnrolled || (!model.online && model.directConnecting)
                 width: parent.width
                 text: model.directActive ? qsTr("Remote connection ready")
+                      : retryingRemote && model.directProbeFailures >= 3 ? qsTr("Check remote access")
+                      : retryingRemote ? qsTr("Retrying in the background")
                       : !model.online && model.directConnecting ? qsTr("Trying remote direct connection…")
                       : qsTr("Remote access is enabled")
                 font.pointSize: Theme.fontBody

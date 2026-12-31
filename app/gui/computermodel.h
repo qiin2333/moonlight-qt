@@ -26,7 +26,8 @@ class ComputerModel : public QAbstractListModel
         QualityAvailableRole,
         QualityResultRole,
         DirectConnectingRole,
-        DirectFailuresRole
+        DirectFailuresRole,
+        DirectProbeFailuresRole
     };
 
 public:

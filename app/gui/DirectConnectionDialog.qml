@@ -15,13 +15,13 @@ NavigableDialog {
     property Item retryAction
     property Item disableAction
     readonly property string phase: info.state || ""
-    // 连续几次都打不通时，多半是两端 NAT 都不给面子；直连没有中继兜底，
-    // 这句话得说出来，否则用户只会反复点「重试」。
     readonly property bool natHint: (info.failures || 0) >= 3
     readonly property string natHintText: qsTr("Both devices may be behind strict NATs, which can prevent a direct connection.")
 
     function refresh() {
         info = manager.directConnectionStatus(hostUuid)
+        if (removeConfirmation.visible && !removeConfirmation.matchesHost())
+            removeConfirmation.close()
         if (!info.state) close()
     }
 
@@ -67,17 +67,17 @@ NavigableDialog {
             close.KeyNavigation.down = actions.length > 0 ? actions[0] : null
     }
 
-    function disableForHost() {
+    function disableForHost(uuid, generation) {
         actionNote = ""
-        actionError = manager.disableDirectConnection(hostUuid)
+        actionError = manager.disableDirectConnection(uuid, generation)
                 ? "" : qsTr("Could not save this change. Check the host connection and your credential store, then try again.")
         if (!actionError)
-            actionNote = qsTr("Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.")
+            actionNote = qsTr("Remote connection removed. Any active stream will continue until it ends.")
         refresh()
     }
 
     function natSuffix() {
-        return natHint ? "\n" + natHintText : ""
+        return natHint ? "\n" + qsTr("Check that Sunshine still allows remote access for this device.") + "\n" + natHintText : ""
     }
 
     function statusText() {
@@ -107,6 +107,43 @@ NavigableDialog {
     onEnrollActionChanged: updateDirectionalNavigation()
     onRetryActionChanged: updateDirectionalNavigation()
     onDisableActionChanged: updateDirectionalNavigation()
+    onAboutToHide: removeConfirmation.close()
+
+    NavigableMessageDialog {
+        id: removeConfirmation
+        objectName: "removeConfirmation"
+        property string targetUuid
+        property string generation
+        property string targetName
+
+        function matchesHost() {
+            return dialog.opened && dialog.info.canDisable && targetUuid === dialog.hostUuid &&
+                   generation === dialog.info.generation
+        }
+
+        function show() {
+            if (!dialog.opened || !dialog.info.canDisable || visible) return
+            targetUuid = dialog.hostUuid
+            generation = dialog.info.generation
+            targetName = dialog.info.name || ""
+            open()
+        }
+
+        title: qsTr("Remove remote connection")
+        imageSrc: "qrc:/res/baseline-help_outline-24px.svg"
+        textFormat: Text.PlainText
+        text: qsTr("Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.").arg(targetName)
+        standardButtons: DialogButtonBox.Ok | DialogButtonBox.Cancel
+        onAccepted: {
+            if (!matchesHost()) return
+            dialog.refresh()
+            if (matchesHost()) dialog.disableForHost(targetUuid, generation)
+        }
+        onClosed: {
+            if (dialog.opened)
+                (dialog.disableAction.visible ? dialog.disableAction : dialog.closeButton()).forceActiveFocus(Qt.TabFocusReason)
+        }
+    }
 
     Timer {
         interval: 1500
@@ -173,12 +210,12 @@ NavigableDialog {
             objectName: "disableButton"
             Component.onCompleted: dialog.disableAction = this
             visible: !!dialog.info.canDisable
-            text: qsTr("Disable remote direct connection")
+            text: qsTr("Remove remote connection")
             Keys.onReturnPressed: clicked()
             Keys.onEnterPressed: clicked()
             KeyNavigation.up: dialog.actionAbove(dialog.disableAction)
             KeyNavigation.down: dialog.actionBelow(dialog.disableAction)
-            onClicked: dialog.disableForHost()
+            onClicked: removeConfirmation.show()
         }
     }
 }

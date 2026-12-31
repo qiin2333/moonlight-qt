@@ -229,7 +229,7 @@ public:
 
     Q_INVOKABLE QVariantMap directConnectionStatus(QString uuid);
     Q_INVOKABLE void retryDirectConnection(QString uuid);
-    Q_INVOKABLE bool disableDirectConnection(QString uuid);
+    Q_INVOKABLE bool disableDirectConnection(QString uuid, QString generation);
     bool invitationsSupported() const;
     Q_INVOKABLE QString startInvitation(const QString& link, const QString& expectedUuid);
     Q_INVOKABLE void respondToInvitation(bool proceed);

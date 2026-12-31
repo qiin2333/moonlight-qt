@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>Išjungti nuotolinį tiesioginį ryšį</translation>
+            <source>Remove remote connection</source>
+            <translation>Pašalinti nuotolinį ryšį</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>Išjungta šiame įrenginyje. Aktyvus srautas išlaiko savo ryšį iki jo pabaigos. Norėdami atšaukti šio įrenginio prieigą prie pagrindinio kompiuterio, pašalinkite jo autorizaciją Sunshine programoje.</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>Nuotolinis ryšys pašalintas. Vykstanti transliacija tęsis iki pabaigos.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>Patikrinkite, ar „Sunshine“ vis dar leidžia šiam įrenginiui jungtis nuotoliniu būdu.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>Pašalinti iš šio įrenginio išsaugotus „%1“ prisijungimo duomenis? Susiejimas vietiniame tinkle ir kompiuteryje suteiktas leidimas išliks. Norint vėl prisijungti nuotoliniu būdu reikės naujo kvietimo.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>Pakartoti tiesioginį ryšį</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>Bandoma dar kartą fone</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>Patikrinkite nuotolinę prieigą</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

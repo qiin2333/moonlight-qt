@@ -247,7 +247,7 @@ private:
                     nam.clearConnectionCache();
                     QWriteLocker lock(&m_Computer->lock);
                     ++m_Computer->pathRevision;
-                    m_Computer->directFailures = 0;
+                    m_Computer->resetDirectFailures();
                     stateChanged = true;
                 }
 #endif
@@ -341,6 +341,8 @@ private:
 #ifdef HAVE_EASYTIER
             if (isInterruptionRequested())
                 return;
+            bool attemptFailed = false;
+            bool coreRunning = false;
             NvAddress pairedLan;
             quint16 httpsPort = 0;
             {
@@ -423,11 +425,8 @@ private:
                     if (!route || (attempt.isValid() &&
                                    attempt.elapsed() >= (patientAttempt ? DIRECT_ATTEMPT_PATIENT_MS
                                                                         : DIRECT_ATTEMPT_MS))) {
-                        {
-                            QWriteLocker lock(&m_Computer->lock);
-                            if (m_Computer->directEnrollmentGeneration == enrollmentGeneration)
-                                ++m_Computer->directFailures;
-                        }
+                        attemptFailed = true;
+                        coreRunning = route && route->running();
                         route.reset();
                         attempt.invalidate();
                         patientAttempt = false;
@@ -460,7 +459,13 @@ private:
                         emit computerStateChanged(m_Computer);
                     continue;
                 }
-                m_Computer->directPortsInUse = portsInUse && !online;
+                // Publish the failure and its cause together, even if the core
+                // could not start and directConnecting never changed.
+                if (attemptFailed) {
+                    m_Computer->recordDirectFailure(coreRunning);
+                    stateChanged = true;
+                }
+                m_Computer->directPortsInUse = eligible && portsInUse && !online;
                 m_Computer->directRetryWaiting = eligible && !online && retry.isValid();
                 // A held route while offline is an attempt in progress; let the
                 // card say so instead of just showing the host as offline.
@@ -469,8 +474,8 @@ private:
                                 eligible != m_Computer->directEnrolled;
                 m_Computer->directEnrolled = eligible;
                 m_Computer->directConnecting = connecting;
-                if (online)
-                    m_Computer->directFailures = 0;
+                if (online || !eligible)
+                    m_Computer->resetDirectFailures();
             }
             stateChanged |= directChanged;
 #endif
@@ -1035,7 +1040,8 @@ QVariantMap ComputerManager::directConnectionStatus(QString uuid)
 
         return { { "name", computer->name },
                  { "state", state },
-                 { "failures", computer->directFailures },
+                 { "failures", computer->directProbeFailures },
+                 { "generation", QString::number(computer->directEnrollmentGeneration) },
                  { "canDisable", enrolled } };
     }
 #else
@@ -1059,13 +1065,15 @@ void ComputerManager::retryDirectConnection(QString uuid)
 #endif
 }
 
-bool ComputerManager::disableDirectConnection(QString uuid)
+bool ComputerManager::disableDirectConnection(QString uuid, QString generation)
 {
 #ifdef HAVE_EASYTIER
     QReadLocker lock(&m_Lock);
     if (auto computer = m_KnownHosts.value(uuid)) {
         QWriteLocker hostLock(&computer->lock);
-        if (uuid == m_InvitingUuid || !EasyTier::forget(uuid))
+        if (uuid == m_InvitingUuid ||
+            generation != QString::number(computer->directEnrollmentGeneration) ||
+            !EasyTier::forget(uuid))
             return false;
         computer->clearDirectEnrollmentLocked();
         hostLock.unlock();
@@ -1075,6 +1083,7 @@ bool ComputerManager::disableDirectConnection(QString uuid)
     }
 #else
     Q_UNUSED(uuid)
+    Q_UNUSED(generation)
 #endif
     return false;
 }
@@ -1149,7 +1158,7 @@ QString ComputerManager::startInvitation(const QString& link, const QString& exp
                     computer->directRevoked = false;
                     computer->directDiscoveryRefreshError = false;
                     computer->directRetryRequested = true;
-                    computer->directFailures = 0;
+                    computer->resetDirectFailures();
                 }
                 startPollingComputer(computer);
             }
@@ -1197,6 +1206,7 @@ QVariantMap ComputerManager::remoteOpenStatus(const QString& uuid)
             return { { "index", ready ? i : -1 },
                      { "name", host->name },
                      { "verified", verified },
+                     { "failures", host->directProbeFailures },
                      { "direct", verified && !host->easyTierAddress.isNull() },
                      { "failed", (host->directRetryWaiting || host->directListFailed) &&
                                      !host->directRetryRequested },

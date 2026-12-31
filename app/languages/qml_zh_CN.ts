@@ -1155,13 +1155,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>关闭远程连接</translation>
+            <source>Remove remote connection</source>
+            <translation>移除远程连接</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>已在本机关闭远程连接，当前串流可继续使用。如需撤销本设备的授权，请在主机的 Sunshine 面板中操作。</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>已移除远程连接，当前串流可继续使用。</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>请确认 Sunshine 仍允许此设备远程连接。</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>移除本机保存的“%1”远程连接凭据吗？局域网配对和主机端授权会保留。再次远程连接需要重新获取邀请。</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3374,6 +3384,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>重新探测</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>后台重试中</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>请检查远程授权</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
