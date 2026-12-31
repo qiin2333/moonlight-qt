@@ -40,6 +40,9 @@ jobs:
     name: Build ${{ matrix.arch }} app (${{ inputs.x86_64_only && 'macos-15-intel' || inputs.arm_runner }})
     strategy:
       fail-fast: false
+      # Public macOS ARM capacity is limited. Serialize the two slices so the
+      # second job waits for the available runner instead of being cancelled.
+      max-parallel: 1
       matrix:
         arch: ${{ fromJSON(inputs.arm64_only && '["arm64"]' || inputs.x86_64_only && '["x86_64"]' || '["arm64","x86_64"]') }}
     runs-on: ${{ inputs.x86_64_only && 'macos-15-intel' || inputs.arm_runner }}
