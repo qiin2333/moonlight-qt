@@ -19,6 +19,7 @@
 #include <QUdpSocket>
 #include <QTemporaryDir>
 #include <QUuid>
+#include <QUrl>
 #include <QVector>
 
 namespace EasyTier {
@@ -217,21 +218,20 @@ struct Runtime final : Route
             toml += "[[peer]]\n";
             field("uri", peer.toString());
         }
-        auto forward = [&](const char* protocol, int offset, int destination) {
+        auto forward = [&](const char* protocol, int local, int destination) {
             toml += "[[port_forward]]\n";
             field("proto", protocol);
-            field("bind_addr",
-                  endpoint.address() + ":" + QString::number(endpoint.port() + offset));
+            field("bind_addr", endpoint.address() + ":" + QString::number(local));
             field("dst_addr", hostIp + ":" + QString::number(destination));
         };
         for (int offset : tcpOffsets) {
             if (!pairingOnly || offset <= 0)
-                forward("tcp", offset,
+                forward("tcp", endpoint.port() + offset,
                         offset == UsbOffset ? remoteUsbPort : remoteHttpPort + offset);
         }
         if (!pairingOnly) {
             for (int offset : udpOffsets)
-                forward("udp", offset, remoteHttpPort + offset);
+                forward("udp", remoteHttpPort + offset, remoteHttpPort + offset);
         }
         toml += R"([flags]
 no_tun = true
@@ -309,8 +309,7 @@ QMutex mutex;
 QHash<QByteArray, std::weak_ptr<Runtime>> routes;
 std::weak_ptr<Runtime> invitationRoute;
 
-// The host can be running on this same PC, even when it isn't listening yet.
-// Always use a separate block, including for UDP sockets opened only on launch.
+// Reserve a separate TCP block so a local Sunshine can own its HTTP and RTSP ports.
 // Call with mutex held. Account for cores still starting up before their bind.
 std::shared_ptr<Runtime> startRoute(const QJsonObject& record, const QString& address,
                                     bool pairingOnly, bool* portsInUse)
@@ -321,6 +320,29 @@ std::shared_ptr<Runtime> startRoute(const QJsonObject& record, const QString& ad
         return {};
     auto active = routes.values();
     active.append(invitationRoute);
+    const QHostAddress loopback(address);
+    auto reservations = std::make_unique<QObject>();
+    if (!pairingOnly) {
+        // Common-c uses the server_port values from SETUP. These UDP ports
+        // cannot be remapped by choosing a different TCP block.
+        if (portsInUse)
+            *portsInUse = true;
+        for (const auto& weak : routes) {
+            auto live = weak.lock();
+            if (live && live->endpoint.address() == address && live->running() &&
+                qAbs(remote - live->remoteHttpPort) <= MicOffset - VideoOffset)
+                return {};
+        }
+        for (int offset : udpOffsets) {
+            auto* socket = new QUdpSocket(reservations.get());
+            socket->setProxy(QNetworkProxy::NoProxy);
+            if (!socket->bind(loopback, quint16(remote + offset),
+                              QAbstractSocket::DontShareAddress))
+                return {};
+        }
+        if (portsInUse)
+            *portsInUse = false;
+    }
     // Aligned, disjoint blocks below the usual dynamic port range. Bound the
     // work under the runtime lock if a local policy prevents all socket binds.
     constexpr int stride = 32;
@@ -343,12 +365,11 @@ std::shared_ptr<Runtime> startRoute(const QJsonObject& record, const QString& ad
         if (!free)
             continue;
 
-        auto reservations = std::make_unique<QObject>();
-        const QHostAddress loopback(address);
+        auto tcp = std::make_unique<QObject>();
         for (int offset : tcpOffsets) {
             if (pairingOnly && offset > 0)
                 continue;
-            auto* socket = new QTcpServer(reservations.get());
+            auto* socket = new QTcpServer(tcp.get());
             socket->setProxy(QNetworkProxy::NoProxy);
             if (!socket->listen(loopback, quint16(base + offset))) {
                 free = false;
@@ -357,19 +378,7 @@ std::shared_ptr<Runtime> startRoute(const QJsonObject& record, const QString& ad
         }
         if (!free)
             continue;
-        if (!pairingOnly) {
-            for (int offset : udpOffsets) {
-                auto* socket = new QUdpSocket(reservations.get());
-                socket->setProxy(QNetworkProxy::NoProxy);
-                if (!socket->bind(loopback, quint16(base + offset),
-                                  QAbstractSocket::DontShareAddress)) {
-                    free = false;
-                    break;
-                }
-            }
-        }
-        if (!free)
-            continue;
+        tcp.release()->setParent(reservations.get());
         auto route = std::make_shared<Runtime>();
         route->endpoint = NvAddress(address, quint16(base));
         if (!route->start(record, pairingOnly, std::move(reservations)))
@@ -386,6 +395,19 @@ QByteArray key(const Host& host)
     return QCryptographicHash::hash(host.uuid.toUtf8() + host.certificate.toDer(),
                                     QCryptographicHash::Sha256);
 }
+}
+
+QString Route::localRtspUrl(const QString& sessionUrl) const
+{
+    // Foundation returns scheme://host:port for both launch and resume.
+    // Preserve rtspenc so common-c negotiates encrypted RTSP as usual.
+    const QUrl url(sessionUrl, QUrl::StrictMode);
+    if (!url.isValid() || url.host().isEmpty() ||
+        (url.scheme() != "rtsp" && url.scheme() != "rtspenc") ||
+        url.port() != remoteHttpPort + RtspOffset)
+        return {};
+    return url.scheme() + "://" + endpoint.address() + ":" +
+           QString::number(endpoint.port() + RtspOffset);
 }
 
 std::shared_ptr<Route> current(const Host& host)

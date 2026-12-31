@@ -4684,19 +4684,6 @@ void prepareServerInformation(const HostConnectionInfoSnapshot& snapshot,
     prepared->info.serverInfoAppVersion = prepared->appVersion.constData();
     prepared->info.serverCodecModeSupport = snapshot.serverCodecModeSupport;
 
-#ifdef HAVE_EASYTIER
-    if (snapshot.usesEasyTier) {
-        // Keep the original RTSP URL (including rtspenc) for protocol negotiation.
-        // Only the socket destinations use this route's local forwarding block.
-        const auto base = snapshot.address.port();
-        prepared->info.rtspPortOverride = base + EasyTier::RtspOffset;
-        prepared->info.videoPortOverride = base + EasyTier::VideoOffset;
-        prepared->info.controlPortOverride = base + EasyTier::ControlOffset;
-        prepared->info.audioPortOverride = base + EasyTier::AudioOffset;
-        prepared->info.micPortOverride = base + EasyTier::MicOffset;
-    }
-#endif
-
     if (!snapshot.gfeVersion.isEmpty()) {
         prepared->gfeVersion = snapshot.gfeVersion.toUtf8();
         prepared->info.serverInfoGfeVersion = prepared->gfeVersion.constData();
@@ -4877,6 +4864,19 @@ bool Session::startConnectionAsync(const ReconnectBudget* budget)
     if (budget && budget->stopped()) {
         return false;
     }
+#ifdef HAVE_EASYTIER
+    if (hostConnectionInfo.usesEasyTier) {
+        const bool current = m_DirectRoute &&
+                             m_DirectRoute->endpoint == hostConnectionInfo.address &&
+                             m_DirectRoute->running();
+        rtspSessionUrl = current ? m_DirectRoute->localRtspUrl(rtspSessionUrl) : QString();
+        if (rtspSessionUrl.isEmpty()) {
+            if (!budget)
+                emit displayLaunchError(tr("The remote direct connection is no longer available."));
+            return false;
+        }
+    }
+#endif
     prepareServerInformation(hostConnectionInfo, rtspSessionUrl, &preparedHostInfo);
 
     if (m_Preferences->packetSize != 0) {

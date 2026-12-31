@@ -106,6 +106,14 @@ private slots:
         const QHostAddress address(lease->endpoint.address());
         QVERIFY(address.isLoopback());
         const int base = lease->endpoint.port();
+        const int remote = lease->remoteHttpPort;
+        for (const QString& scheme : { QStringLiteral("rtsp"), QStringLiteral("rtspenc") }) {
+            const auto url = scheme + "://10.149.0.1:" + QString::number(remote + 21);
+            QCOMPARE(lease->localRtspUrl(url),
+                     scheme + "://" + address.toString() + ":" + QString::number(base + 21));
+        }
+        QVERIFY(lease->localRtspUrl({}).isEmpty());
+        QVERIFY(lease->localRtspUrl("rtspenc://10.149.0.1:1").isEmpty());
         QVERIFY(qAbs(base - lease->remoteHttpPort) > 26);
         QCOMPARE(lease->remoteUsbPort, lease->remoteHttpPort + 7);
         QCOMPARE(lease->localUsbPort(), base + 7);
@@ -114,10 +122,15 @@ private slots:
         QCOMPARE(EasyTier::acquire(host).get(), lease.get());
         bool portsInUse = false;
         auto other = EasyTier::acquire({ "another host", QSslCertificate() }, &portsInUse);
+#ifdef Q_OS_MACOS
+        QVERIFY(!other);
+        QVERIFY(portsInUse);
+#else
         QVERIFY(other);
         QVERIFY(!portsInUse);
         QCOMPARE(other->remoteHttpPort, lease->remoteHttpPort);
         QVERIFY(qAbs(int(other->endpoint.port()) - base) > 26);
+#endif
 
         auto tcpOpen = [&](int offset) {
             QTcpSocket socket;
@@ -127,7 +140,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(tcpOpen(0) && tcpOpen(-5) && tcpOpen(7) && tcpOpen(21), 5000);
         auto udpAvailable = [&](int offset) {
             QUdpSocket udp;
-            return udp.bind(address, base + offset, QAbstractSocket::DontShareAddress);
+            return udp.bind(address, remote + offset, QAbstractSocket::DontShareAddress);
         };
         for (int offset : { 9, 10, 11, 12 }) {
 #ifdef Q_OS_WIN
@@ -144,7 +157,7 @@ private slots:
                 for (DWORD i = 0; i < table->dwNumEntries; ++i) {
                     const auto& row = table->table[i];
                     if (qFromBigEndian(quint32(row.dwLocalAddr)) == address.toIPv4Address() &&
-                        qFromBigEndian(quint16(row.dwLocalPort)) == base + offset)
+                        qFromBigEndian(quint16(row.dwLocalPort)) == remote + offset)
                         return true;
                 }
                 return false;
@@ -160,7 +173,12 @@ private slots:
         QVERIFY(!EasyTier::current(host));
         for (int offset : { 9, 10, 11, 12 })
             QTRY_VERIFY_WITH_TIMEOUT(udpAvailable(offset), 5000);
-        QVERIFY(other->running());
+        if (other)
+            QVERIFY(other->running());
+        QUdpSocket occupied;
+        QVERIFY(occupied.bind(address, remote + 9, QAbstractSocket::DontShareAddress));
+        QVERIFY(!EasyTier::acquire(host, &portsInUse));
+        QVERIFY(portsInUse);
     }
 
     void hostPortsRemainAvailable()

@@ -55,14 +55,14 @@ EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObjec
 
 struct Route
 {
-    // Only the loopback endpoint is used by the client. The advertised ports
-    // belong to Sunshine and must never replace the local forwarding ports.
+    // TCP uses a local block. UDP keeps the ports negotiated by RTSP.
     NvAddress endpoint;
     quint16 remoteHttpPort = 0;
     quint16 remoteUsbPort = 0;
     quint16 localHttpsPort() const { return endpoint.port() + HttpsOffset; }
     quint16 localUsbPort() const { return endpoint.port() + UsbOffset; }
     quint16 remoteHttpsPort() const { return remoteHttpPort + HttpsOffset; }
+    QString localRtspUrl(const QString& sessionUrl) const;
     virtual bool running() const = 0;
     virtual ~Route() = default;
 };
