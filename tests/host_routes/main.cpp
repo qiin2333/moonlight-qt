@@ -32,8 +32,21 @@ static bool fullMixedDiscovery(const QString& file, bool replaceIpv6)
     auto& hint = replaceIpv6 ? host.ipv6Address : host.localAddress;
     hint = stale;
     const auto next = NvAddress::parse(replaceIpv6 ? "192.0.2.42" : "[2001:db8::42]:47989");
+    // Batch 2 failed to reach this route, but batch 3 verified it before
+    // batch 2 could merge. Reverification advances the sequence even when
+    // the stored address list does not change.
+    const auto before = host.routes.discovered;
+    reply.activeAddress = stale;
+    if (host.mergeEndpoint(reply, true, { 3, { stale }, {}, {} }) !=
+        NvComputer::MergeResult::Unchanged)
+        return false;
     reply.activeAddress = next;
-    if (host.mergeEndpoint(reply, true, { 1, { next }, {}, { stale } }) !=
+    if (host.mergeEndpoint(reply, true, { 2, { next }, {}, { stale } }) !=
+            NvComputer::MergeResult::Unchanged ||
+        host.routes.discovered != before || hint != stale)
+        return false;
+    // A fresh failure can still free a slot for the other family.
+    if (host.mergeEndpoint(reply, true, { 4, { next }, {}, { stale } }) !=
             NvComputer::MergeResult::Changed ||
         !hint.isNull() || host.uniqueAddresses().contains(stale))
         return false;

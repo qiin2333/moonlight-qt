@@ -591,15 +591,25 @@ QVector<NvAddress> NvComputer::addressesLocked() const
 bool NvComputer::rememberDiscovery(const NvAddress& endpoint, const HostRoute::Discovery& discovery)
 {
     const QHostAddress ip(endpoint.address());
-    auto& sequence =
-        ip.protocol() == QAbstractSocket::IPv6Protocol ? m_LastDiscoveryV6 : m_LastDiscoveryV4;
+    auto lastSequence = [this](const QHostAddress& address) -> quint64& {
+        return address.protocol() == QAbstractSocket::IPv6Protocol ? m_LastDiscoveryV6
+                                                                   : m_LastDiscoveryV4;
+    };
+    auto& sequence = lastSequence(ip);
     if (ip.isNull() || !endpoint.port() || discovery.sequence < sequence)
         return false;
     sequence = discovery.sequence;
     const bool discoveredLocal = routes.discovered.contains(localAddress);
     const bool discoveredIpv6 = routes.discovered.contains(ipv6Address);
     const bool discoveredActive = routes.discovered.contains(activeAddress);
-    routes.remember(endpoint, discovery.failedProbes);
+    // At capacity, probes can include the other family. A newer discovery
+    // in that family supersedes its failures, even if this endpoint is current.
+    QVector<NvAddress> currentFailures;
+    for (const auto& old : discovery.failedProbes) {
+        if (discovery.sequence >= lastSequence(QHostAddress(old.address())))
+            currentFailures.append(old);
+    }
+    routes.remember(endpoint, currentFailures);
     if (discoveredLocal && !routes.discovered.contains(localAddress))
         localAddress = ip.protocol() == QAbstractSocket::IPv4Protocol ? endpoint : NvAddress();
     if (discoveredIpv6 && !routes.discovered.contains(ipv6Address))
