@@ -19,8 +19,12 @@ public:
 
     bool supportsInAppUpdate() const;
     void installUpdate(const QString& url, const QString& expectedDigest = QString());
+    bool cancelDownload();
 
 signals:
+    void downloadProgress(int percent);
+    void verifying();
+    void verified();
     void onPortableUpdateStatusChanged(QString message);
     void onPortableUpdateFailed(QString message);
 

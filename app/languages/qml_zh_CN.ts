@@ -541,7 +541,7 @@
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
             <source>Native (Excluding Notch)</source>
-            <translation>原生(不包括刻痕)</translation>
+            <translation>原生（排除刘海区域）</translation>
         </message>
         <message>
             <location filename="../gui/settings/BasicSettingsPage.qml"></location>
@@ -6187,7 +6187,7 @@
         <message>
             <location filename="../gui/main.qml"></location>
             <source>Join our QQ group</source>
-            <translation>来裙里丸</translation>
+            <translation>来群里玩</translation>
         </message>
         <message>
             <location filename="../gui/main.qml"></location>
@@ -6196,8 +6196,8 @@
         </message>
         <message>
             <location filename="../gui/main.qml"></location>
-            <source>Update available for Moonlight: Version %1</source>
-            <translation>Moonlight 可用更新：版本 %1</translation>
+            <source>Skipped version %1</source>
+            <translation>已跳过版本 %1</translation>
         </message>
         <message>
             <location filename="../gui/main.qml"></location>
@@ -6333,6 +6333,49 @@
             <location filename="../gui/main.qml"></location>
             <source>Use remote invitation link</source>
             <translation>使用远程邀请链接</translation>
+        </message>
+    </context>
+    <context>
+        <name>UpdateDialog</name>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>New version available</source>
+            <translation>发现新版本</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Release notes</source>
+            <translation>更新日志</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Skip this version</source>
+            <translation>跳过此版本</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Cancel download</source>
+            <translation>取消下载</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Later</source>
+            <translation>稍后</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Update and restart</source>
+            <translation>更新并重启</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Browser download</source>
+            <translation>浏览器下载</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Could not save your choice. Try again.</source>
+            <translation>无法保存你的选择，请重试。</translation>
         </message>
     </context>
 </TS>

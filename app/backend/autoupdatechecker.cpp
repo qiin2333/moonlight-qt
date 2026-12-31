@@ -3,6 +3,7 @@
 #include "path.h"
 #include "portableupdateinstaller.h"
 #include "updatemanifest.h"
+#include "updateprompt.h"
 #include "versionutils.h"
 
 #include <QDir>
@@ -15,6 +16,8 @@
 #include <QSysInfo>
 #include <QTextStream>
 #include <QTimer>
+#include <QLocale>
+#include <QRegularExpression>
 
 // GitHub repository for update checks
 #define GITHUB_OWNER "qiin2333"
@@ -75,6 +78,12 @@ AutoUpdateChecker::AutoUpdateChecker(QObject* parent) : QObject(parent)
 {
     m_Nam = new QNetworkAccessManager(this);
     m_PortableUpdateInstaller = new PortableUpdateInstaller(this);
+    connect(m_PortableUpdateInstaller, &PortableUpdateInstaller::downloadProgress, this,
+            &AutoUpdateChecker::downloadProgress);
+    connect(m_PortableUpdateInstaller, &PortableUpdateInstaller::verifying, this,
+            &AutoUpdateChecker::verifying);
+    connect(m_PortableUpdateInstaller, &PortableUpdateInstaller::verified, this,
+            &AutoUpdateChecker::verified);
 
     // Never communicate over HTTP
     m_Nam->setStrictTransportSecurityEnabled(true);
@@ -122,8 +131,9 @@ QString AutoUpdateChecker::releasePageUrl() const
 bool AutoUpdateChecker::canInstallUpdate(const QString& url) const
 {
     // 发布页兜底（没有摘要）不该进安装器：交给浏览器
+    static const QRegularExpression digest(QStringLiteral("^(?:sha256:)?[a-fA-F0-9]{64}\\z"));
     return m_PortableUpdateInstaller->supportsInAppUpdate() && url == m_UpdateDownloadUrl &&
-           !m_UpdateAssetDigest.isEmpty();
+           digest.match(m_UpdateAssetDigest).hasMatch();
 }
 
 void AutoUpdateChecker::installUpdate(QString url)
@@ -134,21 +144,133 @@ void AutoUpdateChecker::installUpdate(QString url)
 
 void AutoUpdateChecker::start()
 {
-    checkForUpdates();
+    beginCheck(false);
 }
 
 bool AutoUpdateChecker::checkForUpdates()
+{
+    return beginCheck(true);
+}
+
+bool AutoUpdateChecker::cancelDownload()
+{
+    return m_PortableUpdateInstaller->cancelDownload();
+}
+
+bool AutoUpdateChecker::skipUpdate(const QString& version)
+{
+    if (version.isEmpty() || version != m_OfferedVersion)
+        return false;
+    QSettings settings;
+    return UpdatePrompt::skip(settings, version);
+}
+
+void AutoUpdateChecker::requestReleaseNotes(const QString& version)
+{
+    // The signed feed contains a release page, not its body. Fetch only
+    // display text for this exact tag. Never use these assets for installation.
+    static const QRegularExpression numeric(QStringLiteral("^[0-9]+(?:\\.[0-9]+){2}\\z"));
+    if ((version != m_OfferedVersion && version != m_CurrentVersion.toString()) ||
+        !numeric.match(version).hasMatch()) {
+        emit releaseNotesReady(version, {});
+        return;
+    }
+    const auto tag = m_ReleaseTag == version ? version : QStringLiteral("v") + version;
+    const auto saved = QSettings().value("updates/notes").toMap();
+    if (saved.value("tag").toString() == tag) {
+        const auto cached = saved.value("body").toString();
+        if (!cached.isEmpty()) {
+            emit releaseNotesReady(version, cached.left(8192));
+            return;
+        }
+    }
+    if (m_NotesReply) {
+        auto* previous = m_NotesReply;
+        m_NotesReply = nullptr;
+        previous->abort();
+    }
+    QNetworkRequest request(
+        QUrl(QStringLiteral("https://api.github.com/repos/%1/%2/releases/tags/%3")
+                 .arg(GITHUB_OWNER, GITHUB_REPO, tag)));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QString("Moonlight/%1").arg(VERSION_STR));
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::ManualRedirectPolicy);
+    auto* reply = m_NotesReply = m_Nam->get(request);
+    constexpr int limit = 256 * 1024;
+    reply->setReadBufferSize(limit + 1);
+    connect(reply, &QNetworkReply::readyRead, reply, [reply] {
+        if (reply->bytesAvailable() > limit)
+            reply->abort();
+    });
+    QTimer::singleShot(6000, reply, [reply] {
+        if (!reply->isFinished())
+            reply->abort();
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, version, tag] {
+        reply->deleteLater();
+        if (m_NotesReply != reply)
+            return;
+        m_NotesReply = nullptr;
+        QString notes;
+        if (reply->error() == QNetworkReply::NoError &&
+            reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200 &&
+            reply->bytesAvailable() <= limit) {
+            const auto release = QJsonDocument::fromJson(reply->readAll()).object();
+            if (release.value("tag_name").toString() == tag && !release.value("draft").toBool() &&
+                !release.value("prerelease").toBool())
+                notes = release.value("body").toString().trimmed().left(8192);
+        }
+        if (!notes.isEmpty()) {
+            QSettings().setValue("updates/notes", QVariantMap{ { "tag", tag }, { "body", notes } });
+        }
+        emit releaseNotesReady(version, notes);
+    });
+}
+
+void AutoUpdateChecker::offerUpdate(const QString& version, const QString& url,
+                                    const QString& digest, const QString& page, const QString& name,
+                                    qint64 size, const QString& notes)
+{
+    m_OfferedVersion = VersionUtils::parseRelease(version).toString();
+    m_ReleaseTag = version;
+    const QUrl target(url);
+    const QUrl release(page);
+    const auto https = [](const QUrl& u) {
+        return u.isValid() && u.scheme() == "https" && !u.host().isEmpty() &&
+               u.userInfo().isEmpty();
+    };
+    const QString notesUrl = https(release) ? page : releasePageUrl();
+    m_UpdateDownloadUrl = https(target) ? url : notesUrl;
+    m_UpdateAssetDigest = https(target) ? digest : QString();
+    emit onUpdateAvailable(version, m_UpdateDownloadUrl);
+    if (!UpdatePrompt::shouldShow(QSettings(), m_OfferedVersion, m_ManualCheck))
+        return;
+
+    emit updateOffered({ { "manual", m_ManualCheck },
+                         { "version", m_OfferedVersion },
+                         { "current", m_CurrentVersion.toString() },
+                         { "url", m_UpdateDownloadUrl },
+                         { "page", notesUrl },
+                         { "name", name.left(256) },
+                         { "size", size > 0 ? QLocale().formattedDataSize(size) : QString() },
+                         { "notes", notes.trimmed().left(8192) },
+                         { "installable", canInstallUpdate(m_UpdateDownloadUrl) } });
+}
+
+bool AutoUpdateChecker::beginCheck(bool manual)
 {
     if (!supportsUpdateCheck()) {
         return false;
     }
 
     if (m_UpdateCheckInProgress) {
+        m_ManualCheck |= manual;
         // The automatic startup check may still be running. Do not let a
         // newly opened settings page wait for a signal it cannot observe.
         return false;
     }
 
+    m_ManualCheck = manual;
     m_UpdateCheckInProgress = true;
     m_UpdateCheckClock.start();
     emit onUpdateCheckStarted();
@@ -182,17 +304,20 @@ void AutoUpdateChecker::handleManifestSucceeded(const UpdateFeed::Result& result
     if (!result.updateAvailable) {
         if (fromCache) {
             emit onUpdateCheckUsedCache(fetchedAt.date().toString(QStringLiteral("yyyy-MM-dd")));
+        } else if (m_ManualCheck && VersionUtils::compare(result.version, m_CurrentVersion) == 0) {
+            m_ReleaseTag = UpdatePrompt::releaseTag(result.version.toString(), result.notesUrl);
+            emit updateOffered({ { "manual", true },
+                                 { "latest", true },
+                                 { "current", m_CurrentVersion.toString() },
+                                 { "page", result.notesUrl } });
         }
         finishCheck(false);
         return;
     }
 
     const QString url = !result.asset.url.isEmpty() ? result.asset.url : result.notesUrl;
-    m_UpdateDownloadUrl = url;
-    m_UpdateAssetDigest = result.asset.sha256;
-
-    // 清单里的版本不带 v，对外保持和旧接口一样的 tag 形态
-    emit onUpdateAvailable(QStringLiteral("v") + result.version.toString(), url);
+    offerUpdate(UpdatePrompt::releaseTag(result.version.toString(), result.notesUrl), url,
+                result.asset.sha256, result.notesUrl, result.asset.name, result.asset.size, {});
     finishCheck(true);
 }
 
@@ -453,6 +578,7 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
             // Try to find a platform-specific download URL from assets
             QString downloadUrl;
             QString assetDigest;
+            QJsonObject selectedAsset;
             QString expectedPrefix = getExpectedAssetPrefix();
             QString expectedSuffix = getExpectedAssetSuffix();
 
@@ -466,6 +592,7 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
                 QString fallbackUrl;
                 QString fallbackName;
                 QString fallbackDigest;
+                QJsonObject fallbackAsset;
 
                 for (const auto& asset : std::as_const(assets)) {
                     if (asset.isObject()) {
@@ -495,6 +622,7 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
                             assetName.endsWith(preferredSuffix, Qt::CaseInsensitive)) {
                             downloadUrl = assetObj["browser_download_url"].toString();
                             assetDigest = assetObj["digest"].toString();
+                            selectedAsset = assetObj;
                             qDebug() << "Found matching asset for this architecture:" << assetName;
                             break;
                         }
@@ -515,6 +643,7 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
                             fallbackUrl = assetObj["browser_download_url"].toString();
                             fallbackName = assetName;
                             fallbackDigest = assetObj["digest"].toString();
+                            fallbackAsset = assetObj;
                         }
                     }
                 }
@@ -522,6 +651,7 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
                 if (downloadUrl.isEmpty() && !fallbackUrl.isEmpty()) {
                     downloadUrl = fallbackUrl;
                     assetDigest = fallbackDigest;
+                    selectedAsset = fallbackAsset;
                     qDebug() << "Found matching asset:" << fallbackName;
                 }
             }
@@ -531,16 +661,24 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
                 downloadUrl = releaseObj["html_url"].toString();
             }
 
-            m_UpdateDownloadUrl = downloadUrl;
-            m_UpdateAssetDigest = assetDigest;
-
-            emit onUpdateAvailable(tagName, downloadUrl);
+            offerUpdate(tagName, downloadUrl, assetDigest, releaseObj["html_url"].toString(),
+                        selectedAsset["name"].toString(),
+                        selectedAsset["size"].toVariant().toLongLong(),
+                        releaseObj["body"].toString());
             finishCheck(true);
         } else if (res > 0) {
             qDebug() << "Current version is newer than latest release";
             finishCheck(false);
         } else {
             qDebug() << "Current version matches latest release";
+            m_ReleaseTag = tagName;
+            if (m_ManualCheck)
+                emit updateOffered(
+                    { { "manual", true },
+                      { "latest", true },
+                      { "current", m_CurrentVersion.toString() },
+                      { "page", releasePageUrl() },
+                      { "notes", releaseObj["body"].toString().trimmed().left(8192) } });
             finishCheck(false);
         }
     } else {

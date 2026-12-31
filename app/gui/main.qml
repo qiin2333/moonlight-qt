@@ -50,7 +50,7 @@ ApplicationWindow {
     Shortcut {
         id: settingsSearchShortcut
         sequence: "Ctrl+K"
-        enabled: window.settingsItem !== null
+        enabled: window.settingsItem !== null && !portableUpdateDialog.visible
         onActivated: window.settingsItem.openSearch()
     }
 
@@ -140,6 +140,8 @@ ApplicationWindow {
         if (!runConfigChecks) {
             return
         }
+
+        if (StreamingPreferences.autoUpdateCheck) AutoUpdateChecker.start()
 
         if (SystemProperties.isWow64) {
             wow64Dialog.open()
@@ -246,10 +248,16 @@ ApplicationWindow {
     }
 
     onClosing: function(close) {
+        if (portableUpdateDialog.visible && !SystemProperties.isApplicationQuitRequested() &&
+                !portableUpdateDialog.verifying) {
+            close.accepted = false
+            portableUpdateDialog.later()
+            return
+        }
         // Application-level quit requests must not be turned into tray close.
         // CLI, streaming transitions and desktops without a tray retain the
         // original close behavior.
-        if (SystemProperties.isApplicationQuitRequested() || !trayCloseAllowed || portableUpdateDialog.visible ||
+        if (SystemProperties.isApplicationQuitRequested() || !trayCloseAllowed || portableUpdateDialog.busy ||
                 StreamingPreferences.closeAction === StreamingPreferences.CA_EXIT ||
                 !trayState.refreshAvailability()) {
             windowPlacement.flush()
@@ -749,9 +757,6 @@ ApplicationWindow {
                 ToolTip.delay: 1000
                 ToolTip.timeout: 3000
                 ToolTip.visible: hovered
-                // 源串必须是英文：这个仓库的源语言是 en_GB，中文源串会变成 28 个
-                // 语言包里的 msgid，而且全都 unfinished —— 英语用户看到的就是那四个
-                // 中文字。梗放到 zh_CN 的译文里，两边都能要。
                 ToolTip.text: qsTr("Join our QQ group")
 
                 // TODO need to make sure browser is brought to foreground.
@@ -760,6 +765,24 @@ ApplicationWindow {
                 Keys.onDownPressed: {
                     stackView.currentItem.forceActiveFocus(Qt.TabFocusReason)
                 }
+            }
+
+            // The title absorbs the extra width. Keep Add PC and the buttons
+            // to its right in the same place when a check finishes.
+            NavigableToolButton {
+                id: updateButton
+                visible: addPcButton.visible && !!portableUpdateDialog.availableUpdate
+                iconSource: "qrc:/res/fluent/tb-update.svg"
+                icon.color: Theme.accentStrong
+                ToolTip.delay: 500
+                ToolTip.timeout: 3000
+                ToolTip.visible: hovered && !portableUpdateDialog.visible
+                ToolTip.text: portableUpdateDialog.availableUpdate
+                              ? qsTranslate("AboutSettingsPage", "Update available: Version %1")
+                                .arg(portableUpdateDialog.availableUpdate.version) : ""
+                Accessible.name: ToolTip.text
+                onClicked: portableUpdateDialog.reopen()
+                Keys.onDownPressed: stackView.currentItem.forceActiveFocus(Qt.TabFocusReason)
             }
 
             NavigableToolButton {
@@ -777,75 +800,12 @@ ApplicationWindow {
                     id: newPcShortcut
                     sequences: [StandardKey.New]
                     // 与 settingsShortcut 一致：按钮隐藏时同步停用，避免在其他页面弹出添加对话框。
-                    enabled: addPcButton.visible && !addPcDialog.visible && !stackView.currentItem.inviting
+                    enabled: addPcButton.visible && !portableUpdateDialog.visible && !addPcDialog.visible && !stackView.currentItem.inviting
                     onActivated: addPcButton.clicked()
                 }
 
                 onClicked: {
                     addPcDialog.open()
-                }
-
-                Keys.onDownPressed: {
-                    stackView.currentItem.forceActiveFocus(Qt.TabFocusReason)
-                }
-            }
-
-            NavigableToolButton {
-                property string browserUrl: ""
-
-                id: updateButton
-
-                iconSource: "qrc:/res/fluent/tb-update.svg"
-
-                ToolTip.delay: 1000
-                ToolTip.timeout: 3000
-                ToolTip.visible: hovered || visible
-
-                // Invisible until we get a callback notifying us that
-                // an update is available
-                visible: false
-
-                onClicked: {
-                    // 发布页兜底（没有摘要的 URL）交给浏览器，安装器只接安装包
-                    if (AutoUpdateChecker.canInstallUpdate(browserUrl)) {
-                        portableUpdateDialog.text = qsTr("Preparing update...")
-                        portableUpdateDialog.open()
-                        AutoUpdateChecker.installUpdate(browserUrl)
-                    }
-                    else if (SystemProperties.hasBrowser) {
-                        Qt.openUrlExternally(browserUrl);
-                    }
-                }
-
-                function updateAvailable(version, url)
-                {
-                    ToolTip.text = Brand.text(qsTr("Update available for Moonlight: Version %1")).arg(version)
-                    updateButton.browserUrl = url
-                    updateButton.visible = true
-                }
-
-                function portableUpdateStatusChanged(message)
-                {
-                    portableUpdateDialog.text = message
-                    if (!portableUpdateDialog.visible) {
-                        portableUpdateDialog.open()
-                    }
-                }
-
-                function portableUpdateFailed(message)
-                {
-                    portableUpdateDialog.close()
-                    portableUpdateErrorDialog.text = message
-                    portableUpdateErrorDialog.open()
-                }
-
-                Component.onCompleted: {
-                    AutoUpdateChecker.onUpdateAvailable.connect(updateAvailable)
-                    AutoUpdateChecker.onPortableUpdateStatusChanged.connect(portableUpdateStatusChanged)
-                    AutoUpdateChecker.onPortableUpdateFailed.connect(portableUpdateFailed)
-                    if (StreamingPreferences.autoUpdateCheck) {
-                        AutoUpdateChecker.start()
-                    }
                 }
 
                 Keys.onDownPressed: {
@@ -867,6 +827,7 @@ ApplicationWindow {
                 Shortcut {
                     id: helpShortcut
                     sequences: [StandardKey.HelpContents]
+                    enabled: helpButton.visible && !portableUpdateDialog.visible
                     onActivated: helpButton.clicked()
                 }
 
@@ -939,7 +900,7 @@ ApplicationWindow {
                     id: settingsShortcut
                     sequences: [StandardKey.Preferences]
                     // 设置页隐藏入口时同步停用快捷键，避免重复压入 SettingsView。
-                    enabled: settingsButton.visible
+                    enabled: settingsButton.visible && !portableUpdateDialog.visible
                     onActivated: settingsButton.clicked()
                 }
 
@@ -990,12 +951,58 @@ ApplicationWindow {
         helpUrl: "https://github.com/moonlight-stream/moonlight-docs/wiki/Fixing-Hardware-Decoding-Problems"
     }
 
-    NavigableMessageDialog {
+    // A pending result must never take focus from pairing or a running stream.
+    Timer {
+        interval: 350
+        repeat: true
+        running: !!portableUpdateDialog.pendingOffer && window.active && window.visible && !window.exiting &&
+                 (stackView.currentItem instanceof PcView ||
+                  (portableUpdateDialog.pendingOffer.manual && !!window.settingsItem))
+        onTriggered: {
+            if (stackView.busy || window.Overlay.overlay.visible || portableUpdateDialog.visible) return
+            portableUpdateDialog.present(portableUpdateDialog.pendingOffer)
+        }
+    }
+
+    UpdateDialog {
         id: portableUpdateDialog
-        standardButtons: Dialog.NoButton
-        closePolicy: Popup.CloseOnEscape
-        showSpinner: true
-        text: qsTr("Preparing update...")
+        checker: AutoUpdateChecker
+        hasBrowser: SystemProperties.hasBrowser
+        onNotesRequested: function(version) { AutoUpdateChecker.requestReleaseNotes(version) }
+        onOpenLink: function(url) { Qt.openUrlExternally(url) }
+        onSkipped: function(version) {
+            updateNotice.show(qsTr("Skipped version %1").arg(version), 3000)
+        }
+
+        Component.onCompleted: {
+            AutoUpdateChecker.updateOffered.connect(portableUpdateDialog.queueOffer)
+            AutoUpdateChecker.releaseNotesReady.connect(portableUpdateDialog.receiveNotes)
+            AutoUpdateChecker.onUpdateCheckStarted.connect(function() { portableUpdateDialog.pendingOffer = null })
+            AutoUpdateChecker.onUpdateCheckFinished.connect(function(available) {
+                if (!available) portableUpdateDialog.availableUpdate = null
+            })
+            AutoUpdateChecker.downloadProgress.connect(function(value) { portableUpdateDialog.progress = value })
+            AutoUpdateChecker.verifying.connect(function() {
+                portableUpdateDialog.verifying = true
+                portableUpdateDialog.downloading = false
+                portableUpdateDialog.progress = 100
+            })
+            AutoUpdateChecker.verified.connect(function() { portableUpdateDialog.inspected = true })
+            AutoUpdateChecker.onPortableUpdateStatusChanged.connect(function(message) {
+                portableUpdateDialog.status = message
+            })
+            AutoUpdateChecker.onPortableUpdateFailed.connect(function(message) {
+                portableUpdateDialog.failed()
+                portableUpdateErrorDialog.text = message
+                portableUpdateErrorDialog.open()
+            })
+        }
+    }
+    ToolTip {
+        id: updateNotice
+        parent: window.contentItem
+        x: (parent.width - width) / 2
+        y: parent.height - height - Theme.spaceXl
     }
 
     BackgroundSourceDialog {

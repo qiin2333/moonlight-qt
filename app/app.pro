@@ -399,6 +399,7 @@ HEADERS += \
     streaming/bandwidth.h \
     streaming/streamutils.h \
     backend/autoupdatechecker.h \
+    backend/updateprompt.h \
     backend/updatemanifest.h \
     backend/updatefeed.h \
     backend/portableupdateinstaller.h \

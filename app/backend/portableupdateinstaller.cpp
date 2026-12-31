@@ -149,6 +149,19 @@ void PortableUpdateInstaller::installUpdate(const QString& url, const QString& e
     emit onPortableUpdateStatusChanged(tr("Downloading update..."));
 }
 
+bool PortableUpdateInstaller::cancelDownload()
+{
+    if (!m_UpdateReply || m_UpdateReply->isFinished())
+        return false;
+    // abort() emits finished synchronously. Never let a cancelled download
+    // enter verification or deliver a failure to the next attempt.
+    m_UpdateReply->disconnect(this);
+    m_UpdateReply->abort();
+    resetPortableUpdateState(true);
+    m_PortableUpdateError.clear();
+    return true;
+}
+
 bool PortableUpdateInstaller::isPortableInstall() const
 {
 #if defined(Q_OS_WIN32)
@@ -662,7 +675,8 @@ void PortableUpdateInstaller::handlePortableUpdateDownloadProgress(qint64 bytesR
                                                                    qint64 bytesTotal)
 {
     if (bytesTotal > 0) {
-        int progress = static_cast<int>((bytesReceived * 100) / bytesTotal);
+        const int progress = int(qBound(0.0, bytesReceived * 100.0 / bytesTotal, 100.0));
+        emit downloadProgress(progress);
         emit onPortableUpdateStatusChanged(tr("Downloading update... %1%").arg(progress));
     } else {
         emit onPortableUpdateStatusChanged(
@@ -697,6 +711,7 @@ void PortableUpdateInstaller::handlePortableUpdateDownloadFinished()
 
     QString archivePath = QDir(m_PortableUpdateWorkspace).filePath(getUpdateArchiveName());
 
+    emit verifying();
     emit onPortableUpdateStatusChanged(tr("Verifying update..."));
     QString verificationError;
     if (!verifyUpdateArchive(archivePath, verificationError)) {
@@ -704,6 +719,7 @@ void PortableUpdateInstaller::handlePortableUpdateDownloadFinished()
         emit onPortableUpdateFailed(verificationError);
         return;
     }
+    emit verified();
 
 #if defined(Q_OS_DARWIN)
     // 先把 DMG 里的 bundle 挂载、拷出来、清掉隔离属性，失败还来得及弹对话框
@@ -771,5 +787,7 @@ void PortableUpdateInstaller::handlePortableUpdateDownloadFinished()
 
     // 注意：这里不能 resetPortableUpdateState(true) —— 工作目录里放着脚本、
     // 暂存好的 bundle 和备份，删掉更新就没了。清理由脚本自己收尾。
-    QTimer::singleShot(0, qApp, &QCoreApplication::quit);
+    // Both platform helpers wait for this process to exit. Let the verified
+    // animation finish before handing over to the updater.
+    QTimer::singleShot(950, qApp, &QCoreApplication::quit);
 }

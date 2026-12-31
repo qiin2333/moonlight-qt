@@ -29,6 +29,8 @@ struct Asset
     QString url;
     // 可选：这个包要求的最低系统版本，发布脚本默认不填
     QString osMin;
+    QString name;
+    qint64 size = 0;
 };
 
 struct Manifest
