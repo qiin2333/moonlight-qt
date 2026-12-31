@@ -51,6 +51,9 @@ TestCase {
     function press(label) {
         const button = findChild(panel.contentItem, label)
         verify(button && button.visible && button.enabled)
+        // A phase change may have moved the disable button into the old retry
+        // position. Wait for the layout pass before sending a pointer event.
+        waitForRendering(panel.contentItem)
         mouseClick(button)
     }
     SignalSpy { id: invited; target: panel; signalName: "invite" }

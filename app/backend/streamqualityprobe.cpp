@@ -68,7 +68,9 @@ void StreamQualityProbe::request(int bytes)
     req.setSslConfiguration(IdentityManager::get()->getSslConfig());
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                      QNetworkRequest::ManualRedirectPolicy);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     req.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
+#endif
     req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
     req.setRawHeader("Accept-Encoding", "identity");
     m_Timeout.start(6000);
