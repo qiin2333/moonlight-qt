@@ -26,10 +26,8 @@ QString verifyPairingStage(QString response, const char* stage)
 }
 }
 
-NvPairingManager::NvPairingManager(NvComputer* computer, const ReconnectBudget* invitation) :
-    m_Http(computer),
-    m_Computer(computer),
-    m_Invited(invitation != nullptr)
+NvPairingManager::NvPairingManager(NvComputer* computer, const ReconnectBudget* invitation)
+    : m_Http(computer), m_Computer(computer), m_Invited(invitation != nullptr)
 {
     if (m_Invited) {
         m_Http.setReconnectBudget(invitation);

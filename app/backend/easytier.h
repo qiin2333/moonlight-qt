@@ -22,7 +22,17 @@ struct Host
     QSslCertificate certificate;
 };
 
-enum class Status { Saved, Approval, Rejected, Unavailable, Invalid, Identity, Storage, Revoked };
+enum class Status
+{
+    Saved,
+    Approval,
+    Rejected,
+    Unavailable,
+    Invalid,
+    Identity,
+    Storage,
+    Revoked
+};
 struct EnrollmentResult
 {
     Status status;

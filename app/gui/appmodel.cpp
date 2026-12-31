@@ -90,7 +90,8 @@ bool AppModel::usingRemoteConnection() const
     if (!m_Computer)
         return false;
     QReadLocker lock(&m_Computer->lock);
-    return !m_Computer->easyTierAddress.isNull() && m_Computer->activeAddress == m_Computer->easyTierAddress;
+    return !m_Computer->easyTierAddress.isNull() &&
+           m_Computer->activeAddress == m_Computer->easyTierAddress;
 }
 
 QVariantList AppModel::getDisplayList()

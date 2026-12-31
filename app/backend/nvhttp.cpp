@@ -739,7 +739,8 @@ NvHTTP::openConnection(QUrl baseUrl,
         logLevel = NVLL_NONE;
 
     // Use a placeholder UID for GFE allow them to quit games for each other.
-    const auto uid = m_UseTrueUid ? IdentityManager::get()->getUniqueId() : QStringLiteral("0123456789ABCDEF");
+    const auto uid =
+        m_UseTrueUid ? IdentityManager::get()->getUniqueId() : QStringLiteral("0123456789ABCDEF");
     url.setQuery("uniqueid=" + (m_PairingId.isEmpty() ? uid : m_PairingId) +
                  "&uuid=" + QUuid::createUuid().toRfc4122().toHex() +
                  "&clientname=" + QString::fromLatin1(QUrl::toPercentEncoding(clientname)) +
@@ -883,14 +884,9 @@ QNetworkReply* NvHTTP::postEnrollment(QString action, QJsonObject body, bool ref
                               REQUEST_TIMEOUT_MS, NVLL_NONE, refreshOnly);
 }
 
-QNetworkReply*
-NvHTTP::openJsonConnection(QUrl baseUrl,
-                           QString command,
-                           QJsonObject body,
-                           bool post,
-                           int timeoutMs,
-                           NvLogLevel logLevel,
-                           bool refreshOnly)
+QNetworkReply* NvHTTP::openJsonConnection(QUrl baseUrl, QString command, QJsonObject body,
+                                          bool post, int timeoutMs, NvLogLevel logLevel,
+                                          bool refreshOnly)
 {
     if (m_ReconnectBudget && m_ReconnectBudget->stopped()) {
         throw QtNetworkReplyException(QNetworkReply::OperationCanceledError, "Reconnect stopped");
@@ -977,7 +973,8 @@ NvHTTP::openJsonConnection(QUrl baseUrl,
         PairedCertificate::matches(m_ServerCert, reply->sslConfiguration().peerCertificate())) {
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status == 403 || status == 404 || status == 503 ||
-            ((status == 409 || (refreshOnly && status == 410)) && command.endsWith(QStringLiteral("/complete"))))
+            ((status == 409 || (refreshOnly && status == 410)) &&
+             command.endsWith(QStringLiteral("/complete"))))
             return reply;
     }
     if (reply->error() != QNetworkReply::NoError)

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -138,6 +139,7 @@ NavigableDialog {
             Repeater {
                 model: [qsTr("Bandwidth"), qsTr("Response"), qsTr("Jitter")]
                 Rectangle {
+                    id: metricTile
                     required property int index
                     required property string modelData
                     Layout.fillWidth: true
@@ -152,7 +154,7 @@ NavigableDialog {
                         spacing: Theme.spaceXs
                         Label {
                             width: parent.width
-                            text: modelData
+                            text: metricTile.modelData
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignHCenter
                             color: Theme.textDim
@@ -160,7 +162,8 @@ NavigableDialog {
                         }
                         Label {
                             width: parent.width
-                            text: dialog.measured ? Number([dialog.measurement.mbps, dialog.measurement.latency, dialog.measurement.jitter][index]).toFixed(1) : ""
+                            text: dialog.measured ? Number([dialog.measurement.mbps, dialog.measurement.latency,
+                                                            dialog.measurement.jitter][metricTile.index]).toFixed(1) : ""
                             color: Theme.accentStrong
                             horizontalAlignment: Text.AlignHCenter
                             font.family: Theme.fontMono
@@ -170,7 +173,7 @@ NavigableDialog {
                         }
                         Label {
                             width: parent.width
-                            text: index === 0 ? "Mbps" : "ms"
+                            text: metricTile.index === 0 ? "Mbps" : "ms"
                             horizontalAlignment: Text.AlignHCenter
                             color: Theme.textDim
                             font.family: Theme.fontMono

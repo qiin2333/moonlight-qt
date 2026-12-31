@@ -159,8 +159,10 @@ EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObjec
         return { Status::Invalid };
 
     std::unique_ptr<QNetworkReply> challengeReply(http.postEnrollment("challenge", {}));
-    const int challengeStatus = challengeReply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-    if (challengeStatus != 200 || challengeReply->rawHeader("X-EasyTier-Enrollment-Approval") != "1")
+    const int challengeStatus =
+        challengeReply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (challengeStatus != 200 ||
+        challengeReply->rawHeader("X-EasyTier-Enrollment-Approval") != "1")
         return { Status::Unavailable };
     auto secret = hexField(expectedRecord, "secret");
     if (secret.isEmpty()) {
@@ -203,7 +205,8 @@ EnrollmentResult syncEnrollment(const Host& host, NvHTTP& http, const QJsonObjec
         return { Status::Identity };
 
     // The proof identity is stable. The tunnel key pair is assigned by Foundation.
-    const QJsonObject record{ { "secret", QString::fromLatin1(secret.toHex()) }, { "config", config } };
+    const QJsonObject record{ { "secret", QString::fromLatin1(secret.toHex()) },
+                              { "config", config } };
     if (!current())
         return { Status::Invalid };
     QMutexLocker lock(&recordMutex);

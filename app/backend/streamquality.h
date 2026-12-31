@@ -19,8 +19,8 @@ struct Limits
         const int low = probe.value("minBytes").toInt();
         const int high = probe.value("maxBytes").toInt();
         if (response.value("version").toInt() < 1 || probe.value("version").toInt() < 1 ||
-            probe.value("endpoint").toString() != "/api/network/probe" ||
-            low <= 0 || low > MaxBytes || high < low)
+            probe.value("endpoint").toString() != "/api/network/probe" || low <= 0 ||
+            low > MaxBytes || high < low)
             return {};
         return { low, qMin(MaxBytes, high) };
     }
@@ -44,11 +44,13 @@ inline QVariantMap measurement(const std::array<double, 4>& samples, int bytes, 
         return {};
     // Exclude the initial TLS handshake from latency and jitter.
     const double latency = (samples[1] + samples[2] + samples[3]) / 3;
-    const double jitter = (std::abs(samples[2] - samples[1]) + std::abs(samples[3] - samples[2])) / 2;
+    const double jitter =
+        (std::abs(samples[2] - samples[1]) + std::abs(samples[3] - samples[2])) / 2;
     const double mbps = bytes * 8000.0 / bodyNs;
-    const int grade = mbps >= 80 && latency < 20 ? 3 :
-                      mbps >= 35 && latency < 50 ? 2 :
-                      mbps >= 15 && latency < 100 ? 1 : 0;
+    const int grade = mbps >= 80 && latency < 20    ? 3
+                      : mbps >= 35 && latency < 50  ? 2
+                      : mbps >= 15 && latency < 100 ? 1
+                                                    : 0;
     return { { "mbps", mbps }, { "latency", latency }, { "jitter", jitter }, { "grade", grade } };
 }
 }

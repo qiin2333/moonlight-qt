@@ -12,7 +12,8 @@ class RemoteInvitation final : public QThread
     Q_OBJECT
 
 public:
-    RemoteInvitation(ComputerManager* manager, EasyTier::Invitation invitation, QSslCertificate prior);
+    RemoteInvitation(ComputerManager* manager, EasyTier::Invitation invitation,
+                     QSslCertificate prior);
     void cancel();
     void proceed() { m_Proceed.store(true); }
     bool cancelled() const { return m_Cancelled.load(); }

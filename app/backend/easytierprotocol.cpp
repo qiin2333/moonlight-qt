@@ -22,11 +22,15 @@ bool validKeys(const QJsonObject& config)
     const auto host = hexField(config, "host_public_key");
     if (secret.isEmpty() || pub.isEmpty() || host.isEmpty() || pub == host)
         return false;
-    Key local(EVP_PKEY_new_raw_private_key(EVP_PKEY_X25519, nullptr,
-              reinterpret_cast<const unsigned char*>(secret.constData()), 32), EVP_PKEY_free);
+    Key local(EVP_PKEY_new_raw_private_key(
+                  EVP_PKEY_X25519, nullptr,
+                  reinterpret_cast<const unsigned char*>(secret.constData()), 32),
+              EVP_PKEY_free);
     OPENSSL_cleanse(secret.data(), 32);
     Key peer(EVP_PKEY_new_raw_public_key(EVP_PKEY_X25519, nullptr,
-             reinterpret_cast<const unsigned char*>(host.constData()), 32), EVP_PKEY_free);
+                                         reinterpret_cast<const unsigned char*>(host.constData()),
+                                         32),
+             EVP_PKEY_free);
     if (!local || !peer)
         return false;
     unsigned char raw[32];
@@ -146,8 +150,8 @@ bool validConfig(const QJsonObject& config)
     const int port = config.value("http_port").toInt();
     const auto ip = host.toIPv4Address(), other = client.toIPv4Address();
     static const QRegularExpression name(QStringLiteral("^[!-~]{1,128}\\z"));
-    return config.size() == 9 && config.value("version").toInt() == 1 &&
-           port >= 6 && port <= 65514 && name.match(config.value("network_name").toString()).hasMatch() &&
+    return config.size() == 9 && config.value("version").toInt() == 1 && port >= 6 &&
+           port <= 65514 && name.match(config.value("network_name").toString()).hasMatch() &&
            host.protocol() == QAbstractSocket::IPv4Protocol && host.toString() == hostText &&
            client.protocol() == QAbstractSocket::IPv4Protocol && client.toString() == clientText &&
            (ip >> 24) > 0 && (ip >> 24) < 224 && !host.isLoopback() && (ip & 255) == 1 &&
@@ -171,7 +175,8 @@ InviteError parseInvitation(const QString& input, qint64 now, Invitation& invita
     const QString uuid = object.value("host_uuid").toString();
     const auto config = object.value("config").toObject();
     const auto expiry = object.value("expires_at").toDouble(-1);
-    if (object.size() != 3 || !uuidPattern.match(uuid).hasMatch() || expiry < 0 || !validConfig(config))
+    if (object.size() != 3 || !uuidPattern.match(uuid).hasMatch() || expiry < 0 ||
+        !validConfig(config))
         return InviteError::Invalid;
     if (expiry <= now)
         return InviteError::Expired;
@@ -183,7 +188,8 @@ InviteError parseInvitation(const QString& input, qint64 now, Invitation& invita
 
 bool matchesInvitation(const QJsonObject& config, const Invitation& invitation)
 {
-    for (const char* field : { "network_name", "host_public_key", "host_virtual_ipv4", "http_port" })
+    for (const char* field :
+         { "network_name", "host_public_key", "host_virtual_ipv4", "http_port" })
         if (config.value(field) != invitation.config.value(field))
             return false;
     return config.value("client_public_key") != invitation.config.value("client_public_key");

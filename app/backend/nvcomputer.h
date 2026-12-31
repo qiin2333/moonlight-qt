@@ -11,7 +11,9 @@
 #include <QSettings>
 #include <QRunnable>
 
-namespace EasyTier { struct Route; }
+namespace EasyTier {
+struct Route;
+}
 
 class CopySafeReadWriteLock : public QReadWriteLock
 {

@@ -11,7 +11,13 @@ struct Invitation
     QJsonObject config;
 };
 
-enum class InviteError { None, Invalid, Expired, Clock };
+enum class InviteError
+{
+    None,
+    Invalid,
+    Expired,
+    Clock
+};
 InviteError parseInvitation(const QString& input, qint64 now, Invitation& invitation);
 QJsonObject parseMessage(const QByteArray& bytes);
 QByteArray hexField(const QJsonObject& object, const char* field);

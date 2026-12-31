@@ -66,7 +66,8 @@ void StreamQualityProbe::request(int bytes)
     }
     QNetworkRequest req(url);
     req.setSslConfiguration(IdentityManager::get()->getSslConfig());
-    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                     QNetworkRequest::ManualRedirectPolicy);
     req.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
     req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
     req.setRawHeader("Accept-Encoding", "identity");
@@ -95,7 +96,8 @@ void StreamQualityProbe::receive()
     }
     m_Received += int(chunk.size());
     if (m_Expected)
-        emit progress(m_Previous + m_Received, m_Previous ? m_Previous + m_Expected : m_Limits.maximum);
+        emit progress(m_Previous + m_Received,
+                      m_Previous ? m_Previous + m_Expected : m_Limits.maximum);
     else
         m_Capabilities.append(chunk);
 }
@@ -113,12 +115,16 @@ void StreamQualityProbe::complete()
         return;
     }
     if (status != 200 || reply->error() != QNetworkReply::NoError) {
-        finish(status == 409 ? "busy" : status == 429 ? "limited" :
-               status == 404 ? "unsupported" : status == 403 ? "unpaired" : "failed");
+        finish(status == 409   ? "busy"
+               : status == 429 ? "limited"
+               : status == 404 ? "unsupported"
+               : status == 403 ? "unpaired"
+                               : "failed");
         return;
     }
     if (!m_Expected) {
-        const auto limits = StreamQuality::Limits::parse(QJsonDocument::fromJson(m_Capabilities).object());
+        const auto limits =
+            StreamQuality::Limits::parse(QJsonDocument::fromJson(m_Capabilities).object());
         if (!limits.maximum) {
             finish("unsupported");
             return;
@@ -130,8 +136,8 @@ void StreamQualityProbe::complete()
         return;
     }
     if (reply->rawHeader("X-Bandwidth-Probe-Version") != "1" ||
-        reply->rawHeader("X-Bandwidth-Probe-Nonce") != m_Nonce ||
-        m_Received != m_Expected || !m_BodyTime.isValid()) {
+        reply->rawHeader("X-Bandwidth-Probe-Nonce") != m_Nonce || m_Received != m_Expected ||
+        !m_BodyTime.isValid()) {
         finish("failed");
         return;
     }

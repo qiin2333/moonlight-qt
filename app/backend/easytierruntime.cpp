@@ -203,8 +203,10 @@ struct Runtime final : Route
                 "\"tcp://0.0.0.0:0\"]\n[network_identity]\n";
         field("network_name", config.value("network_name").toString());
         toml += "[secure_mode]\nenabled = true\n";
-        field("local_private_key", b64(config.value("client_private_key").toString(record.value("secret").toString())));
-        field("local_public_key", b64(config.value("client_public_key").toString(record.value("public").toString())));
+        field("local_private_key",
+              b64(config.value("client_private_key").toString(record.value("secret").toString())));
+        field("local_public_key",
+              b64(config.value("client_public_key").toString(record.value("public").toString())));
         auto peers = config.value("discovery_peers").toArray();
         if (peers.isEmpty()) {
             // Records saved before Foundation started issuing tunnel key pairs.
@@ -218,12 +220,14 @@ struct Runtime final : Route
         auto forward = [&](const char* protocol, int offset, int destination) {
             toml += "[[port_forward]]\n";
             field("proto", protocol);
-            field("bind_addr", endpoint.address() + ":" + QString::number(endpoint.port() + offset));
+            field("bind_addr",
+                  endpoint.address() + ":" + QString::number(endpoint.port() + offset));
             field("dst_addr", hostIp + ":" + QString::number(destination));
         };
         for (int offset : tcpOffsets) {
             if (!pairingOnly || offset <= 0)
-                forward("tcp", offset, offset == UsbOffset ? remoteUsbPort : remoteHttpPort + offset);
+                forward("tcp", offset,
+                        offset == UsbOffset ? remoteUsbPort : remoteHttpPort + offset);
         }
         if (!pairingOnly) {
             for (int offset : udpOffsets)
@@ -357,7 +361,8 @@ std::shared_ptr<Runtime> startRoute(const QJsonObject& record, const QString& ad
             for (int offset : udpOffsets) {
                 auto* socket = new QUdpSocket(reservations.get());
                 socket->setProxy(QNetworkProxy::NoProxy);
-                if (!socket->bind(loopback, quint16(base + offset), QAbstractSocket::DontShareAddress)) {
+                if (!socket->bind(loopback, quint16(base + offset),
+                                  QAbstractSocket::DontShareAddress)) {
                     free = false;
                     break;
                 }
@@ -401,8 +406,8 @@ std::shared_ptr<Route> startInvitation(const Invitation& invitation, bool& ports
 #else
     // Use a fresh endpoint, distinct from the persistent host's loopback.
     const auto nonce = QUuid::createUuid().toRfc4122();
-    const auto address = QStringLiteral("127.255.%1.%2")
-                             .arg(quint8(nonce[0])).arg(1 + quint8(nonce[1]) % 254);
+    const auto address =
+        QStringLiteral("127.255.%1.%2").arg(quint8(nonce[0])).arg(1 + quint8(nonce[1]) % 254);
 #endif
     portsInUse = false;
     auto route = startRoute({ { "config", invitation.config } }, address, true, &portsInUse);

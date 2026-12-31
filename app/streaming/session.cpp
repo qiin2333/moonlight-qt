@@ -1512,7 +1512,8 @@ void Session::startRemoteUsb(const QString &deviceId)
             usbRoute = EasyTier::current({ uuid, config.pinnedServerCertificate });
             if (!usbRoute || usbRoute->endpoint != address) {
                 locker.unlock();
-                showStreamingToast(tr("The remote direct connection is no longer available."), 3000);
+                showStreamingToast(tr("The remote direct connection is no longer available."),
+                                   3000);
                 return;
             }
         }
@@ -1536,12 +1537,13 @@ void Session::startRemoteUsb(const QString &deviceId)
     // Capture a connection snapshot, never Session or NvComputer, on the worker.
     auto worker = QThread::create([result, address, httpsPort, uuid,
 #ifdef HAVE_EASYTIER
-                                  usbRoute,
+                                   usbRoute,
 #endif
-                                  certificate = config.pinnedServerCertificate] {
+                                   certificate = config.pinnedServerCertificate] {
         result->localError = UsbForwardingEnvironment::readinessError(
             UsbForwardingEnvironment::probeServices());
-        if (!result->localError.isEmpty()) return;
+        if (!result->localError.isEmpty())
+            return;
         try {
             NvHTTP http(address, httpsPort, certificate, true, nullptr, uuid);
             result->capability = http.getUsbForwardingCapability();

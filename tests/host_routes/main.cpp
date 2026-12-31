@@ -68,18 +68,19 @@ int main(int argc, char** argv)
         return 7;
     host.directEnrolled = host.directRetryRequested = host.directConnecting = true;
     host.clearDirectEnrollmentLocked();
-    if (host.activeAddress != lan || host.activeHttpsPort != 48883 || host.state != NvComputer::CS_ONLINE ||
-        host.directEnrolled || host.directRetryRequested || host.directConnecting)
+    if (host.activeAddress != lan || host.activeHttpsPort != 48883 ||
+        host.state != NvComputer::CS_ONLINE || host.directEnrolled || host.directRetryRequested ||
+        host.directConnecting)
         return 11;
     const NvAddress forwarded("127.0.0.1", 18432);
     host.activeAddress = host.easyTierAddress = forwarded;
     host.directEnrolled = host.directRetryWaiting = host.directPortsInUse = true;
     host.qualityAge.start();
     host.clearDirectEnrollmentLocked();
-    if (host.state != NvComputer::CS_UNKNOWN || !host.activeAddress.isNull() || host.activeHttpsPort ||
-        !host.easyTierAddress.isNull() || host.directRetryWaiting || host.directPortsInUse ||
-        host.qualityAge.isValid() || host.directEnrollmentGeneration != 2 ||
-        host.connectionOrder(false).contains(forwarded))
+    if (host.state != NvComputer::CS_UNKNOWN || !host.activeAddress.isNull() ||
+        host.activeHttpsPort || !host.easyTierAddress.isNull() || host.directRetryWaiting ||
+        host.directPortsInUse || host.qualityAge.isValid() ||
+        host.directEnrollmentGeneration != 2 || host.connectionOrder(false).contains(forwarded))
         return 12;
     qInfo() << "host_routes=passed";
 }

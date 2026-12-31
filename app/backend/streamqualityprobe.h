@@ -13,7 +13,8 @@ class StreamQualityProbe final : public QObject
     Q_OBJECT
 
 public:
-    StreamQualityProbe(QObject* parent, QString address, quint16 httpsPort, QSslCertificate certificate);
+    StreamQualityProbe(QObject* parent, QString address, quint16 httpsPort,
+                       QSslCertificate certificate);
     void start();
     void cancel();
 

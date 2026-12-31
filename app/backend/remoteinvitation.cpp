@@ -9,7 +9,8 @@ RemoteInvitation::RemoteInvitation(ComputerManager* manager, EasyTier::Invitatio
                                    QSslCertificate prior)
     : QThread(manager), m_Manager(manager), m_Invitation(std::move(invitation)),
       m_Prior(std::move(prior)),
-      m_Budget(int(qMax<qint64>(0, m_Invitation.expiresAt * 1000 - QDateTime::currentMSecsSinceEpoch())))
+      m_Budget(
+          int(qMax<qint64>(0, m_Invitation.expiresAt * 1000 - QDateTime::currentMSecsSinceEpoch())))
 {
 }
 
@@ -42,14 +43,15 @@ void RemoteInvitation::run()
     try {
         m_Result = connectHost();
     } catch (const QtNetworkReplyException& error) {
-        m_Result = error.getError() == QNetworkReply::SslHandshakeFailedError ? "identity" : "failed";
+        m_Result =
+            error.getError() == QNetworkReply::SslHandshakeFailedError ? "identity" : "failed";
     } catch (const GfeHttpResponseException& error) {
         m_Result = error.getStatusCode() == 409 ? "identity" : "failed";
     } catch (const std::exception&) {
         m_Result = "failed";
     }
     if (m_Result != "saved" && (m_Budget.remainingMs() == 0 ||
-                              QDateTime::currentSecsSinceEpoch() >= m_Invitation.expiresAt))
+                                QDateTime::currentSecsSinceEpoch() >= m_Invitation.expiresAt))
         m_Result = "expired";
     // Release the temporary instance before the monitor can use the grant.
     m_Route.reset();
@@ -99,12 +101,14 @@ QString RemoteInvitation::connectHost()
         return "identity";
     const bool needsPin = m_Prior.isNull() || pairStatus == "0";
     const QString name = NvHTTP::getXmlString(info, "hostname").simplified().left(128);
-    if (!waitForUser(needsPin ? "confirmPair" : "confirm", name.isEmpty() ? m_Invitation.uuid : name))
+    if (!waitForUser(needsPin ? "confirmPair" : "confirm",
+                     name.isEmpty() ? m_Invitation.uuid : name))
         return "failed";
 
     if (needsPin) {
         const auto latest = readInfo();
-        if (!matches(latest) || (!m_Prior.isNull() && NvHTTP::getXmlString(latest, "PairStatus") != "0"))
+        if (!matches(latest) ||
+            (!m_Prior.isNull() && NvHTTP::getXmlString(latest, "PairStatus") != "0"))
             return "identity";
         NvComputer candidate(http, latest);
         candidate.activeHttpsPort = m_Route->localHttpsPort();
@@ -175,15 +179,15 @@ QString RemoteInvitation::registerDevice(NvHTTP& http)
     const Host host{ m_Invitation.uuid, http.serverCert() };
     const auto expected = readRecord(host);
     Registration request{ m_Invitation, {}, [&] {
-        if (!current())
-            return false;
-        QReadLocker lock(&m_Manager->m_Lock);
-        auto* saved = m_Manager->m_KnownHosts.value(host.uuid);
-        if (!saved)
-            return false;
-        QReadLocker hostLock(&saved->lock);
-        return saved->serverCert == host.certificate;
-    } };
+                             if (!current())
+                                 return false;
+                             QReadLocker lock(&m_Manager->m_Lock);
+                             auto* saved = m_Manager->m_KnownHosts.value(host.uuid);
+                             if (!saved)
+                                 return false;
+                             QReadLocker hostLock(&saved->lock);
+                             return saved->serverCert == host.certificate;
+                         } };
     QString lastCode;
     emit progress("registering");
     while (current()) {

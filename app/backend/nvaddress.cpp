@@ -269,11 +269,13 @@ QByteArray HostRoute::networkSignature()
 {
     QStringList entries;
     for (const auto& nic : QNetworkInterface::allInterfaces()) {
-        if (!nic.flags().testFlag(QNetworkInterface::IsUp) || nic.flags().testFlag(QNetworkInterface::IsLoopBack))
+        if (!nic.flags().testFlag(QNetworkInterface::IsUp) ||
+            nic.flags().testFlag(QNetworkInterface::IsLoopBack))
             continue;
         for (const auto& entry : nic.addressEntries()) {
             if (!entry.ip().isLinkLocal())
-                entries << nic.name() + "/" + entry.ip().toString() + "/" + QString::number(entry.prefixLength());
+                entries << nic.name() + "/" + entry.ip().toString() + "/" +
+                               QString::number(entry.prefixLength());
         }
     }
     entries.sort();

@@ -233,14 +233,8 @@ private:
                    NvLogLevel logLevel,
                    qint64 maxResponseBytes = 0);
 
-    QNetworkReply*
-    openJsonConnection(QUrl baseUrl,
-                       QString command,
-                       QJsonObject body,
-                       bool post,
-                       int timeoutMs,
-                       NvLogLevel logLevel,
-                       bool refreshOnly = false);
+    QNetworkReply* openJsonConnection(QUrl baseUrl, QString command, QJsonObject body, bool post,
+                                      int timeoutMs, NvLogLevel logLevel, bool refreshOnly = false);
 
     QJsonObject
     openJsonConnectionToObject(QUrl baseUrl,

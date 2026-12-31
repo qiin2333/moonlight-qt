@@ -91,8 +91,7 @@ private:
     // A verified remote fallback shouldn't wait behind several stale LAN IPs.
     // All candidates share the same deadline and must prove the paired identity.
     bool tryNearbyHost(bool& changed)
-    try
-    {
+    try {
         ReconnectBudget budget(600);
         std::vector<std::future<std::unique_ptr<NvComputer>>> requests;
         int v4 = 4, v6 = 1;
@@ -101,7 +100,9 @@ private:
                 break;
             if (!HostRoute::onLink(address))
                 continue;
-            int& slotsLeft = QHostAddress(address.address()).protocol() == QAbstractSocket::IPv6Protocol ? v6 : v4;
+            int& slotsLeft =
+                QHostAddress(address.address()).protocol() == QAbstractSocket::IPv6Protocol ? v6
+                                                                                            : v4;
             if (slotsLeft-- <= 0)
                 continue;
             requests.push_back(std::async(std::launch::async, [this, address, &budget] {
@@ -119,8 +120,7 @@ private:
                 return publish(*host, false, changed);
         }
         return false;
-    }
-    catch (const std::system_error&) {
+    } catch (const std::system_error&) {
         // Thread creation can fail under load. Keep the verified remote route.
         return false;
     }
@@ -150,7 +150,8 @@ private:
 
         QWriteLocker lock(&m_Computer->lock);
         if (isInterruptionRequested() || m_Revision != m_Computer->addressRevision ||
-            revision != m_Computer->pathRevision || generation != m_Computer->directEnrollmentGeneration ||
+            revision != m_Computer->pathRevision ||
+            generation != m_Computer->directEnrollmentGeneration ||
             endpoint != m_Computer->activeAddress || cert != m_Computer->serverCert ||
             m_Computer->pairState != NvComputer::PS_PAIRED)
             return false;
@@ -312,8 +313,8 @@ private:
                 }
             }
 #endif
-            const auto candidates =
-                online || skipOrdinary ? QVector<NvAddress>() : m_Computer->connectionOrder(recheck);
+            const auto candidates = online || skipOrdinary ? QVector<NvAddress>()
+                                                           : m_Computer->connectionOrder(recheck);
             if (recheck)
                 measured.start();
             ReconnectBudget ordinaryBudget(600);
@@ -370,7 +371,8 @@ private:
                     try {
                         NvHTTP http(pairedLan, httpsPort, host.certificate, true, &nam, host.uuid);
                         status = EasyTier::syncEnrollment(host, http, record).status;
-                    } catch (...) { /* Optional host API. */ }
+                    } catch (...) { /* Optional host API. */
+                    }
                     QWriteLocker lock(&m_Computer->lock);
                     if (m_Computer->directEnrollmentGeneration == enrollmentGeneration) {
                         m_Computer->directRevoked = status == EasyTier::Status::Revoked;
@@ -396,17 +398,21 @@ private:
                         route = EasyTier::acquire(host, &portsInUse);
                         if (route) {
                             attempt.start();
-                            qInfo() << "Remote probe started" << (patientAttempt ? "foreground" : "background");
+                            qInfo() << "Remote probe started"
+                                    << (patientAttempt ? "foreground" : "background");
                         }
                     } else if (!attempt.isValid()) {
                         // Start a new discovery window after a warm route went away.
                         attempt.start();
                     }
                     if (route && !isInterruptionRequested()) {
-                        const int window = patientAttempt ? DIRECT_ATTEMPT_PATIENT_MS : DIRECT_ATTEMPT_MS;
+                        const int window =
+                            patientAttempt ? DIRECT_ATTEMPT_PATIENT_MS : DIRECT_ATTEMPT_MS;
                         if (attempt.elapsed() < window) {
-                            ReconnectBudget remaining(int(window + (patientAttempt ? 0 : 2000) - attempt.elapsed()));
-                            online = tryPollComputer(&nam, route->endpoint, stateChanged, true, &remaining);
+                            ReconnectBudget remaining(
+                                int(window + (patientAttempt ? 0 : 2000) - attempt.elapsed()));
+                            online = tryPollComputer(&nam, route->endpoint, stateChanged, true,
+                                                     &remaining);
                         }
                         if (online) {
                             qInfo() << "Remote route verified in" << attempt.elapsed() << "ms";
@@ -415,7 +421,7 @@ private:
                     }
                     if (!route || (attempt.isValid() &&
                                    attempt.elapsed() >= (patientAttempt ? DIRECT_ATTEMPT_PATIENT_MS
-                                                                       : DIRECT_ATTEMPT_MS))) {
+                                                                        : DIRECT_ATTEMPT_MS))) {
                         {
                             QWriteLocker lock(&m_Computer->lock);
                             if (m_Computer->directEnrollmentGeneration == enrollmentGeneration)
@@ -480,12 +486,14 @@ private:
                     m_Computer->state = unavailable;
                     m_Computer->qualityAge.invalidate();
                     ++m_Computer->pathRevision;
-                    qInfo() << (recovering ? "Remote route interrupted, checking again" : "Host is offline");
+                    qInfo() << (recovering ? "Remote route interrupted, checking again"
+                                           : "Host is offline");
                     stateChanged = true;
                 }
                 fetchApps = m_Computer->state == NvComputer::CS_ONLINE &&
                             m_Computer->pairState == NvComputer::PS_PAIRED &&
-                            (m_Computer->appList.isEmpty() || pollsSinceLastAppListFetch >= POLLS_PER_APPLIST_FETCH);
+                            (m_Computer->appList.isEmpty() ||
+                             pollsSinceLastAppListFetch >= POLLS_PER_APPLIST_FETCH);
             }
 
             // Grab the applist if it's empty or it's been long enough that we need to refresh
@@ -526,11 +534,11 @@ private:
     }
 
 signals:
-   void computerStateChanged(NvComputer* computer);
+    void computerStateChanged(NvComputer* computer);
 
-   private:
-       quint32 m_Revision = 0;
-       NvComputer* m_Computer;
+private:
+    quint32 m_Revision = 0;
+    NvComputer* m_Computer;
 };
 
 ComputerManager::ComputerManager(StreamingPreferences* prefs)
@@ -761,8 +769,8 @@ void ComputerManager::startPollingComputer(NvComputer* computer)
 
     if (!pollingEntry->isActive()) {
         PcMonitorThread* thread = new PcMonitorThread(computer);
-        connect(thread, &PcMonitorThread::computerStateChanged,
-                this, &ComputerManager::handleComputerStateChanged);
+        connect(thread, &PcMonitorThread::computerStateChanged, this,
+                &ComputerManager::handleComputerStateChanged);
         pollingEntry->setActiveThread(thread);
         thread->start();
     }
@@ -1075,7 +1083,8 @@ QString ComputerManager::startInvitation(const QString& link, const QString& exp
     if (m_Invitation)
         return "busy";
     EasyTier::Invitation invitation;
-    const auto error = EasyTier::parseInvitation(link.trimmed(), QDateTime::currentSecsSinceEpoch(), invitation);
+    const auto error =
+        EasyTier::parseInvitation(link.trimmed(), QDateTime::currentSecsSinceEpoch(), invitation);
     if (error == EasyTier::InviteError::Expired)
         return "expired";
     if (error == EasyTier::InviteError::Clock)
@@ -1170,10 +1179,13 @@ QVariantMap ComputerManager::remoteOpenStatus(const QString& uuid)
         QReadLocker lock(&host->lock);
         if (host->uuid == uuid) {
             const bool verified = host->state == NvComputer::CS_ONLINE &&
-                                  host->pairState == NvComputer::PS_PAIRED && !host->serverCert.isNull();
+                                  host->pairState == NvComputer::PS_PAIRED &&
+                                  !host->serverCert.isNull();
             const bool ready = verified && !host->appList.isEmpty();
-            return { { "index", ready ? i : -1 }, { "name", host->name },
-                     { "verified", verified }, { "direct", verified && !host->easyTierAddress.isNull() },
+            return { { "index", ready ? i : -1 },
+                     { "name", host->name },
+                     { "verified", verified },
+                     { "direct", verified && !host->easyTierAddress.isNull() },
                      { "failed", (host->directRetryWaiting || host->directListFailed) &&
                                      !host->directRetryRequested },
                      { "conflict", host->directPortsInUse } };
@@ -1245,7 +1257,8 @@ bool ComputerManager::startQualityProbe(const QString& uuid)
         guard.unlock();
         if (current && error.isEmpty())
             emit computerStateChanged(host);
-        emit qualityFinished(current ? error : QStringLiteral("changed"), current ? result : QVariantMap());
+        emit qualityFinished(current ? error : QStringLiteral("changed"),
+                             current ? result : QVariantMap());
     });
     probe->start();
     return true;

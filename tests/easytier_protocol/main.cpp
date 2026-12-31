@@ -12,11 +12,14 @@ class InvitationTest : public QObject
 
     // Public RFC 7748 test vectors, never a device key.
     const QJsonObject config{
-        { "version", 1 }, { "network_name", "test" },
+        { "version", 1 },
+        { "network_name", "test" },
         { "host_public_key", "de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f" },
-        { "client_private_key", "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a" },
+        { "client_private_key",
+          "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a" },
         { "client_public_key", "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a" },
-        { "host_virtual_ipv4", "10.30.40.1" }, { "client_virtual_ipv4", "10.30.40.254" },
+        { "host_virtual_ipv4", "10.30.40.1" },
+        { "client_virtual_ipv4", "10.30.40.254" },
         { "discovery_peers", QJsonArray{ "udp://a.example:11010", "tcp://[2001:db8::3]:22" } },
         { "http_port", 47989 }
     };
@@ -24,9 +27,11 @@ class InvitationTest : public QObject
     QString link() const
     {
         const QJsonObject envelope{ { "host_uuid", "12345678-1234-1234-1234-123456789abc" },
-                                    { "expires_at", 1000 }, { "config", config } };
+                                    { "expires_at", 1000 },
+                                    { "config", config } };
         return "moonlight://remote-connect#" +
-               QJsonDocument(envelope).toJson(QJsonDocument::Compact)
+               QJsonDocument(envelope)
+                   .toJson(QJsonDocument::Compact)
                    .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
     }
 
@@ -34,18 +39,20 @@ private slots:
     void streamQuality()
     {
         using namespace StreamQuality;
-        QJsonObject probe{{"version", 1}, {"endpoint", "/api/network/probe"},
-                          {"minBytes", 1024}, {"maxBytes", MaxBytes * 2}};
-        const auto limits = Limits::parse({{"version", 1}, {"bandwidthProbe", probe}});
+        QJsonObject probe{ { "version", 1 },
+                           { "endpoint", "/api/network/probe" },
+                           { "minBytes", 1024 },
+                           { "maxBytes", MaxBytes * 2 } };
+        const auto limits = Limits::parse({ { "version", 1 }, { "bandwidthProbe", probe } });
         QCOMPARE(limits.first(), 128 * 1024);
         QCOMPARE(limits.followUp(1) + limits.first(), MaxBytes);
         QCOMPARE(limits.followUp(500000000), 256 * 1024);
         QCOMPARE(limits.followUp(1000000000), 0);
         QCOMPARE(limits.followUp(0), 0);
         probe["endpoint"] = "/other";
-        const auto invalid = Limits::parse({{"version", 1}, {"bandwidthProbe", probe}});
+        const auto invalid = Limits::parse({ { "version", 1 }, { "bandwidthProbe", probe } });
         QCOMPARE(invalid.maximum, 0);
-        const auto result = measurement({999, 10, 16, 10}, 1000000, 100000000);
+        const auto result = measurement({ 999, 10, 16, 10 }, 1000000, 100000000);
         QCOMPARE(result.value("latency").toDouble(), 12.);
         QCOMPARE(result.value("jitter").toDouble(), 6.);
         QCOMPARE(result.value("grade").toInt(), 3);
@@ -59,7 +66,8 @@ private slots:
         QCOMPARE(parseInvitation(link(), 669, invite), InviteError::Clock);
         QCOMPARE(parseInvitation(link(), 1000, invite), InviteError::Expired);
         QCOMPARE(parseInvitation(link() + "=", 700, invite), InviteError::Invalid);
-        QCOMPARE(parseInvitation(link().replace("remote-connect", "pair"), 700, invite), InviteError::Invalid);
+        QCOMPARE(parseInvitation(link().replace("remote-connect", "pair"), 700, invite),
+                 InviteError::Invalid);
         QCOMPARE(parseInvitation(link() + QString(5601, 'a'), 700, invite), InviteError::Invalid);
     }
 
@@ -106,18 +114,19 @@ private slots:
     void androidEnrollmentVector()
     {
         // Same public RFC 7748 keys and challenge as LanEnrollmentProofTest.
-        QJsonObject fields{
-            { "version", 1 }, { "peer_list_version", 1 },
-            { "challenge", "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f" },
-            { "host_ephemeral_public_key", config.value("client_public_key") }
-        };
-        const auto secret = QByteArray::fromHex(
-            "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb");
+        QJsonObject fields{ { "version", 1 },
+                            { "peer_list_version", 1 },
+                            { "challenge",
+                              "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f" },
+                            { "host_ephemeral_public_key", config.value("client_public_key") } };
+        const auto secret =
+            QByteArray::fromHex("5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb");
         const auto request = enrollmentProof(fields, secret);
         QCOMPARE(request.size(), 4);
         QCOMPARE(request.value("client_public_key"), config.value("host_public_key"));
-        QCOMPARE(request.value("proof").toString(),
-                 QStringLiteral("5b61f813288e29a4e097b71534bf18843c283a9194607bd41cf863dd06b8e823"));
+        QCOMPARE(
+            request.value("proof").toString(),
+            QStringLiteral("5b61f813288e29a4e097b71534bf18843c283a9194607bd41cf863dd06b8e823"));
         QVERIFY(enrollmentProof(fields, {}).isEmpty());
         fields.remove("peer_list_version");
         QVERIFY(enrollmentProof(fields, secret).isEmpty());
@@ -129,7 +138,8 @@ private slots:
         QVERIFY(!matchesInvitation(config, invitation));
         invitation.config["client_public_key"] = "temporary";
         QVERIFY(matchesInvitation(config, invitation));
-        for (const char* key : { "host_virtual_ipv4", "host_public_key", "network_name", "http_port" }) {
+        for (const char* key :
+             { "host_virtual_ipv4", "host_public_key", "network_name", "http_port" }) {
             auto changed = config;
             changed.remove(key);
             QVERIFY(!matchesInvitation(changed, invitation));

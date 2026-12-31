@@ -166,7 +166,8 @@ private slots:
     void hostPortsRemainAvailable()
     {
         const EasyTier::Host host{ "port separation", QSslCertificate() };
-        const int base = EasyTier::readRecord(host).value("config").toObject().value("http_port").toInt();
+        const int base =
+            EasyTier::readRecord(host).value("config").toObject().value("http_port").toInt();
         QTcpServer blocker;
         // With an explicit host port, leave the real Sunshine listener alone.
         if (!qEnvironmentVariableIsSet("MOONLIGHT_TEST_HOST_PORT"))
