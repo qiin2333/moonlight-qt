@@ -26,8 +26,8 @@ run_qmake_test() {
   local test_dir=$2
   local run_test=${3:-run}
   if [[ $# -ge 3 ]]; then shift 3; else shift 2; fi
-  mkdir -p "${RUNNER_TEMP}/${test_dir}"
-  pushd "${RUNNER_TEMP}/${test_dir}" >/dev/null
+  mkdir -p "${RUNNER_TEMP}/${test_dir}-${ARCH}"
+  pushd "${RUNNER_TEMP}/${test_dir}-${ARCH}" >/dev/null
   qmake "${SOURCE_ROOT}/tests/${test_name}/${test_name}.pro" QMAKE_APPLE_DEVICE_ARCHS="${ARCH}" "$@"
   make -j"$(sysctl -n hw.ncpu)"
   lipo "./${test_name}" -verify_arch "${ARCH}"
@@ -60,7 +60,7 @@ for test_name in clipboard_helper_finder_mock clipboard_helper_inbound_mock; do
   else
     run_qmake_test "${test_name}" "${test_name}"
   fi
-  if [[ "${ARCH}" == "${host_arch}" ]]; then python3 "${SOURCE_ROOT}/tests/${test_name}/smoke.py" "${RUNNER_TEMP}/${test_name}/${test_name}"; fi
+  if [[ "${ARCH}" == "${host_arch}" ]]; then python3 "${SOURCE_ROOT}/tests/${test_name}/smoke.py" "${RUNNER_TEMP}/${test_name}-${ARCH}/${test_name}"; fi
 done
 
 python3 "${SOURCE_ROOT}/tests/awdl_guard/test_guard.py"
