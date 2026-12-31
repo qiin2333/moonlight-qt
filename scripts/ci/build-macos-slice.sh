@@ -24,13 +24,14 @@ echo "macOS target: ${ARCH}; runner: ${host_arch}; ${mode}" >> "${GITHUB_STEP_SU
 run_qmake_test() {
   local test_name=$1
   local test_dir=$2
-  shift 2
+  local run_test=${3:-run}
+  if [[ $# -ge 3 ]]; then shift 3; else shift 2; fi
   mkdir -p "${RUNNER_TEMP}/${test_dir}"
   pushd "${RUNNER_TEMP}/${test_dir}" >/dev/null
   qmake "${SOURCE_ROOT}/tests/${test_name}/${test_name}.pro" QMAKE_APPLE_DEVICE_ARCHS="${ARCH}" "$@"
   make -j"$(sysctl -n hw.ncpu)"
   lipo "./${test_name}" -verify_arch "${ARCH}"
-  if [[ "${ARCH}" == "${host_arch}" ]]; then "./${test_name}"; fi
+  if [[ "${run_test}" == "run" && "${ARCH}" == "${host_arch}" ]]; then "./${test_name}"; fi
   popd >/dev/null
 }
 
@@ -53,7 +54,11 @@ fi
 
 for test_name in clipboard_payload_routing file_materializer; do run_qmake_test "${test_name}" "${test_name}"; done
 for test_name in clipboard_helper_finder_mock clipboard_helper_inbound_mock; do
-  run_qmake_test "${test_name}" "${test_name}"
+  if [[ "${test_name}" == clipboard_helper_inbound_mock ]]; then
+    run_qmake_test "${test_name}" "${test_name}" build-only
+  else
+    run_qmake_test "${test_name}" "${test_name}"
+  fi
   if [[ "${ARCH}" == "${host_arch}" ]]; then python3 "${SOURCE_ROOT}/tests/${test_name}/smoke.py" "${RUNNER_TEMP}/${test_name}/${test_name}"; fi
 done
 
