@@ -6187,7 +6187,7 @@
         <message>
             <location filename="../gui/main.qml"></location>
             <source>Join our QQ group</source>
-            <translation>来裙里丸</translation>
+            <translation>来群里玩</translation>
         </message>
         <message>
             <location filename="../gui/main.qml"></location>

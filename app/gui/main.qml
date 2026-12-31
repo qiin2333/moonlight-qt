@@ -757,9 +757,6 @@ ApplicationWindow {
                 ToolTip.delay: 1000
                 ToolTip.timeout: 3000
                 ToolTip.visible: hovered
-                // 源串必须是英文：这个仓库的源语言是 en_GB，中文源串会变成 28 个
-                // 语言包里的 msgid，而且全都 unfinished —— 英语用户看到的就是那四个
-                // 中文字。梗放到 zh_CN 的译文里，两边都能要。
                 ToolTip.text: qsTr("Join our QQ group")
 
                 // TODO need to make sure browser is brought to foreground.
