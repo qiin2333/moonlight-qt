@@ -13,7 +13,7 @@ SOURCES += \
 
 macx {
     INCLUDEPATH += ../../libs/mac/include ../../libs/mac/include/SDL2
-    LIBS += -L../../libs/mac/lib -lSDL2
+    LIBS += -L$$PWD/../../libs/mac/lib -lSDL2
     SOURCES += \
         main_mac.mm \
         ../../app/streaming/video/macqteventpumpinputguard.mm \
