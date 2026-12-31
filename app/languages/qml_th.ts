@@ -5637,8 +5637,8 @@
         </message>
         <message>
             <location filename="../gui/main.qml"></location>
-            <source>Update available for Moonlight: Version %1</source>
-            <translation>มีการอัปเดตสำหรับ Moonlight: เวอร์ชัน %1</translation>
+            <source>Skipped version %1</source>
+            <translation>ข้ามเวอร์ชัน %1 แล้ว</translation>
         </message>
         <message>
             <location filename="../gui/main.qml"></location>
@@ -5785,6 +5785,49 @@
             <location filename="../gui/TrayIcon.qml"></location>
             <source>Exit Moonlight</source>
             <translation>ออกจาก Moonlight</translation>
+        </message>
+    </context>
+    <context>
+        <name>UpdateDialog</name>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>New version available</source>
+            <translation>มีเวอร์ชันใหม่</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Release notes</source>
+            <translation>บันทึกการอัปเดต</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Skip this version</source>
+            <translation>ข้ามเวอร์ชันนี้</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Cancel download</source>
+            <translation>ยกเลิกการดาวน์โหลด</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Later</source>
+            <translation>ภายหลัง</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Update and restart</source>
+            <translation>อัปเดตและเริ่มใหม่</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Browser download</source>
+            <translation>ดาวน์โหลดผ่านเบราว์เซอร์</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Could not save your choice. Try again.</source>
+            <translation>บันทึกตัวเลือกไม่ได้ โปรดลองอีกครั้ง</translation>
         </message>
     </context>
 </TS>

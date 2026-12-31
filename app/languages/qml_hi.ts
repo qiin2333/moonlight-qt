@@ -5637,8 +5637,8 @@
         </message>
         <message>
             <location filename="../gui/main.qml"></location>
-            <source>Update available for Moonlight: Version %1</source>
-            <translation>Moonlight के लिए अद्यतन उपलब्ध है: संस्करण %1</translation>
+            <source>Skipped version %1</source>
+            <translation>संस्करण %1 छोड़ दिया गया</translation>
         </message>
         <message>
             <location filename="../gui/main.qml"></location>
@@ -5785,6 +5785,49 @@
             <location filename="../gui/TrayIcon.qml"></location>
             <source>Exit Moonlight</source>
             <translation>Moonlight से बाहर निकलें</translation>
+        </message>
+    </context>
+    <context>
+        <name>UpdateDialog</name>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>New version available</source>
+            <translation>नया संस्करण उपलब्ध है</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Release notes</source>
+            <translation>बदलाव</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Skip this version</source>
+            <translation>यह संस्करण छोड़ें</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Cancel download</source>
+            <translation>डाउनलोड रद्द करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Later</source>
+            <translation>बाद में</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Update and restart</source>
+            <translation>अपडेट करके फिर शुरू करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Browser download</source>
+            <translation>ब्राउज़र में डाउनलोड करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/UpdateDialog.qml"></location>
+            <source>Could not save your choice. Try again.</source>
+            <translation>आपकी पसंद सहेजी नहीं जा सकी। फिर कोशिश करें।</translation>
         </message>
     </context>
 </TS>

@@ -5,6 +5,7 @@
 #include <QObject>
 #include <QNetworkAccessManager>
 #include <QVersionNumber>
+#include <QVariantMap>
 
 #include "updatefeed.h"
 
@@ -24,10 +25,18 @@ public:
     // url 是不是可以直接交给应用内安装的安装包。发布页链接（没有摘要）走浏览器。
     Q_INVOKABLE bool canInstallUpdate(const QString& url) const;
     Q_INVOKABLE void installUpdate(QString url);
+    Q_INVOKABLE bool cancelDownload();
+    Q_INVOKABLE bool skipUpdate(const QString& version);
+    Q_INVOKABLE void requestReleaseNotes(const QString& version);
     // 发布页。检查失败时界面引导用户到这里手动下载。
     Q_INVOKABLE QString releasePageUrl() const;
 
 signals:
+    void updateOffered(QVariantMap offer);
+    void releaseNotesReady(QString version, QString notes);
+    void downloadProgress(int percent);
+    void verifying();
+    void verified();
     void onUpdateCheckStarted();
     void onUpdateCheckFinished(bool updateAvailable);
     // reason 取 offline / timeout / rejected / server / invalid 之一
@@ -45,6 +54,9 @@ private slots:
     void handleManifestFailed(UpdateFeed::FailureReason reason);
 
 private:
+    bool beginCheck(bool manual);
+    void offerUpdate(const QString& version, const QString& url, const QString& digest,
+                     const QString& page, const QString& name, qint64 size, const QString& notes);
     bool isPortableInstall() const;
     QString getExpectedAssetPrefix() const;
     QString getExpectedAssetSuffix() const;
@@ -61,6 +73,9 @@ private:
     PortableUpdateInstaller* m_PortableUpdateInstaller;
     UpdateFeed* m_UpdateFeed;
     bool m_UpdateCheckInProgress = false;
+    bool m_ManualCheck = false;
+    QString m_OfferedVersion;
+    QNetworkReply* m_NotesReply = nullptr;
     // 一次检查（清单 + 可能的旧接口兜底）共用的总时限起点
     QElapsedTimer m_UpdateCheckClock;
     QString m_UpdateDownloadUrl;

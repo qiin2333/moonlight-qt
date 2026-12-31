@@ -1,4 +1,6 @@
 #include "backend/updatemanifest.h"
+#include "backend/updateprompt.h"
+#include <QTemporaryDir>
 
 #include "testsupport.h"
 
@@ -82,7 +84,8 @@ bool testReleaseScriptFixture(QTextStream& err)
                 QString::fromLatin1(
                     QCryptographicHash::hash(content, QCryptographicHash::Sha256).toHex()) &&
             manifest.asset.url == downloadUrlFor(QString::fromLatin1(kMacAsset)) &&
-            manifest.asset.osMin.isEmpty(),
+            manifest.asset.name == QString::fromLatin1(kMacAsset) &&
+            manifest.asset.size == content.size() && manifest.asset.osMin.isEmpty(),
         QStringLiteral("macOS package does not match the release script's payload"), err);
 
     struct Row
@@ -519,6 +522,22 @@ int main(int argc, char* argv[])
     QTextStream err(stderr);
     bool ok = true;
 
+    QTemporaryDir temp;
+    if (!temp.isValid())
+        return 1;
+    const auto path = temp.filePath("updates.ini");
+    {
+        QSettings settings(path, QSettings::IniFormat);
+        ok &= require(UpdatePrompt::shouldShow(settings, "6.7.0", false) &&
+                          UpdatePrompt::skip(settings, "6.7.0"),
+                      "skip offered version", err);
+    }
+    QSettings saved(path, QSettings::IniFormat);
+    ok &=
+        require(!UpdatePrompt::shouldShow(saved, "v6.7.0", false) &&
+                    UpdatePrompt::shouldShow(saved, "6.7.0", true) &&
+                    UpdatePrompt::shouldShow(saved, "6.7.1", false),
+                "skip survives restart and does not suppress manual checks or newer versions", err);
     ok &= testReleaseScriptFixture(err);
     ok &= testAssetKeys(err);
     ok &= testSignatureIsRequired(err);
