@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 75
     env:
       MOONLIGHT_ARCH: ${{ matrix.arch }}
-      MOONLIGHT_BUILD_ROOT: ${{ runner.temp }}/moonlight-build-${{ matrix.arch }}
+      MOONLIGHT_BUILD_ROOT: ${{ github.workspace }}/build-${{ matrix.arch }}
       # 300M 时两个架构的缓存都打到 97-99%，每轮有 46-60 个编译单元被挤出重编。
       CCACHE_MAXSIZE: 1G
       CCACHE_COMPILERCHECK: content
@@ -279,7 +279,7 @@ jobs:
     timeout-minutes: 30
     env:
       CREATE_DMG_VERSION: 8.1.0
-      MOONLIGHT_BUILD_ROOT: ${{ runner.temp }}/moonlight-package-build
+      MOONLIGHT_BUILD_ROOT: ${{ github.workspace }}/build-package
     steps:
     - uses: actions/checkout@v4
       with:
