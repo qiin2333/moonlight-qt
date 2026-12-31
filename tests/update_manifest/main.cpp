@@ -539,6 +539,12 @@ int main(int argc, char* argv[])
                     UpdatePrompt::shouldShow(saved, "6.7.1", false),
                 "skip survives restart and does not suppress manual checks or newer versions", err);
     ok &= testReleaseScriptFixture(err);
+    const QString page = QStringLiteral("https://github.com/qiin2333/moonlight-qt/releases/tag/");
+    ok &= require(UpdatePrompt::releaseTag("6.7.0", page + "6.7.0?view=1") == "6.7.0" &&
+                      UpdatePrompt::releaseTag("6.7.0", page + "v6.7.0") == "v6.7.0" &&
+                      UpdatePrompt::releaseTag("6.7.0", page + "6.6.9") == "v6.7.0",
+                  "release notes preserve the published tag without accepting a different version",
+                  err);
     ok &= testAssetKeys(err);
     ok &= testSignatureIsRequired(err);
     ok &= testKeySelection(err);

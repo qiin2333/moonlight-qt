@@ -75,6 +75,7 @@ private:
     bool m_UpdateCheckInProgress = false;
     bool m_ManualCheck = false;
     QString m_OfferedVersion;
+    QString m_ReleaseTag;
     QNetworkReply* m_NotesReply = nullptr;
     // 一次检查（清单 + 可能的旧接口兜底）共用的总时限起点
     QElapsedTimer m_UpdateCheckClock;

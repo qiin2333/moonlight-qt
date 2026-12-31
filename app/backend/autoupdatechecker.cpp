@@ -175,8 +175,9 @@ void AutoUpdateChecker::requestReleaseNotes(const QString& version)
         emit releaseNotesReady(version, {});
         return;
     }
+    const auto tag = m_ReleaseTag == version ? version : QStringLiteral("v") + version;
     const auto saved = QSettings().value("updates/notes").toMap();
-    if (saved.value("version").toString() == version) {
+    if (saved.value("tag").toString() == tag) {
         const auto cached = saved.value("body").toString();
         if (!cached.isEmpty()) {
             emit releaseNotesReady(version, cached.left(8192));
@@ -188,7 +189,6 @@ void AutoUpdateChecker::requestReleaseNotes(const QString& version)
         m_NotesReply = nullptr;
         previous->abort();
     }
-    const auto tag = QStringLiteral("v") + version;
     QNetworkRequest request(
         QUrl(QStringLiteral("https://api.github.com/repos/%1/%2/releases/tags/%3")
                  .arg(GITHUB_OWNER, GITHUB_REPO, tag)));
@@ -221,8 +221,7 @@ void AutoUpdateChecker::requestReleaseNotes(const QString& version)
                 notes = release.value("body").toString().trimmed().left(8192);
         }
         if (!notes.isEmpty()) {
-            QSettings().setValue("updates/notes",
-                                 QVariantMap{ { "version", version }, { "body", notes } });
+            QSettings().setValue("updates/notes", QVariantMap{ { "tag", tag }, { "body", notes } });
         }
         emit releaseNotesReady(version, notes);
     });
@@ -233,6 +232,7 @@ void AutoUpdateChecker::offerUpdate(const QString& version, const QString& url,
                                     qint64 size, const QString& notes)
 {
     m_OfferedVersion = VersionUtils::parseRelease(version).toString();
+    m_ReleaseTag = version;
     const QUrl target(url);
     const QUrl release(page);
     const auto https = [](const QUrl& u) {
@@ -305,6 +305,7 @@ void AutoUpdateChecker::handleManifestSucceeded(const UpdateFeed::Result& result
         if (fromCache) {
             emit onUpdateCheckUsedCache(fetchedAt.date().toString(QStringLiteral("yyyy-MM-dd")));
         } else if (m_ManualCheck && VersionUtils::compare(result.version, m_CurrentVersion) == 0) {
+            m_ReleaseTag = UpdatePrompt::releaseTag(result.version.toString(), result.notesUrl);
             emit updateOffered({ { "manual", true },
                                  { "latest", true },
                                  { "current", m_CurrentVersion.toString() },
@@ -315,8 +316,8 @@ void AutoUpdateChecker::handleManifestSucceeded(const UpdateFeed::Result& result
     }
 
     const QString url = !result.asset.url.isEmpty() ? result.asset.url : result.notesUrl;
-    offerUpdate(QStringLiteral("v") + result.version.toString(), url, result.asset.sha256,
-                result.notesUrl, result.asset.name, result.asset.size, {});
+    offerUpdate(UpdatePrompt::releaseTag(result.version.toString(), result.notesUrl), url,
+                result.asset.sha256, result.notesUrl, result.asset.name, result.asset.size, {});
     finishCheck(true);
 }
 
@@ -670,6 +671,7 @@ void AutoUpdateChecker::handleUpdateCheckRequestFinished(QNetworkReply* reply)
             finishCheck(false);
         } else {
             qDebug() << "Current version matches latest release";
+            m_ReleaseTag = tagName;
             if (m_ManualCheck)
                 emit updateOffered(
                     { { "manual", true },
