@@ -2,12 +2,227 @@
 #include <QCoreApplication>
 #include <QTemporaryDir>
 
+bool testMdnsWatcher();
+
+static bool fullDiscoveryList()
+{
+    HostAddresses routes;
+    for (int i = 1; i <= 8; ++i)
+        routes.remember(NvAddress::parse(QStringLiteral("192.0.2.%1").arg(i)));
+    const auto before = routes.discovered;
+    const auto next = NvAddress::parse("192.0.2.9");
+    if (before.size() != 8 || routes.remember(next) || routes.discovered != before)
+        return false;
+    return routes.remember(next, { before.last() }) && routes.discovered.size() == 8 &&
+           routes.discovered.first() == before.first() && routes.discovered.last() == next &&
+           !routes.discovered.contains(before.last());
+}
+
+static bool fullMixedDiscovery(const QString& file, bool replaceIpv6)
+{
+    QSettings settings(file, QSettings::IniFormat);
+    settings.setValue("uuid", "mixed-test");
+    NvComputer host(settings), reply(settings);
+    for (int i = 1; i <= HostAddresses::MaxDiscovered; ++i) {
+        const auto ip = replaceIpv6 ? QStringLiteral("2001:db8::%1").arg(i)
+                                    : QStringLiteral("192.0.2.%1").arg(i);
+        host.routes.remember(NvAddress(QHostAddress(ip), DEFAULT_HTTP_PORT));
+    }
+    const auto stale = host.routes.discovered.last();
+    auto& hint = replaceIpv6 ? host.ipv6Address : host.localAddress;
+    hint = stale;
+    const auto next = NvAddress::parse(replaceIpv6 ? "192.0.2.42" : "[2001:db8::42]:47989");
+    // Batch 2 failed to reach this route, but batch 3 verified it before
+    // batch 2 could merge. Reverification advances the sequence even when
+    // the stored address list does not change.
+    const auto before = host.routes.discovered;
+    reply.activeAddress = stale;
+    if (host.mergeEndpoint(reply, true, { 3, { stale }, {}, {} }) !=
+        NvComputer::MergeResult::Unchanged)
+        return false;
+    reply.activeAddress = next;
+    if (host.mergeEndpoint(reply, true, { 2, { next }, {}, { stale } }) !=
+            NvComputer::MergeResult::Unchanged ||
+        host.routes.discovered != before || hint != stale)
+        return false;
+    // A fresh failure can still free a slot for the other family.
+    if (host.mergeEndpoint(reply, true,
+                           { 4, { next }, {}, { stale }, host.verificationRevisionLocked() }) !=
+            NvComputer::MergeResult::Changed ||
+        !hint.isNull() || host.uniqueAddresses().contains(stale))
+        return false;
+    host.serialize(settings, false);
+    NvComputer restored(settings);
+    return restored.routes.discovered.size() == HostAddresses::MaxDiscovered &&
+           restored.routes.discovered.contains(next) && !restored.uniqueAddresses().contains(stale);
+}
+
+static bool sameBatchReverification(const QString& file)
+{
+    QSettings settings(file, QSettings::IniFormat);
+    settings.setValue("uuid", "same-batch");
+    NvComputer host(settings), reply(settings);
+    const auto first = NvAddress::parse("192.0.2.1");
+    const auto oldPort = NvAddress::parse("192.0.2.1:48989");
+    const auto second = NvAddress::parse("192.0.2.2");
+    host.routes.remember(first);
+    host.routes.remember(oldPort);
+    // A cache flush left only the second address in the final snapshot.
+    // Both tasks started before the first address was reverified.
+    const HostRoute::Discovery pending{
+        7, { second }, {}, { first, oldPort }, host.verificationRevisionLocked()
+    };
+    reply.activeAddress = first;
+    if (host.mergeEndpoint(reply, true, { 7, { second }, {}, {} }) !=
+        NvComputer::MergeResult::Unchanged)
+        return false;
+    reply.activeAddress = second;
+    if (host.mergeEndpoint(reply, true, pending) != NvComputer::MergeResult::Changed)
+        return false;
+    host.serialize(settings, false);
+    NvComputer restored(settings);
+    if (restored.routes.discovered != QVector<NvAddress>{ first, second })
+        return false;
+    // A retry in the same batch can still retire a route if it took its
+    // snapshot after the successful verification.
+    const HostRoute::Discovery retry{
+        7, { second }, {}, { first }, host.verificationRevisionLocked()
+    };
+    return host.mergeEndpoint(reply, true, retry) == NvComputer::MergeResult::Changed &&
+           host.routes.discovered == QVector<NvAddress>{ second };
+}
+
+static bool overlappingDiscoveries(const QString& file)
+{
+    QSettings settings(file, QSettings::IniFormat);
+    settings.setValue("uuid", "overlap-test");
+    NvComputer host(settings), reply(settings);
+    const auto stale = NvAddress::parse("192.0.2.1");
+    const auto first = NvAddress::parse("192.0.2.2");
+    const auto second = NvAddress::parse("192.0.2.3");
+    const auto untested = NvAddress::parse("192.0.2.4");
+    host.routes.remember(stale);
+    host.routes.remember(untested);
+    // Both tasks saw the same list. Only B finished probing the stale route;
+    // neither task probed the endpoint that A is about to publish.
+    const HostRoute::Discovery a{ 1, { first }, {}, {} };
+    const HostRoute::Discovery b{ 2, { second }, {}, { stale } };
+    reply.activeAddress = first;
+    if (host.mergeEndpoint(reply, true, a) != NvComputer::MergeResult::Changed)
+        return false;
+    reply.activeAddress = second;
+    if (host.mergeEndpoint(reply, true, b) != NvComputer::MergeResult::Changed)
+        return false;
+    host.serialize(settings, false);
+    NvComputer restored(settings);
+    return restored.routes.discovered == QVector<NvAddress>{ untested, first, second };
+}
+
+static bool replacedDiscovery(const QString& file)
+{
+    using Result = NvComputer::MergeResult;
+    const auto old = NvAddress::parse("192.0.2.10");
+    const auto moved = NvAddress::parse("192.0.2.11");
+    const auto current = NvAddress::parse("192.0.2.11:48989");
+    const auto sibling = NvAddress::parse("192.0.2.12:48989");
+    const auto ipv6 = NvAddress::parse("[2001:db8::1]:47989");
+    const auto wan = NvAddress::parse("203.0.113.20:48989");
+    const auto overlay = NvAddress::parse("100.64.1.1");
+    {
+        QSettings settings(file, QSettings::IniFormat);
+        settings.setValue("uuid", "discovery-test");
+        // Loading a legacy list must not itself remove multi-interface hosts.
+        settings.setValue("discoveredEndpoints", QStringList{ old.toString(), ipv6.toString() });
+        NvComputer host(settings), reply(settings);
+        host.localAddress = old;
+        host.remoteAddress = NvAddress::parse("203.0.113.10");
+        if (host.routes.discovered.size() != 2)
+            return false;
+        reply.activeAddress = moved;
+        reply.remoteAddress = wan;
+        if (host.mergeEndpoint(reply, true, { 1, { moved }, {}, { old } }) != Result::Changed ||
+            host.localAddress != moved || host.remoteAddress != wan ||
+            host.uniqueAddresses().contains(old) || !host.uniqueAddresses().contains(ipv6))
+            return false;
+        const HostRoute::Discovery batch{
+            3, { current, sibling }, {}, { moved }, host.verificationRevisionLocked()
+        };
+        reply.activeAddress = current;
+        if (host.mergeEndpoint(reply, true, batch) != Result::Changed ||
+            host.connectionOrder(false).contains(moved) || host.localAddress != current ||
+            host.uniqueAddresses().contains(sibling))
+            return false;
+        // A slow previous reply must not restore the old port or WAN hint.
+        reply.activeAddress = moved;
+        reply.remoteAddress = NvAddress::parse("203.0.113.10");
+        if (host.mergeEndpoint(reply, true, { 2, { moved }, {}, { current } }) !=
+                Result::Unchanged ||
+            host.remoteAddress != wan || host.routes.discovered.contains(moved))
+            return false;
+        reply.remoteAddress = {};
+        reply.activeAddress = sibling;
+        if (host.mergeEndpoint(reply, true, batch) != Result::Changed ||
+            !host.routes.discovered.contains(current) || !host.routes.discovered.contains(sibling))
+            return false;
+        host.serialize(settings, false);
+    }
+    QSettings settings(file, QSettings::IniFormat);
+    NvComputer restored(settings), reply(settings);
+    const auto saved = restored.connectionOrder(false);
+    if (saved.size() != 4 || !saved.contains(current) || !saved.contains(sibling) ||
+        !saved.contains(ipv6) || !saved.contains(wan))
+        return false;
+
+    // A server-reported overlay LocalIP alone cannot replace physical mDNS.
+    restored.localAddress = overlay;
+    restored.activeAddress = current;
+    restored.activeHttpsPort = 48984;
+    restored.state = NvComputer::CS_ONLINE;
+    restored.routes.add(sibling, "wired");
+    restored.routes.preferred = ipv6;
+    reply.activeAddress = NvAddress::parse("[2001:db8::2]:48989");
+    reply.remoteAddress = reply.ipv6Address = {};
+    if (restored.mergeEndpoint(reply, true, { 4, { reply.activeAddress }, {}, { ipv6 } }) !=
+            Result::Changed ||
+        !restored.routes.discovered.contains(current) ||
+        !restored.uniqueAddresses().contains(ipv6) || restored.routes.discovered.contains(ipv6))
+        return false;
+    reply.activeAddress = moved;
+    if (restored.mergeEndpoint(reply, true, { 5, { moved }, {}, { current, sibling } }) !=
+            Result::Changed ||
+        restored.activeAddress != current || restored.activeHttpsPort != 48984 ||
+        !restored.uniqueAddresses().contains(current) || restored.localAddress != overlay)
+        return false;
+    restored.activeAddress = moved;
+    restored.serialize(settings, false);
+    NvComputer finalHost(settings);
+    const auto endpoints = finalHost.uniqueAddresses();
+    return !endpoints.contains(current) && endpoints.contains(moved) &&
+           endpoints.contains(sibling) && finalHost.routes.manual.size() == 1 &&
+           finalHost.routes.manual.first().second == "wired" &&
+           finalHost.routes.preferred == ipv6 && endpoints.contains(ipv6) &&
+           endpoints.contains(overlay);
+}
+
 int main(int argc, char** argv)
 {
     QCoreApplication app(argc, argv);
     QTemporaryDir dir;
     if (!dir.isValid())
         return 1;
+    if (!replacedDiscovery(dir.filePath("discovery.ini")))
+        return 20;
+    if (!overlappingDiscoveries(dir.filePath("overlap.ini")))
+        return 21;
+    if (!testMdnsWatcher())
+        return 22;
+    if (!fullDiscoveryList())
+        return 23;
+    if (!fullMixedDiscovery(dir.filePath("full6.ini"), true) ||
+        !fullMixedDiscovery(dir.filePath("full4.ini"), false))
+        return 24;
+    if (!sameBatchReverification(dir.filePath("same-batch.ini")))
+        return 25;
     QSettings settings(dir.filePath("host.ini"), QSettings::IniFormat);
     settings.setValue("uuid", "paired-host");
     NvComputer host(settings), discovery(settings);

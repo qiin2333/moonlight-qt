@@ -46,10 +46,11 @@ private:
 // Per-host user settings. Discovery and polling never replace this list.
 struct HostAddresses
 {
+    static constexpr int MaxDiscovered = 8;
     QVector<QPair<NvAddress, QString>> manual;
     NvAddress preferred;
     QVector<NvAddress> discovered;
-    bool remember(const NvAddress& endpoint);
+    bool remember(const NvAddress& endpoint, const QVector<NvAddress>& failedProbes = {});
 
     int indexOf(const NvAddress& address) const;
     bool add(const NvAddress& address, const QString& label = {});
@@ -69,6 +70,19 @@ struct HostAddresses
 // TCP timings only determine probe order. The caller must verify serverinfo
 // (including the paired certificate when available) before using any endpoint.
 namespace HostRoute {
+// One resolution can advertise several interfaces. Only a verified response
+// adds a route; the other addresses merely protect siblings from eviction.
+struct Discovery
+{
+    quint64 sequence = 0;
+    QVector<NvAddress> endpoints;
+    NvAddress advertisedIpv6;
+    // Only these previously discovered routes were checked and failed by this task.
+    QVector<NvAddress> failedProbes;
+    // Host verification counter captured with the route list before network I/O.
+    quint64 probeSnapshot = 0;
+};
+
 struct Sample
 {
     NvAddress endpoint;

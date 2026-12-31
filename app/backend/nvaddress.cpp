@@ -165,22 +165,49 @@ QVector<NvAddress> HostAddresses::candidates(const NvAddress& active, const NvAd
     return result;
 }
 
-bool HostAddresses::remember(const NvAddress& endpoint)
+bool HostAddresses::remember(const NvAddress& endpoint, const QVector<NvAddress>& failedProbes)
 {
-    if (endpoint.isNull() || !endpoint.port() || discovered.contains(endpoint))
+    const QHostAddress ip(endpoint.address());
+    if (ip.isNull() || !endpoint.port())
         return false;
-    // Bound churn from privacy addresses independently of user-owned entries.
-    if (discovered.size() >= 8)
-        discovered.removeFirst();
-    discovered.append(endpoint);
-    return true;
+    const auto previous = discovered;
+    // An overlapping task may have added routes since the probe snapshot.
+    // Absence from this announcement is never sufficient to evict them.
+    for (const auto& old : failedProbes) {
+        if (old == endpoint)
+            continue;
+        const QHostAddress other(old.address());
+        if (ip.protocol() != other.protocol() || ip.scopeId() != other.scopeId())
+            continue;
+        // Manual aliases, preferred and active endpoints are independent
+        // sources in candidates(). Withdraw only the old discovery source.
+        discovered.removeOne(old);
+    }
+    // Only displace a failed route from another family/scope if we
+    // still need room after pruning same-link replacements.
+    if (!discovered.contains(endpoint) && discovered.size() >= MaxDiscovered) {
+        for (const auto& old : failedProbes) {
+            if (discovered.removeOne(old))
+                break;
+        }
+    }
+    if (!discovered.contains(endpoint) && discovered.size() < MaxDiscovered)
+        discovered.append(endpoint);
+    return previous != discovered;
 }
 
 void HostAddresses::load(QSettings& settings)
 {
     discovered.clear();
-    for (const auto& value : settings.value("discoveredEndpoints").toStringList())
-        remember(NvAddress::parse(value));
+    // Reloading a snapshot is not evidence that one interface replaced another.
+    for (const auto& value : settings.value("discoveredEndpoints").toStringList()) {
+        const auto endpoint = NvAddress::parse(value);
+        if (!endpoint.isNull() && !discovered.contains(endpoint)) {
+            if (discovered.size() >= MaxDiscovered)
+                discovered.removeFirst();
+            discovered.append(endpoint);
+        }
+    }
     manual.clear();
     const int count = settings.beginReadArray("manualaddresses");
     for (int i = 0; i < count; ++i) {
@@ -299,7 +326,7 @@ QVector<NvAddress> HostRoute::discoveryCandidates(const QVector<QHostAddress>& a
         for (const auto& endpoint : expand(ip, port)) {
             if (result.contains(endpoint))
                 continue;
-            if (result.size() < 8)
+            if (result.size() < HostAddresses::MaxDiscovered)
                 result.append(endpoint);
             else if (std::none_of(result.cbegin(), result.cend(), [&](const NvAddress& other) {
                          return QHostAddress(other.address()).protocol() == ip.protocol();

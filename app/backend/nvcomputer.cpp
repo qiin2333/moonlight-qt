@@ -586,9 +586,52 @@ QVector<NvAddress> NvComputer::addressesLocked() const
                              ipv6Address, prioritizeLan);
 }
 
+// The host is either unpublished or locked for writing. Completions may arrive
+// out of order because each address runs its own serverinfo and STUN requests.
+bool NvComputer::rememberDiscovery(const NvAddress& endpoint, const HostRoute::Discovery& discovery)
+{
+    const QHostAddress ip(endpoint.address());
+    auto lastSequence = [this](const QHostAddress& address) -> quint64& {
+        return address.protocol() == QAbstractSocket::IPv6Protocol ? m_LastDiscoveryV6
+                                                                   : m_LastDiscoveryV4;
+    };
+    auto& sequence = lastSequence(ip);
+    if (ip.isNull() || !endpoint.port() || discovery.sequence < sequence)
+        return false;
+    sequence = discovery.sequence;
+    const bool discoveredLocal = routes.discovered.contains(localAddress);
+    const bool discoveredIpv6 = routes.discovered.contains(ipv6Address);
+    const bool discoveredActive = routes.discovered.contains(activeAddress);
+    // At capacity, probes can include the other family. A newer discovery
+    // in that family supersedes its failures, even if this endpoint is current.
+    QVector<NvAddress> currentFailures;
+    for (const auto& old : discovery.failedProbes) {
+        if (discovery.sequence >= lastSequence(QHostAddress(old.address())) &&
+            m_LastVerification.value(old.toString()) <= discovery.probeSnapshot)
+            currentFailures.append(old);
+    }
+    routes.remember(endpoint, currentFailures);
+    for (const auto& old : std::as_const(currentFailures)) {
+        if (!routes.discovered.contains(old))
+            m_LastVerification.remove(old.toString());
+    }
+    // Siblings share a batch sequence. Even an unchanged route has been
+    // reverified since other tasks took their snapshots.
+    if (routes.discovered.contains(endpoint))
+        m_LastVerification.insert(endpoint.toString(), ++m_VerificationRevision);
+    if (discoveredLocal && !routes.discovered.contains(localAddress))
+        localAddress = ip.protocol() == QAbstractSocket::IPv4Protocol ? endpoint : NvAddress();
+    if (discoveredIpv6 && !routes.discovered.contains(ipv6Address))
+        ipv6Address = ip.protocol() == QAbstractSocket::IPv6Protocol ? endpoint : NvAddress();
+    if (discoveredActive && !routes.discovered.contains(activeAddress) && state == CS_OFFLINE)
+        m_RetiredActiveAddress = true;
+    return true;
+}
+
 // Discovery and manual additions contribute candidates only. The monitor
 // owns the active endpoint, HTTPS port and EasyTier marker as one unit.
-NvComputer::MergeResult NvComputer::mergeEndpoint(const NvComputer& incoming, bool mdns)
+NvComputer::MergeResult NvComputer::mergeEndpoint(const NvComputer& incoming, bool mdns,
+                                                  const HostRoute::Discovery& discovery)
 {
     QWriteLocker guard(&lock);
     if (uuid.isEmpty() || uuid != incoming.uuid || serverCert != incoming.serverCert)
@@ -602,9 +645,14 @@ NvComputer::MergeResult NvComputer::mergeEndpoint(const NvComputer& incoming, bo
             current = hint;
             return true;
         };
-        bool changed = routes.remember(incoming.activeAddress);
-        changed |= refresh(remoteAddress, incoming.remoteAddress);
-        changed |= refresh(ipv6Address, incoming.ipv6Address);
+        const auto previous = routes.discovered;
+        if (!rememberDiscovery(incoming.activeAddress, discovery))
+            return MergeResult::Unchanged;
+        bool changed = previous != routes.discovered;
+        if (discovery.sequence >= qMax(m_LastDiscoveryV4, m_LastDiscoveryV6)) {
+            changed |= refresh(remoteAddress, incoming.remoteAddress);
+            changed |= refresh(ipv6Address, incoming.ipv6Address);
+        }
         if (!changed)
             return MergeResult::Unchanged;
         ++discoveryRevision;
