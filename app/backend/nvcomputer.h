@@ -145,6 +145,13 @@ public:
     bool directRetryWaiting = false;
     bool directConnecting = false; // A direct-route attempt is in progress
     int directFailures = 0;        // Consecutive direct-route attempts without success
+    int directProbeFailures = 0;   // Only attempts with a running local core
+    void recordDirectFailure(bool coreRunning)
+    {
+        ++directFailures;
+        directProbeFailures = coreRunning ? directProbeFailures + 1 : 0;
+    }
+    void resetDirectFailures() { directFailures = directProbeFailures = 0; }
     uint16_t activeHttpsPort;
     int currentGameId;
     QString gfeVersion;

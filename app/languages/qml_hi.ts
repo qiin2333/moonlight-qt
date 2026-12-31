@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>रिमोट सीधा कनेक्शन अक्षम करें</translation>
+            <source>Remove remote connection</source>
+            <translation>रिमोट कनेक्शन हटाएँ</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>इस डिवाइस पर अक्षम। सक्रिय स्ट्रीम समाप्त होने तक अपना कनेक्शन बनाए रखती है। होस्ट पर इस डिवाइस की पहुँच रद्द करने के लिए Sunshine में इसका प्राधिकरण हटाएँ।</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>रिमोट कनेक्शन हटा दिया गया है। मौजूदा स्ट्रीम समाप्त होने तक चलती रहेगी।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>जाँचें कि Sunshine अब भी इस डिवाइस को रिमोट एक्सेस की अनुमति देता है या नहीं।</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>इस डिवाइस से “%1” के सेव किए गए क्रेडेंशियल हटाएँ? LAN पेयरिंग और पीसी पर दी गई अनुमति बनी रहेंगी। फिर से रिमोट कनेक्शन के लिए नया आमंत्रण चाहिए होगा।</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>सीधे कनेक्शन का पुनः प्रयास करें</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>बैकग्राउंड में फिर से कोशिश जारी है</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>रिमोट एक्सेस जाँचें</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

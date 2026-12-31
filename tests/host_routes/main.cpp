@@ -11,6 +11,20 @@ int main(int argc, char** argv)
     QSettings settings(dir.filePath("host.ini"), QSettings::IniFormat);
     settings.setValue("uuid", "paired-host");
     NvComputer host(settings), discovery(settings);
+    for (int i = 0; i < 3; ++i)
+        host.recordDirectFailure(false);
+    if (host.directFailures != 3 || host.directProbeFailures != 0)
+        return 16;
+    for (int i = 0; i < 3; ++i)
+        host.recordDirectFailure(true);
+    if (host.directFailures != 6 || host.directProbeFailures != 3)
+        return 17;
+    host.recordDirectFailure(false);
+    if (host.directProbeFailures != 0)
+        return 18;
+    host.resetDirectFailures();
+    if (host.directFailures || host.directProbeFailures)
+        return 19;
     if (host.appListReady())
         return 13;
     host.appListRevision = host.pathRevision;

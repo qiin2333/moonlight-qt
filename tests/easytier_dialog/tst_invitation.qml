@@ -17,11 +17,14 @@ TestCase {
         property int starts
         property int retries
         property int row
+        property int failures
+        property bool conflict
         property string error
         signal invitationChanged(string phase, string detail)
         function startInvitation(link, uuid) { ++starts; return error }
         function respondToInvitation(accept) { if (accept) ++accepts; else ++cancels }
         function remoteOpenStatus(uuid) { return {index: row, name: "Desk", failed: row === -2,
+                                                  failures: failures, conflict: conflict,
                                                   verified: row >= 0, direct: row === 0} }
         function retryDirectConnection(uuid) { ++retries; row = -1 }
     }
@@ -31,6 +34,8 @@ TestCase {
     function init() {
         actions.cancels = actions.accepts = actions.starts = actions.retries = 0
         actions.row = -1
+        actions.failures = 0
+        actions.conflict = false
         actions.error = ""
         openedHost.clear()
         panel.showInput("", "private")
@@ -39,6 +44,34 @@ TestCase {
     function cleanup() {
         panel.close()
         tryVerify(() => !panel.visible)
+    }
+    function test_retryHintDoesNotBlockManualRetry() {
+        actions.row = -2
+        actions.failures = 3
+        panel.waitForHost("host", false)
+        verify(panel.message(panel.phase).includes("still allows"))
+        panel.submit()
+        compare(actions.retries, 1)
+        compare(panel.phase, "opening")
+        actions.failures = 1
+        actions.row = -2
+        panel.checkHost()
+        compare(panel.phase, "retryOpen")
+        verify(!panel.message(panel.phase).includes("still allows"))
+    }
+    function test_specificFailureMessagesTakePriority() {
+        actions.row = -2
+        actions.failures = 3
+        actions.conflict = true
+        panel.waitForHost("host", false, true)
+        compare(panel.phase, "ports")
+        verify(!panel.repeatedFailure)
+        verify(!panel.message(panel.phase).includes("still allows"))
+        actions.conflict = false
+        panel.waitForHost("host", true)
+        compare(panel.phase, "retryOpen")
+        verify(panel.message(panel.phase).includes("No new invitation"))
+        verify(!panel.message(panel.phase).includes("still allows"))
     }
     function test_probeOnly() {
         actions.row = -2

@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>Malŝalti foran rektan konekton</translation>
+            <source>Remove remote connection</source>
+            <translation>Forigi foran konekton</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>Malŝaltita sur tiu ĉi aparato. Aktiva fluo konservas sian konekton ĝis ĝi finiĝas. Por nuligi la aliron de tiu ĉi aparato al la gastiganto, forigu ĝian permeson en Sunshine.</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>Fora konekto forigita. Aktuala elsendo daŭros ĝis sia fino.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>Kontrolu, ĉu Sunshine ankoraŭ permesas foran aliron al ĉi tiu aparato.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>Ĉu forigi la konservitajn alirilojn por “%1” de ĉi tiu aparato? La parigo en la loka reto kaj la permeso en la komputilo restos. Vi bezonos novan inviton por rekonektiĝi fore.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>Reprovi rektan konekton</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>Reprovante fone</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>Kontrolu foran aliron</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

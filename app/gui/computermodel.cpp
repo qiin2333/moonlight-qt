@@ -67,6 +67,8 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
         return computer->directConnecting;
     case DirectFailuresRole:
         return computer->directFailures;
+    case DirectProbeFailuresRole:
+        return computer->directProbeFailures;
     case DetailsRole: {
         QString state, pairState;
 
@@ -159,6 +161,7 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
     names[DirectActiveRole] = "directActive";
     names[DirectConnectingRole] = "directConnecting";
     names[DirectFailuresRole] = "directFailures";
+    names[DirectProbeFailuresRole] = "directProbeFailures";
 
     return names;
 }

@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>Távoli közvetlen kapcsolat letiltása</translation>
+            <source>Remove remote connection</source>
+            <translation>Távoli kapcsolat eltávolítása</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>Ezen az eszközön letiltva. Egy aktív stream a befejezéséig megtartja a kapcsolatát. Az eszköz gazdagéphez való hozzáférésének visszavonásához távolítsa el az engedélyezését a Sunshine-ban.</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>A távoli kapcsolat eltávolítva. Az aktív közvetítés a befejezéséig folytatódik.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>Ellenőrizd, hogy a Sunshine továbbra is engedélyezi-e a távoli hozzáférést ennek az eszköznek.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>Eltávolítod a(z) „%1” mentett hitelesítő adatait erről az eszközről? A helyi hálózati párosítás és a számítógépen adott engedély megmarad. Az újabb távoli kapcsolathoz új meghívó kell.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>Közvetlen kapcsolat újrapróbálása</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>Újrapróbálkozás a háttérben</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>Távoli hozzáférés ellenőrzése</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

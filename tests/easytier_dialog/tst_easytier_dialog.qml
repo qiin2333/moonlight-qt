@@ -16,13 +16,16 @@ TestCase {
         property bool writable
         property string lastHost
         property int failures: 0
+        property string generation
         function directConnectionStatus(uuid) {
-            if (uuid !== "test-host") return {}
-            return {name: "Living room", state: state, failures: failures,
+            if (uuid !== "test-host" && uuid !== "other-host") return {}
+            return {name: uuid === "test-host" ? "Living room" : "Desk",
+                    state: state, failures: failures, generation: generation,
                     canDisable: ["retrying", "discoveryError", "direct", "lan", "ready"].includes(state)}
         }
-        function disableDirectConnection(uuid) {
+        function disableDirectConnection(uuid, expectedGeneration) {
             lastHost = uuid
+            if (expectedGeneration !== generation) return false
             if (!writable) return false
             state = "disabled"
             return true
@@ -41,6 +44,7 @@ TestCase {
         backend.writable = true
         backend.lastHost = ""
         backend.failures = 0
+        backend.generation = "1"
         panel.showHost("test-host")
         tryVerify(() => panel.opened)
     }
@@ -57,6 +61,64 @@ TestCase {
         mouseClick(button)
     }
     SignalSpy { id: invited; target: panel; signalName: "invite" }
+    function confirmRemoval() {
+        press("disableButton")
+        const confirmation = findChild(panel, "removeConfirmation")
+        tryVerify(() => confirmation.opened)
+        mouseClick(confirmation.standardButton(DialogButtonBox.Ok))
+        tryVerify(() => !confirmation.visible)
+    }
+    function test_cancelRemoval() {
+        backend.state = "ready"
+        panel.refresh()
+        press("disableButton")
+        const confirmation = findChild(panel, "removeConfirmation")
+        tryVerify(() => confirmation.opened)
+        verify(confirmation.text.includes("Living room"))
+        verify(confirmation.standardButton(DialogButtonBox.Cancel).activeFocus)
+        keyClick(Qt.Key_Return)
+        tryVerify(() => !confirmation.visible)
+        compare(backend.lastHost, "")
+        compare(panel.phase, "ready")
+        tryVerify(() => panel.disableAction.activeFocus)
+    }
+    function test_replacedAuthorizationCannotBeRemoved() {
+        backend.state = "ready"
+        panel.refresh()
+        press("disableButton")
+        const confirmation = findChild(panel, "removeConfirmation")
+        tryVerify(() => confirmation.opened)
+        backend.generation = "2"
+        confirmation.accept()
+        tryVerify(() => !confirmation.visible)
+        compare(backend.lastHost, "")
+        compare(panel.phase, "ready")
+    }
+    function test_switchingHostDismissesConfirmation() {
+        backend.state = "ready"
+        panel.refresh()
+        press("disableButton")
+        const confirmation = findChild(panel, "removeConfirmation")
+        tryVerify(() => confirmation.opened)
+        panel.showHost("other-host")
+        tryVerify(() => !confirmation.visible)
+        compare(backend.lastHost, "")
+        compare(panel.info.name, "Desk")
+        confirmRemoval()
+        compare(backend.lastHost, "other-host")
+    }
+    function test_revocationDismissesConfirmation() {
+        backend.state = "ready"
+        panel.refresh()
+        press("disableButton")
+        const confirmation = findChild(panel, "removeConfirmation")
+        tryVerify(() => confirmation.opened)
+        backend.state = "revoked"
+        panel.refresh()
+        tryVerify(() => !confirmation.visible)
+        compare(backend.lastHost, "")
+        compare(panel.phase, "revoked")
+    }
     function test_requestUsesInvitation() {
         invited.clear()
         press("enrollButton")
@@ -75,7 +137,7 @@ TestCase {
         backend.state = "direct"
         panel.refresh()
         verify(panel.statusText().length > 0)
-        press("disableButton")
+        confirmRemoval()
         compare(panel.phase, "disabled")
     }
     function test_standbyToDirectFallback() {
@@ -91,10 +153,12 @@ TestCase {
         backend.failures = 2
         panel.refresh()
         compare(panel.natHint, false)
+        verify(!panel.statusText().includes("still allows"))
         compare(panel.statusText().indexOf("strict NATs"), -1)
         backend.failures = 3
         panel.refresh()
         compare(panel.natHint, true)
+        verify(panel.statusText().includes("still allows"))
         verify(panel.statusText().indexOf("strict NATs") >= 0)
         backend.state = "searching"
         panel.refresh()
@@ -104,11 +168,11 @@ TestCase {
         backend.state = "direct"
         panel.refresh()
         backend.writable = false
-        press("disableButton")
+        confirmRemoval()
         verify(panel.actionError.length > 0)
         compare(panel.phase, "direct")
         backend.writable = true
-        press("disableButton")
+        confirmRemoval()
         compare(panel.phase, "disabled")
         compare(panel.actionError, "")
     }
@@ -132,6 +196,6 @@ TestCase {
         verify(retry && retry.visible)
         compare(retry.text, "Retry discovery")
         verify(disable && disable.visible)
-        compare(disable.text, "Disable remote direct connection")
+        compare(disable.text, "Remove remote connection")
     }
 }

@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>Slå av ekstern direkte tilkobling</translation>
+            <source>Remove remote connection</source>
+            <translation>Fjern fjerntilkobling</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>Slått av på denne enheten. En aktiv strøm beholder tilkoblingen til den avsluttes. For å tilbakekalle denne enhetens tilgang på verten, fjern autoriseringen i Sunshine.</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>Fjerntilkoblingen er fjernet. Pågående strømming fortsetter til den avsluttes.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>Sjekk at Sunshine fortsatt gir denne enheten fjerntilgang.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>Fjerne lagret påloggingsinformasjon for «%1» fra denne enheten? LAN-paringen og tillatelsen på PC-en beholdes. Du trenger en ny invitasjon for å koble til eksternt igjen.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>Prøv direkte tilkobling på nytt</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>Prøver igjen i bakgrunnen</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>Sjekk fjerntilgang</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

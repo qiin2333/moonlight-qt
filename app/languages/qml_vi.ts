@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>Tắt kết nối trực tiếp từ xa</translation>
+            <source>Remove remote connection</source>
+            <translation>Xóa kết nối từ xa</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>Đã tắt trên thiết bị này. Luồng phát đang chạy sẽ giữ kết nối cho đến khi kết thúc. Để thu hồi quyền truy cập của thiết bị này trên máy chủ, hãy xóa ủy quyền của nó trong Sunshine.</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>Đã xóa kết nối từ xa. Phiên phát hiện tại sẽ tiếp tục cho đến khi kết thúc.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>Kiểm tra xem Sunshine có còn cho phép thiết bị này truy cập từ xa không.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>Xóa thông tin xác thực đã lưu cho “%1” khỏi thiết bị này? Ghép đôi qua mạng LAN và quyền trên máy tính sẽ được giữ lại. Bạn cần lời mời mới để kết nối lại từ xa.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>Thử kết nối trực tiếp lại</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>Đang thử lại trong nền</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>Kiểm tra quyền truy cập từ xa</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

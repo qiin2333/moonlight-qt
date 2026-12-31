@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>Wyłącz zdalne połączenie bezpośrednie</translation>
+            <source>Remove remote connection</source>
+            <translation>Usuń połączenie zdalne</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>Wyłączono na tym urządzeniu. Aktywna transmisja zachowuje połączenie do momentu zakończenia. Aby cofnąć dostęp tego urządzenia na hoście, usuń jego autoryzację w Sunshine.</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>Usunięto połączenie zdalne. Bieżąca transmisja będzie trwała do jej zakończenia.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>Sprawdź, czy Sunshine nadal zezwala temu urządzeniu na dostęp zdalny.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>Usunąć z tego urządzenia dane dostępu do „%1”? Parowanie w sieci LAN i uprawnienia na komputerze pozostaną bez zmian. Do ponownego połączenia zdalnego będzie potrzebne nowe zaproszenie.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>Ponów połączenie bezpośrednie</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>Ponawianie w tle</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>Sprawdź dostęp zdalny</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

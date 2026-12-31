@@ -548,7 +548,7 @@ void NvComputer::clearDirectEnrollmentLocked()
     directEnrolled = directRevoked = directDiscoveryRefreshError = false;
     directRetryRequested = directRetryWaiting = directPortsInUse = false;
     directConnecting = directListFailed = false;
-    directFailures = 0;
+    resetDirectFailures();
     qualityAge.invalidate();
     if (!easyTierAddress.isNull() && activeAddress == easyTierAddress) {
         ++pathRevision;

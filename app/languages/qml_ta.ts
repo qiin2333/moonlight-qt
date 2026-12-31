@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>ரிமோட் நேரடி இணைப்பை முடக்கு</translation>
+            <source>Remove remote connection</source>
+            <translation>தொலை இணைப்பை அகற்று</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>இந்தச் சாதனத்தில் முடக்கப்பட்டது. செயலில் உள்ள ஸ்ட்ரீம் அது முடியும் வரை தன் இணைப்பைத் தக்கவைக்கும். ஹோஸ்ட்டில் இந்தச் சாதனத்தின் அணுகலை ரத்து செய்ய, Sunshine-இல் அதன் அங்கீகாரத்தை நீக்கவும்.</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>தொலை இணைப்பு அகற்றப்பட்டது. தற்போதைய ஒளிபரப்பு முடியும் வரை தொடரும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>இந்தச் சாதனத்திற்குத் தொலை அணுகலை Sunshine இன்னும் அனுமதிக்கிறதா எனச் சரிபார்க்கவும்.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>இந்தச் சாதனத்தில் சேமித்த “%1” அணுகல் விவரங்களை அகற்றவா? உள்ளூர் பிணைய இணையும் கணினியில் வழங்கிய அனுமதியும் நீடிக்கும். மீண்டும் தொலைவில் இருந்து இணைக்கப் புதிய அழைப்பு தேவை.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>நேரடி இணைப்பை மீண்டும் முயற்சி</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>பின்னணியில் மீண்டும் முயற்சிக்கிறது</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>தொலை அணுகலைச் சரிபார்க்கவும்</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>

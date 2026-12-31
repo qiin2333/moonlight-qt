@@ -1150,13 +1150,23 @@
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disable remote direct connection</source>
-            <translation>Απενεργοποίηση απομακρυσμένης απευθείας σύνδεσης</translation>
+            <source>Remove remote connection</source>
+            <translation>Κατάργηση απομακρυσμένης σύνδεσης</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
-            <source>Disabled on this device. An active stream keeps its connection until it ends. To revoke this device's access on the host, remove its authorization in Sunshine.</source>
-            <translation>Απενεργοποιήθηκε σε αυτήν τη συσκευή. Μια ενεργή ροή διατηρεί τη σύνδεσή της μέχρι να ολοκληρωθεί. Για να ανακαλέσετε την πρόσβαση αυτής της συσκευής στον κεντρικό υπολογιστή, αφαιρέστε την εξουσιοδότησή της στο Sunshine.</translation>
+            <source>Remote connection removed. Any active stream will continue until it ends.</source>
+            <translation>Η απομακρυσμένη σύνδεση καταργήθηκε. Η ενεργή ροή θα συνεχιστεί μέχρι να τερματιστεί.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Check that Sunshine still allows remote access for this device.</source>
+            <translation>Ελέγξτε αν το Sunshine εξακολουθεί να επιτρέπει απομακρυσμένη πρόσβαση σε αυτή τη συσκευή.</translation>
+        </message>
+        <message>
+            <location filename="../gui/DirectConnectionDialog.qml"></location>
+            <source>Remove the saved credentials for %1 from this device? LAN pairing and authorization on the PC will remain. You will need a new invitation to reconnect remotely.</source>
+            <translation>Να αφαιρεθούν τα διαπιστευτήρια για το «%1» από αυτή τη συσκευή; Η σύζευξη LAN και η άδεια στον υπολογιστή διατηρούνται. Θα χρειαστεί νέα πρόσκληση για απομακρυσμένη επανασύνδεση.</translation>
         </message>
         <message>
             <location filename="../gui/DirectConnectionDialog.qml"></location>
@@ -3344,6 +3354,16 @@
             <location filename="../gui/PcView.qml"></location>
             <source>Retry direct connection</source>
             <translation>Επανάληψη απευθείας σύνδεσης</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Retrying in the background</source>
+            <translation>Νέα προσπάθεια στο παρασκήνιο</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
+            <source>Check remote access</source>
+            <translation>Έλεγχος απομακρυσμένης πρόσβασης</translation>
         </message>
         <message>
             <location filename="../gui/PcView.qml"></location>
