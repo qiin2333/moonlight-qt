@@ -21,6 +21,7 @@
 #include <QScopeGuard>
 #include <QElapsedTimer>
 #include <QUuid>
+#include <algorithm>
 #include <memory>
 #ifdef HAVE_EASYTIER
 #include <future>
@@ -731,15 +732,22 @@ void ComputerManager::startPolling()
         // Start an MDNS query for GameStream hosts
         m_MdnsServer.reset(new QMdnsEngine::Server());
         m_MdnsBrowser = new QMdnsEngine::Browser(m_MdnsServer.data(), "_nvstream._tcp.local.");
-        connect(m_MdnsBrowser, &QMdnsEngine::Browser::serviceAdded,
-                this, [this](const QMdnsEngine::Service& service) {
+        auto resolveService = [this](const QMdnsEngine::Service& service) {
+            // A later TXT record often repeats the original SRV endpoint.
+            for (auto* pending : std::as_const(m_PendingResolution)) {
+                if (pending->hostname() == service.hostname() && pending->port() == service.port())
+                    return;
+            }
             qInfo() << "Discovered mDNS host:" << service.hostname();
 
-            MdnsPendingComputer* pendingComputer = new MdnsPendingComputer(m_MdnsServer, service);
+            auto* pendingComputer =
+                new MdnsPendingComputer(m_MdnsServer, service, ++m_DiscoverySequence);
             connect(pendingComputer, &MdnsPendingComputer::resolvedHost,
                     this, &ComputerManager::handleMdnsServiceResolved);
             m_PendingResolution.append(pendingComputer);
-        });
+        };
+        connect(m_MdnsBrowser, &QMdnsEngine::Browser::serviceAdded, this, resolveService);
+        connect(m_MdnsBrowser, &QMdnsEngine::Browser::serviceUpdated, this, resolveService);
     }
     else {
         qWarning() << "mDNS is disabled by user preference";
@@ -799,8 +807,9 @@ void ComputerManager::handleMdnsServiceResolved(MdnsPendingComputer* computer,
     const auto endpoints = HostRoute::discoveryCandidates(addresses, computer->port());
     // Resolve each endpoint independently. A shared DNS name is not proof
     // that two responders have the same UUID or paired certificate.
+    const HostRoute::Discovery discovery{ computer->sequence(), endpoints, advertisedIpv6 };
     for (const auto& endpoint : endpoints)
-        addNewHost(endpoint, true, advertisedIpv6);
+        addNewHost(endpoint, discovery);
 
     m_PendingResolution.removeOne(computer);
     computer->deleteLater();
@@ -1499,7 +1508,7 @@ void ComputerManager::addNewHostManually(QString address)
 {
     const NvAddress endpoint = NvAddress::parse(address);
     if (!endpoint.isNull()) {
-        addNewHost(endpoint, false);
+        addNewHost(endpoint);
     } else {
         emit computerAddCompleted(false, false);
     }
@@ -1510,10 +1519,10 @@ class PendingAddTask : public QObject, public QRunnable
     Q_OBJECT
 
 public:
-    PendingAddTask(ComputerManager* computerManager, NvAddress address, bool mdns,
-                   NvAddress advertisedIpv6)
-        : m_ComputerManager(computerManager), m_AdvertisedIpv6(advertisedIpv6), m_Address(address),
-          m_Mdns(mdns), m_AboutToQuit(false)
+    PendingAddTask(ComputerManager* computerManager, NvAddress address,
+                   HostRoute::Discovery discovery)
+        : m_ComputerManager(computerManager), m_Discovery(std::move(discovery)), m_Address(address),
+          m_Mdns(m_Discovery.sequence != 0), m_AboutToQuit(false)
     {
         connect(this, &PendingAddTask::computerAddCompleted,
                 computerManager, &ComputerManager::computerAddCompleted);
@@ -1609,6 +1618,7 @@ private:
         // Only carry the identity across network I/O. The host can be
         // deleted or replaced before the request completes.
         bool known;
+        QVector<NvAddress> previousDiscovery;
         {
             QReadLocker lock(&m_ComputerManager->m_Lock);
             auto* existing = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
@@ -1616,6 +1626,8 @@ private:
             if (existing) {
                 QReadLocker hostLock(&existing->lock);
                 http.setServerCert(existing->serverCert);
+                if (m_Mdns)
+                    previousDiscovery = existing->routes.discovered;
             }
         }
 
@@ -1627,8 +1639,27 @@ private:
         }
 
         if (m_Mdns) {
-            newComputer->ipv6Address = m_AdvertisedIpv6;
-            newComputer->routes.remember(m_Address);
+            // An interface may still work even when it is not advertised on
+            // the link that delivered this answer. Recheck only displaced
+            // siblings, outside both locks, against the same UUID and pin.
+            const QHostAddress current(m_Address.address());
+            auto keep = [&](const NvAddress& old) {
+                const QHostAddress ip(old.address());
+                return m_Discovery.endpoints.contains(old) || ip.protocol() != current.protocol() ||
+                       ip.scopeId() != current.scopeId();
+            };
+            previousDiscovery.erase(
+                std::remove_if(previousDiscovery.begin(), previousDiscovery.end(), keep),
+                previousDiscovery.end());
+            ReconnectBudget budget(600);
+            auto remaining = previousDiscovery.size();
+            for (const auto& old : std::as_const(previousDiscovery)) {
+                // One unreachable address must not consume the whole budget.
+                ReconnectBudget slice{ int(budget.remainingMs() / remaining--) };
+                if (slice.stopped() || newComputer->queryEndpoint(nullptr, old, false, &slice))
+                    m_Discovery.endpoints.append(old);
+            }
+            newComputer->ipv6Address = m_Discovery.advertisedIpv6;
             if (QHostAddress(m_Address.address()).protocol() == QAbstractSocket::IPv4Protocol)
                 newComputer->localAddress = m_Address;
         } else {
@@ -1660,12 +1691,14 @@ private:
             QWriteLocker lock(&m_ComputerManager->m_Lock);
             host = m_ComputerManager->m_KnownHosts.value(newComputer->uuid);
             if (host) {
-                result = host->mergeEndpoint(*newComputer, m_Mdns);
+                result = host->mergeEndpoint(*newComputer, m_Mdns, m_Discovery);
                 if (result == Result::Changed)
                     qInfo() << "Merged endpoint" << m_Address.toString()
                             << "without switching route";
             } else if (!known) {
                 // Don't resurrect a host deleted during verification.
+                if (m_Mdns)
+                    newComputer->rememberDiscovery(m_Address, m_Discovery);
                 host = newComputer.release();
                 m_ComputerManager->m_KnownHosts.insert(host->uuid, host);
                 m_ComputerManager->startPollingComputer(host);
@@ -1679,17 +1712,17 @@ private:
     }
 
     ComputerManager* m_ComputerManager;
-    NvAddress m_AdvertisedIpv6;
+    HostRoute::Discovery m_Discovery;
     NvAddress m_Address;
     bool m_Mdns;
     bool m_AboutToQuit;
 };
 
-void ComputerManager::addNewHost(NvAddress address, bool mdns, NvAddress advertisedIpv6)
+void ComputerManager::addNewHost(NvAddress address, HostRoute::Discovery discovery)
 {
     // Punt to a worker thread to avoid stalling the
     // UI while waiting for serverinfo query to complete
-    PendingAddTask* addTask = new PendingAddTask(this, address, mdns, advertisedIpv6);
+    auto* addTask = new PendingAddTask(this, address, std::move(discovery));
     QThreadPool::globalInstance()->start(addTask);
 }
 

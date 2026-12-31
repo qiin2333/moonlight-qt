@@ -47,11 +47,9 @@ public:
     static constexpr int ResolutionWindowMs = 2000;
 
     explicit MdnsPendingComputer(const QSharedPointer<QMdnsEngine::Server> server,
-                                 const QMdnsEngine::Service& service)
-        : m_Hostname(service.hostname()),
-          m_Port(service.port()),
-          m_ServerWeak(server),
-          m_Resolver(nullptr)
+                                 const QMdnsEngine::Service& service, quint64 sequence)
+        : m_Sequence(sequence), m_Hostname(service.hostname()), m_Port(service.port()),
+          m_ServerWeak(server), m_Resolver(nullptr)
     {
         // Start resolving
         resolve();
@@ -71,6 +69,7 @@ public:
     {
         return m_Port;
     }
+    quint64 sequence() const { return m_Sequence; }
 
 private slots:
     void handleResolvedTimeout()
@@ -84,6 +83,8 @@ private slots:
             else {
                 qWarning() << "Giving up on resolving" << hostname() << "after repeated failures";
                 cleanup();
+                // Remove this pending lookup so a subsequent SRV update can retry.
+                emit resolvedHost(this, m_Addresses);
             }
         }
         else {
@@ -129,6 +130,7 @@ private:
         QTimer::singleShot(ResolutionWindowMs, this, &MdnsPendingComputer::handleResolvedTimeout);
     }
 
+    const quint64 m_Sequence;
     QByteArray m_Hostname;
     uint16_t m_Port;
     QWeakPointer<QMdnsEngine::Server> m_ServerWeak;
@@ -247,7 +249,7 @@ public:
     Q_INVOKABLE bool saveHostAddresses(const QString& uuid, quint32 revision,
                                        const QVariantList& manual, const QString& preferred);
 
-    void addNewHost(NvAddress address, bool mdns, NvAddress advertisedIpv6 = {});
+    void addNewHost(NvAddress address, HostRoute::Discovery discovery = {});
 
     QString generatePinString();
 
@@ -306,6 +308,7 @@ private:
     QSharedPointer<QMdnsEngine::Server> m_MdnsServer;
     QMdnsEngine::Browser* m_MdnsBrowser;
     QVector<MdnsPendingComputer*> m_PendingResolution;
+    quint64 m_DiscoverySequence = 0;
     CompatFetcher m_CompatFetcher;
     DelayedFlushThread* m_DelayedFlushThread;
     QMutex m_DelayedFlushMutex; // Lock ordering: Must never be acquired while holding NvComputer lock

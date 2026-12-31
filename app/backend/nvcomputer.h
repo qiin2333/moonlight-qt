@@ -132,7 +132,9 @@ public:
         Unchanged,
         Changed
     };
-    MergeResult mergeEndpoint(const NvComputer& incoming, bool mdns);
+    MergeResult mergeEndpoint(const NvComputer& incoming, bool mdns,
+                              const HostRoute::Discovery& discovery = {});
+    bool rememberDiscovery(const NvAddress& endpoint, const HostRoute::Discovery& discovery);
     void clearDirectEnrollmentLocked();
     NvAddress easyTierAddress; // Temporary endpoint owned by the direct-route runtime.
     bool directEnrolled = false;
@@ -186,6 +188,8 @@ public:
     static QString getPairname(const QString& uuid);
 
 private:
+    quint64 m_LastDiscoveryV4 = 0;
+    quint64 m_LastDiscoveryV6 = 0;
     bool m_RetiredActiveAddress = false;
     bool updateLocked(const NvComputer& that, bool updateEasyTierAddress);
     uint16_t externalPort;

@@ -165,22 +165,42 @@ QVector<NvAddress> HostAddresses::candidates(const NvAddress& active, const NvAd
     return result;
 }
 
-bool HostAddresses::remember(const NvAddress& endpoint)
+bool HostAddresses::remember(const NvAddress& endpoint, const QVector<NvAddress>& advertised)
 {
-    if (endpoint.isNull() || !endpoint.port() || discovered.contains(endpoint))
+    const QHostAddress ip(endpoint.address());
+    if (ip.isNull() || !endpoint.port())
         return false;
-    // Bound churn from privacy addresses independently of user-owned entries.
-    if (discovered.size() >= 8)
-        discovered.removeFirst();
-    discovered.append(endpoint);
-    return true;
+    const auto previous = discovered;
+    for (const auto& old : previous) {
+        if (old == endpoint || advertised.contains(old))
+            continue;
+        const QHostAddress other(old.address());
+        if (ip.protocol() != other.protocol() || ip.scopeId() != other.scopeId())
+            continue;
+        // Manual aliases, preferred and active endpoints are independent
+        // sources in candidates(). Withdraw only the old discovery source.
+        discovered.removeOne(old);
+    }
+    if (!discovered.contains(endpoint)) {
+        if (discovered.size() >= 8)
+            discovered.removeFirst();
+        discovered.append(endpoint);
+    }
+    return previous != discovered;
 }
 
 void HostAddresses::load(QSettings& settings)
 {
     discovered.clear();
-    for (const auto& value : settings.value("discoveredEndpoints").toStringList())
-        remember(NvAddress::parse(value));
+    // Reloading a snapshot is not evidence that one interface replaced another.
+    for (const auto& value : settings.value("discoveredEndpoints").toStringList()) {
+        const auto endpoint = NvAddress::parse(value);
+        if (!endpoint.isNull() && !discovered.contains(endpoint)) {
+            if (discovered.size() >= 8)
+                discovered.removeFirst();
+            discovered.append(endpoint);
+        }
+    }
     manual.clear();
     const int count = settings.beginReadArray("manualaddresses");
     for (int i = 0; i < count; ++i) {

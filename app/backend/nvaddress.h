@@ -49,7 +49,7 @@ struct HostAddresses
     QVector<QPair<NvAddress, QString>> manual;
     NvAddress preferred;
     QVector<NvAddress> discovered;
-    bool remember(const NvAddress& endpoint);
+    bool remember(const NvAddress& endpoint, const QVector<NvAddress>& advertised = {});
 
     int indexOf(const NvAddress& address) const;
     bool add(const NvAddress& address, const QString& label = {});
@@ -69,6 +69,15 @@ struct HostAddresses
 // TCP timings only determine probe order. The caller must verify serverinfo
 // (including the paired certificate when available) before using any endpoint.
 namespace HostRoute {
+// One resolution can advertise several interfaces. Only a verified response
+// adds a route; the other addresses merely protect siblings from eviction.
+struct Discovery
+{
+    quint64 sequence = 0;
+    QVector<NvAddress> endpoints;
+    NvAddress advertisedIpv6;
+};
+
 struct Sample
 {
     NvAddress endpoint;

@@ -586,9 +586,35 @@ QVector<NvAddress> NvComputer::addressesLocked() const
                              ipv6Address, prioritizeLan);
 }
 
+// The host is either unpublished or locked for writing. Completions may arrive
+// out of order because each address runs its own serverinfo and STUN requests.
+bool NvComputer::rememberDiscovery(const NvAddress& endpoint, const HostRoute::Discovery& discovery)
+{
+    const QHostAddress ip(endpoint.address());
+    auto& sequence =
+        ip.protocol() == QAbstractSocket::IPv6Protocol ? m_LastDiscoveryV6 : m_LastDiscoveryV4;
+    if (ip.isNull() || !endpoint.port() || discovery.sequence < sequence)
+        return false;
+    sequence = discovery.sequence;
+    const bool discoveredLocal = routes.discovered.contains(localAddress);
+    const bool discoveredIpv6 = routes.discovered.contains(ipv6Address);
+    const bool discoveredActive = routes.discovered.contains(activeAddress);
+    routes.remember(endpoint, discovery.endpoints);
+    if (discoveredLocal && !routes.discovered.contains(localAddress) &&
+        ip.protocol() == QAbstractSocket::IPv4Protocol)
+        localAddress = endpoint;
+    if (discoveredIpv6 && !routes.discovered.contains(ipv6Address) &&
+        ip.protocol() == QAbstractSocket::IPv6Protocol)
+        ipv6Address = endpoint;
+    if (discoveredActive && !routes.discovered.contains(activeAddress) && state == CS_OFFLINE)
+        m_RetiredActiveAddress = true;
+    return true;
+}
+
 // Discovery and manual additions contribute candidates only. The monitor
 // owns the active endpoint, HTTPS port and EasyTier marker as one unit.
-NvComputer::MergeResult NvComputer::mergeEndpoint(const NvComputer& incoming, bool mdns)
+NvComputer::MergeResult NvComputer::mergeEndpoint(const NvComputer& incoming, bool mdns,
+                                                  const HostRoute::Discovery& discovery)
 {
     QWriteLocker guard(&lock);
     if (uuid.isEmpty() || uuid != incoming.uuid || serverCert != incoming.serverCert)
@@ -602,9 +628,14 @@ NvComputer::MergeResult NvComputer::mergeEndpoint(const NvComputer& incoming, bo
             current = hint;
             return true;
         };
-        bool changed = routes.remember(incoming.activeAddress);
-        changed |= refresh(remoteAddress, incoming.remoteAddress);
-        changed |= refresh(ipv6Address, incoming.ipv6Address);
+        const auto previous = routes.discovered;
+        if (!rememberDiscovery(incoming.activeAddress, discovery))
+            return MergeResult::Unchanged;
+        bool changed = previous != routes.discovered;
+        if (discovery.sequence >= qMax(m_LastDiscoveryV4, m_LastDiscoveryV6)) {
+            changed |= refresh(remoteAddress, incoming.remoteAddress);
+            changed |= refresh(ipv6Address, incoming.ipv6Address);
+        }
         if (!changed)
             return MergeResult::Unchanged;
         ++discoveryRevision;
