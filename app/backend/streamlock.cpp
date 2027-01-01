@@ -160,7 +160,8 @@ bool StreamLock::resetAfterPairing(const QString& uuid)
 QString StreamLock::resetWarning()
 {
     return tr("Pairing succeeded, but the stream password could not be reset. Close other "
-              "Moonlight windows, check settings permissions and pair again.");
+              "Moonlight windows and check that you can save settings. Then unpair this device "
+              "on the host and pair again using a PIN in Moonlight.");
 }
 
 void StreamLock::unlock(const QString& password)

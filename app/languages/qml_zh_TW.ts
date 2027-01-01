@@ -6581,8 +6581,8 @@
         <name>StreamLock</name>
         <message>
             <location filename="../backend/streamlock.cpp"></location>
-            <source>Pairing succeeded, but the stream password could not be reset. Close other Moonlight windows, check settings permissions and pair again.</source>
-            <translation>配對成功，但無法重設串流密碼。請關閉其他 Moonlight 視窗，檢查設定寫入權限後重新配對。</translation>
+            <source>Pairing succeeded, but the stream password could not be reset. Close other Moonlight windows and check that you can save settings. Then unpair this device on the host and pair again using a PIN in Moonlight.</source>
+            <translation>配對成功，但無法重設串流密碼。請關閉其他 Moonlight 視窗，確認有設定檔的寫入權限。接著在主機端解除本裝置的配對，再回到 Moonlight 使用 PIN 碼重新配對。</translation>
         </message>
     </context>
 </TS>
