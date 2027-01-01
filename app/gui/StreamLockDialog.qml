@@ -18,6 +18,13 @@ NavigableDialog {
     signal saved(string message)
 
     parent: Overlay.overlay
+    // Fluent's default negative insets otherwise add a second outer gutter.
+    topInset: 0
+    bottomInset: 0
+    leftInset: 0
+    rightInset: 0
+    topPadding: Theme.spaceMd
+    bottomPadding: Theme.spaceLg
     width: parent ? Math.min(460, parent.width - 24) : 460
     closePolicy: busy || help ? Popup.NoAutoClose : Popup.CloseOnEscape
 
@@ -47,8 +54,10 @@ NavigableDialog {
     function showHelp(show) {
         current.revealed = password.revealed = confirm.revealed = false
         help = show
-        if (show) back.forceActiveFocus()
-        else focusFirst()
+        if (show) {
+            helpPage.ScrollBar.vertical.position = 0
+            back.forceActiveFocus()
+        } else focusFirst()
     }
 
     function submit() {
@@ -112,7 +121,10 @@ NavigableDialog {
 
     component IconAction: ToolButton {
         id: action
+        readonly property Item __focusFrameTarget: null
         hoverEnabled: true
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
         icon.color: hovered || visualFocus ? Theme.accent : Theme.textDim
         background: Rectangle {
             color: action.hovered || action.down ? Theme.accentSoft : "transparent"
@@ -124,6 +136,12 @@ NavigableDialog {
     component PasswordField: HardTextField {
         id: field
         property bool revealed: false
+        property Item above
+        property Item below
+        KeyNavigation.up: above
+        KeyNavigation.down: below
+        // Let the text cursor move first, then leave the field at its edge.
+        KeyNavigation.right: reveal
         Layout.fillWidth: true
         Layout.preferredHeight: 42
         maximumLength: 128
@@ -134,6 +152,10 @@ NavigableDialog {
         Accessible.name: placeholderText
         onTextEdited: dialog.error = ""
         IconAction {
+            id: reveal
+            KeyNavigation.left: field
+            KeyNavigation.up: field.above
+            KeyNavigation.down: field.below
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             width: 42
@@ -153,10 +175,15 @@ NavigableDialog {
         RowLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: 40
-            CompactButton {
+            IconAction {
                 id: back
                 visible: dialog.help
-                text: qsTr("Back")
+                Layout.preferredWidth: 36
+                Layout.preferredHeight: 36
+                icon.source: "qrc:/res/fluent/tb-back.svg"
+                Accessible.name: qsTr("Back")
+                Keys.onDownPressed: helpPage.ScrollBar.vertical.increase()
+                Keys.onUpPressed: helpPage.ScrollBar.vertical.decrease()
                 onClicked: dialog.showHelp(false)
                 Keys.onEscapePressed: dialog.showHelp(false)
             }
@@ -173,6 +200,8 @@ NavigableDialog {
                 elide: Text.ElideRight
             }
             IconAction {
+                id: info
+                KeyNavigation.down: current.visible ? current : password
                 visible: !dialog.help
                 Layout.preferredWidth: 40
                 Layout.preferredHeight: 40
@@ -184,20 +213,12 @@ NavigableDialog {
                 onClicked: dialog.showHelp(true)
             }
         }
-        Label {
-            Layout.fillWidth: true
-            text: dialog.controller ? dialog.controller.hostName : ""
-            textFormat: Text.PlainText
-            color: Theme.accent
-            font.family: Theme.fontSans
-            elide: Text.ElideMiddle
-        }
 
         // Keep the form laid out under the help page so switching pages
         // never resizes the dialog or discards partially entered passwords.
         Item {
             Layout.fillWidth: true
-            implicitHeight: Math.min(form.implicitHeight, Math.max(140, (dialog.parent ? dialog.parent.height : 540) - 176))
+            implicitHeight: Math.min(form.implicitHeight, Math.max(140, (dialog.parent ? dialog.parent.height : 540) - 124))
             ScrollView {
                 id: editPage
                 anchors.fill: parent
@@ -209,20 +230,34 @@ NavigableDialog {
                     width: editPage.availableWidth
                     enabled: !dialog.busy
                     spacing: Theme.spaceMd
+                    Label {
+                        Layout.fillWidth: true
+                        text: dialog.controller ? dialog.controller.hostName : ""
+                        textFormat: Text.PlainText
+                        color: Theme.accent
+                        font.family: Theme.fontSans
+                        elide: Text.ElideMiddle
+                    }
                     PasswordField {
                         id: current
+                        above: info
+                        below: dialog.setting ? password : submitButton
                         visible: dialog.launching || dialog.editing
                         placeholderText: dialog.launching ? qsTr("Stream password") : qsTr("Current password")
                         onAccepted: dialog.setting ? password.forceActiveFocus() : dialog.submit()
                     }
                     PasswordField {
                         id: password
+                        above: dialog.editing ? current : info
+                        below: confirm
                         visible: dialog.setting
                         placeholderText: dialog.editing ? qsTr("New password") : qsTr("Stream password")
                         onAccepted: confirm.forceActiveFocus()
                     }
                     PasswordField {
                         id: confirm
+                        above: password
+                        below: submitButton
                         visible: dialog.setting
                         placeholderText: qsTr("Confirm password")
                         onAccepted: dialog.submit()
@@ -238,6 +273,9 @@ NavigableDialog {
                     RowLayout {
                         Layout.fillWidth: true
                         CompactButton {
+                            id: disableButton
+                            KeyNavigation.up: confirm
+                            KeyNavigation.right: cancelButton
                             visible: dialog.editing && !dialog.removing
                             text: qsTr("Disable lock")
                             destructive: true
@@ -252,10 +290,17 @@ NavigableDialog {
                         }
                         Item { Layout.fillWidth: true }
                         CompactButton {
+                            id: cancelButton
+                            KeyNavigation.up: dialog.setting ? confirm : current
+                            KeyNavigation.left: disableButton.visible ? disableButton : null
+                            KeyNavigation.right: submitButton
                             text: qsTr("Cancel")
                             onClicked: dialog.reject()
                         }
                         HardButton {
+                            id: submitButton
+                            KeyNavigation.left: cancelButton
+                            KeyNavigation.up: dialog.setting ? confirm : current
                             primary: true
                             text: dialog.busy ? qsTr("Please wait…") : dialog.launching ? qsTr("Unlock")
                                   : dialog.removing ? qsTr("Disable") : dialog.editing ? qsTr("Save") : qsTr("Add")
@@ -273,17 +318,49 @@ NavigableDialog {
                 contentWidth: availableWidth
                 clip: true
                 Keys.onEscapePressed: dialog.showHelp(false)
-                Label {
+                Column {
                     width: helpPage.availableWidth - Theme.spaceMd
-                    wrapMode: Text.Wrap
-                    color: Theme.text
-                    font.family: Theme.fontSans
-                    font.pointSize: Theme.fontBody
-                    text: qsTr("Enter the password to start or resume a stream. Automatic reconnections in the same session do not ask again.")
-                          + "\n\n" + qsTr("This local lock does not hide the app list or restrict other devices. It is not a host access policy.")
-                          + "\n\n" + qsTr("Forgot the password? Unpair this device on the host, then pair again. Removing the PC here does not reset the lock.")
+                    spacing: Theme.spaceLg
+                    HelpSection {
+                        heading: qsTr("When is a password required?")
+                        body: qsTr("Starting or resuming a stream requires the password. Automatic reconnections do not.")
+                    }
+                    HelpSection {
+                        heading: qsTr("What does it protect?")
+                        body: qsTr("Only streams to this PC from this client. You can still browse apps. Other devices are unaffected.")
+                    }
+                    HelpSection {
+                        heading: qsTr("Forgot your password?")
+                        body: qsTr("Unpair this device on the host. Then pair again using a PIN in Moonlight. Deleting the PC here does not reset the password.")
+                    }
                 }
             }
+        }
+    }
+
+    component HelpSection: Column {
+        id: section
+        required property string heading
+        required property string body
+        width: parent.width
+        spacing: Theme.spaceXs
+        Label {
+            width: parent.width
+            color: Theme.accent
+            font.family: Theme.fontSans
+            font.pointSize: Theme.fontRowTitle
+            font.bold: true
+            text: section.heading
+            wrapMode: Text.Wrap
+        }
+        Label {
+            width: parent.width
+            color: Theme.text
+            font.family: Theme.fontSans
+            font.pointSize: Theme.fontBody
+            lineHeight: 1.2
+            text: section.body
+            wrapMode: Text.Wrap
         }
     }
 }

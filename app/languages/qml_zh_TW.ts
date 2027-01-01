@@ -6548,18 +6548,41 @@
         </message>
         <message>
             <location filename="../gui/StreamLockDialog.qml"></location>
-            <source>Enter the password to start or resume a stream. Automatic reconnections in the same session do not ask again.</source>
-            <translation>開始或繼續串流時需要輸入密碼。串流中斷後自動重新連線時，不需要再次輸入。</translation>
+            <source>When is a password required?</source>
+            <translation>什麼時候需要密碼？</translation>
         </message>
         <message>
             <location filename="../gui/StreamLockDialog.qml"></location>
-            <source>This local lock does not hide the app list or restrict other devices. It is not a host access policy.</source>
-            <translation>串流鎖僅在本機生效。你仍可查看應用程式清單，其他裝置不受影響。主機端的存取權限不會改變。</translation>
+            <source>Starting or resuming a stream requires the password. Automatic reconnections do not.</source>
+            <translation>開始或繼續串流時需要密碼，斷線後自動重新連線時不必再輸入。</translation>
         </message>
         <message>
             <location filename="../gui/StreamLockDialog.qml"></location>
-            <source>Forgot the password? Unpair this device on the host, then pair again. Removing the PC here does not reset the lock.</source>
-            <translation>忘記密碼？請在主機端解除此裝置的配對，再重新配對。只在這裡刪除主機不會重設密碼。</translation>
+            <source>What does it protect?</source>
+            <translation>鎖定範圍</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Only streams to this PC from this client. You can still browse apps. Other devices are unaffected.</source>
+            <translation>只限制本機向這台主機發起串流。仍可瀏覽應用程式清單，不影響其他裝置。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Forgot your password?</source>
+            <translation>忘記密碼怎麼辦？</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Unpair this device on the host. Then pair again using a PIN in Moonlight. Deleting the PC here does not reset the password.</source>
+            <translation>先在主機端解除本裝置的配對，再回到 Moonlight 使用 PIN 碼重新配對。只刪除主機不會重設密碼。</translation>
+        </message>
+    </context>
+    <context>
+        <name>StreamLock</name>
+        <message>
+            <location filename="../backend/streamlock.cpp"></location>
+            <source>Pairing succeeded, but the stream password could not be reset. Close other Moonlight windows, check settings permissions and pair again.</source>
+            <translation>配對成功，但無法重設串流密碼。請關閉其他 Moonlight 視窗，檢查設定寫入權限後重新配對。</translation>
         </message>
     </context>
 </TS>

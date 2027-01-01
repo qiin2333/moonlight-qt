@@ -1006,16 +1006,18 @@ private:
            case NvPairingManager::PairState::ALREADY_IN_PROGRESS:
                emit pairingCompleted(m_Computer, tr("Another pairing attempt is already in progress."));
                break;
-           case NvPairingManager::PairState::PAIRED:
+           case NvPairingManager::PairState::PAIRED: {
                // Only a completed PIN exchange resets a forgotten lock.
                // Deleting or rediscovering the host must not bypass it.
-               if (!StreamLock::resetAfterPairing(m_Computer->uuid))
-                   qWarning() << "Could not reset local stream lock after pairing";
+               const bool reset = StreamLock::resetAfterPairing(m_Computer->uuid);
                // Persist the newly pinned server certificate for this host
                m_ComputerManager->saveHost(m_Computer);
 
                emit pairingCompleted(m_Computer, nullptr);
+               if (!reset)
+                   emit m_ComputerManager->streamLockResetFailed(StreamLock::resetWarning());
                break;
+           }
            }
         } catch (const GfeHttpResponseException& e) {
             emit pairingCompleted(m_Computer, tr("GeForce Experience returned error: %1").arg(e.toQString()));

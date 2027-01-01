@@ -170,6 +170,7 @@ signals:
     void hostAddressStatusChanged(const QString& uuid);
 
     void pairingCompleted(NvComputer* computer, QString error);
+    void streamLockResetFailed(QString message);
     void invitationChanged(QString phase, QString detail);
     void qualityProgress(int received, int total);
     void qualityFinished(QString error, QVariantMap result);

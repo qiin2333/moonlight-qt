@@ -169,7 +169,7 @@ bool RemoteInvitation::savePairing(const NvComputer& verified, const QString& pa
         }
     }
     if (!StreamLock::resetAfterPairing(verified.uuid))
-        qWarning() << "Could not reset local stream lock after remote pairing";
+        emit progress("lockWarning", StreamLock::resetWarning());
     if (!pairName.isEmpty())
         NvComputer::savePairname(verified.uuid, pairName);
     m_Manager->saveHosts();

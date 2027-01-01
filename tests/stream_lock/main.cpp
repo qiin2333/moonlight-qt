@@ -1,5 +1,9 @@
 #include "backend/streamlock.h"
 
+#include <QCryptographicHash>
+#include <QDir>
+#include <QLockFile>
+#include <QtConcurrent/QtConcurrentRun>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -66,6 +70,24 @@ private slots:
         QVERIFY(other.locked());
         QVERIFY(StreamLock::resetAfterPairing("pc-2"));
         QVERIFY(!other.locked());
+    }
+
+    void pairingResetContention()
+    {
+        StreamLock edit("pc-4", "Desktop");
+        QCOMPARE(run(edit, [&] { edit.updatePassword({}, "original"); }), QString());
+        const auto id =
+            QCryptographicHash::hash(QSettings().fileName().toUtf8(), QCryptographicHash::Sha256);
+        QLockFile guard(
+            QDir::temp().filePath("moonlight-stream-lock-" + QString::fromLatin1(id.toHex())));
+        QVERIFY(guard.tryLock());
+        QVERIFY(!StreamLock::resetAfterPairing("pc-4"));
+        QVERIFY(edit.locked());
+        auto retry = QtConcurrent::run([] { return StreamLock::resetAfterPairing("pc-4"); });
+        QTest::qWait(120);
+        guard.unlock();
+        QVERIFY(retry.result());
+        QVERIFY(!edit.locked());
     }
 
     void concurrentEdits()

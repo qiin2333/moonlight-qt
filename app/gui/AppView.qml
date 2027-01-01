@@ -418,7 +418,7 @@ CenteredGridView {
         grid: appGrid
         padding: 0
 
-        property alias appContextMenu: appContextMenuLoader.item
+        menuLoader: appContextMenuLoader
         property alias appNameText: appNameTextLoader.item
 
         // hover / 手柄高亮 / 键盘焦点走同一套视觉，别分三种状态
@@ -746,51 +746,8 @@ CenteredGridView {
             }
         }
 
-        onPressAndHold: {
-            // popup() ensures the menu appears under the mouse cursor
-            if (appContextMenu.popup) {
-                appContextMenu.popup()
-            }
-            else {
-                // Qt 5.9 doesn't have popup()
-                appContextMenu.open()
-            }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.RightButton;
-            onClicked: {
-                parent.pressAndHold()
-            }
-        }
-
-        Keys.onReturnPressed: {
-            // Open the app context menu if activated via the gamepad or keyboard
-            // for running games. If the game isn't running, the above onClicked
-            // method will handle the launch.
-            if (model.running) {
-                // This will be keyboard/gamepad driven so use
-                // open() instead of popup()
-                appContextMenu.open()
-            }
-        }
-
-        Keys.onEnterPressed: {
-            // Open the app context menu if activated via the gamepad or keyboard
-            // for running games. If the game isn't running, the above onClicked
-            // method will handle the launch.
-            if (model.running) {
-                // This will be keyboard/gamepad driven so use
-                // open() instead of popup()
-                appContextMenu.open()
-            }
-        }
-
-        Keys.onMenuPressed: {
-            // This will be keyboard/gamepad driven so use open() instead of popup()
-            appContextMenu.open()
-        }
+        Keys.onReturnPressed: if (model.running) openContextMenu()
+        Keys.onEnterPressed: if (model.running) openContextMenu()
 
         function doQuitGame() {
             quitAppDialog.appName = appModel.getRunningAppName()

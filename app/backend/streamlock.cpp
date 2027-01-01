@@ -46,14 +46,15 @@ QByteArray readRecord(const QString& key)
 
 // Compare and replace under a process-wide and cross-instance lock. Never let
 // a stale password dialog overwrite a password changed in another window.
-bool replaceRecord(const QString& key, const QByteArray& expected, const QByteArray& value)
+bool replaceRecord(const QString& key, const QByteArray& expected, const QByteArray& value,
+                   int waitMs = 0)
 {
     QSettings settings;
     const auto id =
         QCryptographicHash::hash(settings.fileName().toUtf8(), QCryptographicHash::Sha256);
     QLockFile guard(
         QDir::temp().filePath("moonlight-stream-lock-" + QString::fromLatin1(id.toHex())));
-    if (!guard.tryLock() || expected == Unreadable || readRecord(settings, key) != expected)
+    if (!guard.tryLock(waitMs) || expected == Unreadable || readRecord(settings, key) != expected)
         return false;
     auto write = [&](const QByteArray& record) {
         if (record.isEmpty())
@@ -138,7 +139,15 @@ bool StreamLock::resetAfterPairing(const QString& uuid)
 {
     const auto key = keyFor(uuid);
     const auto record = readRecord(key);
-    return record.isEmpty() || replaceRecord(key, record, {});
+    // Pairing runs on a worker. Allow a concurrent settings write to finish,
+    // but never clear a password that changed while waiting for the lock.
+    return record.isEmpty() || replaceRecord(key, record, {}, 1500);
+}
+
+QString StreamLock::resetWarning()
+{
+    return tr("Pairing succeeded, but the stream password could not be reset. Close other "
+              "Moonlight windows, check settings permissions and pair again.");
 }
 
 void StreamLock::unlock(const QString& password)

@@ -17,6 +17,7 @@ public:
     bool authorized() const;
     void inheritApproval(const StreamLock& source);
     static bool resetAfterPairing(const QString& uuid);
+    static QString resetWarning();
 
     Q_INVOKABLE bool locked() const;
     Q_INVOKABLE void unlock(const QString& password);

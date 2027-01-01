@@ -11,6 +11,7 @@ NavigableDialog {
     property string detail
     property string targetUuid
     property string inputError
+    property string lockWarning
     property bool ownsRequest: false
     property bool justSaved: false
     property bool probeOnly: false
@@ -97,6 +98,7 @@ NavigableDialog {
 
     function submit() {
         if (editing) {
+            lockWarning = ""
             const error = manager.startInvitation(field.text, targetUuid)
             field.clear()
             if (error) {
@@ -122,10 +124,14 @@ NavigableDialog {
         target: dialog.manager
         function onInvitationChanged(step, value) {
             if (!dialog.visible || !dialog.ownsRequest) return
+            if (step === "lockWarning") {
+                dialog.lockWarning = value
+                return
+            }
             dialog.detail = value
             if (step === "saved") {
                 dialog.ownsRequest = false
-                dialog.waitForHost(value, true)
+                dialog.waitForHost(value, true, !!dialog.lockWarning)
             } else {
                 dialog.phase = step
                 if (!dialog.deciding && !dialog.hasCode && !dialog.busy)
@@ -160,6 +166,7 @@ NavigableDialog {
         timeout.stop()
         if (ownsRequest) manager.respondToInvitation(false)
         ownsRequest = false
+        lockWarning = ""
         field.clear()
         detail = ""
     }
@@ -175,6 +182,14 @@ NavigableDialog {
             color: Theme.text
             font.family: Theme.fontSans
             font.pointSize: Theme.fontRowTitle
+        }
+        Label {
+            visible: !!dialog.lockWarning
+            Layout.fillWidth: true
+            text: dialog.lockWarning
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            color: Theme.danger
         }
         Label {
             visible: dialog.editing
