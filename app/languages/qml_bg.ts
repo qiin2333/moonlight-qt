@@ -4860,7 +4860,65 @@
         </message>
     </context>
     <context>
+        <name>ShortcutFilterBar</name>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>Search shortcuts</source>
+            <translation>Търсене на преки пътища</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>All</source>
+            <translation>Всички</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>Main window</source>
+            <translation>Основен прозорец</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>Gamepad</source>
+            <translation>Геймпад</translation>
+        </message>
+    </context>
+    <context>
         <name>ShortcutReference</name>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>No matching shortcuts</source>
+            <translation>Няма съответстващи преки пътища</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Sunshine host shortcuts</source>
+            <translation>Преки пътища на хоста Sunshine</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Switch host display</source>
+            <translation>Превключване на монитора на хоста</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Unavailable when the host pins the display.</source>
+            <translation>Не е достъпно, ако хостът е задал фиксиран монитор.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Toggle virtual display (Foundation Sunshine)</source>
+            <translation>Включване или изключване на виртуален монитор (Foundation Sunshine)</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Moonlight uses this shortcut to paste text. It does not reach the host.</source>
+            <translation>Moonlight използва тази комбинация за поставяне на текст и не я изпраща към хоста.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Requires the virtual display driver on the host.</source>
+            <translation>Изисква драйвер за виртуален монитор на хоста.</translation>
+        </message>
         <message>
             <location filename="../gui/settings/ShortcutReference.qml"></location>
             <source>Shortcuts</source>

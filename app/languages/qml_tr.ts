@@ -4860,7 +4860,65 @@
         </message>
     </context>
     <context>
+        <name>ShortcutFilterBar</name>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>Search shortcuts</source>
+            <translation>Kısayol ara</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>All</source>
+            <translation>Tümü</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>Main window</source>
+            <translation>Ana pencere</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>Gamepad</source>
+            <translation>Oyun kumandası</translation>
+        </message>
+    </context>
+    <context>
         <name>ShortcutReference</name>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>No matching shortcuts</source>
+            <translation>Eşleşen kısayol yok</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Sunshine host shortcuts</source>
+            <translation>Sunshine ana bilgisayar kısayolları</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Switch host display</source>
+            <translation>Ana bilgisayar ekranını değiştir</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Unavailable when the host pins the display.</source>
+            <translation>Ana bilgisayarda ekran sabitlenmişse kullanılamaz.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Toggle virtual display (Foundation Sunshine)</source>
+            <translation>Sanal ekranı aç veya kapat (Foundation Sunshine)</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Moonlight uses this shortcut to paste text. It does not reach the host.</source>
+            <translation>Moonlight bu kısayolu metin yapıştırmak için kullanır ve ana bilgisayara iletmez.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Requires the virtual display driver on the host.</source>
+            <translation>Ana bilgisayarda sanal ekran sürücüsü gerekir.</translation>
+        </message>
         <message>
             <location filename="../gui/settings/ShortcutReference.qml"></location>
             <source>Shortcuts</source>

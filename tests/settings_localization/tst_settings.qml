@@ -12,6 +12,78 @@ TestCase {
     FontLoader { source: "../../app/res/fonts/Manrope-Regular.ttf" }
     FontLoader { source: "../../app/res/fonts/Manrope-ExtraBold.ttf" }
 
+    Component {
+        id: shortcutBar
+        ShortcutFilterBar {}
+    }
+
+    function test_shortcutFilters() {
+        const bar = createTemporaryObject(shortcutBar, Window.window.contentItem, { width: 320 })
+        verify(bar)
+        compare(bar.labels.join("/"), "全部/串流/主窗口/手柄")
+        compare(bar.selection, ShortcutFilterBar.All)
+        verify(bar.includes(ShortcutFilterBar.Gamepad))
+        const main = findChild(bar, "shortcutFilter2")
+        verify(main)
+        mouseClick(main)
+        compare(bar.selection, ShortcutFilterBar.MainWindow)
+        verify(!bar.includes(ShortcutFilterBar.Stream))
+        keyClick(Qt.Key_Right)
+        compare(bar.selection, ShortcutFilterBar.Gamepad)
+        keyClick(Qt.Key_Right)
+        compare(bar.selection, ShortcutFilterBar.All)
+        keyClick(Qt.Key_Left)
+        compare(bar.selection, ShortcutFilterBar.Gamepad)
+        bar.reveal(ShortcutFilterBar.Stream)
+        compare(bar.selection, ShortcutFilterBar.Stream)
+        bar.selection = ShortcutFilterBar.All
+        bar.reveal(ShortcutFilterBar.MainWindow)
+        compare(bar.selection, ShortcutFilterBar.All)
+    }
+
+    function test_shortcutSearch() {
+        const bar = createTemporaryObject(shortcutBar, Window.window.contentItem, { width: 680 })
+        const field = findChild(bar, "shortcutQuery")
+        const clearButton = findChild(bar, "clearShortcutQuery")
+        compare(field.placeholderText, "搜索快捷键")
+        verify(!bar.stacked)
+        const display = { title: "切换主机显示器", description: "", keys: "Ctrl+Alt+Shift+F1–F13",
+                          searchKeywords: "Sunshine", searchAliases: ["F9"] }
+        bar.query = "显示器"
+        verify(bar.matches(display))
+        bar.query = "Sunshine f9"
+        verify(bar.matches(display))
+        bar.query = "Ctrl + Alt + Shift + F9"
+        verify(bar.matches(display))
+        bar.query = "L"
+        verify(!bar.matches(display))
+        verify(bar.matchesKeys("ctrl shift L", "⌃⌥⇧L"))
+        verify(bar.matchesKeys("Control+Option+Shift+L", "⌃⌥⇧L"))
+        verify(bar.matchesKeys("Command+Option+Shift+N", "⌥⇧⌘N"))
+        verify(bar.matchesKeys("Cmd+Opt+N", "⌥⇧⌘N"))
+        verify(bar.matchesKeys("Command+,", "⌘,"))
+        verify(bar.matchesKeys("⌘F", "⌘F"))
+        verify(!bar.matchesKeys("Command+K", "⌃⌥⇧K"))
+        verify(!bar.matchesKeys("F1", "Ctrl+Alt+Shift+F10"))
+        verify(bar.matchesKeys("LB + RB", "Start+Select+LB+RB"))
+        bar.selection = ShortcutFilterBar.Gamepad
+        bar.reveal(ShortcutFilterBar.Stream)
+        compare(bar.query, "")
+        compare(bar.selection, ShortcutFilterBar.Stream)
+        bar.focusSearch()
+        keyClick(Qt.Key_M)
+        compare(bar.query.toLowerCase(), "m")
+        keyClick(Qt.Key_Escape)
+        compare(bar.query, "")
+        bar.query = "Mouse"
+        mouseClick(clearButton)
+        compare(bar.query, "")
+        verify(field.activeFocus)
+        bar.width = 320
+        verify(bar.stacked)
+        tryVerify(() => findChild(bar, "shortcutFilter0").mapToItem(bar, 0, 0).y >= field.y + field.height)
+    }
+
     function test_displayPresets() {
         const sizes = Presets.normalized(["3840x2160", "1080x1920", "1080x1920", "invalid",
                                          "320x240", "7680x4320", "7682x400", "320x238",

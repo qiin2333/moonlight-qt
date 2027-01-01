@@ -64,16 +64,16 @@ SystemProperties::SystemProperties()
     usesFluentTheme = QLibraryInfo::version() >= QVersionNumber(6, 8, 0);
     usesMaterial3Theme = !usesFluentTheme && QLibraryInfo::version() >= QVersionNumber(6, 5, 0);
 
-    // The Sunshine cursor shortcut text names the physical keys that reach the
-    // host as Ctrl and Alt, so it changes with these preferences.
+    // Sunshine shortcut labels name the physical keys that reach the
+    // host as Ctrl and Alt, so they change with these preferences.
     StreamingPreferences* prefs = StreamingPreferences::get();
     connect(prefs, &StreamingPreferences::swapWinAltKeysChanged, this,
-            &SystemProperties::sunshineCursorShortcutTextChanged);
+            &SystemProperties::sunshineShortcutTextChanged);
 #if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
     connect(prefs, &StreamingPreferences::macKeyMappingEnabledChanged, this,
-            &SystemProperties::sunshineCursorShortcutTextChanged);
+            &SystemProperties::sunshineShortcutTextChanged);
     connect(prefs, &StreamingPreferences::macWindowsKeysChanged, this,
-            &SystemProperties::sunshineCursorShortcutTextChanged);
+            &SystemProperties::sunshineShortcutTextChanged);
 #endif
 
 #ifdef Q_OS_DARWIN
@@ -268,6 +268,16 @@ QString SystemProperties::streamingShortcutText(Qt::Key key) const
 QString SystemProperties::sunshineCursorShortcutText() const
 {
     return ShortcutText::streamingForwarded(Qt::Key_N);
+}
+
+QString SystemProperties::sunshineDisplayShortcutText() const
+{
+    return ShortcutText::streamingForwarded(Qt::Key_F1) + QStringLiteral("–F13");
+}
+
+QString SystemProperties::sunshineVddShortcutText() const
+{
+    return ShortcutText::streamingForwarded(Qt::Key_V);
 }
 
 QVariantList SystemProperties::streamingKeyboardShortcuts() const
