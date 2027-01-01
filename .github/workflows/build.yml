@@ -446,9 +446,9 @@ jobs:
     uses: ./.github/workflows/build-macos.yml
     with:
       ci_version: ${{ needs.version-tests.outputs.artifact-version }}
-      # The same verified cross-build path for PRs, pushes and releases.
-      # Native Apple Silicon execution is covered separately by macos-native-arm64.yml.
-      arm_runner: macos-15-intel
+      # Build ARM64 natively and cross-build x86_64 on Apple Silicon.
+      # Intel remains an independent native validation environment.
+      arm_runner: macos-26
 
   build-linux:
     needs: cpp-format

@@ -20,7 +20,7 @@ case "$MODE" in
 esac
 [ "$#" -le 2 ] || fail "Too many arguments"
 
-BUILD_ROOT=$PWD/build
+BUILD_ROOT=${MOONLIGHT_BUILD_ROOT:-$PWD/build}
 SOURCE_ROOT=$PWD
 BUILD_FOLDER=$BUILD_ROOT/build-$BUILD_CONFIG
 INSTALLER_FOLDER=$BUILD_ROOT/installer-$BUILD_CONFIG
