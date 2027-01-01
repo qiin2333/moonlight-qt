@@ -7,9 +7,8 @@ on:
         description: Native Apple Silicon runner image
         type: choice
         options:
-          - macos-15
           - macos-26
-        default: macos-15
+        default: macos-26
   schedule:
     # One independent native build per week, away from the top of the hour.
     - cron: '17 3 * * 2'
@@ -27,5 +26,5 @@ jobs:
     with:
       ci_version: ''
       fetch_depth: 0
-      arm_runner: ${{ inputs.runner || 'macos-15' }}
+      macos_runner: ${{ inputs.runner || 'macos-26' }}
       arm64_only: true
