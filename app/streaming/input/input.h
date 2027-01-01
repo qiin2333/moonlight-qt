@@ -249,6 +249,7 @@ public:
     int getLocalCursorMode() const;
 
     StreamingPreferences::MouseMode getMouseMode() const { return m_MouseMode; }
+    bool isPointerRegionLockEnabled() const { return m_PointerRegionLockActive; }
 
     static
     QString getUnmappedGamepads();

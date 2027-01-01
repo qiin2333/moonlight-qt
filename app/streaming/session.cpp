@@ -3101,11 +3101,7 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
             menuPlacementActionForPreference(m_Preferences->overlayMenuPosition));
     updateFileMappingMenuState();
     updateRemoteUsbMenuState();
-    const auto mouseMode = m_InputHandler->getMouseMode();
-    m_MenuPanel->updateMouseState(mouseMode != StreamingPreferences::MM_RELATIVE,
-                                  mouseMode == StreamingPreferences::MM_ABSOLUTE_LOCAL,
-                                  supportsSunshineCursorShortcut(), m_WasCapturedBeforeMenu,
-                                  ShortcutText::streamingForwarded(Qt::Key_N));
+    updateMouseMenuState();
 
     // Show menu based on user preference
     switch (m_Preferences->overlayMenuPosition) {
@@ -3148,6 +3144,18 @@ void Session::showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition,
     SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                 "Qt overlay menu shown at (%d,%d) %dx%d",
                 parentRect.x(), parentRect.y(), parentRect.width(), parentRect.height());
+}
+
+void Session::updateMouseMenuState()
+{
+    // Opening the menu releases capture temporarily. Show the lock that will
+    // apply when control returns to the stream, not the current SDL grab.
+    const auto mode = m_InputHandler->getMouseMode();
+    m_MenuPanel->updateMouseState(StreamingPreferences::isAbsoluteMouseMode(mode),
+                                  mode == StreamingPreferences::MM_ABSOLUTE_LOCAL,
+                                  supportsSunshineCursorShortcut(), m_WasCapturedBeforeMenu,
+                                  m_InputHandler->isPointerRegionLockEnabled(),
+                                  ShortcutText::streamingForwarded(Qt::Key_N));
 }
 
 void Session::hideQtOverlayMenu()
@@ -3424,6 +3432,9 @@ void Session::dispatchQtMenuAction(OverlayMenuPanel::MenuAction action)
     SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                 "Qt overlay menu action: %d", (int)action);
     m_InputHandler->performSpecialKeyCombo(combo);
+    if (combo == SdlInputHandler::KeyComboTogglePointerRegionLock && m_MenuPanel &&
+        m_MenuPanel->isMenuVisible())
+        updateMouseMenuState();
 
     // Restore mouse capture after window-state-changing actions complete
     if (m_DeferCaptureRestore) {
@@ -6295,7 +6306,12 @@ void Session::exec()
                 toggleQtOverlayMenu();
                 break;
             }
+            const auto oldMode = m_InputHandler->getMouseMode();
+            const bool oldLock = m_InputHandler->isPointerRegionLockEnabled();
             m_InputHandler->handleKeyEvent(&event.key);
+            if (menuVisible && (oldMode != m_InputHandler->getMouseMode() ||
+                                oldLock != m_InputHandler->isPointerRegionLockEnabled()))
+                updateMouseMenuState();
             break;
         }
         case SDL_MOUSEBUTTONDOWN:
