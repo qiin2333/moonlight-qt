@@ -25,11 +25,13 @@ public:
                       QObject *parent = nullptr);
     ~Launcher();
     Q_INVOKABLE void execute(ComputerManager *manager);
+    Q_INVOKABLE void resumeAfterUnlock();
     Q_INVOKABLE void quitRunningApp();
     Q_INVOKABLE bool isExecuted() const;
 
 signals:
     void searchingComputer();
+    void unlockRequired(QObject *lock);
     void searchingApp();
     void sessionCreated(QString appName, Session *session);
     void failed(QString text);

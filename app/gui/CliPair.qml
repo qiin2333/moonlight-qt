@@ -6,6 +6,11 @@ import ComputerManager 1.0
 import "theme"
 
 Item {
+    Connections {
+        target: ComputerManager
+        function onStreamLockResetFailed(message) { pairCompleteDialog.text = message }
+    }
+
     function onSearchingComputer() {
         stageLabel.text = qsTr("Establishing connection to PC...")
     }

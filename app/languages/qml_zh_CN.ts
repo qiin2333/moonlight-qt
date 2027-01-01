@@ -3112,6 +3112,11 @@
         <name>PcView</name>
         <message>
             <location filename="../gui/PcView.qml"></location>
+            <source>Stream lock</source>
+            <translation>串流锁</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
             <source>Pipw images (*.avif *.gif *.bmp)</source>
             <translation>Pipw 图片 (*.avif *.gif *.bmp)</translation>
         </message>
@@ -4389,6 +4394,11 @@
     </context>
     <context>
         <name>Session</name>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The stream lock changed. Start the stream again.</source>
+            <translation>串流锁已更改，请重新开始串流。</translation>
+        </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Another application is running on the host. Quit it before starting this one.</source>
@@ -6376,6 +6386,187 @@
             <location filename="../gui/UpdateDialog.qml"></location>
             <source>Could not save your choice. Try again.</source>
             <translation>无法保存你的选择，请重试。</translation>
+        </message>
+    </context>
+    <context>
+        <name>StreamLockDialog</name>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Passwords do not match.</source>
+            <translation>两次输入的密码不一致。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Stream lock disabled.</source>
+            <translation>已关闭串流锁。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Password changed.</source>
+            <translation>已修改串流密码。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Stream lock enabled.</source>
+            <translation>已开启串流锁。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Incorrect password. Try again.</source>
+            <translation>密码错误，请重试。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>The lock changed. Reopen this dialog.</source>
+            <translation>串流锁已更改，请重新打开此窗口。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Could not access the local stream lock.</source>
+            <translation>读写本地串流锁失败，请检查配置文件权限。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Hide password</source>
+            <translation>隐藏密码</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Show password</source>
+            <translation>显示密码</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Back</source>
+            <translation>返回</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>About stream lock</source>
+            <translation>串流锁说明</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Unlock stream</source>
+            <translation>验证串流密码</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Disable stream lock</source>
+            <translation>关闭串流锁</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Change stream password</source>
+            <translation>修改串流密码</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Add stream lock</source>
+            <translation>添加串流锁</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Stream password</source>
+            <translation>串流密码</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Current password</source>
+            <translation>当前密码</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>New password</source>
+            <translation>新密码</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Confirm password</source>
+            <translation>确认密码</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Streaming will no longer require a password on this device.</source>
+            <translation>关闭后，在本机串流此主机无需再输入密码。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Only applies to this PC on this device.</source>
+            <translation>仅在本机连接这台主机时生效。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Disable lock</source>
+            <translation>关闭串流锁</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Please wait…</source>
+            <translation>请稍候…</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Unlock</source>
+            <translation>解锁</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Disable</source>
+            <translation>确认关闭</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Save</source>
+            <translation>保存</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Add</source>
+            <translation>添加</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>When is a password required?</source>
+            <translation>什么时候需要密码？</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Starting or resuming a stream requires the password. Automatic reconnections do not.</source>
+            <translation>开始或恢复串流时需要密码，断线后自动重连时无需再输。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>What does it protect?</source>
+            <translation>锁定范围</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Only streams to this PC from this client. You can still browse apps. Other devices are unaffected.</source>
+            <translation>只锁定本机与这台主机之间的串流。你仍可浏览应用，其他设备不受影响。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Forgot your password?</source>
+            <translation>忘记密码怎么办？</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Unpair this device on the host. Then pair again using a PIN in Moonlight. Deleting the PC here does not reset the password.</source>
+            <translation>先在主机端解除本设备的配对，再回到 Moonlight 用 PIN 码重新配对。在本机删除主机不会重置密码。</translation>
+        </message>
+    </context>
+    <context>
+        <name>StreamLock</name>
+        <message>
+            <location filename="../backend/streamlock.cpp"></location>
+            <source>Pairing succeeded, but the stream password could not be reset. Close other Moonlight windows and check that you can save settings. Then unpair this device on the host and pair again using a PIN in Moonlight.</source>
+            <translation>配对成功，但串流密码未能重置。请关闭其他 Moonlight 窗口，确认有配置文件的写入权限。然后在主机端解除本设备的配对，再回到 Moonlight 用 PIN 码重新配对。</translation>
         </message>
     </context>
 </TS>

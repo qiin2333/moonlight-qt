@@ -1,6 +1,7 @@
 #include "startstream.h"
 #include "backend/computermanager.h"
 #include "backend/computerseeker.h"
+#include "backend/streamlock.h"
 #include "streaming/session.h"
 
 #include <QCoreApplication>
@@ -12,9 +13,11 @@
 namespace CliStartStream
 {
 
-enum State {
+enum State
+{
     StateInit,
     StateSeekComputer,
+    StateUnlock,
     StateSeekApp,
     StateStartSession,
     StateFailure,
@@ -23,11 +26,13 @@ enum State {
 class Event
 {
 public:
-    enum Type {
+    enum Type
+    {
         AppQuitCompleted,
         AppQuitRequested,
         ComputerFound,
         ComputerUpdated,
+        Unlocked,
         Executed,
         Timedout,
     };
@@ -82,13 +87,13 @@ public:
         case Event::ComputerFound:
             if (m_State == StateSeekComputer) {
                 if (event.computer->pairState == NvComputer::PS_PAIRED) {
-                    m_State = StateSeekApp;
                     m_Computer = event.computer;
-                    m_TimeoutTimer->start(APP_SEEK_TIMEOUT);
-                    emit q->searchingApp();
-                    // A discovery timer can complete the search without another
-                    // computerStateChanged signal for a cached application.
-                    q->onComputerUpdated(m_Computer);
+                    m_Lock = new StreamLock(m_Computer->uuid, m_Computer->name, q);
+                    m_State = StateUnlock;
+                    if (m_Lock->locked())
+                        emit q->unlockRequired(m_Lock);
+                    else
+                        q->resumeAfterUnlock();
                 } else {
                     m_State = StateFailure;
                     QString msg = QObject::tr("Computer %1 has not been paired. "
@@ -96,6 +101,21 @@ public:
                             .arg(event.computer->name);
                     emit q->failed(msg);
                 }
+            }
+            break;
+        case Event::Unlocked:
+            // Authorize before offering to quit an existing game. Don't run
+            // the app search timeout while the user is entering a password.
+            if (m_State == StateUnlock) {
+                if (!m_Lock->authorized()) {
+                    m_State = StateFailure;
+                    emit q->failed(Session::tr("The stream lock changed. Start the stream again."));
+                    break;
+                }
+                m_State = StateSeekApp;
+                m_TimeoutTimer->start(APP_SEEK_TIMEOUT);
+                emit q->searchingApp();
+                q->onComputerUpdated(m_Computer);
             }
             break;
         // Occurs when a computer is updated
@@ -108,6 +128,7 @@ public:
                     if (isNotStreaming() || isStreamingApp(app)) {
                         m_State = StateStartSession;
                         session = new Session(m_Computer, app, m_Preferences);
+                        session->inheritStreamApproval(*m_Lock);
                         emit q->sessionCreated(app.name, session);
                     } else {
                         emit q->appQuitRequired(getCurrentAppName());
@@ -119,6 +140,11 @@ public:
         // confirmation dialog
         case Event::AppQuitRequested:
             if (m_State == StateSeekApp) {
+                if (!m_Lock->authorized()) {
+                    m_State = StateFailure;
+                    emit q->failed(Session::tr("The stream lock changed. Start the stream again."));
+                    break;
+                }
                 m_ComputerManager->quitRunningApp(m_Computer);
             }
             break;
@@ -182,6 +208,7 @@ public:
     ComputerManager *m_ComputerManager;
     ComputerSeeker *m_ComputerSeeker;
     NvComputer *m_Computer;
+    StreamLock *m_Lock = nullptr;
     State m_State;
     QTimer *m_TimeoutTimer;
 };
@@ -212,6 +239,12 @@ void Launcher::execute(ComputerManager *manager)
     Event event(Event::Executed);
     event.computerManager = manager;
     d->handleEvent(event);
+}
+
+void Launcher::resumeAfterUnlock()
+{
+    Q_D(Launcher);
+    d->handleEvent(Event(Event::Unlocked));
 }
 
 void Launcher::quitRunningApp()

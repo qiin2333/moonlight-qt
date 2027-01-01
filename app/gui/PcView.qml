@@ -21,7 +21,7 @@ import "Brand.js" as Brand
 CenteredGridView {
     // 这一页自带壁纸，main.qml 不用再垫一层
     readonly property bool usesOwnBackground: true
-    readonly property bool inviting: invitation.visible || directDialog.visible || pairDialog.visible || qualityDialog.visible
+    readonly property bool inviting: invitation.visible || directDialog.visible || pairDialog.visible || qualityDialog.visible || lockDialog.visible
     property ComputerModel computerModel : createModel()
     readonly property string currentBgUrl: backgroundImage.currentImageUrl
 
@@ -82,6 +82,15 @@ CenteredGridView {
     }
 
     Connections {
+        target: ComputerManager
+        function onStreamLockResetFailed(message) {
+            errorDialog.text = message
+            errorDialog.helpText = ""
+            errorDialog.open()
+        }
+    }
+
+    Connections {
         target: StreamingPreferences
         function onBackgroundConfigurationChanged() {
             pcGrid.reloadBackgroundFromPreferences(true)
@@ -89,6 +98,7 @@ CenteredGridView {
     }
 
     StackView.onDeactivating: {
+        lockDialog.close()
         qualityDialog.close()
         invitation.close()
         ComputerManager.computerAddCompleted.disconnect(addComplete)
@@ -111,6 +121,11 @@ CenteredGridView {
         id: directDialog
         manager: ComputerManager
         onInvite: function(uuid) { invitation.showInput(uuid, "") }
+    }
+
+    StreamLockDialog {
+        id: lockDialog
+        onSaved: function(message) { pcGrid.ToolTip.show(message, 2400) }
     }
 
     StreamQualityDialog {
@@ -253,30 +268,8 @@ CenteredGridView {
         width: 240; height: model.qualityResult.mbps ? 268 : 240
         grid: pcGrid
 
-        property alias pcContextMenu : pcContextMenuLoader.item
+        menuLoader: pcContextMenuLoader
         readonly property bool retryingRemote: !model.online && model.directEnrolled && model.directFailures > 0
-
-        // 右键菜单是异步 Loader 造的，刚进视野的条目上 item 还是 null。四个调用点
-        // 以前都直接用，读 null 的成员会抛 TypeError，这一次点击就被静默吃掉 ——
-        // 表现正是「点了没反应，再点一次才出来」。这里记下意图，等造好再开。
-        // 0 = 没有待处理，1 = open()，2 = popup()（跟着鼠标位置）
-        property int pendingMenuRequest: 0
-
-        function openContextMenu(atCursor) {
-            if (!pcContextMenuLoader.item) {
-                pendingMenuRequest = atCursor ? 2 : 1
-                return
-            }
-
-            pendingMenuRequest = 0
-            if (atCursor && pcContextMenuLoader.item.popup) {
-                pcContextMenuLoader.item.popup()
-            }
-            else {
-                // Qt 5.9 没有 popup()；键盘触发时也走这条，菜单落在条目上而不是光标处
-                pcContextMenuLoader.item.open()
-            }
-        }
 
         Rectangle {
             id: pcIcon
@@ -424,19 +417,6 @@ CenteredGridView {
         Loader {
             id: pcContextMenuLoader
             asynchronous: true
-            onLoaded: {
-                // 造好之前有人点过，把那次点击补上。但要确认这一页还在最前面 ——
-                // 点完立刻返回或进入某台主机的话，菜单会弹在新页面上。
-                if (pcContextMenuLoader.parent.pendingMenuRequest !== 0) {
-                    if (pcGrid.StackView.status === StackView.Active) {
-                        pcContextMenuLoader.parent.openContextMenu(
-                            pcContextMenuLoader.parent.pendingMenuRequest === 2)
-                    }
-                    else {
-                        pcContextMenuLoader.parent.pendingMenuRequest = 0
-                    }
-                }
-            }
             sourceComponent: NavigableMenu {
                 id: pcContextMenu
                 property string directState: ""
@@ -453,6 +433,11 @@ CenteredGridView {
                         openAppView(index, model.name, true)
                     }
                     visible: model.online && model.paired
+                }
+                NavigableMenuItem {
+                    visible: model.canManageStreamLock
+                    text: qsTr("Stream lock")
+                    onTriggered: lockDialog.manage(ComputerManager.streamLockFor(model.hostUuid))
                 }
                 NavigableMenuItem {
                     visible: pcContextMenu.directState !== ""
@@ -560,28 +545,8 @@ CenteredGridView {
                 ComputerManager.retryDirectConnection(model.hostUuid)
                 invitation.waitForHost(model.hostUuid, false)
             } else if (!model.online) {
-                // Using open() here because it may be activated by keyboard
-                openContextMenu(false)
+                openContextMenu()
             }
-        }
-
-        onPressAndHold: {
-            // popup() ensures the menu appears under the mouse cursor
-            openContextMenu(true)
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.RightButton;
-            onClicked: {
-                parent.pressAndHold()
-            }
-        }
-
-        Keys.onMenuPressed: {
-            // We must use open() here so the menu is positioned on
-            // the ItemDelegate and not where the mouse cursor is
-            openContextMenu(false)
         }
 
         Keys.onDeletePressed: {
@@ -1073,8 +1038,7 @@ CenteredGridView {
         onClicked: function(mouse) {
             if (mouse.button === Qt.RightButton) {
                 if (backgroundImage.currentImageUrl) {
-                    console.log("右键菜单被触发")
-                    backgroundContextMenu.popup()
+                    backgroundContextMenu.popup(this, mouse.x, mouse.y)
                 }
             }
         }

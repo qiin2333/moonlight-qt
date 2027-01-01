@@ -1,4 +1,5 @@
 #include "remoteinvitation.h"
+#include "streamlock.h"
 #include "computermanager.h"
 #include "nvpairingmanager.h"
 
@@ -167,6 +168,8 @@ bool RemoteInvitation::savePairing(const NvComputer& verified, const QString& pa
             m_Manager->m_KnownHosts.insert(host->uuid, host);
         }
     }
+    if (!StreamLock::resetAfterPairing(verified.uuid))
+        emit progress("lockWarning", StreamLock::resetWarning());
     if (!pairName.isEmpty())
         NvComputer::savePairname(verified.uuid, pairName);
     m_Manager->saveHosts();

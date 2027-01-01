@@ -1,5 +1,6 @@
 #include "audio/systemvolume.h"
 #include "session.h"
+#include "backend/streamlock.h"
 #include "videocallbacks.h"
 #include "video/perfstatscatalog.h"
 #include "video/overlaystatsbar.h"
@@ -1338,6 +1339,7 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
 {
     QReadLocker hostLock(&computer->lock);
     m_SessionHost = *computer;
+    m_StreamLock = new StreamLock(computer->uuid, computer->name, this);
 #ifdef HAVE_EASYTIER
     if (!computer->easyTierAddress.isNull() && computer->activeAddress == computer->easyTierAddress)
         m_DirectRoute = EasyTier::current({ computer->uuid, computer->serverCert });
@@ -1687,8 +1689,22 @@ bool Session::followsScreenResolution() const
     return m_Preferences->followsScreenResolutionForLaunch();
 }
 
+QObject* Session::streamLock() const
+{
+    return m_StreamLock;
+}
+
+void Session::inheritStreamApproval(const StreamLock& source)
+{
+    m_StreamLock->inheritApproval(source);
+}
+
 bool Session::initialize(QQuickWindow* qtWindow, const QSize& decoderLimit)
 {
+    if (!m_StreamLock->authorized()) {
+        emit displayLaunchError(tr("The stream lock changed. Start the stream again."));
+        return false;
+    }
     m_QtWindow = qtWindow;
 #ifdef Q_OS_WIN32
     // Capture this on the Qt thread. The launch request is assembled later on
@@ -5004,6 +5020,16 @@ void Session::setShouldExit(bool quitHostApp)
 
 void Session::start()
 {
+    // Startup warnings can leave a gap after initialize(). Another instance
+    // may have changed this host's password while they were displayed.
+    if (!m_StreamLock->authorized()) {
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        emit displayLaunchError(tr("The stream lock changed. Start the stream again."));
+        emit sessionFinished(0);
+        emit readyForDeletion();
+        return;
+    }
+
     // Wait for any old session to finish cleanup
     s_ActiveSessionSemaphore.acquire();
 

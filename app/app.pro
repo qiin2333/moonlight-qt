@@ -300,6 +300,7 @@ SOURCES += \
     streaming/audio/renderers/sdlaud.cpp \
     streaming/bandwidth.cpp \
     gui/computermodel.cpp \
+    backend/streamlock.cpp \
     gui/appmodel.cpp \
     streaming/streamutils.cpp \
     backend/autoupdatechecker.cpp \
@@ -395,6 +396,7 @@ HEADERS += \
     streaming/audio/dualsensehapticsbt.h \
     streaming/audio/renderers/sdl.h \
     gui/computermodel.h \
+    backend/streamlock.h \
     gui/appmodel.h \
     streaming/video/decoder.h \
     streaming/bandwidth.h \
