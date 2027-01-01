@@ -35,7 +35,7 @@ permissions:
 env:
   CI_VERSION: ${{ inputs.ci_version }}
   MOONLIGHT_BUILD_DSYM: ${{ inputs.upload_symbols && '1' || '0' }}
-  CCACHE_MAXSIZE: 1G
+  CCACHE_MAXSIZE: 500M
   CCACHE_COMPILERCHECK: content
 
 jobs:
@@ -56,6 +56,7 @@ jobs:
     - name: Report macOS host
       run: |
         # Cache entries are immutable. Save at most one compiler snapshot per day and toolchain.
+        echo "CACHE_START=$(date +%s)" >> "$GITHUB_ENV"
         echo "CACHE_DAY=$(date -u +%F)" >> "$GITHUB_ENV"
         echo "macOS runner: $(uname -m)" >> "$GITHUB_STEP_SUMMARY"
         if [[ "${{ inputs.arm64_only }}" == "true" && "$(uname -m)" != "arm64" ]]; then
@@ -107,12 +108,13 @@ jobs:
 
     - name: Restore ARM64 compiler and linker caches
       if: ${{ !inputs.x86_64_only }}
-      uses: actions/cache@v4
+      id: cache-arm64
+      uses: actions/cache/restore@v4
       with:
         path: |
           ${{ runner.temp }}/moonlight-ccache-arm64
           ${{ runner.temp }}/moonlight-thinlto-arm64
-        key: macos-build-arm64-${{ steps.deps-arm64.outputs.toolchain-id }}-${{ env.CACHE_DAY }}
+        key: macos-build-arm64-${{ steps.deps-arm64.outputs.toolchain-id }}-trim-${{ env.CACHE_DAY }}
         restore-keys: macos-build-arm64-${{ steps.deps-arm64.outputs.toolchain-id }}-
 
     - name: Build and test ARM64 slice
@@ -142,12 +144,13 @@ jobs:
 
     - name: Restore x86_64 compiler and linker caches
       if: ${{ !inputs.arm64_only }}
-      uses: actions/cache@v4
+      id: cache-x86_64
+      uses: actions/cache/restore@v4
       with:
         path: |
           ${{ runner.temp }}/moonlight-ccache-x86_64
           ${{ runner.temp }}/moonlight-thinlto-x86_64
-        key: macos-build-x86_64-${{ steps.deps-x86_64.outputs.toolchain-id }}-${{ env.CACHE_DAY }}
+        key: macos-build-x86_64-${{ steps.deps-x86_64.outputs.toolchain-id }}-trim-${{ env.CACHE_DAY }}
         restore-keys: macos-build-x86_64-${{ steps.deps-x86_64.outputs.toolchain-id }}-
 
     - name: Build and test x86_64 slice
@@ -230,3 +233,27 @@ jobs:
         compression-level: 0
         overwrite: true
         if-no-files-found: error
+
+    - name: Save ARM64 compiler and linker caches
+      if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/') && steps.cache-arm64.outcome == 'success' && steps.cache-arm64.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: ./.github/actions/save-compiler-cache
+      env:
+        CCACHE_DIR: ${{ runner.temp }}/moonlight-ccache-arm64
+      with:
+        key: ${{ steps.cache-arm64.outputs.cache-primary-key }}
+        path: |
+          ${{ runner.temp }}/moonlight-ccache-arm64
+          ${{ runner.temp }}/moonlight-thinlto-arm64
+
+    - name: Save x86_64 compiler and linker caches
+      if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/') && steps.cache-x86_64.outcome == 'success' && steps.cache-x86_64.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: ./.github/actions/save-compiler-cache
+      env:
+        CCACHE_DIR: ${{ runner.temp }}/moonlight-ccache-x86_64
+      with:
+        key: ${{ steps.cache-x86_64.outputs.cache-primary-key }}
+        path: |
+          ${{ runner.temp }}/moonlight-ccache-x86_64
+          ${{ runner.temp }}/moonlight-thinlto-x86_64
