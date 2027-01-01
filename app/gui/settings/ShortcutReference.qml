@@ -142,19 +142,23 @@ SettingsCard {
                     font.pointSize: Theme.fontSettingsSubtitle
                 }
             }
-            PerfStatsFlatButton {
+            NavigableToolButton {
                 id: editButton
-                visible: !!shortcutRow.actionId || !!shortcutRow.blockedBy
+                readonly property string editActionId: shortcutRow.blockedBy || shortcutRow.actionId
+                readonly property string actionTitle: shortcutRow.blockedBy
+                                                      ? ShortcutBindings.title(shortcutRow.blockedBy)
+                                                      : shortcutRow.title
+                visible: !!editActionId
                 anchors.verticalCenter: parent.verticalCenter
-                text: shortcutRow.blockedBy ? qsTr("Edit local shortcut") : qsTranslate("SelectAddressDialog", "Edit")
-                height: 38
-                Accessible.role: Accessible.Button
-                Accessible.name: text + ", " + shortcutRow.title + ", " + shortcutRow.keys
-                Accessible.onPressAction: clicked()
-                onClicked: {
-                    const id = shortcutRow.blockedBy || shortcutRow.actionId
-                    card.editRequested(id, ShortcutBindings.title(id), editButton)
-                }
+                width: 40
+                height: 40
+                iconSource: "qrc:/res/fluent/tb-edit.svg"
+                iconSize: 20
+                ToolTip.delay: 600
+                ToolTip.visible: hovered
+                ToolTip.text: qsTranslate("SelectAddressDialog", "Edit") + " · " + actionTitle
+                Accessible.name: ToolTip.text + ", " + shortcutRow.keys
+                onClicked: card.editRequested(editActionId, actionTitle, editButton)
             }
         }
     }

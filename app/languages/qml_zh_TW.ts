@@ -4971,11 +4971,6 @@
         </message>
         <message>
             <location filename="../gui/settings/ShortcutReference.qml"></location>
-            <source>Edit local shortcut</source>
-            <translation>修改本機快捷鍵</translation>
-        </message>
-        <message>
-            <location filename="../gui/settings/ShortcutReference.qml"></location>
             <source>Blocked by “%1”. Edit the local shortcut to free these keys.</source>
             <translation>此組合鍵已被本機操作「%1」占用，修改後即可傳送給主機。</translation>
         </message>
