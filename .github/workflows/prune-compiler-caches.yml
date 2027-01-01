@@ -1,0 +1,34 @@
+name: Prune compiler caches
+
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List eligible snapshots without deleting them
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  actions: write
+
+concurrency: prune-compiler-caches
+
+jobs:
+  prune:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check retention rules
+        run: python3 -m unittest discover -s tests/ci_cache
+      - name: Prune superseded and closed PR compiler caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/prune_compiler_caches.py ${{ (github.event_name == 'schedule' || inputs.dry_run == false) && '--apply' || '' }}

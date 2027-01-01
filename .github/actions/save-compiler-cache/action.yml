@@ -1,0 +1,27 @@
+name: Save compiler snapshot
+description: Trim ccache before saving the compiler and optional ThinLTO directories.
+inputs:
+  key:
+    description: Primary key from actions/cache/restore
+    required: true
+  path:
+    description: Same paths as actions/cache/restore
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Keep ccache entries used since the build started
+      shell: bash
+      run: |
+        set -euo pipefail
+        # Include a minute of margin for file timestamps near the start.
+        age=$(( $(date +%s) - CACHE_START + 60 ))
+        dir=$(ccache --get-config cache_dir)
+        du -sh "$dir"
+        ccache --evict-older-than "${age}s"
+        du -sh "$dir"
+
+    - uses: actions/cache/save@v4
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ inputs.key }}

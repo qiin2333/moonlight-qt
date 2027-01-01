@@ -83,6 +83,9 @@ jobs:
         version=$(python3 scripts/derive-version.py --field artifact)
         echo "version=$version" >> "$GITHUB_OUTPUT"
 
+    - name: Check compiler cache retention rules
+      run: python3 -m unittest discover -s tests/ci_cache
+
     - name: Test version derivation
       run: python3 -m unittest discover -s tests/derive_version -p 'test_*.py'
 
@@ -517,6 +520,7 @@ jobs:
         echo "$HOME/local/bin" >> $GITHUB_PATH
         echo "PKG_CONFIG_PATH=$HOME/local/lib/pkgconfig:$HOME/local/lib/${{ matrix.multiarch }}/pkgconfig" >> $GITHUB_ENV
         # Keep restoring the latest snapshot, but only save the first successful build each UTC day.
+        echo "CACHE_START=$(date +%s)" >> "$GITHUB_ENV"
         echo "CACHE_DAY=$(date -u +%F)" >> "$GITHUB_ENV"
         echo "UBUNTU_RELEASE=$(lsb_release -rs)" >> $GITHUB_ENV
 
@@ -532,10 +536,11 @@ jobs:
     # 编译缓存:SDL3/FFmpeg/libplacebo 等源码依赖每次全量重编是本 job 的耗时大头。
     # 这些依赖的 REV 全部钉死,ccache 命中率接近 100%;app 自身增量变更也吃得到。
     - name: Restore ccache
-      uses: actions/cache@v4
+      id: compiler-cache
+      uses: actions/cache/restore@v4
       with:
         path: ~/.cache/ccache
-        key: ccache-linux-${{ matrix.arch }}-${{ env.CACHE_DAY }}
+        key: ccache-linux-${{ matrix.arch }}-trim-${{ env.CACHE_DAY }}
         restore-keys: |
           ccache-linux-${{ matrix.arch }}-
 
@@ -544,7 +549,7 @@ jobs:
         sudo apt-get install -y ccache
         # 把 /usr/lib/ccache(编译器包装器目录)顶到 PATH 最前,cmake/make/configure 无感知接入
         echo "/usr/lib/ccache" >> $GITHUB_PATH
-        ccache --max-size=2G
+        ccache --max-size=1G
         ccache -z
 
     # 注意顺序：上面的 install-qt-action 已经装好了 6.11.1 并把它的 qmake 放进 PATH，
@@ -945,6 +950,13 @@ jobs:
           build/installer-release/Moonlight-VPlus-*-${{ matrix.arch }}.AppImage.zsync
         if-no-files-found: error
 
+    - name: Save ccache
+      if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/') && steps.compiler-cache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: ./.github/actions/save-compiler-cache
+      with:
+        key: ${{ steps.compiler-cache.outputs.cache-primary-key }}
+        path: ~/.cache/ccache
 
   build-steamlink:
     needs: cpp-format
