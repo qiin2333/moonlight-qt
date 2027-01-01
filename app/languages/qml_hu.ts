@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>Abszolút egérmódban az automatikus beállítás teljes képernyőn is szabadon hagyja a mutatót. A „Mindig” beállítás a videó területére korlátozza.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>A mutatót a videó területén tartja, így elkerülhetők a véletlen kattintások más képernyőkön. Az automatikus beállítás teljes képernyőn is szabadon hagyja. A „Mindig” minden streamnél zárolja.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

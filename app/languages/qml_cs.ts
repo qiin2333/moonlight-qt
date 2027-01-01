@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>V absolutním režimu myši zůstává při automatickém nastavení kurzor volný i na celé obrazovce. Volba „Vždy“ jej omezí na oblast videa.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Udrží kurzor v obrazu streamu, aby nedošlo k nechtěnému kliknutí na jiném monitoru. Při automatickém nastavení zůstává volný i na celé obrazovce. Volba „Vždy“ ho uzamkne při každém streamování.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

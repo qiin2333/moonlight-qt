@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>Στην απόλυτη λειτουργία ποντικιού, η αυτόματη ρύθμιση αφήνει τον δείκτη ελεύθερο ακόμη και σε πλήρη οθόνη. Επιλέξτε «Πάντα» για να τον περιορίσετε στην περιοχή του βίντεο.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Περιορίζει τον δείκτη στην εικόνα της ροής για να αποφύγετε ακούσια κλικ σε άλλες οθόνες. Η αυτόματη ρύθμιση τον αφήνει ελεύθερο ακόμη και σε πλήρη οθόνη. Επιλέξτε «Πάντα» για κλείδωμα σε κάθε ροή.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

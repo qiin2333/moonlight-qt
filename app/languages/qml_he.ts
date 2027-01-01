@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>במצב עכבר מוחלט, ההגדרה האוטומטית משאירה את הסמן חופשי גם במסך מלא. בחרו „תמיד” כדי להגביל אותו לאזור הווידאו.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>משאיר את הסמן בתוך אזור ההזרמה כדי למנוע לחיצות בטעות במסכים אחרים. ההגדרה האוטומטית משאירה אותו חופשי גם במסך מלא. בחרו „תמיד” כדי לנעול אותו בכל הזרמה.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>Mutlak fare modunda otomatik ayar, tam ekranda bile işaretçiyi serbest bırakır. İşaretçiyi video alanıyla sınırlamak için “Her zaman”ı seçin.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Diğer ekranlara yanlışlıkla tıklamayı önlemek için işaretçiyi video alanında tutar. Otomatik ayar, tam ekranda bile işaretçiyi serbest bırakır. Her yayında kilitlemek için “Her zaman”ı seçin.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

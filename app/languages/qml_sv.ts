@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>I absolut musläge är pekaren fri även i helskärmsläge med den automatiska inställningen. Välj ”Alltid” för att begränsa den till videoytan.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Håller pekaren inom videobilden för att undvika oavsiktliga klick på andra skärmar. Med automatisk inställning är pekaren fri även i helskärmsläge. Välj ”Alltid” för att låsa den vid varje strömning.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

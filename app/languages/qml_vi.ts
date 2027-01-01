@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>Ở chế độ chuột tuyệt đối, tùy chọn tự động cho phép con trỏ di chuyển tự do ngay cả khi toàn màn hình. Chọn “Luôn luôn” để giới hạn con trỏ trong vùng video.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Giữ con trỏ trong vùng video để tránh vô tình nhấp vào màn hình khác. Chế độ tự động cho phép con trỏ di chuyển tự do ngay cả khi toàn màn hình. Chọn “Luôn luôn” để khóa con trỏ mỗi lần phát.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

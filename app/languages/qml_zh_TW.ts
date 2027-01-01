@@ -1997,8 +1997,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>在絕對滑鼠模式下，選擇「自動」時，即使全螢幕也不會鎖定游標。選擇「始終」可將游標限制在串流畫面內。</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>將游標限制在串流畫面內，避免誤點其他螢幕。「自動」在全螢幕時也不會鎖定，選擇「始終」可在每次串流時鎖定。</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

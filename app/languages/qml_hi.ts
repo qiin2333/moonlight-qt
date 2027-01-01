@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>निरपेक्ष माउस मोड में स्वचालित सेटिंग फ़ुलस्क्रीन में भी कर्सर को स्वतंत्र रखती है। इसे वीडियो क्षेत्र तक सीमित रखने के लिए “हमेशा” चुनें।</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>दूसरी स्क्रीन पर गलती से क्लिक होने से बचाने के लिए कर्सर को स्ट्रीम के अंदर रखता है। स्वचालित सेटिंग में कर्सर फ़ुलस्क्रीन में भी स्वतंत्र रहता है। हर स्ट्रीम में लॉक करने के लिए “हमेशा” चुनें।</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

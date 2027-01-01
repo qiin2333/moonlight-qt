@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>Absoliučiame pelės režime automatinė nuostata leidžia laisvai judinti žymeklį net visame ekrane. Pasirinkite „Visada“, kad apribotumėte jį vaizdo sritimi.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Žymeklis lieka vaizdo srityje, kad netyčia nespustelėtumėte kituose ekranuose. Automatinė nuostata leidžia jį laisvai judinti net visame ekrane. Pasirinkite „Visada“, kad žymeklis būtų užrakintas per kiekvieną seansą.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

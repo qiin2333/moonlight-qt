@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
-            <translation>لە دۆخی ڕەهای مشکدا، دۆخی خۆکار نیشاندەر بە ئازادی دەهێڵێتەوە تەنانەت لە پڕشاشەشدا. بۆ سنووردارکردنی بە ناوچەی ڤیدیۆ «هەمیشە» هەڵبژێرە.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>نیشاندەر لە ناو وێنەی پەخشدا دەهێڵێتەوە بۆ ڕێگریکردن لە کلیکی هەڵە لەسەر شاشەکانی تر. دۆخی خۆکار تەنانەت لە پڕشاشەشدا نیشاندەر ئازاد دەهێڵێتەوە. بۆ قفڵکردن لە هەر پەخشێکدا «هەمیشە» هەڵبژێرە.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
