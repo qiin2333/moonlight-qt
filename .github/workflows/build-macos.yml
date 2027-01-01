@@ -55,6 +55,8 @@ jobs:
 
     - name: Report macOS host
       run: |
+        # Cache entries are immutable. Save at most one compiler snapshot per day and toolchain.
+        echo "CACHE_DAY=$(date -u +%F)" >> "$GITHUB_ENV"
         echo "macOS runner: $(uname -m)" >> "$GITHUB_STEP_SUMMARY"
         if [[ "${{ inputs.arm64_only }}" == "true" && "$(uname -m)" != "arm64" ]]; then
           echo "::error::Native ARM64 validation requires an Apple Silicon runner."
@@ -110,7 +112,7 @@ jobs:
         path: |
           ${{ runner.temp }}/moonlight-ccache-arm64
           ${{ runner.temp }}/moonlight-thinlto-arm64
-        key: macos-build-arm64-${{ steps.deps-arm64.outputs.toolchain-id }}-${{ github.sha }}
+        key: macos-build-arm64-${{ steps.deps-arm64.outputs.toolchain-id }}-${{ env.CACHE_DAY }}
         restore-keys: macos-build-arm64-${{ steps.deps-arm64.outputs.toolchain-id }}-
 
     - name: Build and test ARM64 slice
@@ -145,7 +147,7 @@ jobs:
         path: |
           ${{ runner.temp }}/moonlight-ccache-x86_64
           ${{ runner.temp }}/moonlight-thinlto-x86_64
-        key: macos-build-x86_64-${{ steps.deps-x86_64.outputs.toolchain-id }}-${{ github.sha }}
+        key: macos-build-x86_64-${{ steps.deps-x86_64.outputs.toolchain-id }}-${{ env.CACHE_DAY }}
         restore-keys: macos-build-x86_64-${{ steps.deps-x86_64.outputs.toolchain-id }}-
 
     - name: Build and test x86_64 slice

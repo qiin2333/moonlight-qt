@@ -516,6 +516,8 @@ jobs:
         mkdir -p $HOME/local/{bin,include,lib}
         echo "$HOME/local/bin" >> $GITHUB_PATH
         echo "PKG_CONFIG_PATH=$HOME/local/lib/pkgconfig:$HOME/local/lib/${{ matrix.multiarch }}/pkgconfig" >> $GITHUB_ENV
+        # Keep restoring the latest snapshot, but only save the first successful build each UTC day.
+        echo "CACHE_DAY=$(date -u +%F)" >> "$GITHUB_ENV"
         echo "UBUNTU_RELEASE=$(lsb_release -rs)" >> $GITHUB_ENV
 
     - name: Fetch pinned PyroWave runtime source
@@ -533,7 +535,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: ~/.cache/ccache
-        key: ccache-linux-${{ matrix.arch }}-${{ github.run_id }}
+        key: ccache-linux-${{ matrix.arch }}-${{ env.CACHE_DAY }}
         restore-keys: |
           ccache-linux-${{ matrix.arch }}-
 
@@ -798,7 +800,10 @@ jobs:
       shell: bash
       run: |
         versions=$(pkg-config --modversion libva libdrm vulkan dav1d vdpau)
-        fingerprint=$({ gcc -dumpfullversion; getconf GNU_LIBC_VERSION; echo "$versions"; } | sha256sum)
+        # Include Linux dependency recipes and FFmpeg flags without invalidating on unrelated jobs.
+        recipe=$(sed -n '/^  build-linux:$/,/^    - name: Install and check FFmpeg for AppImage packaging$/p' .github/workflows/build.yml)
+        grep -q 'export FFMPEG_REV=' <<< "$recipe"
+        fingerprint=$({ gcc -dumpfullversion; getconf GNU_LIBC_VERSION; echo "$versions"; echo "$recipe"; } | sha256sum)
         echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
 
     # This workflow pins the FFmpeg sources, configure flags and source-built dependencies.
@@ -807,7 +812,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: ${{ runner.temp }}/ffmpeg-install
-        key: ffmpeg-${{ matrix.runner }}-${{ matrix.arch }}-${{ steps.ffmpeg-toolchain.outputs.id }}-${{ hashFiles('.github/workflows/build.yml') }}
+        key: ffmpeg-${{ matrix.runner }}-${{ matrix.arch }}-${{ steps.ffmpeg-toolchain.outputs.id }}
 
     - name: Build FFmpeg
       if: steps.ffmpeg.outputs.cache-hit != 'true'
