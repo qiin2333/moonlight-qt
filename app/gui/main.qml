@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.3
 import QtQuick.Window 2.2
 import QtQuick.Controls.Material as MaterialStyle
 
+import ShortcutBindings 1.0
 import ComputerManager 1.0
 import AutoUpdateChecker 1.0
 import StreamingPreferences 1.0
@@ -33,15 +34,13 @@ ApplicationWindow {
     readonly property var settingsItem: stackView.currentItem instanceof SettingsView
                                          ? stackView.currentItem : null
     readonly property string settingsSearchShortcutText: settingsSearchShortcut.nativeText
-    // StandardKey.Preferences 在 macOS 上是 ⌘,；在 Windows/Linux 上只是单独的
-    // Settings 键，普通键盘没有这个键，不值得列进快捷键表。
-    readonly property bool settingsShortcutHasModifiers: settingsShortcut.nativeText !== qsTranslate("QShortcut", "Settings")
+    readonly property bool editingShortcut: settingsItem !== null && settingsItem.shortcutEditorOpen
     readonly property var mainWindowShortcuts: [
-        { title: qsTr("Add PC manually"), keys: newPcShortcut.nativeText,
+        { title: qsTr("Add PC manually"), action: "new",
           description: qsTranslate("ShortcutReference", "On the host list.") },
-        { title: qsTr("Help"), keys: SystemProperties.hasBrowser ? helpShortcut.nativeText : "" },
-        { title: qsTr("Settings"), keys: settingsShortcutHasModifiers ? settingsShortcut.nativeText : "" },
-        { title: qsTranslate("SettingsView", "Search settings..."), keys: settingsSearchShortcut.nativeText,
+        { title: qsTr("Help"), action: "help", available: SystemProperties.hasBrowser },
+        { title: qsTr("Settings"), action: "settings" },
+        { title: qsTranslate("SettingsView", "Search settings..."), action: "search",
           description: qsTranslate("ShortcutReference", "While settings are open.") }
     ]
 
@@ -49,8 +48,8 @@ ApplicationWindow {
     // Windows/Linux 使用 Ctrl+K，macOS 使用 Cmd+K，并且只在设置页注册。
     Shortcut {
         id: settingsSearchShortcut
-        sequence: "Ctrl+K"
-        enabled: window.settingsItem !== null && !portableUpdateDialog.visible
+        sequences: ShortcutBindings.sequences.search
+        enabled: window.settingsItem !== null && !window.editingShortcut && !portableUpdateDialog.visible
         onActivated: window.settingsItem.openSearch()
     }
 
@@ -359,6 +358,10 @@ ApplicationWindow {
     }
 
     function goBack() {
+        if (editingShortcut) {
+            settingsItem.closeShortcutEditor()
+            return
+        }
         if (clearOnBack) {
             // Pop all items except the first one
             stackView.pop(null)
@@ -798,9 +801,9 @@ ApplicationWindow {
 
                 Shortcut {
                     id: newPcShortcut
-                    sequences: [StandardKey.New]
+                    sequences: ShortcutBindings.sequences.new
                     // 与 settingsShortcut 一致：按钮隐藏时同步停用，避免在其他页面弹出添加对话框。
-                    enabled: addPcButton.visible && !portableUpdateDialog.visible && !addPcDialog.visible && !stackView.currentItem.inviting
+                    enabled: !window.editingShortcut && addPcButton.visible && !portableUpdateDialog.visible && !addPcDialog.visible && !stackView.currentItem.inviting
                     onActivated: addPcButton.clicked()
                 }
 
@@ -826,8 +829,8 @@ ApplicationWindow {
 
                 Shortcut {
                     id: helpShortcut
-                    sequences: [StandardKey.HelpContents]
-                    enabled: helpButton.visible && !portableUpdateDialog.visible
+                    sequences: ShortcutBindings.sequences.help
+                    enabled: !window.editingShortcut && helpButton.visible && !portableUpdateDialog.visible
                     onActivated: helpButton.clicked()
                 }
 
@@ -898,9 +901,9 @@ ApplicationWindow {
 
                 Shortcut {
                     id: settingsShortcut
-                    sequences: [StandardKey.Preferences]
+                    sequences: ShortcutBindings.sequences.settings
                     // 设置页隐藏入口时同步停用快捷键，避免重复压入 SettingsView。
-                    enabled: settingsButton.visible && !portableUpdateDialog.visible
+                    enabled: !window.editingShortcut && settingsButton.visible && !portableUpdateDialog.visible
                     onActivated: settingsButton.clicked()
                 }
 

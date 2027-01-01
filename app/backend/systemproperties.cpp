@@ -20,6 +20,7 @@
 
 #include "gui/quitawareapplication.h"
 #include "gui/shortcuttext.h"
+#include "settings/shortcutbindings.h"
 #include "settings/streamingpreferences.h"
 #include "streaming/session.h"
 #include "streaming/streamutils.h"
@@ -262,7 +263,7 @@ void SystemProperties::refreshCurrentDisplayMode()
 
 QString SystemProperties::streamingShortcutText(Qt::Key key) const
 {
-    return ShortcutText::streaming(key);
+    return ShortcutBindings::streamText(key);
 }
 
 QString SystemProperties::sunshineCursorShortcutText() const

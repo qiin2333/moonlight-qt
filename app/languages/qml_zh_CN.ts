@@ -1962,6 +1962,11 @@
         <name>LegacySettingsPage</name>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
+            <source>Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games.</source>
+            <translation>绝对鼠标模式响应更快，适合桌面操作。游戏中需要控制视角时，请关闭此选项。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>Requires administrator approval on next launch. AirDrop and AirPlay may be unavailable until Moonlight exits. Skipped when local.moonlightqt.awdl is installed.</source>
             <translation>下次启动时需要管理员授权。退出 Moonlight 前，隔空投送和隔空播放可能不可用。已安装 local.moonlightqt.awdl 时会跳过此操作。</translation>
         </message>
@@ -2218,7 +2223,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>You can toggle this while streaming using %1.</source>
-            <translation>你可以使用 %1 切换显示本地鼠标模式。</translation>
+            <translation>串流时按 %1 即可切换此功能。</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
@@ -4956,6 +4961,36 @@
         <name>ShortcutReference</name>
         <message>
             <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Not set</source>
+            <translation>未设置</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Modified</source>
+            <translation>已修改</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Blocked by “%1”. Edit the local shortcut to free these keys.</source>
+            <translation>此组合键已被本地操作“%1”占用，修改后即可发送给主机。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Restore all defaults</source>
+            <translation>全部恢复默认</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Undo</source>
+            <translation>撤销</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Reset keyboard shortcuts in all categories, including hidden results?</source>
+            <translation>要恢复所有分类的默认快捷键吗？当前未显示的快捷键也会被重置。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
             <source>No matching shortcuts</source>
             <translation>没有匹配的快捷键</translation>
         </message>
@@ -6625,6 +6660,177 @@
             <location filename="../backend/streamlock.cpp"></location>
             <source>Pairing succeeded, but the stream password could not be reset. Close other Moonlight windows and check that you can save settings. Then unpair this device on the host and pair again using a PIN in Moonlight.</source>
             <translation>配对成功，但串流密码未能重置。请关闭其他 Moonlight 窗口，确认有配置文件的写入权限。然后在主机端解除本设备的配对，再回到 Moonlight 用 PIN 码重新配对。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShortcutEditorPage</name>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Edit shortcut</source>
+            <translation>编辑快捷键</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Disabled</source>
+            <translation>未设置</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Back</source>
+            <translation>返回</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Current: %1</source>
+            <translation>当前：%1</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Default: %1</source>
+            <translation>默认：%1</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Press Esc to stop recording</source>
+            <translation>按 Esc 停止录制</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Preview</source>
+            <translation>预览</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Press a key combination</source>
+            <translation>请按下组合键</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Stop recording</source>
+            <translation>停止录制</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Record shortcut</source>
+            <translation>录制快捷键</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Choose keys</source>
+            <translation>选择按键</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Key</source>
+            <translation>主键</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Restore default</source>
+            <translation>恢复默认</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Clear</source>
+            <translation>清除绑定</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Already assigned to %1.</source>
+            <translation>此快捷键已用于“%1”。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Swap gives the other action your current shortcut.</source>
+            <translation>交换后，另一项操作将使用当前快捷键。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Replace removes the shortcut from the other action.</source>
+            <translation>替换后，另一项操作的快捷键将被清除。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Choose a different shortcut.</source>
+            <translation>请选择其他快捷键。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>This shortcut is already set.</source>
+            <translation>当前已使用此快捷键。</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Save</source>
+            <translation>保存</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Swap</source>
+            <translation>交换</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Replace</source>
+            <translation>替换</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutEditorPage.qml"></location>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShortcutStore</name>
+        <message>
+            <location filename="../settings/shortcutstore.cpp"></location>
+            <source>Unknown action.</source>
+            <translation>找不到此操作。</translation>
+        </message>
+        <message>
+            <location filename="../settings/shortcutstore.cpp"></location>
+            <source>Use a letter with a modifier, or F1–F24.</source>
+            <translation>请使用修饰键搭配字母键，或使用 F1 至 F24。</translation>
+        </message>
+        <message>
+            <location filename="../settings/shortcutstore.cpp"></location>
+            <source>Add Ctrl, Alt or Meta to this shortcut.</source>
+            <translation>请同时按下 Ctrl、Alt 或系统键。</translation>
+        </message>
+        <message>
+            <location filename="../settings/shortcutstore.cpp"></location>
+            <source>This shortcut is reserved. Choose another one.</source>
+            <translation>此快捷键已被系统或文本编辑功能占用，请重新选择。</translation>
+        </message>
+        <message>
+            <location filename="../settings/shortcutstore.cpp"></location>
+            <source>Several actions use these keys. Change them separately.</source>
+            <translation>有多项操作占用这些按键，请分别修改。</translation>
+        </message>
+        <message>
+            <location filename="../settings/shortcutstore.cpp"></location>
+            <source>Moonlight will intercept this Sunshine shortcut.</source>
+            <translation>Moonlight 将拦截此快捷键，Sunshine 主机将无法收到。</translation>
+        </message>
+        <message>
+            <location filename="../settings/shortcutstore.cpp"></location>
+            <source>Resolve the conflict before saving.</source>
+            <translation>请先解决快捷键冲突再保存。</translation>
+        </message>
+        <message>
+            <location filename="../settings/shortcutstore.cpp"></location>
+            <source>Could not save shortcuts. Please try again.</source>
+            <translation>快捷键保存失败，请重试。</translation>
+        </message>
+        <message>
+            <location filename="../settings/shortcutstore.cpp"></location>
+            <source>Shortcuts changed in another window. Restart Moonlight before editing.</source>
+            <translation>其他窗口已修改快捷键，请重启 Moonlight 后再编辑。</translation>
+        </message>
+        <message>
+            <location filename="../settings/shortcutstore.cpp"></location>
+            <source>Click to record again.</source>
+            <translation>请重新录制快捷键。</translation>
         </message>
     </context>
 </TS>

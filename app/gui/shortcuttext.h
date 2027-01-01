@@ -21,9 +21,9 @@ inline QString streaming(Qt::Key key)
 // must name the physical keys that are forwarded as Ctrl and Alt. Mac key
 // mapping (Apple Silicon) and "Swap Alt and Win keys" both change which
 // physical keys those are.
-inline QString streamingForwarded(Qt::Key key, bool swapWinAltKeys,
-                                  bool macKeyMappingEnabled = false,
-                                  const QString& macWindowsKeys = QString())
+inline QKeySequence forwardedSequence(Qt::Key key, bool swapWinAltKeys,
+                                      bool macKeyMappingEnabled = false,
+                                      const QString& macWindowsKeys = QString())
 {
     // Qt reports the physical Control key as Meta on macOS and the Command
     // key as Control; Option is Alt. These are the physical Control, Win and
@@ -43,8 +43,7 @@ inline QString streamingForwarded(Qt::Key key, bool swapWinAltKeys,
         const int ctrl = macWindowsKeys.left(3).indexOf('C');
         const int alt = macWindowsKeys.left(3).indexOf('A');
         if (ctrl >= 0 && alt >= 0) {
-            return QKeySequence(physical[ctrl] | physical[alt] | Qt::ShiftModifier | int(key))
-                .toString(QKeySequence::NativeText);
+            return QKeySequence(physical[ctrl] | physical[alt] | Qt::ShiftModifier | int(key));
         }
     }
 #else
@@ -55,15 +54,18 @@ inline QString streamingForwarded(Qt::Key key, bool swapWinAltKeys,
     if (swapWinAltKeys) {
         // With the swap on, Alt reaches the host from the physical Win key
         // instead of the Alt key (while system key capture is active).
-        return QKeySequence(int(controlKey | winKey | Qt::ShiftModifier) | int(key))
-            .toString(QKeySequence::NativeText);
+        return QKeySequence(int(controlKey | winKey | Qt::ShiftModifier) | int(key));
     }
-    return streaming(key);
+    return QKeySequence(int(controlKey | Qt::AltModifier | Qt::ShiftModifier) | int(key));
 }
 
 // Same, using the current streaming preferences. Defined in shortcuttext.cpp so
 // that this header stays free of the preferences (and QQmlEngine) dependency.
-QString streamingForwarded(Qt::Key key);
+QKeySequence forwardedSequence(Qt::Key key);
+inline QString streamingForwarded(Qt::Key key)
+{
+    return forwardedSequence(key).toString(QKeySequence::NativeText);
+}
 
 inline QString switchApplications()
 {

@@ -95,6 +95,20 @@ template <typename Sender> int raiseKeys(QSet<uint32_t>& keysDown, bool clearKey
     return failedCount;
 }
 
+// Paste must not interrupt unrelated held game keys. Preserve the connection
+// ledger and leave failed modifier releases available for normal cleanup.
+template <typename Sender> void releasePasteModifiers(QSet<uint32_t>& localKeys, Sender send)
+{
+    const auto snapshot = localKeys;
+    for (uint32_t state : snapshot) {
+        const auto vk = code(state) & 0xff;
+        if ((vk >= 0xA0 && vk <= 0xA5) || vk == 0x5B || vk == 0x5C) {
+            if (send(state) == 0)
+                localKeys.remove(state);
+        }
+    }
+}
+
 // Release local keys and, when requested, keys forwarded during the connection.
 // The forwarded set can survive ordinary cleanup so a later connection reset can
 // retry a release that was queued before the connection failed.

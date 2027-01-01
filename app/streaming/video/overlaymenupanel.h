@@ -127,7 +127,7 @@ public:
 
     explicit OverlayMenuPanel(QWindow* parent = nullptr,
                               OverlayWindowMode windowMode = OverlayWindowMode::Detached,
-                              bool fullscreenShortcutEnabled = true);
+                              bool hasDesktop = true, const QHash<int, QString>& shortcutText = {});
     ~OverlayMenuPanel() override;
 
     void setActionCallback(ActionCallback cb) { m_ActionCallback = cb; }
@@ -314,7 +314,9 @@ private:
     int  m_CurrentLevel;
     int  m_HoveredIndex;
     bool m_Visible;
-    const bool m_FullscreenShortcutEnabled;
+    const bool m_HasDesktop;
+    const QHash<int, QString> m_ShortcutText;
+    QString m_MenuShortcut;
     bool m_AbsoluteMouse = true;
     bool m_LocalCursor = true;
     bool m_SunshineCursorShortcut = false;

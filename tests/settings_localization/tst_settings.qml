@@ -162,6 +162,8 @@ TestCase {
         compare(qsTranslate("ShortcutReference", "Hold %1").arg("LB"), "长按 LB")
         compare(qsTranslate("ShortcutReference", "Requires the overlay menu to be enabled."), "需要启用悬浮菜单。")
         compare(qsTranslate("LegacySettingsPage", "Language"), "语言")
+        compare(qsTranslate("LegacySettingsPage", "You can toggle this while streaming using %1.").arg("LB"),
+                "串流时按 LB 即可切换此功能。")
         compare(qsTranslate("LegacySettingsPage", "Software Settings"), "软件设置")
         compare(qsTranslate("LegacySettingsPage", "Video packet size"), "视频包大小")
         compare(qsTranslate("OverlayMenuPanel", "Compact labels"), "精简模式")

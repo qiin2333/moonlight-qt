@@ -1,6 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
+import ShortcutBindings 1.0
 import "."
+import ".."
 import "../theme"
 
 import SdlGamepadKeyNavigation 1.0
@@ -15,6 +18,18 @@ SettingsCard {
     searchKeywords: "Shortcuts Hotkeys Keyboard Gamepad"
 
     required property ShortcutFilterBar filters
+    signal editRequested(string action, string title, Item target)
+    property string saveError: ""
+
+    function conflict(key, mapping) {
+        // Both the local bindings and the physical host key mapping can change.
+        return mapping && ShortcutBindings.labels ? ShortcutBindings.hostConflict(key) : ""
+    }
+
+    function conflictText(id) {
+        return qsTr("Blocked by “%1”. Edit the local shortcut to free these keys.")
+                .arg(ShortcutBindings.title(id))
+    }
     property var mainWindowShortcuts: []
     readonly property var keyboardShortcuts: SystemProperties.streamingKeyboardShortcuts()
 
@@ -76,7 +91,11 @@ SettingsCard {
 
     component ShortcutRow: SettingsRow {
         id: shortcutRow
-        required property string keys
+        property string actionId: ""
+        property string blockedBy: ""
+        readonly property bool modified: !!ShortcutBindings.modified[actionId]
+        property string keys: ShortcutBindings.labels[actionId] || qsTr("Not set")
+        searchFocusTarget: editButton.visible ? editButton : shortcutRow
         property int shortcutScope: ShortcutFilterBar.Stream
         property bool sunshine: false
         readonly property bool matchesFilter: applicable && card.filters.includes(shortcutScope)
@@ -84,19 +103,63 @@ SettingsCard {
         // Search indexes applicable rows even when another filter is selected.
         applicable: keys !== ""
         visible: matchesFilter
-        searchKeywords: keys
+        searchKeywords: keys + (modified ? " " + qsTr("Modified") : "")
         Accessible.role: Accessible.StaticText
         Accessible.name: title + ", " + keys
         Accessible.description: description
 
-        Text {
-            width: Math.min(implicitWidth, Math.max(1, shortcutRow.width - 2 * Theme.spaceMd))
-            text: shortcutRow.keys
-            textFormat: Text.PlainText
-            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-            color: Theme.text
-            font.family: Theme.fontMono
-            font.pointSize: Theme.fontBody
+        Row {
+            spacing: Theme.spaceMd
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Theme.spaceXs
+                Text {
+                    anchors.right: parent.right
+                    width: Math.min(implicitWidth, Math.max(1, shortcutRow.width - 2 * Theme.spaceMd
+                                    - (editButton.visible ? editButton.width + Theme.spaceMd : 0)))
+                    text: shortcutRow.keys
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                    color: keyMouse.containsMouse ? Theme.accent : Theme.text
+                    font.family: Theme.fontMono
+                    font.pointSize: Theme.fontBody
+
+                    MouseArea {
+                        id: keyMouse
+                        anchors.fill: parent
+                        enabled: !!shortcutRow.actionId
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: editButton.clicked()
+                    }
+                }
+                Text {
+                    anchors.right: parent.right
+                    visible: shortcutRow.modified
+                    text: qsTr("Modified")
+                    color: Theme.accent
+                    font.family: Theme.fontSans
+                    font.pointSize: Theme.fontSettingsSubtitle
+                }
+            }
+            NavigableToolButton {
+                id: editButton
+                readonly property string editActionId: shortcutRow.blockedBy || shortcutRow.actionId
+                readonly property string actionTitle: shortcutRow.blockedBy
+                                                      ? ShortcutBindings.title(shortcutRow.blockedBy)
+                                                      : shortcutRow.title
+                visible: !!editActionId
+                anchors.verticalCenter: parent.verticalCenter
+                width: 40
+                height: 40
+                iconSource: "qrc:/res/fluent/tb-edit.svg"
+                iconSize: 20
+                ToolTip.delay: 600
+                ToolTip.visible: hovered
+                ToolTip.text: qsTranslate("SelectAddressDialog", "Edit") + " · " + actionTitle
+                Accessible.name: ToolTip.text + ", " + shortcutRow.keys
+                onClicked: card.editRequested(editActionId, actionTitle, editButton)
+            }
         }
     }
 
@@ -111,13 +174,13 @@ SettingsCard {
             required property var modelData
             title: qsTranslate("ShortcutReference", modelData.title)
             description: modelData.description ? qsTranslate("ShortcutReference", modelData.description) : ""
-            keys: modelData.keys
+            actionId: modelData.action
         }
     }
 
     ShortcutRow {
         title: qsTr("Toggle overlay menu")
-        keys: SystemProperties.streamingShortcutText(Qt.Key_O)
+        actionId: "O"
         description: qsTr("Requires the overlay menu to be enabled.")
     }
 
@@ -131,7 +194,8 @@ SettingsCard {
         sunshine: true
         title: qsTr("Toggle Sunshine video cursor")
         keys: SystemProperties.sunshineCursorShortcutText
-        description: qsTr("Requires a compatible Sunshine host.")
+        blockedBy: card.conflict(Qt.Key_N, keys)
+        description: blockedBy ? card.conflictText(blockedBy) : qsTr("Requires a compatible Sunshine host.")
     }
 
     ShortcutRow {
@@ -141,7 +205,11 @@ SettingsCard {
         searchKeywords: "Sunshine " + keys
         readonly property var searchAliases: ["F1", "F2", "F3", "F4", "F5", "F6", "F7",
                                               "F8", "F9", "F10", "F11", "F12", "F13"]
-        description: qsTr("Unavailable when the host pins the display.")
+        readonly property var blockedKeys: searchAliases.filter((name, i) => card.conflict(Qt.Key_F1 + i, keys))
+        blockedBy: blockedKeys.length ? card.conflict(Qt.Key_F1 + searchAliases.indexOf(blockedKeys[0]), keys) : ""
+        description: blockedBy ? blockedKeys.map(name => name + " · " + card.conflictText(
+                                      card.conflict(Qt.Key_F1 + searchAliases.indexOf(name), keys))).join("\n")
+                               : qsTr("Unavailable when the host pins the display.")
     }
 
     ShortcutRow {
@@ -149,9 +217,9 @@ SettingsCard {
         title: qsTr("Toggle virtual display (Foundation Sunshine)")
         keys: SystemProperties.sunshineVddShortcutText
         searchKeywords: "Sunshine VDD " + keys
-        description: keys === SystemProperties.streamingShortcutText(Qt.Key_V)
-                     ? qsTr("Moonlight uses this shortcut to paste text. It does not reach the host.")
-                     : qsTr("Requires the virtual display driver on the host.")
+        blockedBy: card.conflict(Qt.Key_V, keys)
+        description: blockedBy ? card.conflictText(blockedBy)
+                               : qsTr("Requires the virtual display driver on the host.")
     }
 
     SectionTitle {
@@ -165,16 +233,17 @@ SettingsCard {
         ShortcutRow {
             shortcutScope: ShortcutFilterBar.MainWindow
             required property var modelData
+            applicable: modelData.available !== false
             title: modelData.title
             description: modelData.description || ""
-            keys: modelData.keys
+            actionId: modelData.action
         }
     }
 
     ShortcutRow {
         shortcutScope: ShortcutFilterBar.MainWindow
         title: qsTranslate("ShortcutFilterBar", "Search shortcuts")
-        keys: card.filters.findShortcutText
+        actionId: "find"
     }
 
     SectionTitle {
@@ -214,6 +283,38 @@ SettingsCard {
         title: qsTr("Toggle Gamepad Mouse")
         description: qsTr("Requires Gamepad Mouse to be enabled.")
         keys: qsTr("Hold %1").arg(card.startButton)
+    }
+
+    Flow {
+        width: parent.width
+        spacing: Theme.spaceSm
+        visible: card.filters.selection !== ShortcutFilterBar.Gamepad && (ShortcutBindings.canUndo || Object.keys(ShortcutBindings.modified).length > 0)
+        PerfStatsFlatButton {
+            text: qsTr("Restore all defaults")
+            visible: Object.keys(ShortcutBindings.modified).length > 0
+            warn: true
+            onClicked: resetDialog.open()
+        }
+        PerfStatsFlatButton {
+            text: qsTr("Undo")
+            visible: ShortcutBindings.canUndo
+            onClicked: card.saveError = ShortcutBindings.undo()
+        }
+        Text {
+            width: parent.width
+            text: card.saveError
+            color: Theme.danger
+            visible: !!text
+            wrapMode: Text.Wrap
+        }
+    }
+
+    NavigableMessageDialog {
+        id: resetDialog
+        title: qsTr("Restore all defaults")
+        text: qsTr("Reset keyboard shortcuts in all categories, including hidden results?")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: card.saveError = ShortcutBindings.resetAll()
     }
 
     Text {

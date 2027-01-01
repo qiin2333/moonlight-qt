@@ -3,6 +3,7 @@
 #include <Limelight.h>
 #include "SDL_compat.h"
 #include "gui/shortcuttext.h"
+#include "settings/shortcutbindings.h"
 #include "keyboardstate.h"
 #include "mackeymapping.h"
 #include "mousemodestatus.h"
@@ -25,10 +26,6 @@ struct StreamingShortcut
     const char* title;
     const char* description = nullptr;
     bool requiresDesktop = false;
-
-    // The streaming bindings use A–Z, with a US key position as a fallback.
-    SDL_Keycode keyCode() const { return SDLK_a + (letter - Qt::Key_A); }
-    SDL_Scancode scanCode() const { return SDL_Scancode(SDL_SCANCODE_A + (letter - Qt::Key_A)); }
 };
 
 using Input = SdlInputHandler;
@@ -56,21 +53,38 @@ constexpr StreamingShortcut k_StreamingShortcuts[] = {
       QT_TRANSLATE_NOOP("ShortcutReference", "Disconnect and quit Moonlight") },
     { Input::KeyComboToggleKeyboardGrab, Qt::Key_K,
       QT_TRANSLATE_NOOP("ShortcutReference", "Toggle system shortcut capture"), nullptr, true },
+    { Input::KeyComboOverlayMenu, Qt::Key_O, nullptr },
 };
 static_assert(sizeof(k_StreamingShortcuts) / sizeof(k_StreamingShortcuts[0]) == Input::KeyComboMax);
+}
+
+SdlInputHandler::ShortcutSnapshot SdlInputHandler::shortcutSnapshot()
+{
+    ShortcutSnapshot result;
+    for (const auto& shortcut : k_StreamingShortcuts) {
+        const auto chord = ShortcutBindings::stream(shortcut.letter);
+        result.bindings.append(
+            { shortcut.action, shortcut.letter, chord.key, chord.mods, shortcut.requiresDesktop });
+        result.text.insert(shortcut.letter,
+                           ShortcutBindings::sequence(chord).toString(QKeySequence::NativeText));
+    }
+    return result;
 }
 
 QVariantList SdlInputHandler::streamingKeyboardShortcuts(bool hasDesktopEnvironment)
 {
     QVariantList rows;
     for (const auto& shortcut : k_StreamingShortcuts) {
-        if (shortcut.requiresDesktop && !hasDesktopEnvironment) {
+        // The overlay menu has its own settings row.
+        if (shortcut.action == KeyComboOverlayMenu ||
+            (shortcut.requiresDesktop && !hasDesktopEnvironment)) {
             continue;
         }
         rows.append(QVariantMap{
+            { QStringLiteral("action"), QString(QChar(ushort(shortcut.letter))) },
             { QStringLiteral("title"), QString::fromLatin1(shortcut.title) },
             { QStringLiteral("description"), QString::fromLatin1(shortcut.description) },
-            { QStringLiteral("keys"), ShortcutText::streaming(shortcut.letter) },
+            { QStringLiteral("keys"), ShortcutBindings::streamText(shortcut.letter) },
         });
     }
     return rows;
@@ -182,10 +196,6 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
         SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                     "Detected type clipboard text combo");
 
-        // Force raise all keys to ensure that none of them interfere
-        // with the text we're going to type.
-        raiseAllKeys();
-
         char* text;
         if (SDL_HasClipboardText() && (text = SDL_GetClipboardText()) != nullptr) {
             // Sending both CR and LF will lead to two newlines in the destination for
@@ -198,6 +208,14 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
                 }
             }
 
+            KeyboardState::releasePasteModifiers(m_KeysDown, [](uint32_t state) {
+                return LiSendKeyboardEvent2(KeyboardState::code(state), KEY_ACTION_UP,
+                                            KeyboardState::extendedModifier(state),
+                                            KeyboardState::flags(state));
+            });
+#if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
+            MacKeyMapping::reconcileReleased(m_MacPhysicalKeysDown, m_KeysDown);
+#endif
             // Send this text to the PC
             LiSendUtf8TextEvent(text, (unsigned int)strlen(text));
 
@@ -271,12 +289,14 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
     if (includeMouseMode) {
         // The condensed notice is a single line naming the mode; the cursor
         // line only accompanies the full notice and cursor toggles.
-        const bool condensed = m_MouseModeShortcutHintShown;
+        const auto shortcut = session->m_Shortcuts.text.value(Qt::Key_M);
+        const bool condensed = m_MouseModeShortcutHintShown || shortcut.isEmpty();
         if (!condensed) {
             session->markMouseModeShortcutHintShown();
         }
-        message = MouseModeStatus::mouseModeNotice(absolute, m_MouseModeShortcutHintShown) +
-                  (condensed ? QString() : QStringLiteral("\n") + message);
+        message =
+            MouseModeStatus::mouseModeNotice(absolute, m_MouseModeShortcutHintShown, shortcut) +
+            (condensed ? QString() : QStringLiteral("\n") + message);
     }
     int duration = 1500;
     if (cursorResult != LI_CURSOR_MODE_OK && cursorResult != LI_CURSOR_MODE_ERR_UNSUPPORTED) {
@@ -330,38 +350,10 @@ void SdlInputHandler::requestHostCursorToggle()
 }
 
 SdlInputHandler::KeyCombo
-SdlInputHandler::matchSpecialKeyCombo(const SDL_KeyboardEvent& event) const
+SdlInputHandler::matchSpecialKeyCombo(const SDL_KeyboardEvent& event,
+                                      const ShortcutSnapshot& shortcuts) const
 {
-    // Check for our special key combos
-    if (!event.repeat && (event.state == SDL_PRESSED) && (event.keysym.mod & KMOD_CTRL) &&
-        (event.keysym.mod & KMOD_ALT) && (event.keysym.mod & KMOD_SHIFT)) {
-        // First we test the SDLK combos for matches,
-        // that way we ensure that latin keyboard users
-        // can match to the key they see on their keyboards.
-        // If nothing matches that, we'll then go on to
-        // checking scancodes so non-latin keyboard users
-        // can have working hotkeys (though possibly in
-        // odd positions). We must do all SDLK tests before
-        // any scancode tests to avoid issues in cases
-        // where the SDLK for one shortcut collides with
-        // the scancode of another.
-
-        for (const auto& shortcut : k_StreamingShortcuts) {
-            if ((!shortcut.requiresDesktop || m_HasDesktopEnvironment) &&
-                event.keysym.sym == shortcut.keyCode()) {
-                return shortcut.action;
-            }
-        }
-
-        for (const auto& shortcut : k_StreamingShortcuts) {
-            if ((!shortcut.requiresDesktop || m_HasDesktopEnvironment) &&
-                event.keysym.scancode == shortcut.scanCode()) {
-                return shortcut.action;
-            }
-        }
-    }
-
-    return KeyComboMax;
+    return StreamShortcuts::match(event, shortcuts.bindings, m_HasDesktopEnvironment, KeyComboMax);
 }
 
 void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
@@ -371,11 +363,6 @@ void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
     char flags;
     bool shouldNotConvertToScanCodeOnServer = false;
     if (event->repeat) {
-        return;
-    }
-    const auto combo = matchSpecialKeyCombo(*event);
-    if (combo != KeyComboMax) {
-        performSpecialKeyCombo(combo);
         return;
     }
 

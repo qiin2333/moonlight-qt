@@ -2,6 +2,7 @@ import QtQuick 2.9
 import QtQuick.Controls
 import QtQuick.Window 2.2
 
+import ShortcutBindings 1.0
 import StreamingPreferences 1.0
 import SdlGamepadKeyNavigation 1.0
 import SystemProperties 1.0
@@ -32,6 +33,27 @@ FocusScope {
     property string searchQuery: ""
     property bool searchExpanded: false
     property bool performanceStatsEditorOpen: false
+    property bool shortcutEditorOpen: false
+    property Item shortcutReturnTarget
+    readonly property bool editorOpen: performanceStatsEditorOpen || shortcutEditorOpen
+
+    function closeShortcutEditor() {
+        shortcutEditorOpen = false
+        Qt.callLater(function() {
+            shortcutPage.forceContentLayout()
+            const item = settingsPage.shortcutReturnTarget
+            if (item && item.visible) {
+                item.forceActiveFocus(Qt.TabFocusReason)
+            } else {
+                shortcutFilters.forceActiveFocus(Qt.TabFocusReason)
+            }
+        })
+    }
+
+    Connections {
+        target: ShortcutBindings
+        function onBindingsChanged() { Qt.callLater(settingsPage.rebuildSearchIndex) }
+    }
     property var searchIndex: []
     property var searchResults: []
 
@@ -262,6 +284,11 @@ FocusScope {
     // 焦点在内容区时，B / Esc 先退回分类栏；已经在分类栏了才放行给 main.qml
     // 去弹出整个设置页。之前不分级，手柄用户在内容区随手一个 B 就整页退出了。
     Keys.onEscapePressed: function(event) {
+        if (shortcutEditorOpen) {
+            closeShortcutEditor()
+            event.accepted = true
+            return
+        }
         if (performanceStatsEditorOpen) {
             closePerformanceStatsEditor()
             event.accepted = true
@@ -311,7 +338,7 @@ FocusScope {
     Keys.onPressed: function(event) {
         // 编辑器打开时分类栏和内容区都被盖住，此时切分类只会让用户关掉编辑器后
         // 落进另一个分类，所以直接吞掉。
-        if (performanceStatsEditorOpen) {
+        if (editorOpen) {
             event.accepted = true
             return
         }
@@ -363,7 +390,7 @@ FocusScope {
 
         Rectangle {
             id: railBackground
-            visible: !settingsPage.performanceStatsEditorOpen
+            visible: !settingsPage.editorOpen
 
             anchors {
                 left: parent.left
@@ -435,7 +462,7 @@ FocusScope {
                     appWindow.gamepadOsk.openFor(field)
                 } else event.accepted = false
             }
-            visible: settingsPage.category === "shortcuts" && !settingsPage.performanceStatsEditorOpen
+            visible: settingsPage.category === "shortcuts" && !settingsPage.editorOpen
             anchors {
                 left: scrollArea.left
                 right: scrollArea.right
@@ -459,14 +486,14 @@ FocusScope {
 
         Shortcut {
             id: findShortcut
-            sequence: "Ctrl+F"
+            sequences: ShortcutBindings.sequences.find
             enabled: shortcutFilters.visible && !settingsPage.searchExpanded && settingsPage.activeFocus
             onActivated: shortcutFilters.focusSearch()
         }
 
         SettingsScrollArea {
             id: scrollArea
-            visible: !settingsPage.performanceStatsEditorOpen
+            visible: !settingsPage.editorOpen
 
             anchors {
                 top: shortcutFilters.visible ? shortcutFilters.bottom
@@ -512,6 +539,11 @@ FocusScope {
                 mainWindowShortcuts: settingsPage.ApplicationWindow.window
                                      ? settingsPage.ApplicationWindow.window.mainWindowShortcuts || [] : []
                 filters: shortcutFilters
+                onEditRequested: function(action, title, target) {
+                    settingsPage.shortcutReturnTarget = target
+                    settingsPage.shortcutEditorOpen = true
+                    shortcutEditor.openEditor(action, title)
+                }
             }
 
             EcosystemSettingsPage {
@@ -546,6 +578,14 @@ FocusScope {
                 height: visible ? implicitHeight : 0
             }
 
+        }
+
+        ShortcutEditorPage {
+            id: shortcutEditor
+            anchors.fill: parent
+            visible: settingsPage.shortcutEditorOpen
+            z: 20
+            onBackRequested: settingsPage.closeShortcutEditor()
         }
 
         PerfStatsSettingsPage {

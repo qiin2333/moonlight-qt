@@ -5,6 +5,7 @@ import QtQuick.Window 2.2
 import SdlGamepadKeyNavigation 1.0
 import Session 1.0
 import SystemProperties 1.0
+import ShortcutBindings 1.0
 import StreamingPreferences 1.0
 
 import "theme"
@@ -335,7 +336,7 @@ Item {
             // gamepad usage.
             hintText.text = qsTr("Tip:") + " " + qsTr("Press %1 to disconnect your session").arg(SdlGamepadKeyNavigation.getConnectedGamepads() > 0 &&
                                                   SdlGamepadKeyNavigation.gamepadQuitComboEnabled() ?
-                                                  quitComboHintText() : SystemProperties.streamingShortcutText(Qt.Key_Q))
+                                                  quitComboHintText() : ShortcutBindings.labels.Q)
 
             // Stop GUI gamepad usage now
             SdlGamepadKeyNavigation.disable()

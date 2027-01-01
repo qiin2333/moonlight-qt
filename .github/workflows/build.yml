@@ -335,6 +335,8 @@ jobs:
         )
         rem overlay_menu_navigation 用 QTest 合成鼠标事件,CI 无桌面会话,必须 offscreen
         set QT_QPA_PLATFORM=offscreen
+        call scripts\run-test.bat shortcut_bindings shortcut_bindings
+        if errorlevel 1 exit /b %ERRORLEVEL%
         call scripts\run-test.bat overlay_menu_navigation overlay_menu_navigation
         if errorlevel 1 exit /b %ERRORLEVEL%
 
