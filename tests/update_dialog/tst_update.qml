@@ -42,6 +42,37 @@ TestCase {
     function cleanup() {
         panel.failed()
         tryVerify(() => !panel.visible)
+        stackView.width = 800
+        stackView.height = 640
+    }
+    function test_responsivePreview() {
+        show(true)
+        panel.receiveNotes("6.7.0", "### Changes\n- One\n" + "Long text\n".repeat(60))
+        const artwork = item("updateArtwork")
+        const preview = item("notesPreview")
+        const primary = item("updateNow")
+        tryVerify(() => artwork.visible && preview.height > artwork.height)
+        compare(artwork.height, artwork.width)
+        verify(item("targetVersion").mapToItem(artwork, 0, 0).x < 0)
+        for (const size of [[420, 640], [480, 390], [360, 480]]) {
+            stackView.width = size[0]
+            stackView.height = size[1]
+            tryVerify(() => !artwork.visible && preview.visible && preview.height > 0 &&
+                      panel.width <= stackView.width && panel.height <= stackView.height)
+            waitForRendering(panel.contentItem)
+            const corner = primary.mapToItem(panel.contentItem, primary.width, primary.height)
+            verify(corner.x <= panel.availableWidth + 1 && corner.y <= panel.availableHeight + 1)
+            verify(item("updateLater").activeFocus)
+        }
+    }
+    function test_plainTextSections() {
+        show(true)
+        panel.receiveNotes("6.7.0", "## Moonlight 6.7.0\n### Changes\n- <b>Text</b>\n### Fixes\n- [Link](https://example.org)")
+        compare(panel.blocks.length, 4)
+        verify(panel.blocks[0].heading && panel.blocks[2].heading)
+        compare(panel.blocks[1].text, "• <b>Text</b>")
+        compare(panel.blocks[3].text, "• Link")
+        compare(item("notesBody").children[1].textFormat, Text.PlainText)
     }
     function test_later() {
         show(true)
@@ -135,6 +166,34 @@ TestCase {
         compare(actions.cancels, 0)
         verify(panel.opened)
         verify(!panel.inspected)
+    }
+    function test_signProgressAndInspection() {
+        show(true)
+        const loader = item("updateArtwork")
+        tryVerify(() => !!loader.item)
+        const scene = loader.item
+        tryCompare(scene, "status", Image.Ready)
+        const sign = item("updateSign")
+        const label = item("updateSignText")
+        verify(sign.visible)
+        compare(label.text, "V+")
+        panel.proceed()
+        compare(label.text, "…")
+        panel.progress = 53
+        compare(label.text, "53%")
+        panel.progress = 100
+        panel.verifying = true
+        panel.downloading = false
+        verify(sign.visible)
+        compare(label.text, "…")
+        panel.inspected = true
+        verify(!sign.visible)
+        tryCompare(scene, "celebration", 1)
+        panel.failed()
+        tryVerify(() => !panel.visible)
+        show(true)
+        tryVerify(() => item("updateSign").visible)
+        compare(item("updateSignText").text, "V+")
     }
     function test_noBrowser() {
         panel.hasBrowser = false
