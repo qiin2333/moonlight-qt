@@ -26,5 +26,5 @@ jobs:
     with:
       ci_version: ''
       fetch_depth: 0
-      arm_runner: ${{ inputs.runner || 'macos-26' }}
+      macos_runner: ${{ inputs.runner || 'macos-26' }}
       arm64_only: true

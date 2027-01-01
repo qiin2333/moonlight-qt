@@ -9,6 +9,13 @@ on:
     types: [ published ]
   workflow_dispatch:
     inputs:
+      macos_runner:
+        description: Universal DMG build host (use Intel if Apple Silicon is unavailable)
+        type: choice
+        options:
+          - macos-26
+          - macos-15-intel
+        default: macos-26
       publish_release:
         description: Rebuild a version tag and replace its existing release assets
         type: boolean
@@ -446,9 +453,7 @@ jobs:
     uses: ./.github/workflows/build-macos.yml
     with:
       ci_version: ${{ needs.version-tests.outputs.artifact-version }}
-      # Build ARM64 natively and cross-build x86_64 on Apple Silicon.
-      # Intel remains an independent native validation environment.
-      arm_runner: macos-26
+      macos_runner: ${{ inputs.macos_runner == 'macos-15-intel' && 'macos-15-intel' || 'macos-26' }}
 
   build-linux:
     needs: cpp-format

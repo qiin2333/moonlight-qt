@@ -44,10 +44,10 @@ lipo ./overlay_button_native_wake -verify_arch "${ARCH}"
 if [[ "${ARCH}" == "${host_arch}" ]]; then DYLD_LIBRARY_PATH="${SOURCE_ROOT}/libs/mac/lib" ./overlay_button_native_wake; fi
 popd >/dev/null
 
-if [[ "${ARCH}" == arm64 ]]; then
-  mkdir -p "${RUNNER_TEMP}/overlay_stats_bar"
-  pushd "${RUNNER_TEMP}/overlay_stats_bar" >/dev/null
-  qmake "${SOURCE_ROOT}/tests/overlay_stats_bar/overlay_stats_bar.pro"
+if [[ "${ARCH}" == "${host_arch}" ]]; then
+  mkdir -p "${RUNNER_TEMP}/overlay_stats_bar-${ARCH}"
+  pushd "${RUNNER_TEMP}/overlay_stats_bar-${ARCH}" >/dev/null
+  qmake "${SOURCE_ROOT}/tests/overlay_stats_bar/overlay_stats_bar.pro" QMAKE_APPLE_DEVICE_ARCHS="${ARCH}"
   make -j"$(sysctl -n hw.ncpu)"
   for scale in 1 1.5 2; do QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR="${scale}" ./overlay_stats_bar; done
   popd >/dev/null

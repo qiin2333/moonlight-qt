@@ -32,7 +32,7 @@ jobs:
       ci_version: ${{ inputs.ci_version }}
       fetch_depth: 0
       qt_version: '6.11.3'
-      arm_runner: ${{ inputs.native_arm && 'macos-26' || 'macos-15-intel' }}
+      macos_runner: ${{ inputs.native_arm && 'macos-26' || 'macos-15-intel' }}
       upload_symbols: true
 
   build:

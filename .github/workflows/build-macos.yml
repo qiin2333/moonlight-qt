@@ -13,8 +13,8 @@ on:
       qt_version:
         type: string
         default: '6.11.3'
-      arm_runner:
-        description: Runner for the Apple Silicon build and universal packaging
+      macos_runner:
+        description: Host runner for both slices and universal packaging
         type: string
         default: macos-26
       arm64_only:
@@ -40,8 +40,8 @@ env:
 
 jobs:
   build:
-    name: Build macOS slices and universal DMG (${{ inputs.x86_64_only && 'macos-15-intel' || inputs.arm_runner }})
-    runs-on: ${{ inputs.x86_64_only && 'macos-15-intel' || inputs.arm_runner }}
+    name: Build macOS slices and universal DMG (${{ inputs.x86_64_only && 'macos-15-intel' || inputs.macos_runner }})
+    runs-on: ${{ inputs.x86_64_only && 'macos-15-intel' || inputs.macos_runner }}
     # Both slices and packaging share one runner. Keep enough time for two cold builds.
     timeout-minutes: 150
     env:
@@ -184,7 +184,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: ${{ runner.temp }}/dmg-tools
-        key: macos-${{ inputs.arm_runner }}-${{ runner.arch }}-node${{ steps.node.outputs.major }}-create-dmg-8.1.0
+        key: macos-${{ inputs.macos_runner }}-${{ runner.arch }}-node${{ steps.node.outputs.major }}-create-dmg-8.1.0
 
     - name: Install DMG tools
       if: ${{ !inputs.arm64_only && !inputs.x86_64_only && steps.dmg-tools.outputs.cache-hit != 'true' }}
