@@ -38,6 +38,40 @@ private slots:
 
     void init() { QSettings().clear(); }
 
+    void settingsBinding()
+    {
+        ShortcutStore store(actions(), host);
+        const QString original = store.defaultText("settings");
+        QVERIFY(store.apply("settings", "Ctrl+Shift+J", "save").isEmpty());
+        QVERIFY(store.modified().contains("settings"));
+        QVERIFY(store.apply("settings", "disabled", "save").isEmpty());
+        QVERIFY(store.text("settings").isEmpty());
+        QVERIFY(store.apply("settings", "default", "save").isEmpty());
+        QCOMPARE(store.text("settings"), original);
+        QVERIFY(!store.modified().contains("settings"));
+    }
+
+    void physicalModifiers()
+    {
+        ShortcutStore store(actions(), host);
+        for (const auto modifier : { Qt::ControlModifier, Qt::MetaModifier }) {
+            const auto mods = modifier | Qt::AltModifier | Qt::ShiftModifier;
+            const auto candidate = store.compose("F13", int(mods));
+            QVERIFY(store.apply("V", candidate.value("value").toString(), "save").isEmpty());
+            const auto chord = ShortcutBindings::stream(Qt::Key_V);
+            QCOMPARE(chord.key, int(Qt::Key_F13));
+            QCOMPARE(chord.mods, mods);
+            QCOMPARE(store.text("V"), candidate.value("label").toString());
+        }
+#ifdef Q_OS_MACOS
+        QCOMPARE(store.compose("K", int(Qt::MetaModifier)).value("value").toString(),
+                 QString("Ctrl+K"));
+        QCOMPARE(store.compose("K", int(Qt::ControlModifier)).value("value").toString(),
+                 QString("Meta+K"));
+        QVERIFY(!store.apply("V", "Ctrl+Q", "save").isEmpty());
+#endif
+    }
+
     void persistence()
     {
         ShortcutStore store(actions(), host);

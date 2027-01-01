@@ -35,15 +35,11 @@ ApplicationWindow {
                                          ? stackView.currentItem : null
     readonly property string settingsSearchShortcutText: settingsSearchShortcut.nativeText
     readonly property bool editingShortcut: settingsItem !== null && settingsItem.shortcutEditorOpen
-    // StandardKey.Preferences 在 macOS 上是 ⌘,；在 Windows/Linux 上只是单独的
-    // Settings 键，普通键盘没有这个键，不值得列进快捷键表。
-    readonly property bool settingsShortcutHasModifiers: !!ShortcutBindings.defaultText("settings")
-                                                         && ShortcutBindings.defaultText("settings") !== qsTranslate("QShortcut", "Settings")
     readonly property var mainWindowShortcuts: [
         { title: qsTr("Add PC manually"), action: "new",
           description: qsTranslate("ShortcutReference", "On the host list.") },
         { title: qsTr("Help"), action: "help", available: SystemProperties.hasBrowser },
-        { title: qsTr("Settings"), action: "settings", available: settingsShortcutHasModifiers },
+        { title: qsTr("Settings"), action: "settings" },
         { title: qsTranslate("SettingsView", "Search settings..."), action: "search",
           description: qsTranslate("ShortcutReference", "While settings are open.") }
     ]

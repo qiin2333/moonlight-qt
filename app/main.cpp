@@ -1373,9 +1373,14 @@ int main(int argc, char *argv[])
                                                 [](QQmlEngine*, QJSEngine*) -> QObject* {
                                                     return new AutoUpdateChecker();
                                                 });
-    auto* shortcutStore = new ShortcutStore(SdlInputHandler::streamingKeyboardShortcuts(true),
-                                            &ShortcutText::forwardedSequence, &app);
-    qmlRegisterSingletonInstance("ShortcutBindings", 1, 0, "ShortcutBindings", shortcutStore);
+    // Load bindings for command-line streams too, before any QML page requests the store.
+    static auto* const shortcutStore = new ShortcutStore(
+        SdlInputHandler::streamingKeyboardShortcuts(true), &ShortcutText::forwardedSequence, &app);
+    qmlRegisterSingletonType<ShortcutStore>(
+        "ShortcutBindings", 1, 0, "ShortcutBindings", [](QQmlEngine*, QJSEngine*) -> QObject* {
+            QQmlEngine::setObjectOwnership(shortcutStore, QQmlEngine::CppOwnership);
+            return shortcutStore;
+        });
     qmlRegisterSingletonType<SystemProperties>("SystemProperties", 1, 0,
                                                "SystemProperties",
                                                [](QQmlEngine*, QJSEngine*) -> QObject* {

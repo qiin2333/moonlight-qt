@@ -46,7 +46,7 @@ bool isHostKey(const QKeySequence& sequence, ShortcutStore::HostSequence hostSeq
 {
     if (sequence.isEmpty())
         return false;
-    const auto key = sequence[0].key();
+    const auto key = Qt::Key(ShortcutBindings::fromSequence(sequence).key);
     return (key == Qt::Key_N || key == Qt::Key_V || (key >= Qt::Key_F1 && key <= Qt::Key_F13)) &&
            sequence == hostSequence(key);
 }
@@ -188,7 +188,7 @@ QString ShortcutStore::validate(const QString& id, const QString& value) const
 #elif defined(Q_OS_WIN)
         || (key.key == Qt::Key_L && mods == Qt::MetaModifier)
 #endif
-        || (!isStream(id) && seq[0].keyboardModifiers() == Qt::ControlModifier &&
+        || (!isStream(id) && mods == ShortcutBindings::swapMacModifiers(Qt::ControlModifier) &&
             QStringLiteral("ACVXYZ").contains(QChar(key.key))))
         return tr("This shortcut is reserved. Choose another one.");
     return {};
@@ -347,7 +347,7 @@ QVariantMap ShortcutStore::compose(const QString& key, int physicalModifiers) co
     if (base.isEmpty())
         return {};
     const auto seq = ShortcutBindings::sequence(
-        { int(base[0].key()), Qt::KeyboardModifiers(physicalModifiers) });
+        { ShortcutBindings::fromSequence(base).key, Qt::KeyboardModifiers(physicalModifiers) });
     return { { "value", portable(seq) }, { "label", seq.toString(QKeySequence::NativeText) } };
 }
 
@@ -417,7 +417,7 @@ bool ShortcutStore::eventFilter(QObject* target, QEvent* event)
     }
     if (event->type() == QEvent::KeyPress && !m_HeldKey) {
         m_HeldKey = key;
-        m_Pending = QKeySequence(input->keyCombination());
+        m_Pending = QKeySequence(int(input->modifiers()) | key);
         Q_EMIT recordingText(m_Pending.toString(QKeySequence::NativeText));
     } else if (event->type() == QEvent::KeyRelease && m_HeldKey && key == m_HeldKey) {
         const auto seq = m_Pending;

@@ -2223,7 +2223,7 @@
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
             <source>You can toggle this while streaming using %1.</source>
-            <translation>你可以使用 %1 切换显示本地鼠标模式。</translation>
+            <translation>串流时按 %1 即可切换此功能。</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

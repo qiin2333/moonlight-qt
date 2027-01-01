@@ -30,8 +30,14 @@ inline Chord fromSequence(const QKeySequence& sequence)
 {
     if (sequence.isEmpty())
         return { 0, {} };
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     const auto combination = sequence[0];
     return { int(combination.key()), swapMacModifiers(combination.keyboardModifiers()) };
+#else
+    const int combined = sequence[0];
+    constexpr int mask = int(Qt::KeyboardModifierMask);
+    return { combined & ~mask, swapMacModifiers(Qt::KeyboardModifiers(combined & mask)) };
+#endif
 }
 
 inline Chord standard(int key)
