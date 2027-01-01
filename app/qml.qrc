@@ -4,7 +4,6 @@
         <file>gui/UpdateDialog.qml</file>
         <file>gui/StreamLockDialog.qml</file>
         <file>gui/UpdateWorkshop.qml</file>
-        <file>gui/WorkshopScene.js</file>
         <file>gui/TrayCloseState.qml</file>
         <file>gui/TrayIcon.qml</file>
         <file>gui/CloseActionDialog.qml</file>
