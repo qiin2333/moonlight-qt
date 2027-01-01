@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>निरपेक्ष माउस मोड में माउस कर्सर को स्ट्रीमिंग वीडियो क्षेत्र तक सीमित करता है। स्वचालित मोड एकल-डिस्प्ले फ़ुलस्क्रीन या ट्रू फ़ुलस्क्रीन में लॉक करता है।</translation>
+            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
+            <translation>निरपेक्ष माउस मोड में स्वचालित सेटिंग फ़ुलस्क्रीन में भी कर्सर को स्वतंत्र रखती है। इसे वीडियो क्षेत्र तक सीमित रखने के लिए “हमेशा” चुनें।</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

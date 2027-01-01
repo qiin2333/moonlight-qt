@@ -541,7 +541,7 @@ Column {
         ChoiceRow {
             title: qsTr("Pointer region lock")
             searchKeywords: "Pointer region lock confine cursor mouse free multi monitor"
-            description: qsTr("Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.") + " " +
+            description: qsTr("In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.") + " " +
                          qsTr("Use %1 to toggle pointer region lock while streaming.").arg(SystemProperties.streamingShortcutText(Qt.Key_L))
             controlEnabled: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
             selectedValue: StreamingPreferences.pointerRegionLockMode

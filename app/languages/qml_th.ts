@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>จำกัดเคอร์เซอร์เมาส์ให้อยู่ภายในพื้นที่วิดีโอสตรีมในโหมดเมาส์สัมบูรณ์ โหมดอัตโนมัติจะล็อกเมื่อเต็มหน้าจอบนระบบจอเดียวหรือเต็มหน้าจอแบบแท้จริง</translation>
+            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
+            <translation>ในโหมดเมาส์สัมบูรณ์ การตั้งค่าอัตโนมัติจะปล่อยให้ตัวชี้เคลื่อนที่ได้อย่างอิสระแม้ในโหมดเต็มหน้าจอ เลือก “เสมอ” เพื่อจำกัดตัวชี้ให้อยู่ในพื้นที่วิดีโอ</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

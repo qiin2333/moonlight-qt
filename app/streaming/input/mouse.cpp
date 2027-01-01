@@ -315,12 +315,11 @@ void SdlInputHandler::updatePointerRegionLock()
         return;
     }
 
-    // Our pointer lock behavior tracks with the fullscreen mode unless the user has
-    // toggled it themselves using the keyboard shortcut. If that's the case, they
-    // have full control over it and we don't touch it anymore.
+    // A manual toggle from the shortcut or overlay overrides the initial
+    // policy for this session, including across fullscreen transitions.
     if (!m_PointerRegionLockToggledByUser) {
         bool defaultFullscreenLock = false;
-        // Lock the pointer in true full-screen mode or in any fullscreen mode when only a single monitor is present
+        // Only the relative-mode fallback uses the fullscreen policy.
         if (Session* session = Session::get();
             session != nullptr && session->usesQtWaylandStreamWindow()) {
             // Native Wayland has only compositor-managed fullscreen. Preserve

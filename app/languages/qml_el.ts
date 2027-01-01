@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>Περιορίζει τον δρομέα του ποντικιού στην περιοχή βίντεο της ροής σε απόλυτη λειτουργία ποντικιού. Το Αυτόματο κλειδώνει σε πλήρη οθόνη με μία οθόνη ή σε πραγματική πλήρη οθόνη.</translation>
+            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
+            <translation>Στην απόλυτη λειτουργία ποντικιού, η αυτόματη ρύθμιση αφήνει τον δείκτη ελεύθερο ακόμη και σε πλήρη οθόνη. Επιλέξτε «Πάντα» για να τον περιορίσετε στην περιοχή του βίντεο.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

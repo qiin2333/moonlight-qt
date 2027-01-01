@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>Abszolút egérmódban a streamelt videó területére korlátozza az egérkurzort. Az Automatikus mód egykijelzős teljes képernyőn vagy valódi teljes képernyőn zárol.</translation>
+            <source>In absolute mouse mode, Automatic leaves the pointer free even in fullscreen. Choose Always to confine it to the video area.</source>
+            <translation>Abszolút egérmódban az automatikus beállítás teljes képernyőn is szabadon hagyja a mutatót. A „Mindig” beállítás a videó területére korlátozza.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
