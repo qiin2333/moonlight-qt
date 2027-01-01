@@ -305,15 +305,14 @@ int main(int argc, char **argv)
     panel.closeMenu();
     QTest::qWait(220);
 
-    // Mouse submenu groups M/C/N/Z. The Sunshine-only action is disabled for
-    // other hosts and dispatches normally after Sunshine is detected.
+    // Mouse submenu groups M/C/N/Z/L. Region lock only applies to absolute input.
     int mouseActions = 0;
     OverlayMenuPanel::MenuAction lastMouseAction = OverlayMenuPanel::MenuAction::MenuActionMax;
     panel.setActionCallback([&](OverlayMenuPanel::MenuAction action) {
         ++mouseActions;
         lastMouseAction = action;
     });
-    panel.updateMouseState(false, false, false, true);
+    panel.updateMouseState(false, false, false, true, true);
     panel.showAtCursor(0, 0, 1600, 1200, QPoint(400, 400), false);
     QTest::qWait(240);
     // USB is available, so the Mouse entry follows it at top-level row 5.
@@ -325,7 +324,35 @@ int main(int argc, char **argv)
     if (mouseActions != 0 || !panel.isMenuVisible())
         qFatal("unsupported host cursor action fired");
 
-    panel.updateMouseState(false, false, true, true);
+    const auto lock = OverlayMenuPanel::MenuAction::TogglePointerRegionLock;
+    const QPoint lockRow(140, 8 + 32 + 4 + 4 * 38 + 19);
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, lockRow);
+    if (mouseActions != 0 || panel.toggleStateOf(lock))
+        qFatal("relative input exposed an active pointer region lock");
+
+    panel.updateMouseState(true, false, true, true, true);
+    if (!panel.toggleStateOf(lock) || panel.detailOf(lock) != ShortcutText::streaming(Qt::Key_L))
+        qFatal("mouse page did not reflect the session's pointer lock");
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, lockRow);
+    if (mouseActions != 1 || lastMouseAction != lock || panel.toggleStateOf(lock) ||
+        !panel.isMenuVisible())
+        qFatal("mouse click did not toggle pointer lock in place");
+    panel.updateMouseState(true, false, true, true, false);
+    panel.updateStatsCompactState(true);
+    if (panel.toggleStateOf(lock))
+        qFatal("menu rebuild restored a stale pointer lock");
+    panel.gamepadBack();
+    QTest::qWait(180);
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
+                      QPoint(140, 8 + 32 + 4 + 5 * 38 + 19));
+    QTest::qWait(180);
+    panel.gamepadMoveUp(); // Wrap to the final mouse row.
+    panel.gamepadSelect();
+    if (mouseActions != 2 || lastMouseAction != lock || !panel.toggleStateOf(lock) ||
+        !panel.isMenuVisible())
+        qFatal("gamepad did not toggle pointer lock in place");
+    panel.updateMouseState(true, false, true, true, true);
+    mouseActions = 0;
     const OverlayMenuPanel::MenuAction expectedMouseActions[] = {
         OverlayMenuPanel::MenuAction::ToggleMouseMode,
         OverlayMenuPanel::MenuAction::ToggleCursorHide,
@@ -345,6 +372,17 @@ int main(int argc, char **argv)
             qFatal("mouse submenu did not dispatch the expected action");
         QTest::qWait(180);
     }
+    // The original Quick Actions entry still dispatches L and closes the menu.
+    panel.showAtCursor(0, 0, 1600, 1200, QPoint(400, 400), false);
+    QTest::qWait(180);
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier, QPoint(140, 8 + 32 + 4 + 19));
+    QTest::qWait(180);
+    QTest::mouseClick(&panel, Qt::LeftButton, Qt::NoModifier,
+                      QPoint(140, 8 + 32 + 4 + 5 * 38 + 19));
+    QTest::qWait(180);
+    if (mouseActions != 5 || lastMouseAction != lock || panel.isMenuVisible())
+        qFatal("quick action no longer dispatched pointer lock and closed");
+
     // Disconnect must remain clickable near the bottom, even if the list must scroll.
     auto lastVisibleRow = [&] {
         return QPoint(140,

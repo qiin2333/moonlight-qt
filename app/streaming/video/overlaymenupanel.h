@@ -34,7 +34,7 @@
  *   Level 1 (Actions):  Quit, Performance Stats, Minimize, ...
  *   Level 2 (Bitrate):  piecewise-linear scrubber row + 1/2/5/10/20/30/50/100 Mbps presets
  *   Level 3 (Position): Top, Right, Left, Floating button, Disabled
- *   Level 4 (Mouse):    Mouse mode, cursor source, host cursor, capture
+ *   Level 4 (Mouse):    Mouse mode, cursor source, host cursor, capture, pointer lock
  *   Level 5 (Volume):   Local playback volume, 0–100%
  *   Level 6 (USB):      Remote USB devices when supported
  *   Developer builds may append a function-test panel entry.
@@ -184,7 +184,7 @@ public:
     void updateStatsCompactState(bool enabled);
     void updateGamepadMouseState(bool enabled);
     void updateMouseState(
-        bool absolute, bool localCursor, bool sunshineHost, bool captured,
+        bool absolute, bool localCursor, bool sunshineHost, bool captured, bool pointerRegionLock,
         const QString& sunshineCursorShortcutText = ShortcutText::streaming(Qt::Key_N));
     void updateFileMappingState(FileMappingState state, const QString& detail);
     void updateRemoteUsbState(bool available,
@@ -320,6 +320,7 @@ private:
     bool m_SunshineCursorShortcut = false;
     QString m_SunshineCursorShortcutText = ShortcutText::streaming(Qt::Key_N);
     bool m_MouseCaptured = true;
+    bool m_PointerRegionLock = false;
     bool m_StatsCompact = false;
     // Kept as members so the rebuilds in buildMenuLevels() can restore them.
     bool m_MicrophoneEnabled = false;

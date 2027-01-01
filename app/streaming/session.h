@@ -260,6 +260,7 @@ private:
     void showQtOverlayMenu(std::optional<QPoint> pointerGlobalPosition = std::nullopt,
                            bool closeWhenPointerOutside = true);
     void hideQtOverlayMenu();
+    void updateMouseMenuState();
     void toggleQtOverlayMenu();
     bool isStreamingWindowVisible() const;
     bool isStreamingWindowFocused() const;

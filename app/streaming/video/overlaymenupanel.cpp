@@ -317,9 +317,15 @@ void OverlayMenuPanel::buildMenuLevels()
     shortcuts.items.push_back({ tr("Paste Clipboard"), ShortcutText::streaming(Qt::Key_V),
                                 MenuItemType::Action, MenuAction::PasteText, 0, true, false,
                                 false });
-    shortcuts.items.push_back({ tr("Pointer Region Lock"), ShortcutText::streaming(Qt::Key_L),
-                                MenuItemType::Action, MenuAction::TogglePointerRegionLock, 0, true,
-                                false, false });
+    MenuItem pointerLock{ tr("Pointer Region Lock"),
+                          ShortcutText::streaming(Qt::Key_L),
+                          MenuItemType::Action,
+                          MenuAction::TogglePointerRegionLock,
+                          0,
+                          true,
+                          false,
+                          false };
+    shortcuts.items.push_back(pointerLock);
     m_MenuLevels.push_back(shortcuts);
 
     // === Level 2: Bitrate (piecewise-linear scrubber row + presets) ===
@@ -367,6 +373,12 @@ void OverlayMenuPanel::buildMenuLevels()
     mouse.items.push_back({ m_MouseCaptured ? tr("Ungrab Mouse") : tr("Capture Mouse"),
                             ShortcutText::streaming(Qt::Key_Z), MenuItemType::Action,
                             MenuAction::UngrabInput, 0, true, false, false });
+    // Keep Quick Actions' close-on-select behavior. The mouse page shows
+    // the session setting and stays open while capture is suspended.
+    pointerLock.type = MenuItemType::Toggle;
+    pointerLock.enabled = m_AbsoluteMouse;
+    pointerLock.toggleState = m_AbsoluteMouse && m_PointerRegionLock;
+    mouse.items.push_back(std::move(pointerLock));
     m_MenuLevels.push_back(std::move(mouse));
 
     MenuLevel volume;
@@ -469,10 +481,12 @@ void OverlayMenuPanel::buildMenuLevels()
 }
 
 void OverlayMenuPanel::updateMouseState(bool absolute, bool localCursor, bool sunshineHost,
-                                        bool captured, const QString& sunshineCursorShortcutText)
+                                        bool captured, bool pointerRegionLock,
+                                        const QString& sunshineCursorShortcutText)
 {
     if (m_AbsoluteMouse == absolute && m_LocalCursor == localCursor &&
         m_SunshineCursorShortcut == sunshineHost && m_MouseCaptured == captured &&
+        m_PointerRegionLock == pointerRegionLock &&
         m_SunshineCursorShortcutText == sunshineCursorShortcutText) {
         return;
     }
@@ -480,6 +494,7 @@ void OverlayMenuPanel::updateMouseState(bool absolute, bool localCursor, bool su
     m_LocalCursor = localCursor;
     m_SunshineCursorShortcut = sunshineHost;
     m_MouseCaptured = captured;
+    m_PointerRegionLock = pointerRegionLock;
     m_SunshineCursorShortcutText = sunshineCursorShortcutText;
     buildMenuLevels();
     if (m_Visible) {
@@ -801,7 +816,7 @@ bool OverlayMenuPanel::toggleStateOf(MenuAction action) const
 {
     for (const auto& level : m_MenuLevels) {
         for (const auto& item : level.items) {
-            if (item.action == action) {
+            if (item.action == action && item.type == MenuItemType::Toggle) {
                 return item.toggleState;
             }
         }
@@ -1364,6 +1379,17 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
     int iconW = hasIcons ? m_IconAreaWidth : 0;
     int labelX = textPad + iconW;
 
+    const auto drawShortcut = [&](const MenuItem& item, int y, int width, QColor detailColor) {
+        const int topH = qRound(m_ItemHeight * 0.58);
+        p.drawText(QRect(labelX, y, width, topH), Qt::AlignLeft | Qt::AlignBottom,
+                   p.fontMetrics().elidedText(item.label, Qt::ElideRight, width));
+        p.setFont(m_DetailFont);
+        p.setPen(detailColor);
+        p.drawText(QRect(labelX, y + topH, width, m_ItemHeight - topH),
+                   Qt::AlignLeft | Qt::AlignTop,
+                   p.fontMetrics().elidedText(item.detail, Qt::ElideRight, width));
+    };
+
     const int endRow = qMin(m_FirstRow + m_VisibleRows, static_cast<int>(items.size()));
     for (int i = m_FirstRow; i < endRow; ++i) {
         int itemY = rowY(i);
@@ -1421,12 +1447,17 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
         else if (item.type == MenuItemType::Toggle) {
             p.setFont(m_LabelFont);
             p.setPen(item.enabled ? MenuText : MenuFaint);
-            QRect lr(labelX, itemY, cw - labelX - 52, m_ItemHeight);
-            p.drawText(lr, Qt::AlignLeft | Qt::AlignVCenter, item.label);
-
             // Square track and square thumb, matching HardSwitch.qml.
             const int trackW = 40, trackH = 20;
             const int trackX = cw - textPad - trackW;
+            const int labelWidth = trackX - labelX - 8;
+            if (item.detail.isEmpty()) {
+                p.drawText(QRect(labelX, itemY, labelWidth, m_ItemHeight),
+                           Qt::AlignLeft | Qt::AlignVCenter,
+                           p.fontMetrics().elidedText(item.label, Qt::ElideRight, labelWidth));
+            } else {
+                drawShortcut(item, itemY, labelWidth, item.enabled ? MenuDim : MenuFaint);
+            }
             const int trackY = itemY + (m_ItemHeight - trackH) / 2;
             const QRect track(trackX, trackY, trackW, trackH);
             p.fillRect(track, item.toggleState ? MenuAccent : MenuHover);
@@ -1513,14 +1544,8 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
             bool hasShortDetail = !item.detail.isEmpty() && item.detail.length() <= 3;
 
             if (hasLongDetail) {
-                int topH = qRound(m_ItemHeight * 0.58);
-                QRect lb(labelX, itemY, cw - labelX - textPad, topH);
-                p.drawText(lb, Qt::AlignLeft | Qt::AlignBottom, item.label);
-
-                p.setFont(m_DetailFont);
-                p.setPen(activationPrompt ? MenuAccent : MenuDim);
-                QRect sr(labelX, itemY + topH, cw - labelX - textPad, m_ItemHeight - topH);
-                p.drawText(sr, Qt::AlignLeft | Qt::AlignTop, item.detail);
+                drawShortcut(item, itemY, cw - labelX - textPad,
+                             activationPrompt ? MenuAccent : MenuDim);
             } else {
                 int detailWidth = 0;
                 if (hasShortDetail) {
