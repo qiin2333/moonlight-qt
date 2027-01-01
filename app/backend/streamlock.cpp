@@ -89,6 +89,20 @@ struct Result
     QByteArray replacement;
 };
 
+bool matchesDigest(const char* actual, const char* expected)
+{
+#ifdef STEAM_LINK
+    // The Steam Link SDK predates CRYPTO_memcmp. Always examine all bytes
+    // and keep the compiler from replacing the loop with an early exit.
+    volatile unsigned int difference = 0;
+    for (int i = 0; i < DigestSize; ++i)
+        difference = difference | static_cast<unsigned char>(actual[i] ^ expected[i]);
+    return difference == 0;
+#else
+    return CRYPTO_memcmp(actual, expected, DigestSize) == 0;
+#endif
+}
+
 Result checkPassword(const QByteArray& record, const QString& password, const QString& replacement)
 {
     if (!record.isEmpty()) {
@@ -97,8 +111,7 @@ Result checkPassword(const QByteArray& record, const QString& password, const QS
         const auto digest = derive(password, record.mid(Prefix.size(), SaltSize));
         if (digest.isEmpty())
             return { "storage", {} };
-        if (CRYPTO_memcmp(digest.constData(), record.constData() + Prefix.size() + SaltSize,
-                          DigestSize))
+        if (!matchesDigest(digest.constData(), record.constData() + Prefix.size() + SaltSize))
             return { "incorrect", {} };
     }
     if (replacement.isEmpty())
