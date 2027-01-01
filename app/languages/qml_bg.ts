@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>Ограничава курсора на мишката до видео областта на стрийма в абсолютен режим на мишката. Автоматичният режим заключва при цял екран с един монитор или истински цял екран.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Задържа показалеца в картината, за да избегнете случайни щраквания на други екрани. В автоматичен режим той остава свободен дори на цял екран. Изберете „Винаги“ за заключване при всяко стриймване.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

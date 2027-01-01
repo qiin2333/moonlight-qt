@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>نیشاندەری مشک لە ناوچەی ڤیدیۆی پەخش سنووردار دەکات لە دۆخی ڕەهای مشکدا. دۆخی خۆکار لە پڕشاشەی یەک-پیشاندەر یان پڕشاشەی ڕاستەقینەدا قفڵ دەکات.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>نیشاندەر لە ناو وێنەی پەخشدا دەهێڵێتەوە بۆ ڕێگریکردن لە کلیکی هەڵە لەسەر شاشەکانی تر. دۆخی خۆکار تەنانەت لە پڕشاشەشدا نیشاندەر ئازاد دەهێڵێتەوە. بۆ قفڵکردن لە هەر پەخشێکدا «هەمیشە» هەڵبژێرە.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

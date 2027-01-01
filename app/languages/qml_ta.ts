@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>முழுமையான சுட்டி முறையில் சுட்டி அம்புக்குறியை ச்ட்ரீமிங் வீடியோ பகுதிக்குள் கட்டுப்படுத்தும். தானியங்கி முறை ஒற்றைத் திரை முழுத்திரையில் அல்லது உண்மையான முழுத்திரையில் பூட்டும்.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>மற்ற திரைகளில் தவறாகக் கிளிக் செய்வதைத் தவிர்க்க சுட்டியை வீடியோ பகுதிக்குள் வைத்திருக்கும். தானியங்கி அமைப்பில் முழுத்திரையிலும் சுட்டியைச் சுதந்திரமாக நகர்த்தலாம். ஒவ்வொரு அமர்விலும் பூட்ட “எப்போதும்” என்பதைத் தேர்ந்தெடுக்கவும்.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

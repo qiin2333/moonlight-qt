@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>Ogranicza kursor myszy do obszaru wideo strumienia w bezwzględnym trybie myszy. Tryb automatyczny blokuje na pełnym ekranie przy jednym monitorze lub w prawdziwym trybie pełnoekranowym.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Utrzymuje kursor w obszarze obrazu, aby uniknąć przypadkowych kliknięć na innych ekranach. Tryb automatyczny pozostawia go swobodnym nawet na pełnym ekranie. Wybierz „Zawsze”, aby blokować go podczas każdej transmisji.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

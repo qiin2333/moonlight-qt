@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>Apriboja pelės žymeklį srautinio vaizdo sritimi absoliučiame pelės režime. Automatinis režimas užrakina viso ekrano režime su vienu monitoriumi arba tikrame viso ekrano režime.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Žymeklis lieka vaizdo srityje, kad netyčia nespustelėtumėte kituose ekranuose. Automatinė nuostata leidžia jį laisvai judinti net visame ekrane. Pasirinkite „Visada“, kad žymeklis būtų užrakintas per kiekvieną seansą.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

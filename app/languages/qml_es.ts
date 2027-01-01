@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>Restringe el cursor del ratón a la región de vídeo de la transmisión en modo de ratón absoluto. Automático bloquea en pantalla completa con un solo monitor o en pantalla completa exclusiva.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Mantiene el cursor dentro de la imagen para evitar clics accidentales en otras pantallas. El ajuste automático lo deja libre incluso en pantalla completa. Elige «Siempre» para bloquearlo en cada transmisión.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

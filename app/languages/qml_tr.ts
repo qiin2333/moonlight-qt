@@ -1967,8 +1967,8 @@
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>
-            <source>Restrict the mouse cursor to the streaming video region in absolute mouse mode. Automatic locks in fullscreen on single-display setups or true fullscreen.</source>
-            <translation>Mutlak fare modunda fare imlecini akış video bölgesiyle sınırlar. Otomatik, tek ekranlı tam ekranda veya gerçek tam ekranda kilitler.</translation>
+            <source>Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.</source>
+            <translation>Diğer ekranlara yanlışlıkla tıklamayı önlemek için işaretçiyi video alanında tutar. Otomatik ayar, tam ekranda bile işaretçiyi serbest bırakır. Her yayında kilitlemek için “Her zaman”ı seçin.</translation>
         </message>
         <message>
             <location filename="../gui/settings/LegacySettingsPage.qml"></location>

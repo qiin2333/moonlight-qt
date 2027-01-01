@@ -79,28 +79,18 @@ int main(int argc, char** argv)
     require(!P::showHostCursorLocally(P::MM_ABSOLUTE_VIDEO, true, true),
             "video cursor mode must not display a second local cursor");
 
-    require(P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_AUTO, true),
-            "auto pointer region lock must follow default fullscreen lock (true)");
-    require(!P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_AUTO, false),
-            "auto pointer region lock must follow default fullscreen lock (false)");
-    require(!P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_OFF, true),
-            "off pointer region lock must unlock in local-cursor absolute mode");
-    require(!P::shouldLockPointerRegion(P::MM_ABSOLUTE_VIDEO, P::PRL_OFF, true),
-            "off pointer region lock must unlock in video-cursor absolute mode");
-    require(!P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_OFF, false),
-            "off pointer region lock must remain unlocked when default fullscreen lock is false");
-    require(P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_ALWAYS, false),
-            "always pointer region lock must lock in local-cursor absolute mode even when default "
-            "fullscreen lock is false");
-    require(P::shouldLockPointerRegion(P::MM_ABSOLUTE_VIDEO, P::PRL_ALWAYS, false),
-            "always pointer region lock must lock in video-cursor absolute mode even when default "
-            "fullscreen lock is false");
-    require(P::shouldLockPointerRegion(P::MM_ABSOLUTE_LOCAL, P::PRL_ALWAYS, true),
-            "always pointer region lock must remain locked when default fullscreen lock is true");
-    require(P::shouldLockPointerRegion(P::MM_RELATIVE, P::PRL_OFF, true),
-            "pointer region lock mode must not affect relative mouse mode (true)");
-    require(!P::shouldLockPointerRegion(P::MM_RELATIVE, P::PRL_ALWAYS, false),
-            "pointer region lock mode must not affect relative mouse mode (false)");
+    for (bool fullscreenLock : { false, true }) {
+        for (auto policy : { P::PRL_AUTO, P::PRL_OFF, P::PRL_ALWAYS }) {
+            for (auto mode : { P::MM_ABSOLUTE_LOCAL, P::MM_ABSOLUTE_VIDEO }) {
+                require(P::shouldLockPointerRegion(mode, policy, fullscreenLock) ==
+                            (policy == P::PRL_ALWAYS),
+                        "absolute input must only confine the pointer when explicitly enabled");
+            }
+            require(P::shouldLockPointerRegion(P::MM_RELATIVE, policy, fullscreenLock) ==
+                        fullscreenLock,
+                    "relative input must retain its fullscreen policy");
+        }
+    }
 
 #ifdef Q_OS_MACOS
     const auto shortcutPrefix = QStringLiteral("\u2303\u2325\u21E7");
