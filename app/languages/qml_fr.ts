@@ -4860,7 +4860,65 @@
         </message>
     </context>
     <context>
+        <name>ShortcutFilterBar</name>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>Search shortcuts</source>
+            <translation>Rechercher un raccourci</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>All</source>
+            <translation>Tous</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>Main window</source>
+            <translation>Fenêtre principale</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutFilterBar.qml"></location>
+            <source>Gamepad</source>
+            <translation>Manette</translation>
+        </message>
+    </context>
+    <context>
         <name>ShortcutReference</name>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>No matching shortcuts</source>
+            <translation>Aucun raccourci correspondant</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Sunshine host shortcuts</source>
+            <translation>Raccourcis de l’hôte Sunshine</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Switch host display</source>
+            <translation>Changer d’écran de l’hôte</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Unavailable when the host pins the display.</source>
+            <translation>Indisponible si l’hôte impose un écran.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Toggle virtual display (Foundation Sunshine)</source>
+            <translation>Activer ou désactiver l’écran virtuel (Foundation Sunshine)</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Moonlight uses this shortcut to paste text. It does not reach the host.</source>
+            <translation>Moonlight utilise ce raccourci pour coller du texte et ne le transmet pas à l’hôte.</translation>
+        </message>
+        <message>
+            <location filename="../gui/settings/ShortcutReference.qml"></location>
+            <source>Requires the virtual display driver on the host.</source>
+            <translation>Le pilote d’écran virtuel doit être installé sur l’hôte.</translation>
+        </message>
         <message>
             <location filename="../gui/settings/ShortcutReference.qml"></location>
             <source>Shortcuts</source>

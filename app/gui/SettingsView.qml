@@ -148,11 +148,14 @@ FocusScope {
                     ? entry.row.title : entry.title
             var description = entry.row && entry.row.description !== undefined
                     ? entry.row.description : entry.description
+            var keywords = entry.row && entry.row.searchKeywords || entry.searchKeywords
             var haystack = title + " " + description + " " +
-                    entry.searchKeywords + " " + entry.categoryTitle
+                    keywords + " " + entry.categoryTitle
             var aliases = entry.row && entry.row.searchAliases || []
-            if (title.toLocaleLowerCase() === normalized ||
-                    entry.searchKeywords.toLocaleLowerCase() === normalized ||
+            if ((entry.category === "shortcuts" && entry.row && entry.row.keys &&
+                 shortcutFilters.matchesKeys(query, entry.row.keys, aliases)) ||
+                    title.toLocaleLowerCase() === normalized ||
+                    keywords.toLocaleLowerCase() === normalized ||
                     aliases.some(function(name) { return name.toLocaleLowerCase().indexOf(normalized) >= 0 })) {
                 direct.push(entry)
             } else if (results.length < 30 && fuzzyMatch(query, haystack)) {
@@ -195,13 +198,20 @@ FocusScope {
 
     function openSearchResult(result) {
         category = result.category
+        if (category === "shortcuts") {
+            const scope = result.row && result.row.shortcutScope
+            shortcutFilters.reveal(scope === undefined ? ShortcutFilterBar.All : scope)
+            shortcutPage.forceContentLayout()
+        }
         searchExpanded = false
         searchQuery = ""
         Qt.callLater(function() {
             var target = result.target || result.row
             target = target.searchFocusTarget || target
             scrollArea.scrollToItem(target)
-            if (target && target.forceActiveFocus) {
+            if (result.category === "shortcuts") {
+                shortcutFilters.forceActiveFocus(Qt.TabFocusReason)
+            } else if (target && target.forceActiveFocus) {
                 target.forceActiveFocus(Qt.TabFocusReason)
             }
         })
@@ -388,11 +398,9 @@ FocusScope {
                     settingsPage.category = category
                     scrollArea.contentY = 0
                 }
-                // 快捷键页只有只读列表：确认分类时把焦点交到卡片上，
-                // 上下键滚动内容（Esc 回到分类栏）；其余分类维持原行为。
                 onContentRequested: {
                     if (settingsPage.category === "shortcuts") {
-                        shortcutPage.forceActiveFocus(Qt.TabFocusReason)
+                        shortcutFilters.forceActiveFocus(Qt.TabFocusReason)
                     }
                     else {
                         settingsPage.focusContent()
@@ -416,13 +424,54 @@ FocusScope {
             }
         }
 
+        ShortcutFilterBar {
+            id: shortcutFilters
+            findShortcutText: findShortcut.nativeText
+            onKeyboardRequested: function(field, event) {
+                const appWindow = settingsPage.ApplicationWindow.window
+                if (appWindow && appWindow.gamepadOsk && SdlGamepadKeyNavigation.gamepadUiNavigationEnabled()
+                        && SdlGamepadKeyNavigation.getConnectedGamepads() > 0) {
+                    field.forceActiveFocus()
+                    appWindow.gamepadOsk.openFor(field)
+                } else event.accepted = false
+            }
+            visible: settingsPage.category === "shortcuts" && !settingsPage.performanceStatsEditorOpen
+            anchors {
+                left: scrollArea.left
+                right: scrollArea.right
+                rightMargin: Theme.shadowOffset
+                top: settingsPage.compact ? railBackground.bottom : parent.top
+                topMargin: settingsPage.compact ? Theme.spaceMd : 0
+            }
+            function resetScroll() {
+                scrollArea.cancelFlick()
+                scrollArea.scrollByPixels(-scrollArea.contentY)
+            }
+            onSelectionChanged: resetScroll()
+            onQueryChanged: resetScroll()
+            onScrollRequested: (pixels) => scrollArea.scrollByPixels(pixels)
+            // Keep the D-pad as arrows while the shortcut list owns focus.
+            onActiveFocusChanged: {
+                if (activeFocus) SdlGamepadKeyNavigation.suspendUiNavMode()
+                else SdlGamepadKeyNavigation.resumeUiNavMode()
+            }
+        }
+
+        Shortcut {
+            id: findShortcut
+            sequence: "Ctrl+F"
+            enabled: shortcutFilters.visible && !settingsPage.searchExpanded && settingsPage.activeFocus
+            onActivated: shortcutFilters.focusSearch()
+        }
+
         SettingsScrollArea {
             id: scrollArea
             visible: !settingsPage.performanceStatsEditorOpen
 
             anchors {
-                top: settingsPage.compact ? railBackground.bottom : parent.top
-                topMargin: settingsPage.compact ? Theme.spaceMd : 0
+                top: shortcutFilters.visible ? shortcutFilters.bottom
+                                             : settingsPage.compact ? railBackground.bottom : parent.top
+                topMargin: !shortcutFilters.visible && settingsPage.compact ? Theme.spaceMd : 0
                 left: settingsPage.compact ? parent.left : railBackground.right
                 leftMargin: settingsPage.compact ? 0 : Theme.spaceLg
                 right: parent.right
@@ -462,7 +511,7 @@ FocusScope {
                 visible: settingsPage.category === "shortcuts" && hasVisibleContent
                 mainWindowShortcuts: settingsPage.ApplicationWindow.window
                                      ? settingsPage.ApplicationWindow.window.mainWindowShortcuts || [] : []
-                onScrollByRequested: (pixels) => scrollArea.scrollByPixels(pixels)
+                filters: shortcutFilters
             }
 
             EcosystemSettingsPage {

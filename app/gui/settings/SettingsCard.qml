@@ -9,6 +9,7 @@ Item {
     id: card
 
     property string title: ""
+    property bool showHeader: true
     property string subtitle: ""
     // Used by the settings search index to jump to the owning category.
     property string searchCategory: ""
@@ -16,6 +17,12 @@ Item {
     property string searchKeywords: ""
     property Item searchTarget: null
     default property alias cardContent: contentColumn.data
+
+    // Search can reveal previously hidden rows before the next layout pass.
+    function forceContentLayout() {
+        contentColumn.forceLayout()
+        layout.forceLayout()
+    }
 
     // 卡片内是否还有适用的行。全部被过滤掉时整张卡自动隐藏。
     //
@@ -65,7 +72,7 @@ Item {
             Column {
                 width: parent.width
                 spacing: Theme.spaceXs
-                visible: card.title !== ""
+                visible: card.showHeader && card.title !== ""
 
                 Text {
                     text: card.title
