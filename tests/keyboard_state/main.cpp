@@ -1,5 +1,6 @@
 #include "streaming/input/keyboardstate.h"
 #include "streaming/input/mackeymapping.h"
+#include "streaming/input/streamshortcuts.h"
 #include <QCoreApplication>
 #include <QVector>
 
@@ -10,11 +11,112 @@ void require(bool condition, const char* message)
         qFatal("%s", message);
     }
 }
+
+void testStreamShortcuts()
+{
+    constexpr auto standard = Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier;
+    constexpr auto mods = KMOD_LCTRL | KMOD_RSHIFT | KMOD_LALT;
+    enum Action { None, Quit, Menu, Paste, Stats, Capture, Exit };
+    QVector<StreamShortcuts::Binding<Action>> bindings = {
+        { Quit, Qt::Key_Q, Qt::Key_Q, standard, false },
+        { Menu, Qt::Key_O, Qt::Key_O, standard, false },
+        { Paste, Qt::Key_V, Qt::Key_P, Qt::ControlModifier | Qt::ShiftModifier, false },
+        { Stats, Qt::Key_S, Qt::Key_Q, standard | Qt::MetaModifier, false },
+        { Capture, Qt::Key_Z, Qt::Key_F13, Qt::AltModifier, true },
+    };
+    SDL_KeyboardEvent event{};
+    event.state = SDL_PRESSED;
+    auto match = [&](SDL_Keycode key, SDL_Scancode scan, int modifiers, bool desktop = true) {
+        event.keysym.sym = key;
+        event.keysym.scancode = scan;
+        event.keysym.mod = Uint16(modifiers);
+        return StreamShortcuts::match(event, bindings, desktop, None);
+    };
+    require(match(SDLK_v, SDL_SCANCODE_V, mods) == None &&
+                match(SDLK_v, SDL_SCANCODE_V, mods | KMOD_RGUI) == None,
+            "rebound paste must free the old host chord");
+    const int paste = KMOD_RCTRL | KMOD_LSHIFT;
+    require(match(SDLK_p, SDL_SCANCODE_A, paste | KMOD_CAPS | KMOD_NUM) == Paste &&
+                match(SDLK_p, SDL_SCANCODE_P, paste | KMOD_LGUI) == None &&
+                match(SDLK_p, SDL_SCANCODE_P, paste | KMOD_MODE) == None &&
+                match(SDLK_a, SDL_SCANCODE_P, paste) == None &&
+                match(0x0444, SDL_SCANCODE_P, paste) == Paste,
+            "custom letters require exact physical modifiers and prefer Latin symbols");
+    require(match(SDLK_o, SDL_SCANCODE_Q, mods) == Menu &&
+                match(SDLK_q, SDL_SCANCODE_O, mods) == Quit &&
+                match(SDLK_q, SDL_SCANCODE_Q, mods | KMOD_LGUI) == Stats &&
+                match(SDLK_o, SDL_SCANCODE_O, mods | KMOD_LGUI) == Menu,
+            "logical and exact bindings must precede position and legacy GUI fallbacks");
+    require(match(SDLK_F13, SDL_SCANCODE_F13, KMOD_RALT) == Capture &&
+                match(SDLK_F13, SDL_SCANCODE_F13, KMOD_RALT, false) == None,
+            "desktop requirements must survive rebinding");
+    bindings[1].mods = {};
+    for (int i = 0; i < 24; ++i) {
+        bindings[1].key = Qt::Key_F1 + i;
+        const auto scan = SDL_Scancode(i < 12 ? SDL_SCANCODE_F1 + i : SDL_SCANCODE_F13 + i - 12);
+        require(match(SDL_SCANCODE_TO_KEYCODE(scan), scan, 0) == Menu &&
+                    match(SDLK_UNKNOWN, scan, 0) == Menu,
+                "both SDL function key ranges must support unmodified menu bindings");
+    }
+    bindings[1].key = 0;
+    require(match(SDLK_o, SDL_SCANCODE_O, mods) == None &&
+                match(SDLK_F24, SDL_SCANCODE_F24, 0) == None,
+            "disabled menu must release both old and default keys");
+
+    bindings[0] = { Quit, Qt::Key_Q, Qt::Key_F10, Qt::ControlModifier, false };
+    bindings.append({ Exit, Qt::Key_E, Qt::Key_F1, Qt::ControlModifier, false });
+    auto reconnect = [&](SDL_Keycode key, SDL_Scancode scan, int modifiers) {
+        const auto action = match(key, scan, modifiers);
+        return StreamShortcuts::reconnectAction(event, action, Quit, Exit);
+    };
+    using StreamShortcuts::ReconnectAction;
+    require(reconnect(SDLK_q, SDL_SCANCODE_Q, mods) == ReconnectAction::Ignore &&
+                reconnect(SDLK_p, SDL_SCANCODE_P, paste) == ReconnectAction::Ignore &&
+                reconnect(SDLK_F10, SDL_SCANCODE_F10, KMOD_LCTRL) == ReconnectAction::Cancel &&
+                reconnect(SDLK_F1, SDL_SCANCODE_F1, KMOD_RCTRL) == ReconnectAction::Exit &&
+                reconnect(SDLK_ESCAPE, SDL_SCANCODE_ESCAPE, 0) == ReconnectAction::Cancel,
+            "only current disconnect and exit bindings plus Escape can cancel reconnect");
+
+    StreamShortcuts::ConsumedKeys consumed;
+    for (auto scan : { SDL_SCANCODE_P, SDL_SCANCODE_UNKNOWN }) {
+        require(match(SDLK_p, scan, paste) == Paste && !consumed.consume(event),
+                "new press must be eligible for dispatch");
+        consumed.remember(event);
+        event.repeat = 1;
+        require(match(SDLK_p, scan, paste) == None && consumed.consume(event),
+                "held shortcut must not trigger again");
+        event.repeat = 0;
+        event.state = SDL_RELEASED;
+        match(SDLK_LSHIFT, SDL_SCANCODE_LSHIFT, 0);
+        require(!consumed.consume(event), "forward modifier up before main key up");
+        match(scan == SDL_SCANCODE_UNKNOWN ? SDLK_p : SDLK_a, scan, 0);
+        require(consumed.consume(event) && !consumed.consume(event),
+                "consume only the corresponding release even after layout changes");
+        event.state = SDL_PRESSED;
+        match(SDLK_p, scan, paste);
+        consumed.remember(event);
+        require(!consumed.consume(event), "fresh press after lost focus must clear stale state");
+        event.state = SDL_RELEASED;
+        require(!consumed.consume(event), "forward release of fresh press");
+        event.state = SDL_PRESSED;
+    }
+
+    const auto gameKey = KeyboardState::pack(0x57, 0, 0);
+    const auto ctrl = KeyboardState::pack(0xA2, 0, 0);
+    const auto meta = KeyboardState::pack(0x5C, MODIFIER_EXTENDED, 0);
+    QSet<uint32_t> held{ gameKey, ctrl, meta };
+    KeyboardState::releasePasteModifiers(held, [&](uint32_t state) {
+        require(state != gameKey, "paste must not release a held game key");
+        return state == meta ? -1 : 0;
+    });
+    require(held == QSet<uint32_t>{ gameKey, meta }, "retain failed releases for retry");
+}
 }
 
 int main(int argc, char** argv)
 {
     QCoreApplication app(argc, argv);
+    testStreamShortcuts();
     for (char target : { 'C', 'W', 'A' }) {
         const auto left = MacKeyMapping::modifier(target, false);
         const auto right = MacKeyMapping::modifier(target, true);

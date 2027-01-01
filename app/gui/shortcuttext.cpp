@@ -2,13 +2,13 @@
 
 #include "settings/streamingpreferences.h"
 
-QString ShortcutText::streamingForwarded(Qt::Key key)
+QKeySequence ShortcutText::forwardedSequence(Qt::Key key)
 {
     const StreamingPreferences* prefs = StreamingPreferences::get();
 #if defined(Q_OS_MACOS) && defined(Q_PROCESSOR_ARM_64)
-    return streamingForwarded(key, prefs->swapWinAltKeys, prefs->macKeyMappingEnabled,
+    return forwardedSequence(key, prefs->swapWinAltKeys, prefs->macKeyMappingEnabled,
                               prefs->macWindowsKeys);
 #else
-    return streamingForwarded(key, prefs->swapWinAltKeys);
+    return forwardedSequence(key, prefs->swapWinAltKeys);
 #endif
 }

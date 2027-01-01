@@ -310,6 +310,7 @@ SOURCES += \
     path.cpp \
     settings/mappingmanager.cpp \
     gui/sdlgamepadkeynavigation.cpp \
+    settings/shortcutstore.cpp \
     gui/shortcuttext.cpp \
     gui/windowplacement.cpp \
     gui/windowsdisplaygeometry.cpp \
@@ -374,6 +375,7 @@ HEADERS += \
     streaming/input/penhistory.h \
     streaming/input/input.h \
     streaming/input/gamepadsensorrate.h \
+    streaming/input/streamshortcuts.h \
     streaming/input/keyboardstate.h \
     streaming/input/mackeymapping.h \
     streaming/input/mousemodestatus.h \
@@ -409,6 +411,8 @@ HEADERS += \
     path.h \
     settings/mappingmanager.h \
     gui/sdlgamepadkeynavigation.h \
+    settings/shortcutbindings.h \
+    settings/shortcutstore.h \
     gui/shortcuttext.h \
     gui/windowplacement.h \
     gui/windowsdisplaygeometry.h \

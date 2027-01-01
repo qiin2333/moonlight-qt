@@ -7,6 +7,7 @@ import "../theme"
 import "../Brand.js" as Brand
 
 import StreamingPreferences 1.0
+import ShortcutBindings 1.0
 import SdlGamepadKeyNavigation 1.0
 import ComputerManager 1.0
 import SystemProperties 1.0
@@ -504,8 +505,9 @@ Column {
         ToggleRow {
             title: qsTr("Absolute mouse mode")
             searchKeywords: "Absolute mouse mode relative mouse mode remote desktop games"
-            description: qsTr("Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.")
-                             .arg(SystemProperties.streamingShortcutText(Qt.Key_M)) + "\n\n" +
+            description: (ShortcutBindings.labels.M
+                          ? qsTr("Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games. Press %1 to toggle while streaming.").arg(ShortcutBindings.labels.M)
+                          : qsTr("Absolute mouse feels more responsive and suits desktop use; turn it off for camera control in games.")) + "\n\n" +
                          qsTr("NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.")
             checked: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
             onToggled: function(value) {
@@ -525,7 +527,7 @@ Column {
             title: qsTr("Display remote cursor locally")
             searchKeywords: "Display remote cursor locally show local cursor pointer"
             description: qsTr("Use the local pointer to show the remote cursor. Cursor shape depends on host support. Requires absolute mouse mode.") + " " +
-                         qsTr("You can toggle this while streaming using %1.").arg(SystemProperties.streamingShortcutText(Qt.Key_C)) + "\n\n" +
+                         (ShortcutBindings.labels.C ? qsTr("You can toggle this while streaming using %1.").arg(ShortcutBindings.labels.C) : "") + "\n\n" +
                          qsTranslate("MouseModeStatus", "If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.")
                              .arg(SystemProperties.sunshineCursorShortcutText)
             controlEnabled: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
@@ -543,7 +545,7 @@ Column {
             searchKeywords: "Pointer region lock confine cursor mouse free multi monitor"
             description: qsTr("Keep the pointer inside the stream to avoid accidental clicks on other screens. Automatic leaves it free even in fullscreen. Choose Always to lock it for every stream.") + "\n" +
                          qsTranslate("ShortcutReference", "Requires absolute mouse mode.") + " " +
-                         qsTr("Use %1 to toggle pointer region lock while streaming.").arg(SystemProperties.streamingShortcutText(Qt.Key_L))
+                         (ShortcutBindings.labels.L ? qsTr("Use %1 to toggle pointer region lock while streaming.").arg(ShortcutBindings.labels.L) : "")
             controlEnabled: StreamingPreferences.mouseMode !== StreamingPreferences.MM_RELATIVE
             selectedValue: StreamingPreferences.pointerRegionLockMode
             onValueActivated: function(value) {
@@ -1041,8 +1043,9 @@ Column {
             title: qsTr("Show performance stats while streaming")
             searchKeywords: "Show performance stats while streaming"
             description: qsTr("Display real-time stream performance information while streaming.") + "\n\n" +
-                         qsTr("You can toggle it at any time while streaming using %1 or %2.")
-                             .arg(SystemProperties.streamingShortcutText(Qt.Key_S))
+                         (ShortcutBindings.labels.S
+                          ? qsTr("You can toggle it at any time while streaming using %1 or %2.").arg(ShortcutBindings.labels.S)
+                          : qsTr("You can toggle this while streaming using %1."))
                              .arg(SdlGamepadKeyNavigation.selectButtonName() + "+" +
                                   SdlGamepadKeyNavigation.leftShoulderName() + "+" +
                                   SdlGamepadKeyNavigation.rightShoulderName() + "+" +

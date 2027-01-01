@@ -445,7 +445,8 @@ private:
     bool m_WaylandPreferVulkan = false;
 #endif
     WaylandWindowSnapshot m_WaylandWindowSnapshot;
-    bool m_WaylandOverlayShortcutPressed;
+    const SdlInputHandler::ShortcutSnapshot m_Shortcuts = SdlInputHandler::shortcutSnapshot();
+    StreamShortcuts::ConsumedKeys m_ConsumedKeys;
     bool m_UnexpectedTermination;
     SdlInputHandler* m_InputHandler;
     int m_MouseEmulationRefCount;

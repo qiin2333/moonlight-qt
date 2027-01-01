@@ -89,6 +89,9 @@ static QString getStartupApplicationDir(const char* argv0)
 #include "backend/autoupdatechecker.h"
 #include "backend/computermanager.h"
 #include "backend/systemproperties.h"
+#include "settings/shortcutstore.h"
+#include "gui/shortcuttext.h"
+#include "streaming/input/input.h"
 #include "backend/usbforwardingenvironment.h"
 #include "backend/usbforwardingbackend.h"
 #include "streaming/session.h"
@@ -1370,6 +1373,9 @@ int main(int argc, char *argv[])
                                                 [](QQmlEngine*, QJSEngine*) -> QObject* {
                                                     return new AutoUpdateChecker();
                                                 });
+    auto* shortcutStore = new ShortcutStore(SdlInputHandler::streamingKeyboardShortcuts(true),
+                                             &ShortcutText::forwardedSequence, &app);
+    qmlRegisterSingletonInstance("ShortcutBindings", 1, 0, "ShortcutBindings", shortcutStore);
     qmlRegisterSingletonType<SystemProperties>("SystemProperties", 1, 0,
                                                "SystemProperties",
                                                [](QQmlEngine*, QJSEngine*) -> QObject* {
