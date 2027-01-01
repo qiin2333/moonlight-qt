@@ -2,6 +2,7 @@
     <qresource prefix="/">
         <file>gui/main.qml</file>
         <file>gui/UpdateDialog.qml</file>
+        <file>gui/StreamLockDialog.qml</file>
         <file>gui/UpdateWorkshop.qml</file>
         <file>gui/WorkshopScene.js</file>
         <file>gui/TrayCloseState.qml</file>

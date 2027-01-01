@@ -105,6 +105,11 @@ public:
     // Ephemeral traits
     ComputerState state;
     PairState pairState;
+    bool canManageStreamLock() const
+    {
+        return !uuid.isEmpty() &&
+               (pairState == PS_PAIRED || (pairState == PS_UNKNOWN && !serverCert.isNull()));
+    }
     NvAddress activeAddress;
     quint32 addressRevision = 0;
     quint32 discoveryRevision = 0;

@@ -1,4 +1,5 @@
 #include "computermanager.h"
+#include "streamlock.h"
 #include "mdnsservicewatcher.h"
 #include "boxartmanager.h"
 #ifdef HAVE_EASYTIER
@@ -1006,6 +1007,10 @@ private:
                emit pairingCompleted(m_Computer, tr("Another pairing attempt is already in progress."));
                break;
            case NvPairingManager::PairState::PAIRED:
+               // Only a completed PIN exchange resets a forgotten lock.
+               // Deleting or rediscovering the host must not bypass it.
+               if (!StreamLock::resetAfterPairing(m_Computer->uuid))
+                   qWarning() << "Could not reset local stream lock after pairing";
                // Persist the newly pinned server certificate for this host
                m_ComputerManager->saveHost(m_Computer);
 
@@ -1023,6 +1028,19 @@ private:
     NvComputer* m_Computer;
     QString m_Pin;
 };
+
+QObject* ComputerManager::streamLockFor(const QString& uuid)
+{
+    QReadLocker lock(&m_Lock);
+    auto* host = m_KnownHosts.value(uuid);
+    if (!host || uuid.isEmpty())
+        return nullptr;
+    QReadLocker hostLock(&host->lock);
+    if (!host->canManageStreamLock())
+        return nullptr;
+    // The invoking QML dialog owns this snapshot, not the polling host.
+    return new StreamLock(uuid, host->name);
+}
 
 QVariantMap ComputerManager::directConnectionStatus(QString uuid)
 {

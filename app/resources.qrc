@@ -6,6 +6,8 @@
         <file>res/ic_add_to_queue_white_48px.svg</file>
         <file>res/ic_network_white_48px.svg</file>
         <file>res/baseline-lock-24px.svg</file>
+        <file>res/stream-show.svg</file>
+        <file>res/stream-hide.svg</file>
         <file>res/play_arrow_FILL1_wght700_GRAD200_opsz48.svg</file>
         <file>res/baseline-warning-24px.svg</file>
         <file>res/warning_FILL1_wght300_GRAD200_opsz24.svg</file>

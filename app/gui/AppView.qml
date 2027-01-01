@@ -381,6 +381,7 @@ CenteredGridView {
     }
 
     StackView.onDeactivating: {
+        if (lockDialog.visible) lockDialog.reject()
         appModel.computerLost.disconnect(computerLost)
         activated = false
     }
@@ -393,6 +394,22 @@ CenteredGridView {
     }
 
     model: appModel
+
+    StreamLockDialog {
+        id: lockDialog
+    }
+
+    function launchWithLock(params) {
+        const next = params.nextSession || params.session
+        const runningId = appModel.getRunningAppId()
+        lockDialog.request(next.streamLock, function() {
+            if (!appGrid.activated) return
+            // Never quit a different game that started during password entry.
+            if (params.nextSession && runningId !== appModel.getRunningAppId()) return
+            const component = Qt.createComponent(params.nextSession ? "QuitSegue.qml" : "StreamSegue.qml")
+            stackView.push(component.createObject(stackView, params))
+        })
+    }
 
     delegate: NavigableItemDelegate {
         id: appTile
@@ -711,14 +728,12 @@ CenteredGridView {
                 return
             }
 
-            var component = Qt.createComponent("StreamSegue.qml")
-            var segue = component.createObject(stackView, {
-                                                   "appName": model.name,
-                                                   "boxArtUrl": model.boxart,
-                                                   "session": appModel.createSessionForApp(index, selectedDisplayTarget),
-                                                   "isResume": runningId === model.appid
-                                               })
-            stackView.push(segue)
+            appGrid.launchWithLock({
+                "appName": model.name,
+                "boxArtUrl": model.boxart,
+                "session": appModel.createSessionForApp(index, selectedDisplayTarget),
+                "isResume": runningId === model.appid
+            })
         }
 
         onClicked: {
@@ -879,7 +894,6 @@ CenteredGridView {
         standardButtons: Dialog.Yes | Dialog.No
 
         function quitApp() {
-            var component = Qt.createComponent("QuitSegue.qml")
             var params = {"appName": appName, "quitRunningAppFn": function() { appModel.quitRunningApp() }}
             if (segueToStream) {
                 // Store the session and app name if we're going to stream after
@@ -887,13 +901,10 @@ CenteredGridView {
                 params.nextAppName = nextAppName
                 params.nextBoxArtUrl = appModel.data(appModel.index(nextAppIndex, 0), boxArtRole)
                 params.nextSession = appModel.createSessionForApp(nextAppIndex, selectedDisplayTarget)
+                appGrid.launchWithLock(params)
+                return
             }
-            else {
-                params.nextAppName = null
-                params.nextBoxArtUrl = ""
-                params.nextSession = null
-            }
-
+            var component = Qt.createComponent("QuitSegue.qml")
             stackView.push(component.createObject(stackView, params))
         }
 

@@ -6,6 +6,15 @@ import ComputerManager 1.0
 import "theme"
 
 Item {
+    StreamLockDialog {
+        id: lockDialog
+        onRejected: Qt.quit()
+    }
+
+    function onUnlockRequired(lock) {
+        lockDialog.request(lock, function() { launcher.resumeAfterUnlock() })
+    }
+
     function onSearchingComputer() {
         stageLabel.text = qsTr("Establishing connection to PC...")
     }
@@ -40,6 +49,7 @@ Item {
             toolBar.shown = false
 
             launcher.searchingComputer.connect(onSearchingComputer)
+            launcher.unlockRequired.connect(onUnlockRequired)
             launcher.searchingApp.connect(onSearchingApp)
             launcher.sessionCreated.connect(onSessionCreated)
             launcher.failed.connect(onLaunchFailed)

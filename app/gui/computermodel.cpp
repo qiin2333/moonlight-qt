@@ -40,6 +40,8 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
         return computer->state == NvComputer::CS_ONLINE;
     case PairedRole:
         return computer->pairState == NvComputer::PS_PAIRED;
+    case CanManageStreamLockRole:
+        return computer->canManageStreamLock();
     case BusyRole:
         return computer->currentGameId != 0;
     case WakeableRole:
@@ -147,6 +149,7 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
     names[NameRole] = "name";
     names[OnlineRole] = "online";
     names[PairedRole] = "paired";
+    names[CanManageStreamLockRole] = "canManageStreamLock";
     names[BusyRole] = "busy";
     names[WakeableRole] = "wakeable";
     names[StatusUnknownRole] = "statusUnknown";

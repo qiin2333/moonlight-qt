@@ -21,7 +21,7 @@ import "Brand.js" as Brand
 CenteredGridView {
     // 这一页自带壁纸，main.qml 不用再垫一层
     readonly property bool usesOwnBackground: true
-    readonly property bool inviting: invitation.visible || directDialog.visible || pairDialog.visible || qualityDialog.visible
+    readonly property bool inviting: invitation.visible || directDialog.visible || pairDialog.visible || qualityDialog.visible || lockDialog.visible
     property ComputerModel computerModel : createModel()
     readonly property string currentBgUrl: backgroundImage.currentImageUrl
 
@@ -89,6 +89,7 @@ CenteredGridView {
     }
 
     StackView.onDeactivating: {
+        lockDialog.close()
         qualityDialog.close()
         invitation.close()
         ComputerManager.computerAddCompleted.disconnect(addComplete)
@@ -111,6 +112,11 @@ CenteredGridView {
         id: directDialog
         manager: ComputerManager
         onInvite: function(uuid) { invitation.showInput(uuid, "") }
+    }
+
+    StreamLockDialog {
+        id: lockDialog
+        onSaved: function(message) { pcGrid.ToolTip.show(message, 2400) }
     }
 
     StreamQualityDialog {
@@ -453,6 +459,11 @@ CenteredGridView {
                         openAppView(index, model.name, true)
                     }
                     visible: model.online && model.paired
+                }
+                NavigableMenuItem {
+                    visible: model.canManageStreamLock
+                    text: qsTr("Stream lock")
+                    onTriggered: lockDialog.manage(ComputerManager.streamLockFor(model.hostUuid))
                 }
                 NavigableMenuItem {
                     visible: pcContextMenu.directState !== ""

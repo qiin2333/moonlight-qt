@@ -3112,6 +3112,11 @@
         <name>PcView</name>
         <message>
             <location filename="../gui/PcView.qml"></location>
+            <source>Stream lock</source>
+            <translation>串流鎖</translation>
+        </message>
+        <message>
+            <location filename="../gui/PcView.qml"></location>
             <source>Pipw images (*.avif *.gif *.bmp)</source>
             <translation>Pipw 圖片 (*.avif *.gif *.bmp)</translation>
         </message>
@@ -4389,6 +4394,11 @@
     </context>
     <context>
         <name>Session</name>
+        <message>
+            <location filename="../streaming/session.cpp"></location>
+            <source>The stream lock changed. Start the stream again.</source>
+            <translation>串流鎖已變更，請重新開始串流。</translation>
+        </message>
         <message>
             <location filename="../streaming/session.cpp"></location>
             <source>Another application is running on the host. Quit it before starting this one.</source>
@@ -6392,6 +6402,164 @@
             <location filename="../gui/UpdateDialog.qml"></location>
             <source>Could not save your choice. Try again.</source>
             <translation>無法儲存你的選擇，請重試。</translation>
+        </message>
+    </context>
+    <context>
+        <name>StreamLockDialog</name>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Passwords do not match.</source>
+            <translation>兩次輸入的密碼不一致。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Stream lock disabled.</source>
+            <translation>已關閉串流鎖。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Password changed.</source>
+            <translation>已變更串流密碼。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Stream lock enabled.</source>
+            <translation>已開啟串流鎖。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Incorrect password. Try again.</source>
+            <translation>密碼錯誤，請再試一次。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>The lock changed. Reopen this dialog.</source>
+            <translation>串流鎖已變更，請重新開啟此視窗。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Could not access the local stream lock.</source>
+            <translation>無法讀寫本機串流鎖，請檢查設定檔權限。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Hide password</source>
+            <translation>隱藏密碼</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Show password</source>
+            <translation>顯示密碼</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Back</source>
+            <translation>返回</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>About stream lock</source>
+            <translation>串流鎖說明</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Unlock stream</source>
+            <translation>驗證串流密碼</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Disable stream lock</source>
+            <translation>關閉串流鎖</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Change stream password</source>
+            <translation>變更串流密碼</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Add stream lock</source>
+            <translation>新增串流鎖</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Stream password</source>
+            <translation>串流密碼</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Current password</source>
+            <translation>目前密碼</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>New password</source>
+            <translation>新密碼</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Confirm password</source>
+            <translation>確認密碼</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Streaming will no longer require a password on this device.</source>
+            <translation>關閉後，在本機串流此主機時不需要再輸入密碼。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Only applies to this PC on this device.</source>
+            <translation>僅在本機連線至這台主機時生效。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Disable lock</source>
+            <translation>關閉串流鎖</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Please wait…</source>
+            <translation>請稍候…</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Unlock</source>
+            <translation>解鎖</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Disable</source>
+            <translation>確認關閉</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Save</source>
+            <translation>儲存</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Add</source>
+            <translation>新增</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Enter the password to start or resume a stream. Automatic reconnections in the same session do not ask again.</source>
+            <translation>開始或繼續串流時需要輸入密碼。串流中斷後自動重新連線時，不需要再次輸入。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>This local lock does not hide the app list or restrict other devices. It is not a host access policy.</source>
+            <translation>串流鎖僅在本機生效。你仍可查看應用程式清單，其他裝置不受影響。主機端的存取權限不會改變。</translation>
+        </message>
+        <message>
+            <location filename="../gui/StreamLockDialog.qml"></location>
+            <source>Forgot the password? Unpair this device on the host, then pair again. Removing the PC here does not reset the lock.</source>
+            <translation>忘記密碼？請在主機端解除此裝置的配對，再重新配對。只在這裡刪除主機不會重設密碼。</translation>
         </message>
     </context>
 </TS>

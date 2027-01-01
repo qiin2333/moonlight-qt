@@ -96,6 +96,8 @@ NavigableDialog {
             targetField.text = bufferField.text
             targetField.forceActiveFocus()
         }
+        bufferField.clear()
+        targetField = null
     }
 
     ColumnLayout {
@@ -103,6 +105,9 @@ NavigableDialog {
 
         HardTextField {
             id: bufferField
+            echoMode: osk.targetField ? osk.targetField.echoMode : TextInput.Normal
+            inputMethodHints: osk.targetField ? osk.targetField.inputMethodHints : Qt.ImhNone
+            passwordMaskDelay: 0
 
             Layout.fillWidth: true
             font.pointSize: Theme.fontRowTitle

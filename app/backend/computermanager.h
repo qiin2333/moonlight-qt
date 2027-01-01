@@ -141,6 +141,7 @@ public:
     Q_INVOKABLE void stopPollingAsync();
 
     Q_INVOKABLE void addNewHostManually(QString address);
+    Q_INVOKABLE QObject* streamLockFor(const QString& uuid);
     Q_INVOKABLE QVariantMap hostAddressStatus(const QString& uuid);
     Q_INVOKABLE QString normalizeHostAddress(const QString& input) const;
     Q_INVOKABLE bool saveHostAddresses(const QString& uuid, quint32 revision,
