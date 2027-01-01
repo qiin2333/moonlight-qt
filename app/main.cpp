@@ -1374,7 +1374,7 @@ int main(int argc, char *argv[])
                                                     return new AutoUpdateChecker();
                                                 });
     auto* shortcutStore = new ShortcutStore(SdlInputHandler::streamingKeyboardShortcuts(true),
-                                             &ShortcutText::forwardedSequence, &app);
+                                            &ShortcutText::forwardedSequence, &app);
     qmlRegisterSingletonInstance("ShortcutBindings", 1, 0, "ShortcutBindings", shortcutStore);
     qmlRegisterSingletonType<SystemProperties>("SystemProperties", 1, 0,
                                                "SystemProperties",

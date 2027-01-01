@@ -6,7 +6,8 @@
 
 namespace ShortcutBindings {
 // Physical modifiers. Qt swaps Control and Meta on macOS, SDL does not.
-struct Chord {
+struct Chord
+{
     int key;
     Qt::KeyboardModifiers mods;
 };
@@ -28,14 +29,14 @@ inline QKeySequence sequence(Chord chord)
 inline Chord fromSequence(const QKeySequence& sequence)
 {
     if (sequence.isEmpty())
-        return {0, {}};
+        return { 0, {} };
     const auto combination = sequence[0];
-    return {int(combination.key()), swapMacModifiers(combination.keyboardModifiers())};
+    return { int(combination.key()), swapMacModifiers(combination.keyboardModifiers()) };
 }
 
 inline Chord standard(int key)
 {
-    return {key, Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier};
+    return { key, Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier };
 }
 
 // Keep this small read-only interface usable by the standalone overlay tests.

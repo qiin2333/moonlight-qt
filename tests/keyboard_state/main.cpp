@@ -16,7 +16,16 @@ void testStreamShortcuts()
 {
     constexpr auto standard = Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier;
     constexpr auto mods = KMOD_LCTRL | KMOD_RSHIFT | KMOD_LALT;
-    enum Action { None, Quit, Menu, Paste, Stats, Capture, Exit };
+    enum Action
+    {
+        None,
+        Quit,
+        Menu,
+        Paste,
+        Stats,
+        Capture,
+        Exit
+    };
     QVector<StreamShortcuts::Binding<Action>> bindings = {
         { Quit, Qt::Key_Q, Qt::Key_Q, standard, false },
         { Menu, Qt::Key_O, Qt::Key_O, standard, false },

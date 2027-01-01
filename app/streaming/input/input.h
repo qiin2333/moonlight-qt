@@ -256,7 +256,8 @@ public:
     QString getUnmappedGamepads();
 
     // KeyCombo 枚举（公开以便 OverlayMenu 等外部组件调用）
-    enum KeyCombo {
+    enum KeyCombo
+    {
         KeyComboQuit,
         KeyComboUngrabInput,
         KeyComboToggleFullScreen,
@@ -274,7 +275,8 @@ public:
 
     // 公开 performSpecialKeyCombo 以便从悬浮菜单调用
     void performSpecialKeyCombo(KeyCombo combo);
-    struct ShortcutSnapshot {
+    struct ShortcutSnapshot
+    {
         QVector<StreamShortcuts::Binding<KeyCombo>> bindings;
         QHash<int, QString> text;
     };

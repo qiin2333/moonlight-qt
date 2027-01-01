@@ -127,8 +127,7 @@ public:
 
     explicit OverlayMenuPanel(QWindow* parent = nullptr,
                               OverlayWindowMode windowMode = OverlayWindowMode::Detached,
-                              bool hasDesktop = true,
-                              const QHash<int, QString>& shortcutText = {});
+                              bool hasDesktop = true, const QHash<int, QString>& shortcutText = {});
     ~OverlayMenuPanel() override;
 
     void setActionCallback(ActionCallback cb) { m_ActionCallback = cb; }

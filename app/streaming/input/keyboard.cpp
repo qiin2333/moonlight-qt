@@ -63,8 +63,8 @@ SdlInputHandler::ShortcutSnapshot SdlInputHandler::shortcutSnapshot()
     ShortcutSnapshot result;
     for (const auto& shortcut : k_StreamingShortcuts) {
         const auto chord = ShortcutBindings::stream(shortcut.letter);
-        result.bindings.append({ shortcut.action, shortcut.letter, chord.key, chord.mods,
-                                 shortcut.requiresDesktop });
+        result.bindings.append(
+            { shortcut.action, shortcut.letter, chord.key, chord.mods, shortcut.requiresDesktop });
         result.text.insert(shortcut.letter,
                            ShortcutBindings::sequence(chord).toString(QKeySequence::NativeText));
     }
@@ -294,8 +294,9 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
         if (!condensed) {
             session->markMouseModeShortcutHintShown();
         }
-        message = MouseModeStatus::mouseModeNotice(absolute, m_MouseModeShortcutHintShown, shortcut) +
-                  (condensed ? QString() : QStringLiteral("\n") + message);
+        message =
+            MouseModeStatus::mouseModeNotice(absolute, m_MouseModeShortcutHintShown, shortcut) +
+            (condensed ? QString() : QStringLiteral("\n") + message);
     }
     int duration = 1500;
     if (cursorResult != LI_CURSOR_MODE_OK && cursorResult != LI_CURSOR_MODE_ERR_UNSUPPORTED) {
@@ -350,7 +351,7 @@ void SdlInputHandler::requestHostCursorToggle()
 
 SdlInputHandler::KeyCombo
 SdlInputHandler::matchSpecialKeyCombo(const SDL_KeyboardEvent& event,
-                                     const ShortcutSnapshot& shortcuts) const
+                                      const ShortcutSnapshot& shortcuts) const
 {
     return StreamShortcuts::match(event, shortcuts.bindings, m_HasDesktopEnvironment, KeyComboMax);
 }

@@ -2180,7 +2180,8 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         // persistence waits for validation so a failed launch can still show
         // the first explanation once the problem is fixed.
         const auto shortcut = m_Shortcuts.text.value(Qt::Key_M);
-        if (emitLaunchWarning(MouseModeStatus::mouseModeToast(true, shortcut)) && !shortcut.isEmpty()) {
+        if (emitLaunchWarning(MouseModeStatus::mouseModeToast(true, shortcut)) &&
+            !shortcut.isEmpty()) {
             m_MouseModeLaunchHintShown = true;
         }
     }
@@ -4440,8 +4441,9 @@ bool Session::tryReconnect()
             return true;
         }
         if (ev.type == SDL_KEYDOWN) {
-            const auto combo = m_InputHandler ? m_InputHandler->matchSpecialKeyCombo(ev.key, m_Shortcuts)
-                                              : SdlInputHandler::KeyComboMax;
+            const auto combo = m_InputHandler
+                                   ? m_InputHandler->matchSpecialKeyCombo(ev.key, m_Shortcuts)
+                                   : SdlInputHandler::KeyComboMax;
             const auto action = StreamShortcuts::reconnectAction(
                 ev.key, combo, SdlInputHandler::KeyComboQuit, SdlInputHandler::KeyComboQuitAndExit);
             if (action == StreamShortcuts::ReconnectAction::Exit)

@@ -33,8 +33,12 @@ bool overlaps(const QString& a, const QString& b)
     if (isStream(a) != isStream(b))
         return false;
     // The host list and settings page are mutually exclusive.
-    const auto listOnly = [](const QString& id) { return id == "new" || id == "settings"; };
-    const auto settingsOnly = [](const QString& id) { return id == "search" || id == "find"; };
+    const auto listOnly = [](const QString& id) {
+        return id == "new" || id == "settings";
+    };
+    const auto settingsOnly = [](const QString& id) {
+        return id == "search" || id == "find";
+    };
     return !(listOnly(a) && settingsOnly(b)) && !(listOnly(b) && settingsOnly(a));
 }
 
@@ -43,12 +47,13 @@ bool isHostKey(const QKeySequence& sequence, ShortcutStore::HostSequence hostSeq
     if (sequence.isEmpty())
         return false;
     const auto key = sequence[0].key();
-    return (key == Qt::Key_N || key == Qt::Key_V || (key >= Qt::Key_F1 && key <= Qt::Key_F13))
-           && sequence == hostSequence(key);
+    return (key == Qt::Key_N || key == Qt::Key_V || (key >= Qt::Key_F1 && key <= Qt::Key_F13)) &&
+           sequence == hostSequence(key);
 }
 }
 
-ShortcutStore::ShortcutStore(const QVariantList& streamRows, HostSequence hostSequence, QObject* parent)
+ShortcutStore::ShortcutStore(const QVariantList& streamRows, HostSequence hostSequence,
+                             QObject* parent)
     : QObject(parent), m_HostSequence(hostSequence)
 {
     for (const auto& entry : streamRows) {
@@ -59,12 +64,13 @@ ShortcutStore::ShortcutStore(const QVariantList& streamRows, HostSequence hostSe
     }
     m_Titles.insert("O", "Toggle overlay menu");
     for (const auto& id : m_Titles.keys())
-        m_Defaults[id] = {ShortcutBindings::sequence(ShortcutBindings::standard(id.at(0).unicode()))};
+        m_Defaults[id] = { ShortcutBindings::sequence(
+            ShortcutBindings::standard(id.at(0).unicode())) };
     m_Defaults["new"] = QKeySequence::keyBindings(QKeySequence::New);
     m_Defaults["help"] = QKeySequence::keyBindings(QKeySequence::HelpContents);
     m_Defaults["settings"] = QKeySequence::keyBindings(QKeySequence::Preferences);
-    m_Defaults["search"] = {QKeySequence(Qt::CTRL | Qt::Key_K)};
-    m_Defaults["find"] = {QKeySequence(Qt::CTRL | Qt::Key_F)};
+    m_Defaults["search"] = { QKeySequence(Qt::CTRL | Qt::Key_K) };
+    m_Defaults["find"] = { QKeySequence(Qt::CTRL | Qt::Key_F) };
 
     m_Raw = QSettings().value(storageKey).toByteArray();
     const auto object = QJsonDocument::fromJson(m_Raw).object();
@@ -79,12 +85,18 @@ ShortcutStore::ShortcutStore(const QVariantList& streamRows, HostSequence hostSe
 
 QString ShortcutStore::title(const QString& id) const
 {
-    if (id == "new") return QCoreApplication::translate("main", "Add PC manually");
-    if (id == "help") return QCoreApplication::translate("main", "Help");
-    if (id == "settings") return QCoreApplication::translate("main", "Settings");
-    if (id == "search") return QCoreApplication::translate("SettingsView", "Search settings...");
-    if (id == "find") return QCoreApplication::translate("ShortcutFilterBar", "Search shortcuts");
-    return QCoreApplication::translate("ShortcutReference", m_Titles.value(id).toUtf8().constData());
+    if (id == "new")
+        return QCoreApplication::translate("main", "Add PC manually");
+    if (id == "help")
+        return QCoreApplication::translate("main", "Help");
+    if (id == "settings")
+        return QCoreApplication::translate("main", "Settings");
+    if (id == "search")
+        return QCoreApplication::translate("SettingsView", "Search settings...");
+    if (id == "find")
+        return QCoreApplication::translate("ShortcutFilterBar", "Search shortcuts");
+    return QCoreApplication::translate("ShortcutReference",
+                                       m_Titles.value(id).toUtf8().constData());
 }
 
 ShortcutStore::Keys ShortcutStore::keys(const QString& id, const Overrides& values) const
@@ -93,7 +105,7 @@ ShortcutStore::Keys ShortcutStore::keys(const QString& id, const Overrides& valu
         return m_Defaults.value(id);
     if (values.value(id) == "disabled")
         return {};
-    return {QKeySequence::fromString(values.value(id), QKeySequence::PortableText)};
+    return { QKeySequence::fromString(values.value(id), QKeySequence::PortableText) };
 }
 
 QString ShortcutStore::text(const QString& id) const
@@ -164,7 +176,8 @@ QString ShortcutStore::validate(const QString& id, const QString& value) const
     const auto mods = key.mods;
     const bool letter = key.key >= Qt::Key_A && key.key <= Qt::Key_Z;
     const bool function = key.key >= Qt::Key_F1 && key.key <= Qt::Key_F24;
-    const auto allowed = Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier | Qt::MetaModifier;
+    const auto allowed =
+        Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier | Qt::MetaModifier;
     if (seq.count() != 1 || portable(seq) != value || (mods & ~allowed) || (!letter && !function))
         return tr("Use a letter with a modifier, or F1–F24.");
     if ((letter || !canClear(id) || id == "E") && !(mods & ~Qt::ShiftModifier))
@@ -206,7 +219,8 @@ ShortcutStore::Plan ShortcutStore::plan(const QString& id, const QString& value)
     if (!result.error.isEmpty())
         return result;
 
-    if (value == "default" || (value != "disabled" && value == portable(m_Defaults.value(id).value(0))))
+    if (value == "default" ||
+        (value != "disabled" && value == portable(m_Defaults.value(id).value(0))))
         result.next.remove(id);
     else
         result.next[id] = value;
@@ -248,9 +262,12 @@ QVariantMap ShortcutStore::preview(const QString& id, const QString& value) cons
     QString warning;
     if (isStream(id) && isHostKey(keys(id, p.next).value(0), m_HostSequence))
         warning = tr("Moonlight will intercept this Sunshine shortcut.");
-    return {{"error", p.error}, {"conflict", p.conflict.isEmpty() ? QString() : title(p.conflict)},
-            {"canSwap", p.swap}, {"canReplace", p.replace}, {"warning", warning},
-            {"changed", p.next != m_Values}};
+    return { { "error", p.error },
+             { "conflict", p.conflict.isEmpty() ? QString() : title(p.conflict) },
+             { "canSwap", p.swap },
+             { "canReplace", p.replace },
+             { "warning", warning },
+             { "changed", p.next != m_Values } };
 }
 
 QString ShortcutStore::apply(const QString& id, const QString& value, const QString& mode)
@@ -280,7 +297,8 @@ void ShortcutStore::publish()
     QHash<int, ShortcutBindings::Chord> table;
     for (const auto& id : m_Values.keys()) {
         if (isStream(id))
-            table.insert(id.at(0).unicode(), ShortcutBindings::fromSequence(keys(id, m_Values).value(0)));
+            table.insert(id.at(0).unicode(),
+                         ShortcutBindings::fromSequence(keys(id, m_Values).value(0)));
     }
     {
         QWriteLocker locker(&ShortcutBindings::bindingLock);
@@ -295,8 +313,8 @@ QString ShortcutStore::commit(const Overrides& values, bool allowUndo)
         return tr("Resolve the conflict before saving.");
     const auto failure = tr("Could not save shortcuts. Please try again.");
     QSettings settings;
-    QLockFile lock(QDir::temp().filePath(QStringLiteral("moonlight-shortcuts-%1.lock")
-                                        .arg(qHash(settings.fileName(), 0))));
+    QLockFile lock(QDir::temp().filePath(
+        QStringLiteral("moonlight-shortcuts-%1.lock").arg(qHash(settings.fileName(), 0))));
     if (!lock.tryLock(250))
         return failure;
     settings.sync();
@@ -328,8 +346,9 @@ QVariantMap ShortcutStore::compose(const QString& key, int physicalModifiers) co
     const auto base = QKeySequence::fromString(key, QKeySequence::PortableText);
     if (base.isEmpty())
         return {};
-    const auto seq = ShortcutBindings::sequence({int(base[0].key()), Qt::KeyboardModifiers(physicalModifiers)});
-    return {{"value", portable(seq)}, {"label", seq.toString(QKeySequence::NativeText)}};
+    const auto seq = ShortcutBindings::sequence(
+        { int(base[0].key()), Qt::KeyboardModifiers(physicalModifiers) });
+    return { { "value", portable(seq) }, { "label", seq.toString(QKeySequence::NativeText) } };
 }
 
 void ShortcutStore::beginCapture()
@@ -374,21 +393,23 @@ bool ShortcutStore::eventFilter(QObject* target, QEvent* event)
     input->accept();
     if (event->type() == QEvent::ShortcutOverride || input->isAutoRepeat())
         return true;
-    if (event->type() == QEvent::KeyPress && (key == Qt::Key_AltGr ||
-        input->modifiers().testFlag(Qt::GroupSwitchModifier)
+    if (event->type() == QEvent::KeyPress &&
+        (key == Qt::Key_AltGr || input->modifiers().testFlag(Qt::GroupSwitchModifier)
 #ifdef Q_OS_WIN
-        || (key == Qt::Key_Alt && input->nativeScanCode() == 0x138 &&
-            input->modifiers().testFlag(Qt::ControlModifier))
+         || (key == Qt::Key_Alt && input->nativeScanCode() == 0x138 &&
+             input->modifiers().testFlag(Qt::ControlModifier))
 #endif
-        )) {
+             )) {
         endCapture();
         Q_EMIT captured({}, {}, tr("This shortcut is reserved. Choose another one."));
         return true;
     }
-    if (key == Qt::Key_Shift || key == Qt::Key_Control || key == Qt::Key_Alt || key == Qt::Key_Meta) {
+    if (key == Qt::Key_Shift || key == Qt::Key_Control || key == Qt::Key_Alt ||
+        key == Qt::Key_Meta) {
         if (!m_HeldKey) {
             // Format with a placeholder so Qt supplies native modifier ordering and symbols.
-            auto label = QKeySequence(int(input->modifiers()) | Qt::Key_A).toString(QKeySequence::NativeText);
+            auto label = QKeySequence(int(input->modifiers()) | Qt::Key_A)
+                             .toString(QKeySequence::NativeText);
             label.chop(1);
             Q_EMIT recordingText(label);
         }

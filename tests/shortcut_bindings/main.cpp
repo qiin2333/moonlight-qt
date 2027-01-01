@@ -15,7 +15,7 @@ QVariantList actions()
 {
     QVariantList rows;
     for (const auto key : QStringLiteral("QZSVEM")) {
-        rows.append(QVariantMap{{"action", QString(key)}, {"title", QString(key)}});
+        rows.append(QVariantMap{ { "action", QString(key) }, { "title", QString(key) } });
     }
     return rows;
 }
@@ -82,7 +82,8 @@ private slots:
     void invalid()
     {
         ShortcutStore store(actions(), host);
-        for (auto value : {"Q", "Shift+Z", "Alt+F4", "Ctrl+W, Ctrl+E", "Escape", "disabled", "F1", ""})
+        for (auto value :
+             { "Q", "Shift+Z", "Alt+F4", "Ctrl+W, Ctrl+E", "Escape", "disabled", "F1", "" })
             QVERIFY2(!store.apply("Q", value, "save").isEmpty(), value);
         QVERIFY(!store.apply("Z", "disabled", "save").isEmpty());
         QVERIFY(!store.apply("find", "Ctrl+C", "save").isEmpty());

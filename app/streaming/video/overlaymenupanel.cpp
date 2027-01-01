@@ -97,8 +97,8 @@ constexpr int kBitrateCommitDelayMs = 450;
 constexpr int kGamepadHintBarHeight = 30;
 }
 
-OverlayMenuPanel::OverlayMenuPanel(QWindow* parent, OverlayWindowMode windowMode,
-                                   bool hasDesktop, const QHash<int, QString>& shortcutText)
+OverlayMenuPanel::OverlayMenuPanel(QWindow* parent, OverlayWindowMode windowMode, bool hasDesktop,
+                                   const QHash<int, QString>& shortcutText)
     : OverlayRasterWindow(parent, windowMode), m_CurrentLevel(0), m_HoveredIndex(-1),
       m_Visible(false), m_HasDesktop(hasDesktop), m_ShortcutText(shortcutText),
       m_HasGamepads(false), m_GamepadUiStyle(GamepadUiStyleXbox), m_SwapFaceButtons(false),
@@ -272,10 +272,9 @@ void OverlayMenuPanel::buildMenuLevels()
 #endif
     top.items.push_back({ tr("Mouse"), QString(), MenuItemType::SubMenu, MenuAction::MenuActionMax,
                           4, true, false, false });
-    top.items.push_back(
-        { tr("Toggle Fullscreen"),
-          m_HasDesktop ? shortcut(Qt::Key_X) : QString(),
-          MenuItemType::Action, MenuAction::ToggleFullScreen, 0, true, false, false });
+    top.items.push_back({ tr("Toggle Fullscreen"), m_HasDesktop ? shortcut(Qt::Key_X) : QString(),
+                          MenuItemType::Action, MenuAction::ToggleFullScreen, 0, true, false,
+                          false });
     top.items.push_back({ tr("Playback volume"),
                           {},
                           MenuItemType::SubMenu,
@@ -299,16 +298,15 @@ void OverlayMenuPanel::buildMenuLevels()
             quitDetail += QString::fromUtf8(" \xc2\xb7 ");
         quitDetail += m_QuitComboGlyphs;
     }
-    top.items.push_back({ tr("Disconnect"), quitDetail,
-                          MenuItemType::Action, MenuAction::Quit, 0, true, false, false });
+    top.items.push_back({ tr("Disconnect"), quitDetail, MenuItemType::Action, MenuAction::Quit, 0,
+                          true, false, false });
     m_MenuLevels.push_back(top);
 
     // === Level 1: Quick Actions (keyboard shortcuts) ===
     MenuLevel shortcuts;
     shortcuts.title = tr("Quick Actions");
-    shortcuts.items.push_back({ tr("Quit Moonlight"), shortcut(Qt::Key_E),
-                                MenuItemType::Action, MenuAction::QuitAndExit, 0, true, false,
-                                true });
+    shortcuts.items.push_back({ tr("Quit Moonlight"), shortcut(Qt::Key_E), MenuItemType::Action,
+                                MenuAction::QuitAndExit, 0, true, false, true });
     QString statsDetail = shortcut(Qt::Key_S);
     if (m_HasGamepads) {
         // 手柄组合键与键盘快捷键并列展示,按键名按实体手柄风格显示;
@@ -316,10 +314,10 @@ void OverlayMenuPanel::buildMenuLevels()
         const int statsFace = m_SwapFaceButtons ? 3 : 2;
         if (!statsDetail.isEmpty())
             statsDetail += QString::fromUtf8(" \xc2\xb7 ");
-        statsDetail += gamepadSelectButtonName(m_GamepadUiStyle) +
-                       QStringLiteral("+") + gamepadLeftShoulderName(m_GamepadUiStyle) +
-                       QStringLiteral("+") + gamepadRightShoulderName(m_GamepadUiStyle) +
-                       QStringLiteral("+") + gamepadFaceButtonGlyph(m_GamepadUiStyle, statsFace);
+        statsDetail += gamepadSelectButtonName(m_GamepadUiStyle) + QStringLiteral("+") +
+                       gamepadLeftShoulderName(m_GamepadUiStyle) + QStringLiteral("+") +
+                       gamepadRightShoulderName(m_GamepadUiStyle) + QStringLiteral("+") +
+                       gamepadFaceButtonGlyph(m_GamepadUiStyle, statsFace);
     }
     shortcuts.items.push_back({ tr("Performance Stats"), statsDetail, MenuItemType::Action,
                                 MenuAction::ToggleStatsOverlay, 0, true, false, false });
@@ -328,9 +326,8 @@ void OverlayMenuPanel::buildMenuLevels()
     shortcuts.items.push_back({ tr("Minimize"), m_HasDesktop ? shortcut(Qt::Key_D) : QString(),
                                 MenuItemType::Action, MenuAction::ToggleMinimize, 0, true, false,
                                 true });
-    shortcuts.items.push_back({ tr("Paste Clipboard"), shortcut(Qt::Key_V),
-                                MenuItemType::Action, MenuAction::PasteText, 0, true, false,
-                                false });
+    shortcuts.items.push_back({ tr("Paste Clipboard"), shortcut(Qt::Key_V), MenuItemType::Action,
+                                MenuAction::PasteText, 0, true, false, false });
     MenuItem pointerLock{ tr("Pointer Region Lock"),
                           shortcut(Qt::Key_L),
                           MenuItemType::Action,
@@ -375,12 +372,12 @@ void OverlayMenuPanel::buildMenuLevels()
     // === Level 4: Mouse actions. Shortcut details are rendered as a second line. ===
     MenuLevel mouse;
     mouse.title = tr("Mouse");
-    mouse.items.push_back({ MouseModeStatus::mouseMode(m_AbsoluteMouse),
-                            shortcut(Qt::Key_M), MenuItemType::Action,
-                            MenuAction::ToggleMouseMode, 0, true, false, false });
-    mouse.items.push_back({ MouseModeStatus::cursorMode(m_LocalCursor),
-                            shortcut(Qt::Key_C), MenuItemType::Action,
-                            MenuAction::ToggleCursorHide, 0, true, false, false });
+    mouse.items.push_back({ MouseModeStatus::mouseMode(m_AbsoluteMouse), shortcut(Qt::Key_M),
+                            MenuItemType::Action, MenuAction::ToggleMouseMode, 0, true, false,
+                            false });
+    mouse.items.push_back({ MouseModeStatus::cursorMode(m_LocalCursor), shortcut(Qt::Key_C),
+                            MenuItemType::Action, MenuAction::ToggleCursorHide, 0, true, false,
+                            false });
     mouse.items.push_back({ tr("Toggle Sunshine cursor"), m_SunshineCursorShortcutText,
                             MenuItemType::Action, MenuAction::ToggleHostCursor, 0,
                             m_SunshineCursorShortcut, false, false });
@@ -1344,8 +1341,8 @@ void OverlayMenuPanel::paintOverlay(QPainter& p)
     QRect titleRect(textPad + backWidth, 0, cw - textPad - backWidth - m_TitleHeight, titleH);
     if (m_CurrentLevel == 0 && !m_MenuShortcut.isEmpty()) {
         p.setFont(m_DetailFont);
-        const int width = qMin(titleRect.width() * 2 / 3,
-                               p.fontMetrics().horizontalAdvance(m_MenuShortcut));
+        const int width =
+            qMin(titleRect.width() * 2 / 3, p.fontMetrics().horizontalAdvance(m_MenuShortcut));
         p.drawText(titleRect, Qt::AlignRight | Qt::AlignVCenter,
                    p.fontMetrics().elidedText(m_MenuShortcut, Qt::ElideRight, width));
         titleRect.adjust(0, 0, -width - 8, 0);

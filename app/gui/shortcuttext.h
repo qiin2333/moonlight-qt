@@ -22,8 +22,8 @@ inline QString streaming(Qt::Key key)
 // mapping (Apple Silicon) and "Swap Alt and Win keys" both change which
 // physical keys those are.
 inline QKeySequence forwardedSequence(Qt::Key key, bool swapWinAltKeys,
-                                  bool macKeyMappingEnabled = false,
-                                  const QString& macWindowsKeys = QString())
+                                      bool macKeyMappingEnabled = false,
+                                      const QString& macWindowsKeys = QString())
 {
     // Qt reports the physical Control key as Meta on macOS and the Command
     // key as Control; Option is Alt. These are the physical Control, Win and

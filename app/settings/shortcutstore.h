@@ -15,7 +15,8 @@ class ShortcutStore : public QObject
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY bindingsChanged)
 public:
     using HostSequence = QKeySequence (*)(Qt::Key);
-    ShortcutStore(const QVariantList& streamRows, HostSequence hostSequence, QObject* parent = nullptr);
+    ShortcutStore(const QVariantList& streamRows, HostSequence hostSequence,
+                  QObject* parent = nullptr);
     QVariantMap labels() const;
     QVariantMap sequences() const;
     QVariantMap modified() const;
@@ -45,7 +46,8 @@ protected:
 private:
     using Overrides = QMap<QString, QString>;
     using Keys = QList<QKeySequence>;
-    struct Plan {
+    struct Plan
+    {
         Overrides next;
         QString error;
         QString conflict;
