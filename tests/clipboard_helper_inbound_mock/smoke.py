@@ -136,6 +136,10 @@ def run_case(executable, cert, key, server, root, failure, stall=False):
             assert (by_name[folder] / "empty.bin").read_bytes() == b""
             assert (by_name[folder] / "empty dir").is_dir()
             assert by_name["top.txt"].read_bytes() == top
+            receipt = json.loads(messages.get(timeout=5))
+            assert receipt["type"] == "localFrame", receipt
+            expected = struct.pack("<BBII", 1, 6, 0, 64) + offer_id.encode("ascii")
+            assert base64.b64decode(receipt["payload"]) == expected
         if not stall:
             requests = [server.requests.get(timeout=5) for _ in range(3)]
             assert requests == [prefix + "1", prefix + "3", prefix + "4"], requests
@@ -145,7 +149,7 @@ def run_case(executable, cert, key, server, root, failure, stall=False):
         # Drain stdout before checking that the helper did not echo the offer.
         stdout_reader.join(timeout=5)
         assert not stdout_reader.is_alive(), "stdout reader did not finish"
-        assert messages.empty(), "host file offer was echoed back"
+        assert messages.empty(), "unexpected echo or receipt after failure or stop"
         if stall:
             assert not list(cache.glob("item-*")), "stalled staging directory survived stop"
             assert not observation.exists(), "stalled transfer was published"

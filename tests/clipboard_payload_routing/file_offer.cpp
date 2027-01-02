@@ -1023,7 +1023,10 @@ bool runFileOfferRegression(QTextStream& err)
                         "both clipboard file URLs contain downloaded bytes", err);
             first.close();
             second.close();
-            ok &= check(outbound.isEmpty(), "host files are not echoed back", err);
+            const QByteArray receipt = QByteArray::fromHex("01060000000040000000") + kId.toLatin1();
+            ok &= check(outbound.size() == 1 && outbound.first() == receipt,
+                        "host files produce only a receipt for the published offer", err);
+            outbound.clear();
             const QByteArray text("new remote text");
             QByteArray frame;
             frame.append(char(1));
@@ -1061,6 +1064,10 @@ bool runFileOfferRegression(QTextStream& err)
         server.releaseResponses();
         ok &= check(clipboard->text() == QStringLiteral("new local copy"),
                     "local copy is not overwritten by completed old download", err);
+        for (const auto& frame : outbound) {
+            ok &= check(frame.size() >= 10 && frame[1] != ClipboardSync::KIND_FILE_RECEIVED,
+                        "a cancelled download is not acknowledged", err);
+        }
         // Queue two newer offers: only the most recent should be published.
         incomingOffer(offerJson({ file("intermediate.txt", 5) }));
         incomingOffer(offerJson({ file("latest.txt", 5) }));
