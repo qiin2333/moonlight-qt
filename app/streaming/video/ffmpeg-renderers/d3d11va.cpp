@@ -15,6 +15,10 @@
 #include <QScopeGuard>
 
 #include <dwmapi.h>
+#include <atomic>
+
+// Prevent a failed wait from causing a renderer reset loop.
+static std::atomic_bool s_DisableWaitablePacing{false};
 
 using Microsoft::WRL::ComPtr;
 
@@ -117,6 +121,9 @@ D3D11VARenderer::~D3D11VARenderer()
     m_RenderR2DFence.Reset();
 
     m_RenderTargetView.Reset();
+    if (m_FrameLatencyHandle) {
+        CloseHandle(m_FrameLatencyHandle);
+    }
     m_SwapChain.Reset();
 
     // Release AMF interfaces before unloading its runtime and D3D devices.
@@ -731,27 +738,49 @@ bool D3D11VARenderer::initialize(PDECODER_PARAMETERS params)
 
     // Always use windowed or borderless windowed mode.. SDL does mode-setting for us in
     // full-screen exclusive mode (SDL_WINDOW_FULLSCREEN), so this actually works out okay.
-    ComPtr<IDXGISwapChain1> swapChain;
-    hr = m_Factory->CreateSwapChainForHwnd(m_RenderDevice.Get(),
-                                           info.info.win.window,
-                                           &swapChainDesc,
-                                           nullptr,
-                                           nullptr,
-                                           &swapChain);
+    auto createSwapChain = [&]() -> HRESULT {
+        ComPtr<IDXGISwapChain1> chain;
+        HRESULT result = m_Factory->CreateSwapChainForHwnd(m_RenderDevice.Get(),
+                                                          info.info.win.window,
+                                                          &swapChainDesc,
+                                                          nullptr, nullptr, &chain);
+        return FAILED(result) ? result : chain.As(&m_SwapChain);
+    };
 
-    if (FAILED(hr)) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                     "IDXGIFactory::CreateSwapChainForHwnd() failed: %x",
-                     hr);
-        return false;
+    // Limit this swap chain only. Keep Present(0, ALLOW_TEARING) and the
+    // existing FIFO, and never combine this wait with the VBlank pacer.
+    if (m_AllowTearing && !params->enableFramePacing && !s_DisableWaitablePacing &&
+        qEnvironmentVariableIntValue("MOONLIGHT_DXGI_PACING") == 1) {
+        swapChainDesc.Flags |= DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
+        hr = createSwapChain();
+        if (SUCCEEDED(hr)) {
+            hr = m_SwapChain->SetMaximumFrameLatency(1);
+        }
+        if (SUCCEEDED(hr)) {
+            m_FrameLatencyHandle = m_SwapChain->GetFrameLatencyWaitableObject();
+            if (!m_FrameLatencyHandle) {
+                hr = E_FAIL;
+            }
+        }
+        if (FAILED(hr)) {
+            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                        "DXGI waitable pacing unavailable (%x), retrying without it", hr);
+            // Release the flip chain before reusing the same HWND.
+            m_SwapChain.Reset();
+            m_RenderDeviceContext->Flush();
+            swapChainDesc.Flags &= ~DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
+        }
+        else {
+            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "DXGI waitable pacing enabled (latency 1)");
+        }
     }
 
-    hr = swapChain.As(&m_SwapChain);
-    if (FAILED(hr)) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                     "IDXGISwapChain::QueryInterface(IDXGISwapChain4) failed: %x",
-                     hr);
-        return false;
+    if (!m_FrameLatencyHandle) {
+        hr = createSwapChain();
+        if (FAILED(hr)) {
+            SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "D3D11 swap chain creation failed: %x", hr);
+            return false;
+        }
     }
 
     // Disable Alt+Enter, PrintScreen, and window message snooping. This makes
@@ -856,6 +885,25 @@ bool D3D11VARenderer::prepareDecoderContextInGetFormat(AVCodecContext *context, 
     }
 
     return true;
+}
+
+void D3D11VARenderer::waitToRender()
+{
+    if (!m_FrameLatencyHandle || m_RenderResetPending) {
+        return;
+    }
+
+    // Pacer calls this before dequeuing, including for the first frame.
+    // Bound the wait so the render thread can exit if presentation stalls.
+    DWORD status = WaitForSingleObject(m_FrameLatencyHandle, 100);
+    if (status != WAIT_OBJECT_0) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                    "DXGI frame latency wait returned %lu, disabling waitable pacing", status);
+        s_DisableWaitablePacing = true;
+        SDL_Event event = {};
+        event.type = SDL_RENDER_DEVICE_RESET;
+        m_RenderResetPending = SDL_PushEvent(&event) == 1;
+    }
 }
 
 void D3D11VARenderer::renderFrame(AVFrame* frame)
