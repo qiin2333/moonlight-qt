@@ -957,7 +957,9 @@ void ClipboardSync::applyInboundFileOffer(const QByteArray& payload)
     thread->setParent(this);
     m_MacFileWorker = thread;
     const QPointer<QThread> worker(thread);
-    connect(thread, &QThread::finished, this, [this, worker, cancelled, revision, changeCount]() {
+    const QByteArray receipt =
+        offer.source == QStringLiteral("clipboard") ? offer.id.toLatin1() : QByteArray();
+    const auto publish = [this, worker, cancelled, revision, changeCount, receipt]() {
         if (!worker || m_MacFileWorker != worker.data()) {
             return;
         }
@@ -1003,9 +1005,16 @@ void ClipboardSync::applyInboundFileOffer(const QByteArray& payload)
         // the OS temporary directory. Later sessions clean completed caches
         // older than seven days, except those on the current clipboard.
         result->directory->setAutoRemove(false);
+        // Finder can now paste independently of the host clipboard. Older hosts
+        // ignore this frame. Never acknowledge a failed or superseded download.
+        QByteArray frame;
+        if (!receipt.isEmpty() && encodeFrame(KIND_FILE_RECEIVED, 0, receipt, frame)) {
+            emit outboundFrame(frame);
+        }
         ClipboardLog::info("ClipboardSync: host files downloaded to clipboard (%d roots)",
                            static_cast<int>(result->roots.size()));
-    });
+    };
+    connect(thread, &QThread::finished, this, publish);
     thread->start();
 #else
     ClipboardLog::info(

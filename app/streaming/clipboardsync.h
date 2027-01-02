@@ -169,6 +169,9 @@ public:
         // Host -> client: the host pastes files this client offered and asks
         // for one chunk (see FilePull in fileoffer.h).
         KIND_FILE_PULL = 5,
+        // Client -> host: a clipboard offer was downloaded and published locally.
+        // Token zero, payload is the 64 ASCII bytes of the host's offer id.
+        KIND_FILE_RECEIVED = 6,
     };
 
     static constexpr uint8_t WIRE_VERSION = 1;
