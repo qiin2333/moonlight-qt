@@ -882,12 +882,119 @@ LocalFileOffers::Chunk LocalFileOffers::read(const QString& id, qint64 index, qu
         out.error = "not_found";
         return out;
     }
-    const Item& item = offer->items[static_cast<std::size_t>(index)];
+    return readItem(offer->items[static_cast<std::size_t>(index)], offset, length, false);
+}
+
+#ifdef Q_OS_WIN
+static QByteArray checkDropPath(const QString& path)
+{
+    if (path.size() < 4 || !path.at(0).isLetter() || path.at(0).unicode() > 127 ||
+        path.mid(1, 2) != QStringLiteral(":/")) {
+        return "not_local";
+    }
+    const auto root = QDir::toNativeSeparators(path.left(3)).toStdWString();
+    const auto type = GetDriveTypeW(root.c_str());
+    if (type != DRIVE_FIXED && type != DRIVE_REMOVABLE) {
+        return "not_local";
+    }
+    const auto parts = path.mid(3).split('/');
+    QString current = path.left(2);
+    for (const auto& part : parts) {
+        if (part.size() > 255 || !isValidComponent(part)) {
+            return "invalid_name";
+        }
+        current += QLatin1Char('/') + part;
+        const auto native = QDir::toNativeSeparators(current).toStdWString();
+        const DWORD attr = GetFileAttributesW(native.c_str());
+        if (attr == INVALID_FILE_ATTRIBUTES) {
+            return "gone";
+        }
+        if (attr & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DEVICE | FILE_ATTRIBUTE_OFFLINE)) {
+            return "link";
+        }
+        if (current == path && (attr & FILE_ATTRIBUTE_DIRECTORY)) {
+            return "directory";
+        }
+    }
+    return {};
+}
+
+static bool dropIdentity(QFile& file, LocalFileOffers::Item& item)
+{
+    const auto handle = reinterpret_cast<HANDLE>(_get_osfhandle(file.handle()));
+    BY_HANDLE_FILE_INFORMATION info;
+    if (GetFileType(handle) != FILE_TYPE_DISK || !GetFileInformationByHandle(handle, &info) ||
+        (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {
+        return false;
+    }
+    // Check the resolved path as well as every component before the open.
+    std::vector<wchar_t> path(32768);
+    const auto len = GetFinalPathNameByHandleW(handle, path.data(), DWORD(path.size()), 0);
+    if (!len || len >= path.size() ||
+        QString::fromWCharArray(path.data(), len).compare(
+            QStringLiteral("\\\\?\\") + QDir::toNativeSeparators(file.fileName()),
+            Qt::CaseInsensitive) != 0) {
+        return false;
+    }
+    item.localPath = file.fileName();
+    item.volume = info.dwVolumeSerialNumber;
+    item.fileId = (quint64(info.nFileIndexHigh) << 32) | info.nFileIndexLow;
+    item.size = (quint64(info.nFileSizeHigh) << 32) | info.nFileSizeLow;
+    item.mtimeMs = ((quint64(info.ftLastWriteTime.dwHighDateTime) << 32) |
+                    info.ftLastWriteTime.dwLowDateTime) / 10000;
+    return true;
+}
+
+QByteArray LocalFileOffers::snapshotDrop(const QString& path, Item& item)
+{
+    const auto local = QDir::fromNativeSeparators(path);
+    const auto error = checkDropPath(local);
+    if (!error.isEmpty()) {
+        return error;
+    }
+    QFile file(local);
+    if (!openLocalRegularFile(file) || !dropIdentity(file, item)) {
+        return "gone";
+    }
+    return {};
+}
+
+LocalFileOffers::Chunk LocalFileOffers::readDrop(const Item& item, quint64 offset, quint64 length)
+{
+    if (!length || length > MAX_CHUNK || offset >= item.size || length > item.size - offset) {
+        return { {}, "range" };
+    }
+    if (!checkDropPath(item.localPath).isEmpty()) {
+        return { {}, "changed" };
+    }
+    return readItem(item, offset, length, true);
+}
+#endif
+
+LocalFileOffers::Chunk LocalFileOffers::readItem(const Item& item, quint64 offset, quint64 length,
+                                                bool strict)
+{
+    Chunk out;
     QFile file(item.localPath);
     if (!openLocalRegularFile(file)) {
         out.error = "gone";
         return out;
     }
+#ifdef Q_OS_WIN
+    const auto matches = [&item](QFile& opened) {
+        Item now;
+        return dropIdentity(opened, now) && item.volume == now.volume && item.fileId == now.fileId &&
+               item.size == now.size && item.mtimeMs == now.mtimeMs;
+    };
+    if (strict) {
+        if (!matches(file)) {
+            return { {}, "changed" };
+        }
+    } else
+#else
+    Q_UNUSED(strict)
+#endif
+    {
     quint64 volume = 0;
     quint64 fileId = 0;
     if (!identityOf(file, volume, fileId)) {
@@ -899,6 +1006,7 @@ LocalFileOffers::Chunk LocalFileOffers::read(const QString& id, qint64 index, qu
         QFileInfo(item.localPath).lastModified().toMSecsSinceEpoch() != item.mtimeMs) {
         out.error = "changed";
         return out;
+    }
     }
     if (offset > item.size) {
         out.error = "range";
@@ -917,6 +1025,14 @@ LocalFileOffers::Chunk LocalFileOffers::read(const QString& id, qint64 index, qu
         out.bytes.clear();
         out.error = "gone";
     }
+#ifdef Q_OS_WIN
+    if (strict) {
+        QFile current(item.localPath);
+        if (!matches(file) || !openLocalRegularFile(current) || !matches(current)) {
+            return { {}, "changed" };
+        }
+    }
+#endif
     return out;
 }
 
@@ -930,6 +1046,9 @@ bool FilePull::parse(const QByteArray& json, FilePull& out)
     const QJsonObject obj = doc.object();
     static const QRegularExpression ticketPattern(QStringLiteral("^[0-9a-f]{32}$"));
     static const QRegularExpression idPattern(QStringLiteral("^[0-9a-f]{64}$"));
+    if (obj.contains("purpose") && obj.value("purpose").toString() != "drop")
+        return false;
+    out.drop = obj.contains("purpose");
     out.ticket = obj.value(QStringLiteral("ticket")).toString();
     out.id = obj.value(QStringLiteral("id")).toString();
     if (!ticketPattern.match(out.ticket).hasMatch() || !idPattern.match(out.id).hasMatch()) {

@@ -20,6 +20,7 @@
 #include "filetransfer/virtualfilesource.h"
 
 class LocalFileOffers;
+class FileDropTransfer;
 class QMimeData;
 
 class QImage;
@@ -214,6 +215,9 @@ public:
                            QObject* parent = nullptr);
     ~ClipboardSync() override;
 
+#ifdef Q_OS_WIN
+    void fileDropCommand(quint32 generation, const QByteArray& command);
+#endif
     void setHostContext(const ClipboardSyncHostContext& hostContext);
 
     // Gate for host -> client file clipboard sync (KIND_FILE_OFFER and the
@@ -255,6 +259,9 @@ signals:
     // owner decides how to deliver the frame, which lets the clipboard engine
     // run in a helper process without direct access to the Limelight session.
     void outboundFrame(QByteArray frame);
+#ifdef Q_OS_WIN
+    void fileDropStatus(quint32 generation, QByteArray status);
+#endif
 
 private slots:
 #ifdef Q_OS_MACOS
@@ -366,6 +373,9 @@ private:
     QQueue<QPair<quint32, qint64>> m_RetiredTokens;
     QSet<QNetworkReply*> m_BlobReplies;
     std::unique_ptr<LocalFileOffers> m_LocalFileOffers;
+#ifdef Q_OS_WIN
+    std::unique_ptr<FileDropTransfer> m_Drop;
+#endif
     QStringList m_LastOfferedPaths;
     qint64 m_LastOfferedAtMs = -1;
     // Id of the last host file offer that parsed (logs and tests).

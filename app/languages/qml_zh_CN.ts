@@ -4400,6 +4400,104 @@
     <context>
         <name>Session</name>
         <message>
+            <source>Allow this device in the host's inbox settings.</source>
+            <translation>请在主机收件箱设置中允许这台设备发送文件。</translation>
+        </message>
+        <message>
+            <source>Open Foundation Panel on the host.</source>
+            <translation>请先在主机上打开 Foundation Panel。</translation>
+        </message>
+        <message>
+            <source>Another transfer is in progress.</source>
+            <translation>还有一批文件正在发送，请稍后再试。</translation>
+        </message>
+        <message>
+            <source>Compress folders before sending.</source>
+            <translation>请先压缩文件夹再发送。</translation>
+        </message>
+        <message>
+            <source>File changed. Drop it again.</source>
+            <translation>文件已修改，请重新拖入。</translation>
+        </message>
+        <message>
+            <source>Save unconfirmed. Check the host inbox first.</source>
+            <translation>尚未确认是否保存，请先查看主机收件箱。</translation>
+        </message>
+        <message>
+            <source>Not enough space in the host inbox.</source>
+            <translation>主机收件箱空间不足。</translation>
+        </message>
+        <message>
+            <source>Host does not support file drops.</source>
+            <translation>主机暂不支持拖入文件。</translation>
+        </message>
+        <message>
+            <source>Enable clipboard and file sync.</source>
+            <translation>请先开启剪贴板同步和文件复制。</translation>
+        </message>
+        <message>
+            <source>Drop files here to send to %1 · Inbox</source>
+            <translation>将文件拖到此处，发送到 %1 · 收件箱</translation>
+        </message>
+        <message>
+            <source>%1 · Inbox   %2/%3   %4 / %5 MiB   Ctrl+Alt+F9 Cancel</source>
+            <translation>%1 · 收件箱   %2/%3   %4 / %5 MiB   Ctrl+Alt+F9 取消</translation>
+        </message>
+        <message>
+            <source>Saved %1 of %2 · Ctrl+Alt+F8 Details</source>
+            <translation>已保存 %1/%2 个文件 · Ctrl+Alt+F8 查看详情</translation>
+        </message>
+        <message>
+            <source>Checking files…</source>
+            <translation>正在检查文件…</translation>
+        </message>
+        <message>
+            <source>Confirming saved files…</source>
+            <translation>正在确认保存结果…</translation>
+        </message>
+        <message>
+            <source>Transfer cancelled</source>
+            <translation>传输已取消</translation>
+        </message>
+        <message>
+            <source>Send at most 100 files at a time.</source>
+            <translation>每批最多发送 100 个文件。</translation>
+        </message>
+        <message>
+            <source>Drop files into this window to send to the host inbox. Release pointer capture first.</source>
+            <translation>先释放鼠标，再将文件拖到串流窗口，发送到主机收件箱。</translation>
+        </message>
+        <message>
+            <source>Stay</source>
+            <translation>继续串流</translation>
+        </message>
+        <message>
+            <source>Exit and cancel remaining files</source>
+            <translation>退出并取消剩余文件</translation>
+        </message>
+        <message>
+            <source>A file transfer is in progress. Saved files will be kept.</source>
+            <translation>文件正在传输。已保存的文件会保留。</translation>
+        </message>
+        <message>
+            <source>Retry this file</source>
+            <translation>重试此文件</translation>
+        </message>
+        <message>
+            <source>Next file</source>
+            <translation>下一个文件</translation>
+        </message>
+        <message>
+            <source>Close details</source>
+            <translation>关闭详情</translation>
+        </message>
+        <message>
+            <source>%1/%2 · %3
+%4 %5</source>
+            <translation>%1/%2 · %3
+%4 %5</translation>
+        </message>
+        <message>
             <location filename="../streaming/session.cpp"></location>
             <source>The stream lock changed. Start the stream again.</source>
             <translation>串流锁已更改，请重新开始串流。</translation>

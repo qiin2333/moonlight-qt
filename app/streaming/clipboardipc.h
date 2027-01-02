@@ -12,6 +12,8 @@ enum class MessageType
 {
     Unknown,
     Configure,
+    DropCommand,
+    DropStatus,
     HostFrame,
     LocalFrame,
     Ready,
@@ -43,6 +45,7 @@ struct Message {
 };
 
 QByteArray encodeConfigure(quint32 sequence, const HostConfig& config);
+QByteArray encodeDrop(MessageType type, quint32 configSequence, const QByteArray& data);
 QByteArray encodeHostFrame(quint32 sequence, const QByteArray& frame);
 QByteArray encodeLocalFrame(quint32 sequence, const QByteArray& frame);
 QByteArray encodeReady(quint32 sequence);

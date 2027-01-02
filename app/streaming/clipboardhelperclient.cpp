@@ -213,6 +213,17 @@ void ClipboardHelperClient::processPendingMessages()
     }
 }
 
+#ifdef Q_OS_WIN
+bool ClipboardHelperClient::sendDropCommand(const QByteArray& command)
+{
+    if (!m_HelperReady)
+        return false;
+    const auto line = ClipboardIpc::encodeDrop(ClipboardIpc::MessageType::DropCommand,
+                                               m_ConfigSequence, command);
+    return line.size() <= ClipboardIpc::MAX_LINE_BYTES && writeLine(line);
+}
+#endif
+
 bool ClipboardHelperClient::isRunning() const
 {
     return m_Process != nullptr && m_Process->state() != QProcess::NotRunning;
@@ -346,6 +357,9 @@ bool ClipboardHelperClient::sendCurrentConfig()
 
     m_HelperReady = false;
     m_ConfigSequence = nextSequence();
+#ifdef Q_OS_WIN
+    m_DropStatus.clear();
+#endif
     m_ConfigSentTicks = SDL_GetTicks();
     return writeLine(ClipboardIpc::encodeConfigure(m_ConfigSequence, config));
 }
@@ -467,6 +481,13 @@ void ClipboardHelperClient::processProtocolLine(const QByteArray& line)
         return;
     }
 
+#ifdef Q_OS_WIN
+    if (message.type == ClipboardIpc::MessageType::DropStatus) {
+        if (m_HelperReady && message.sequence == m_ConfigSequence)
+            m_DropStatus = message.frame;
+        return;
+    }
+#endif
     if (message.type == ClipboardIpc::MessageType::LocalFrame) {
         if (!m_HelperReady) {
             return;

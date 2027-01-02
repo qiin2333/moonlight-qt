@@ -12,6 +12,10 @@ QString typeToString(MessageType type)
     switch (type) {
     case MessageType::Configure:
         return QStringLiteral("configure");
+    case MessageType::DropCommand:
+        return QStringLiteral("dropCommand");
+    case MessageType::DropStatus:
+        return QStringLiteral("dropStatus");
     case MessageType::HostFrame:
         return QStringLiteral("hostFrame");
     case MessageType::LocalFrame:
@@ -37,6 +41,10 @@ MessageType stringToType(const QString& type)
     if (type == QStringLiteral("configure")) {
         return MessageType::Configure;
     }
+    if (type == QStringLiteral("dropCommand"))
+        return MessageType::DropCommand;
+    if (type == QStringLiteral("dropStatus"))
+        return MessageType::DropStatus;
     if (type == QStringLiteral("hostFrame")) {
         return MessageType::HostFrame;
     }
@@ -104,6 +112,13 @@ QByteArray encodeConfigure(quint32 sequence, const HostConfig& config)
 
     QJsonObject obj = baseMessage(MessageType::Configure, sequence);
     obj.insert(QStringLiteral("host"), host);
+    return encodeObject(obj);
+}
+
+QByteArray encodeDrop(MessageType type, quint32 configSequence, const QByteArray& data)
+{
+    QJsonObject obj = baseMessage(type, configSequence);
+    obj.insert(QStringLiteral("payload"), QString::fromLatin1(data.toBase64()));
     return encodeObject(obj);
 }
 
@@ -221,6 +236,8 @@ bool decodeLine(const QByteArray& line, Message& outMessage, QString& outError)
                 host.value(QStringLiteral("fileSyncEnabled")).toBool(true);
             return true;
         }
+    case MessageType::DropCommand:
+    case MessageType::DropStatus:
     case MessageType::HostFrame:
     case MessageType::LocalFrame:
         if (!readBase64Payload(obj, QStringLiteral("payload"), outMessage.frame)) {
