@@ -6,7 +6,13 @@
 struct StreamFileDrop
 {
     QJsonArray paths;
-    enum Event { Begin, File, Text, Complete };
+    enum Event
+    {
+        Begin,
+        File,
+        Text,
+        Complete
+    };
     quint32 window = 0;
     quint32 generation = 0;
     bool discard = false;

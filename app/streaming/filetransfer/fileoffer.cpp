@@ -909,7 +909,8 @@ static QByteArray checkDropPath(const QString& path)
         if (attr == INVALID_FILE_ATTRIBUTES) {
             return "gone";
         }
-        if (attr & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DEVICE | FILE_ATTRIBUTE_OFFLINE)) {
+        if (attr &
+            (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DEVICE | FILE_ATTRIBUTE_OFFLINE)) {
             return "link";
         }
         if (current == path && (attr & FILE_ATTRIBUTE_DIRECTORY)) {
@@ -931,9 +932,9 @@ static bool dropIdentity(QFile& file, LocalFileOffers::Item& item)
     std::vector<wchar_t> path(32768);
     const auto len = GetFinalPathNameByHandleW(handle, path.data(), DWORD(path.size()), 0);
     if (!len || len >= path.size() ||
-        QString::fromWCharArray(path.data(), len).compare(
-            QStringLiteral("\\\\?\\") + QDir::toNativeSeparators(file.fileName()),
-            Qt::CaseInsensitive) != 0) {
+        QString::fromWCharArray(path.data(), len)
+                .compare(QStringLiteral("\\\\?\\") + QDir::toNativeSeparators(file.fileName()),
+                         Qt::CaseInsensitive) != 0) {
         return false;
     }
     item.localPath = file.fileName();
@@ -941,7 +942,8 @@ static bool dropIdentity(QFile& file, LocalFileOffers::Item& item)
     item.fileId = (quint64(info.nFileIndexHigh) << 32) | info.nFileIndexLow;
     item.size = (quint64(info.nFileSizeHigh) << 32) | info.nFileSizeLow;
     item.mtimeMs = ((quint64(info.ftLastWriteTime.dwHighDateTime) << 32) |
-                    info.ftLastWriteTime.dwLowDateTime) / 10000;
+                    info.ftLastWriteTime.dwLowDateTime) /
+                   10000;
     return true;
 }
 
@@ -952,10 +954,17 @@ QByteArray LocalFileOffers::snapshotDrop(const QString& path, Item& item)
     if (!error.isEmpty()) {
         return error;
     }
+    const auto native = QDir::toNativeSeparators(local).toStdWString();
+    HANDLE handle = CreateFileW(native.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                                OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+    if (handle == INVALID_HANDLE_VALUE)
+        return GetLastError() == ERROR_SHARING_VIOLATION ? "changed" : "gone";
+    std::shared_ptr<void> lock(handle, CloseHandle);
     QFile file(local);
     if (!openLocalRegularFile(file) || !dropIdentity(file, item)) {
         return "gone";
     }
+    item.dropLock = std::move(lock);
     return {};
 }
 
@@ -964,7 +973,7 @@ LocalFileOffers::Chunk LocalFileOffers::readDrop(const Item& item, quint64 offse
     if (!length || length > MAX_CHUNK || offset >= item.size || length > item.size - offset) {
         return { {}, "range" };
     }
-    if (!checkDropPath(item.localPath).isEmpty()) {
+    if (!item.dropLock || !checkDropPath(item.localPath).isEmpty()) {
         return { {}, "changed" };
     }
     return readItem(item, offset, length, true);
@@ -972,7 +981,7 @@ LocalFileOffers::Chunk LocalFileOffers::readDrop(const Item& item, quint64 offse
 #endif
 
 LocalFileOffers::Chunk LocalFileOffers::readItem(const Item& item, quint64 offset, quint64 length,
-                                                bool strict)
+                                                 bool strict)
 {
     Chunk out;
     QFile file(item.localPath);
@@ -983,8 +992,8 @@ LocalFileOffers::Chunk LocalFileOffers::readItem(const Item& item, quint64 offse
 #ifdef Q_OS_WIN
     const auto matches = [&item](QFile& opened) {
         Item now;
-        return dropIdentity(opened, now) && item.volume == now.volume && item.fileId == now.fileId &&
-               item.size == now.size && item.mtimeMs == now.mtimeMs;
+        return dropIdentity(opened, now) && item.volume == now.volume &&
+               item.fileId == now.fileId && item.size == now.size && item.mtimeMs == now.mtimeMs;
     };
     if (strict) {
         if (!matches(file)) {
@@ -995,18 +1004,18 @@ LocalFileOffers::Chunk LocalFileOffers::readItem(const Item& item, quint64 offse
     Q_UNUSED(strict)
 #endif
     {
-    quint64 volume = 0;
-    quint64 fileId = 0;
-    if (!identityOf(file, volume, fileId)) {
-        out.error = "gone";
-        return out;
-    }
-    if (volume != item.volume || fileId != item.fileId ||
-        static_cast<quint64>(file.size()) != item.size ||
-        QFileInfo(item.localPath).lastModified().toMSecsSinceEpoch() != item.mtimeMs) {
-        out.error = "changed";
-        return out;
-    }
+        quint64 volume = 0;
+        quint64 fileId = 0;
+        if (!identityOf(file, volume, fileId)) {
+            out.error = "gone";
+            return out;
+        }
+        if (volume != item.volume || fileId != item.fileId ||
+            static_cast<quint64>(file.size()) != item.size ||
+            QFileInfo(item.localPath).lastModified().toMSecsSinceEpoch() != item.mtimeMs) {
+            out.error = "changed";
+            return out;
+        }
     }
     if (offset > item.size) {
         out.error = "range";

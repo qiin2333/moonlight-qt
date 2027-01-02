@@ -21,7 +21,13 @@ public:
     void trackUpload(QNetworkReply* reply);
 
 private:
-    enum class Operation { Capability, Create, Status, Cancel };
+    enum class Operation
+    {
+        Capability,
+        Create,
+        Status,
+        Cancel
+    };
     void request(Operation op);
     void result(Operation op, int status, const QJsonObject& body);
     void publish(const QString& state, const QString& reason = {});

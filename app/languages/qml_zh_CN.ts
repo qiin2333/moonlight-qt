@@ -4400,6 +4400,86 @@
     <context>
         <name>Session</name>
         <message>
+            <source>Queued</source>
+            <translation>等待发送</translation>
+        </message>
+        <message>
+            <source>Receiving</source>
+            <translation>接收中</translation>
+        </message>
+        <message>
+            <source>Confirming save</source>
+            <translation>正在确认保存</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>已保存</translation>
+        </message>
+        <message>
+            <source>Cancelled</source>
+            <translation>已取消</translation>
+        </message>
+        <message>
+            <source>Failed</source>
+            <translation>失败</translation>
+        </message>
+        <message>
+            <source>Skipped</source>
+            <translation>已跳过</translation>
+        </message>
+        <message>
+            <source>File count or size exceeds the host limit.</source>
+            <translation>文件数量或大小超出主机限制。</translation>
+        </message>
+        <message>
+            <source>Choose a file on a local drive.</source>
+            <translation>请选择本地磁盘中的文件。</translation>
+        </message>
+        <message>
+            <source>Links and offline files cannot be sent.</source>
+            <translation>无法发送链接或脱机文件。</translation>
+        </message>
+        <message>
+            <source>The source is missing or unreadable.</source>
+            <translation>源文件不存在或无法读取。</translation>
+        </message>
+        <message>
+            <source>This filename is not supported.</source>
+            <translation>不支持此文件名。</translation>
+        </message>
+        <message>
+            <source>The host could not save this file.</source>
+            <translation>主机无法保存此文件。</translation>
+        </message>
+        <message>
+            <source>Check the host inbox folder.</source>
+            <translation>请检查主机收件箱目录。</translation>
+        </message>
+        <message>
+            <source>File transfer failed.</source>
+            <translation>文件传输失败。</translation>
+        </message>
+        <message>
+            <source>The transfer session expired.</source>
+            <translation>传输会话已过期。</translation>
+        </message>
+        <message>
+            <source>A unique active stream is required.</source>
+            <translation>无法确定唯一的活动串流。</translation>
+        </message>
+        <message>
+            <source>The host rejected the transfer.</source>
+            <translation>主机拒绝了本次传输。</translation>
+        </message>
+        <message>
+            <source>The host rejected the file list.</source>
+            <translation>主机拒绝了文件清单。</translation>
+        </message>
+        <message>
+            <source>The transfer request conflicts with an existing one.</source>
+            <translation>传输请求与已有任务冲突。</translation>
+        </message>
+        <message>
             <source>Allow this device in the host's inbox settings.</source>
             <translation>请在主机收件箱设置中允许这台设备发送文件。</translation>
         </message>

@@ -218,8 +218,8 @@ bool ClipboardHelperClient::sendDropCommand(const QByteArray& command)
 {
     if (!m_HelperReady)
         return false;
-    const auto line = ClipboardIpc::encodeDrop(ClipboardIpc::MessageType::DropCommand,
-                                               m_ConfigSequence, command);
+    const auto line =
+        ClipboardIpc::encodeDrop(ClipboardIpc::MessageType::DropCommand, m_ConfigSequence, command);
     return line.size() <= ClipboardIpc::MAX_LINE_BYTES && writeLine(line);
 }
 #endif

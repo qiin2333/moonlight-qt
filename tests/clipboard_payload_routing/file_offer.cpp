@@ -309,17 +309,29 @@ bool runLocalFileOffers(QTextStream& err)
 #ifdef Q_OS_WIN
     StreamFileDrop batch;
     batch.take(StreamFileDrop::File, 7, 7, 1, "test.txt");
-    ok &= check(batch.take(StreamFileDrop::Complete, 7, 7, 2).isEmpty(), "reject stale generation", err);
+    ok &= check(batch.take(StreamFileDrop::Complete, 7, 7, 2).isEmpty(), "reject stale generation",
+                err);
     batch.take(StreamFileDrop::File, 7, 8, 1, "test.txt");
-    ok &= check(batch.take(StreamFileDrop::Complete, 8, 8, 1).isEmpty(), "reject wrong window", err);
+    ok &=
+        check(batch.take(StreamFileDrop::Complete, 8, 8, 1).isEmpty(), "reject wrong window", err);
     batch.take(StreamFileDrop::File, 7, 7, 2, "test.txt");
-    ok &= check(batch.take(StreamFileDrop::Complete, 7, 7, 2).size() == 1, "accept current file", err);
+    ok &= check(batch.take(StreamFileDrop::Complete, 7, 7, 2).size() == 1, "accept current file",
+                err);
     LocalFileOffers::Item snapshot;
     const auto path = root.filePath("drop.txt");
     ok &= check(writeFile(path, "abc") && LocalFileOffers::snapshotDrop(path, snapshot).isEmpty() &&
-                LocalFileOffers::readDrop(snapshot, 0, 3).bytes == "abc" &&
-                writeFile(path, "abcd") && LocalFileOffers::readDrop(snapshot, 0, 3).error == "changed",
-                "drop rechecks source", err);
+                    LocalFileOffers::readDrop(snapshot, 0, 3).bytes == "abc" &&
+                    !writeFile(path, "xyz"),
+                "live drop blocks same-size writes", err);
+    snapshot.dropLock.reset();
+    QFile writer(path);
+    ok &= check(writer.open(QIODevice::ReadWrite) &&
+                    !LocalFileOffers::snapshotDrop(path, snapshot).isEmpty(),
+                "drop refuses active writer", err);
+    writer.close();
+    ok &= check(writeFile(path, "abcd") &&
+                    LocalFileOffers::readDrop(snapshot, 0, 3).error == "changed",
+                "released snapshot cannot read a changed source", err);
     QFile::remove(path);
     ok &= check(LocalFileOffers::snapshotDrop(tmp.path(), snapshot) == "directory",
                 "drop rejects directory", err);

@@ -1102,9 +1102,8 @@ void ClipboardSync::fileDropCommand(quint32 generation, const QByteArray& comman
         return;
     if (!m_Drop) {
         m_Drop = std::make_unique<FileDropTransfer>(
-            nam(), m_HostContext, *m_LocalFileOffers, [this, generation](QByteArray status) {
-                emit fileDropStatus(generation, status);
-            });
+            nam(), m_HostContext, *m_LocalFileOffers,
+            [this, generation](QByteArray status) { emit fileDropStatus(generation, status); });
     }
     m_Drop->command(command);
 }
@@ -1127,14 +1126,13 @@ void ClipboardSync::serveFilePull(const QByteArray& payload)
     url.setPort(m_HostContext.httpsPort);
     url.setPath(QStringLiteral("/api/v1/file-transfer/chunk/") + pull.ticket);
 
-    if (!m_FileSyncEnabled)
-        return;
 #ifdef Q_OS_WIN
     const bool isDrop = m_Drop && m_Drop->owns(pull.id);
-    if (pull.drop != isDrop)
+    if (pull.drop != isDrop || (isDrop && !m_FileSyncEnabled))
         return;
-    const auto chunk = isDrop ? m_Drop->read(pull)
-                              : m_LocalFileOffers->read(pull.id, pull.index, pull.offset, pull.length);
+    const auto chunk = isDrop
+                           ? m_Drop->read(pull)
+                           : m_LocalFileOffers->read(pull.id, pull.index, pull.offset, pull.length);
 #else
     if (pull.drop)
         return;

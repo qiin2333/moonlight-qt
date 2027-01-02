@@ -269,11 +269,13 @@ private:
             connect(engine, &ClipboardSync::outboundFrame, this,
                     &ClipboardHelperController::sendLocalFrame, Qt::DirectConnection);
 #ifdef Q_OS_WIN
-            connect(engine, &ClipboardSync::fileDropStatus, this,
-                    [this](quint32 seq, const QByteArray& status) {
-                        writeProtocolLine(ClipboardIpc::encodeDrop(
-                            ClipboardIpc::MessageType::DropStatus, seq, status));
-                    }, Qt::DirectConnection);
+            connect(
+                engine, &ClipboardSync::fileDropStatus, this,
+                [this](quint32 seq, const QByteArray& status) {
+                    writeProtocolLine(ClipboardIpc::encodeDrop(
+                        ClipboardIpc::MessageType::DropStatus, seq, status));
+                },
+                Qt::DirectConnection);
 #endif
             postToEngine([engine] { engine->start(); });
         }

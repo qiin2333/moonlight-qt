@@ -121,6 +121,10 @@ public:
         quint64 volume = 0;
         quint64 fileId = 0;
         bool dir = false;
+#ifdef Q_OS_WIN
+        // Only live drop items retain the no-write, no-delete handle.
+        std::shared_ptr<void> dropLock;
+#endif
     };
 #ifdef Q_OS_WIN
     // One ordinary file only. Drop snapshots never enter the clipboard offer queue.

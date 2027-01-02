@@ -236,27 +236,27 @@ bool decodeLine(const QByteArray& line, Message& outMessage, QString& outError)
                 host.value(QStringLiteral("fileSyncEnabled")).toBool(true);
             return true;
         }
-    case MessageType::DropCommand:
-    case MessageType::DropStatus:
-    case MessageType::HostFrame:
-    case MessageType::LocalFrame:
-        if (!readBase64Payload(obj, QStringLiteral("payload"), outMessage.frame)) {
-            outError = QStringLiteral("missing or invalid frame payload");
-            return false;
+        case MessageType::DropCommand:
+        case MessageType::DropStatus:
+        case MessageType::HostFrame:
+        case MessageType::LocalFrame:
+            if (!readBase64Payload(obj, QStringLiteral("payload"), outMessage.frame)) {
+                outError = QStringLiteral("missing or invalid frame payload");
+                return false;
+            }
+            return true;
+        case MessageType::Error:
+            outMessage.code = obj.value(QStringLiteral("code")).toString();
+            outMessage.text = obj.value(QStringLiteral("text")).toString();
+            return true;
+        case MessageType::Ready:
+        case MessageType::Stop:
+        case MessageType::Ping:
+        case MessageType::Pong:
+            return true;
+        case MessageType::Unknown:
+            break;
         }
-        return true;
-    case MessageType::Error:
-        outMessage.code = obj.value(QStringLiteral("code")).toString();
-        outMessage.text = obj.value(QStringLiteral("text")).toString();
-        return true;
-    case MessageType::Ready:
-    case MessageType::Stop:
-    case MessageType::Ping:
-    case MessageType::Pong:
-        return true;
-    case MessageType::Unknown:
-        break;
-    }
 
     outError = QStringLiteral("unhandled message type");
     return false;
