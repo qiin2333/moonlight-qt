@@ -1,6 +1,9 @@
 #include "clipboardsync.h"
 #include "clipboardlogging.h"
 #include "filetransfer/fileoffer.h"
+#ifdef Q_OS_WIN
+#include "filetransfer/filedroptransfer.h"
+#endif
 #include "backend/pairedcertificate.h"
 #ifdef HAS_WAYLAND_EXT_DATA_CONTROL
 #include "wayland/waylandextdatacontrol.h"
@@ -533,6 +536,9 @@ void ClipboardSync::setHostContext(const ClipboardSyncHostContext& hostContext)
     beginClipboardChange();
     m_RetiredTokens.clear();
     m_HaveClipboardSnapshot = false;
+#ifdef Q_OS_WIN
+    m_Drop.reset();
+#endif
     if (m_HostContext.address == hostContext.address &&
         m_HostContext.httpsPort == hostContext.httpsPort &&
         m_HostContext.serverCertificate == hostContext.serverCertificate &&
@@ -552,6 +558,10 @@ void ClipboardSync::setFileClipboardSyncEnabled(bool enabled)
         return;
     }
     m_FileSyncEnabled = enabled;
+#ifdef Q_OS_WIN
+    if (!enabled)
+        m_Drop.reset();
+#endif
     ClipboardLog::info(enabled ? "ClipboardSync: host file clipboard sync enabled"
                                : "ClipboardSync: host file clipboard sync disabled; "
                                  "host file copies will not be downloaded");
@@ -664,6 +674,9 @@ void ClipboardSync::stop(bool waitForBridge)
 #endif
 
     m_Active = false;
+#ifdef Q_OS_WIN
+    m_Drop.reset();
+#endif
     beginClipboardChange();
     m_RetiredTokens.clear();
     // The host cannot paste them after the session.
@@ -1082,6 +1095,20 @@ bool ClipboardSync::offerLocalFiles(const QStringList& paths)
 #endif
 }
 
+#ifdef Q_OS_WIN
+void ClipboardSync::fileDropCommand(quint32 generation, const QByteArray& command)
+{
+    if (!m_Active || !m_FileSyncEnabled || !generation)
+        return;
+    if (!m_Drop) {
+        m_Drop = std::make_unique<FileDropTransfer>(
+            nam(), m_HostContext, *m_LocalFileOffers,
+            [this, generation](QByteArray status) { emit fileDropStatus(generation, status); });
+    }
+    m_Drop->command(command);
+}
+#endif
+
 void ClipboardSync::serveFilePull(const QByteArray& payload)
 {
     FilePull pull;
@@ -1099,8 +1126,18 @@ void ClipboardSync::serveFilePull(const QByteArray& payload)
     url.setPort(m_HostContext.httpsPort);
     url.setPath(QStringLiteral("/api/v1/file-transfer/chunk/") + pull.ticket);
 
-    const LocalFileOffers::Chunk chunk =
-        m_LocalFileOffers->read(pull.id, pull.index, pull.offset, pull.length);
+#ifdef Q_OS_WIN
+    const bool isDrop = m_Drop && m_Drop->owns(pull.id);
+    if (pull.drop != isDrop || (isDrop && !m_FileSyncEnabled))
+        return;
+    const auto chunk = isDrop
+                           ? m_Drop->read(pull)
+                           : m_LocalFileOffers->read(pull.id, pull.index, pull.offset, pull.length);
+#else
+    if (pull.drop)
+        return;
+    const auto chunk = m_LocalFileOffers->read(pull.id, pull.index, pull.offset, pull.length);
+#endif
     QNetworkRequest req(url);
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                      QNetworkRequest::ManualRedirectPolicy);
@@ -1117,6 +1154,10 @@ void ClipboardSync::serveFilePull(const QByteArray& payload)
     req.setSslConfiguration(sslConfig);
 
     QNetworkReply* reply = nam()->post(req, chunk.bytes);
+#ifdef Q_OS_WIN
+    if (isDrop && chunk.error.isEmpty())
+        m_Drop->trackUpload(reply);
+#endif
     // Give up on a stalled upload, not a slow one: the host's ticket lasts
     // 30 s plus the chunk at 64 KiB/s and turns away a chunk that is too late.
     auto* stall = new QTimer(reply);

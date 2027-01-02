@@ -110,7 +110,6 @@ public:
     void clear();
     bool contains(const QString& id) const;
 
-private:
     struct Item
     {
         QString localPath;
@@ -122,7 +121,19 @@ private:
         quint64 volume = 0;
         quint64 fileId = 0;
         bool dir = false;
+#ifdef Q_OS_WIN
+        // Only live drop items retain the no-write, no-delete handle.
+        std::shared_ptr<void> dropLock;
+#endif
     };
+#ifdef Q_OS_WIN
+    // One ordinary file only. Drop snapshots never enter the clipboard offer queue.
+    static QByteArray snapshotDrop(const QString& path, Item& item);
+    static Chunk readDrop(const Item& item, quint64 offset, quint64 length);
+#endif
+
+private:
+    static Chunk readItem(const Item& item, quint64 offset, quint64 length, bool strict);
     struct Offer
     {
         QString id;
@@ -144,6 +155,7 @@ private:
 // {"ticket": "<32 hex>", "id": "<uuid>", "index": N, "offset": N, "length": N}
 struct FilePull
 {
+    bool drop = false;
     QString ticket;
     QString id;
     qint64 index = 0;

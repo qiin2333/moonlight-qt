@@ -5,6 +5,7 @@
 #include <QObject>
 #include <QQueue>
 #include <QString>
+#include <utility>
 
 class NvComputer;
 class QProcess;
@@ -28,6 +29,11 @@ public:
     void processPendingMessages();
 
     bool isRunning() const;
+#ifdef Q_OS_WIN
+    bool sendDropCommand(const QByteArray& command);
+    quint32 readyGeneration() const { return m_HelperReady ? m_ConfigSequence : 0; }
+    QByteArray takeDropStatus() { return std::exchange(m_DropStatus, QByteArray()); }
+#endif
 
 private:
     friend class ClipboardHelperClientTest;
@@ -72,4 +78,7 @@ private:
     quint32 m_ConfigSentTicks = 0;
     int m_RestartAttempts;
     int m_DroppedInboundFrames;
+#ifdef Q_OS_WIN
+    QByteArray m_DropStatus;
+#endif
 };

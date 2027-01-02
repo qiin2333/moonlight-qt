@@ -201,6 +201,16 @@ public slots:
             return;
         }
 
+#ifdef Q_OS_WIN
+        if (message.type == ClipboardIpc::MessageType::DropCommand) {
+            if (m_ClipboardEngine && message.sequence == m_DropGeneration) {
+                postToEngine([engine = m_ClipboardEngine, message] {
+                    engine->fileDropCommand(message.sequence, message.frame);
+                });
+            }
+            return;
+        }
+#endif
         if (message.type == ClipboardIpc::MessageType::HostFrame) {
             if (m_ClipboardEngine == nullptr) {
                 writeProtocolLine(ClipboardIpc::encodeError(message.sequence,
@@ -258,6 +268,15 @@ private:
             // onto the writer directly (the writer owns stdout).
             connect(engine, &ClipboardSync::outboundFrame, this,
                     &ClipboardHelperController::sendLocalFrame, Qt::DirectConnection);
+#ifdef Q_OS_WIN
+            connect(
+                engine, &ClipboardSync::fileDropStatus, this,
+                [this](quint32 seq, const QByteArray& status) {
+                    writeProtocolLine(ClipboardIpc::encodeDrop(
+                        ClipboardIpc::MessageType::DropStatus, seq, status));
+                },
+                Qt::DirectConnection);
+#endif
             postToEngine([engine] { engine->start(); });
         }
         else {
@@ -268,6 +287,9 @@ private:
             });
         }
 
+#ifdef Q_OS_WIN
+        m_DropGeneration = sequence;
+#endif
         writeProtocolLine(ClipboardIpc::encodeReady(sequence));
     }
 
@@ -312,6 +334,9 @@ private:
     ProtocolWriter* m_Writer = nullptr;
     QThread* m_WorkerThread = nullptr;
     ClipboardSync* m_ClipboardEngine = nullptr;
+#ifdef Q_OS_WIN
+    quint32 m_DropGeneration = 0;
+#endif
     // Touched from snapshot threads (inline frames) and the GUI thread (REF
     // callbacks), so the increment must be atomic.
     std::atomic<quint32> m_NextSequence{ 1 };

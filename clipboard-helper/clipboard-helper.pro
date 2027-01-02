@@ -105,3 +105,5 @@ win32 {
     HEADERS += ../app/streaming/filetransfer/virtualfileclipboard_win.h
     LIBS += -lole32 -lshell32 -luser32
 }
+
+win32: SOURCES += ../app/streaming/filetransfer/filedroptransfer.cpp

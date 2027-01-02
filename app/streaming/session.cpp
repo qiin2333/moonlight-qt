@@ -5,6 +5,14 @@
 #include "video/perfstatscatalog.h"
 #include "video/overlaystatsbar.h"
 #include "clipboardhelperclient.h"
+#ifdef Q_OS_WIN
+#include "filetransfer/streamfiledrop.h"
+#include <QMessageBox>
+#include <QPushButton>
+#include <QTimer>
+#include <QJsonDocument>
+#include <QJsonObject>
+#endif
 #include "filemappingclient.h"
 #include "filemappingux.h"
 #include "settings/streamingpreferences.h"
@@ -4454,6 +4462,10 @@ bool Session::tryReconnect()
     };
 
     auto handleReconnectEvent = [this, &isCancelEvent](SDL_Event& ev) -> bool {
+        if (ev.type == SDL_DROPFILE || ev.type == SDL_DROPTEXT) {
+            SDL_free(ev.drop.file);
+            return false;
+        }
         // A key pressed during the outage must not send a lone up to the new connection.
         if (ev.type == SDL_KEYUP || ev.type == SDL_KEYDOWN) {
             if (m_ConsumedKeys.consume(ev.key))
@@ -5782,11 +5794,165 @@ void Session::exec()
         }
     };
 
+#ifdef Q_OS_WIN
+    StreamFileDrop batch;
+    quint32 dropGeneration = 0;
+    QJsonObject dropStatus;
+    bool dropBusy = false;
+    const auto dropCommand = [this](QJsonObject cmd) {
+        return m_ClipboardHelper && m_ClipboardHelper->sendDropCommand(
+                                        QJsonDocument(cmd).toJson(QJsonDocument::Compact));
+    };
+    const auto dropText = [this](QString reason) {
+        if (reason == "unauthorized" || reason == "disabled")
+            return tr("Allow this device in the host's inbox settings.");
+        if (reason == "panel_offline")
+            return tr("Open Foundation Panel on the host.");
+        if (reason == "busy")
+            return tr("Another transfer is in progress.");
+        if (reason == "directory")
+            return tr("Compress folders before sending.");
+        if (reason == "changed")
+            return tr("File changed. Drop it again.");
+        if (reason == "unknown")
+            return tr("Save unconfirmed. Check the host inbox first.");
+        if (reason == "disk_full")
+            return tr("Not enough space in the host inbox.");
+        if (reason == "unsupported")
+            return tr("Host does not support file drops.");
+        if (reason == "clipboard_sync_disabled")
+            return tr("Enable clipboard and file sync.");
+        if (reason == "queued")
+            return tr("Queued");
+        if (reason == "receiving")
+            return tr("Receiving");
+        if (reason == "committing")
+            return tr("Confirming save");
+        if (reason == "saved")
+            return tr("Saved");
+        if (reason == "cancelled")
+            return tr("Cancelled");
+        if (reason == "failed")
+            return tr("Failed");
+        if (reason == "skipped")
+            return tr("Skipped");
+        if (reason == "limit")
+            return tr("File count or size exceeds the host limit.");
+        if (reason == "not_local")
+            return tr("Choose a file on a local drive.");
+        if (reason == "link")
+            return tr("Links and offline files cannot be sent.");
+        if (reason == "gone")
+            return tr("The source is missing or unreadable.");
+        if (reason == "invalid_name")
+            return tr("This filename is not supported.");
+        if (reason == "write_failed")
+            return tr("The host could not save this file.");
+        if (reason == "unsafe_directory")
+            return tr("Check the host inbox folder.");
+        if (reason == "transfer_failed")
+            return tr("File transfer failed.");
+        if (reason == "expired")
+            return tr("The transfer session expired.");
+        if (reason == "no_session")
+            return tr("A unique active stream is required.");
+        if (reason == "rejected")
+            return tr("The host rejected the transfer.");
+        if (reason == "invalid_manifest")
+            return tr("The host rejected the file list.");
+        if (reason == "conflict")
+            return tr("The transfer request conflicts with an existing one.");
+        return reason.isEmpty() ? QString() : tr("File transfer failed.");
+    };
+    // The stream loop normally polls the helper. Keep that work on this same
+    // thread while the Qt dialog runs its own event loop.
+    const auto inboxDialog = [this](const QString& text, const QString& cancel,
+                                    const QString& accept, bool retry) {
+        QMessageBox box;
+        box.setWindowTitle(QStringLiteral("Foundation Inbox"));
+        box.setTextFormat(Qt::PlainText);
+        box.setText(text);
+        box.setWindowFlag(Qt::WindowStaysOnTopHint);
+        auto* close = box.addButton(cancel, QMessageBox::RejectRole);
+        auto* next = box.addButton(accept, QMessageBox::AcceptRole);
+        auto* again =
+            retry ? box.addButton(tr("Retry this file"), QMessageBox::ActionRole) : nullptr;
+        box.setEscapeButton(close);
+        box.setDefaultButton(close);
+        QTimer poll;
+        QObject::connect(&poll, &QTimer::timeout, &box, [this, &box] {
+            if (m_ConnectionInterrupted || !m_ClipboardHelper) {
+                box.reject();
+                return;
+            }
+            m_ClipboardHelper->processPendingMessages();
+        });
+        poll.start(50);
+        box.exec();
+        return box.clickedButton() == next ? 1 : (again && box.clickedButton() == again ? 2 : 0);
+    };
+    auto processClipboardHelperMessages = [&]() {
+        if (!m_ClipboardHelper)
+            return;
+        m_ClipboardHelper->processPendingMessages();
+        const auto generation = m_ClipboardHelper->readyGeneration();
+        if (generation != dropGeneration) {
+            batch = {};
+            if (dropBusy)
+                showStreamingToast(dropText("unknown"), 5000);
+            dropBusy = false;
+            dropStatus = {};
+            dropGeneration = generation;
+            if (generation)
+                dropCommand({ { "op", "probe" } });
+        }
+        const auto data = m_ClipboardHelper->takeDropStatus();
+        if (data.isEmpty())
+            return;
+        dropStatus = QJsonDocument::fromJson(data).object();
+        const auto state = dropStatus.value("state").toString();
+        const bool requested = dropBusy;
+        dropBusy = state == "checking" || state == "sending" || state == "cancelling";
+        int saved = 0;
+        double bytes = 0, total = 0;
+        const auto items = dropStatus.value("items").toArray();
+        for (const auto item : items) {
+            const auto row = item.toObject();
+            saved += row.value("state") == "saved";
+            bytes += row.value("bytesWritten").toDouble();
+            if (row.value("state") != "skipped")
+                total += row.value("size").toDouble();
+        }
+        QString text;
+        if (state == "ready")
+            text = tr("Drop files here to send to %1 · Inbox").arg(m_Computer->name);
+        else if (state == "sending")
+            text = tr("%1 · Inbox   %2/%3   %4 / %5 MiB   Ctrl+Alt+F9 Cancel")
+                       .arg(m_Computer->name)
+                       .arg(saved)
+                       .arg(items.size())
+                       .arg(bytes / 1048576, 0, 'f', 1)
+                       .arg(total / 1048576, 0, 'f', 1);
+        else if (state == "done")
+            text = tr("Saved %1 of %2 · Ctrl+Alt+F8 Details").arg(saved).arg(items.size());
+        else if (state == "checking")
+            text = tr("Checking files…");
+        else if (state == "cancelling")
+            text = tr("Confirming saved files…");
+        else if (state == "cancelled")
+            text = tr("Transfer cancelled");
+        else
+            text = dropText(dropStatus.value("reason").toString());
+        if (!text.isEmpty() && (state != "unavailable" || requested))
+            showStreamingToast(text, dropBusy ? 1400 : 5000);
+    };
+#else
     auto processClipboardHelperMessages = [this]() {
         if (m_ClipboardHelper != nullptr) {
             m_ClipboardHelper->processPendingMessages();
         }
     };
+#endif
 
     constexpr Uint32 ABR_FEEDBACK_INTERVAL_MS = 3000;
     auto processSunshineAbrFeedback = [this]() {
@@ -5938,7 +6104,50 @@ void Session::exec()
                 m_StylusReplayTest->shouldFilterLocalMouseInput();
 #endif
         switch (event.type) {
+#ifdef Q_OS_WIN
+        case SDL_DROPBEGIN:
+        case SDL_DROPFILE:
+        case SDL_DROPTEXT:
+        case SDL_DROPCOMPLETE: {
+            const auto type = event.type == SDL_DROPBEGIN  ? StreamFileDrop::Begin
+                              : event.type == SDL_DROPFILE ? StreamFileDrop::File
+                              : event.type == SDL_DROPTEXT ? StreamFileDrop::Text
+                                                           : StreamFileDrop::Complete;
+            const auto path =
+                event.type == SDL_DROPFILE ? QString::fromUtf8(event.drop.file) : QString();
+            if (event.type == SDL_DROPFILE || event.type == SDL_DROPTEXT)
+                SDL_free(event.drop.file);
+            const auto paths = batch.take(type, event.drop.windowID, SDL_GetWindowID(m_Window),
+                                          dropGeneration, path);
+            if (!paths.isEmpty()) {
+                if (paths.size() > 100)
+                    showStreamingToast(tr("Send at most 100 files at a time."), 4000);
+                else if (dropBusy)
+                    showStreamingToast(dropText("busy"), 3000);
+                else if (dropGeneration && dropCommand({ { "op", "send" }, { "paths", paths } }))
+                    dropBusy = true;
+                else
+                    showStreamingToast(dropText("clipboard_sync_disabled"), 4000);
+            }
+            break;
+        }
+#endif
         case SDL_QUIT:
+#ifdef Q_OS_WIN
+            batch = {};
+            if (dropBusy && !m_ConnectionInterrupted) {
+                if (inboxDialog(tr("A file transfer is in progress. Saved files will be kept."),
+                                tr("Stay"), tr("Exit and cancel remaining files"), false) != 1 &&
+                    !m_ConnectionInterrupted) {
+                    m_ShouldExit = false;
+                    break;
+                }
+            }
+            if (dropBusy)
+                dropCommand({ { "op", "cancel" } });
+            dropBusy = false;
+            dropGeneration = 0;
+#endif
             // If the connection was interrupted by a transient network problem
             // (rather than a user-initiated quit), try to silently reconnect
             // before tearing the session down.
@@ -6233,6 +6442,54 @@ void Session::exec()
                 break;
             }
             const SDL_Keycode key = event.key.keysym.sym;
+#ifdef Q_OS_WIN
+            if (event.type == SDL_KEYDOWN && !event.key.repeat &&
+                (event.key.keysym.mod & KMOD_CTRL) && (event.key.keysym.mod & KMOD_ALT) &&
+                !(event.key.keysym.mod & (KMOD_SHIFT | KMOD_GUI | KMOD_MODE)) &&
+                (key == SDLK_F8 || (key == SDLK_F9 && dropBusy)) &&
+                m_InputHandler->matchSpecialKeyCombo(event.key, m_Shortcuts) ==
+                    SdlInputHandler::KeyComboMax) {
+                m_ConsumedKeys.remember(event.key);
+                if (key == SDLK_F9) {
+                    dropCommand({ { "op", "cancel" } });
+                    break;
+                }
+                const auto rows = dropStatus.value("items").toArray();
+                if (rows.isEmpty()) {
+                    const auto reason = dropStatus.value("reason").toString();
+                    showStreamingToast(reason.isEmpty()
+                                           ? tr("Drop files into this window to send to the host "
+                                                "inbox. Release pointer capture first.")
+                                           : dropText(reason),
+                                       5000);
+                    dropCommand({ { "op", "probe" } });
+                    break;
+                }
+                for (int i = 0; i < rows.size(); ++i) {
+                    const auto row = rows.at(i).toObject();
+                    const auto description =
+                        tr("%1/%2 · %3\n%4 %5")
+                            .arg(i + 1)
+                            .arg(rows.size())
+                            .arg(row.value("finalName").toString(row.value("name").toString()))
+                            .arg(dropText(row.value("state").toString()),
+                                 row.value("state") == "unknown"
+                                     ? QString()
+                                     : dropText(row.value("error").toString()));
+                    const bool retry = !dropBusy && row.value("retryable").toBool();
+                    const auto choice =
+                        inboxDialog(description, tr("Close details"), tr("Next file"), retry);
+                    if (!m_ClipboardHelper ||
+                        dropGeneration != m_ClipboardHelper->readyGeneration())
+                        break;
+                    if (choice == 2 && retry)
+                        dropBusy = dropCommand({ { "op", "retry" }, { "row", i } });
+                    if (choice != 1)
+                        break;
+                }
+                break;
+            }
+#endif
             if (event.type == SDL_KEYDOWN && !event.key.repeat) {
                 // A focus change can discard the release of an earlier press.
                 menuKeysDown.remove(key);
