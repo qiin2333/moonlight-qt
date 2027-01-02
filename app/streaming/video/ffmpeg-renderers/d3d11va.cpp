@@ -749,8 +749,7 @@ bool D3D11VARenderer::initialize(PDECODER_PARAMETERS params)
 
     // Limit this swap chain only. Keep Present(0, ALLOW_TEARING) and the
     // existing FIFO, and never combine this wait with the VBlank pacer.
-    if (!params->testOnly && m_AllowTearing && !params->enableFramePacing && !s_DisableWaitablePacing &&
-        qEnvironmentVariableIntValue("MOONLIGHT_DXGI_PACING") == 1) {
+    if (!params->testOnly && m_AllowTearing && !params->enableFramePacing && !s_DisableWaitablePacing) {
         swapChainDesc.Flags |= DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
         hr = createSwapChain();
         if (SUCCEEDED(hr)) {
