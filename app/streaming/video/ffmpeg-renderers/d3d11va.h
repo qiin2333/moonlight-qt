@@ -117,13 +117,13 @@ private:
     VideoEnhancement* m_VideoEnhancement;
     bool m_AutoStreamSuperResolution = false;
     bool m_VideoProcessorOutputRGBA = false;
+    bool m_VideoProcessorBltFailed = false;
     bool m_RenderResetPending = false;
 
     DECODER_PARAMETERS m_DecoderParams;
     DXGI_FORMAT m_TextureFormat;
     int m_DisplayWidth;
     int m_DisplayHeight;
-    int m_OutputIndex;
     AVColorTransferCharacteristic m_LastColorTrc;
     int m_LastColorSpace;
     bool m_LastFullRange;
