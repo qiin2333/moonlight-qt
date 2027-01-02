@@ -63,7 +63,7 @@ D3D11VARenderer::D3D11VARenderer(int decoderSelectionPass)
       m_DevicesWithFL11Support(0), m_DevicesWithCodecSupport(0),
       m_LastColorTrc(AVCOL_TRC_UNSPECIFIED), m_AllowTearing(false), m_OverlayLock(0),
       m_HwDeviceContext(nullptr), m_LastColorSpace(-1), m_LastFullRange(false),
-      m_LastEnhColorTrc(-1), m_OutputIndex(0)
+      m_LastEnhColorTrc(-1)
 {
     m_ContextLock = SDL_CreateMutex();
 
@@ -526,7 +526,6 @@ bool D3D11VARenderer::initialize(PDECODER_PARAMETERS params)
                      SDL_GetError());
         return false;
     }
-    m_OutputIndex = outputIndex;
 
     // Use the current window size as the swapchain size
     SDL_GetWindowSize(params->window, (int*)&m_DisplayWidth, (int*)&m_DisplayHeight);
@@ -1226,7 +1225,17 @@ void D3D11VARenderer::renderVideo(AVFrame* frame)
                                                      m_RenderSharedTextureArray.Get(),
                                                      (int)(intptr_t)frame->data[1],
                                                      &m_SrcBox);
-        m_VideoContext->VideoProcessorBlt(m_VideoProcessor.Get(), m_OutputView.Get(), 0, 1, &m_StreamData);
+        const HRESULT hr = m_VideoContext->VideoProcessorBlt(
+            m_VideoProcessor.Get(), m_OutputView.Get(), 0, 1, &m_StreamData);
+        if (FAILED(hr)) {
+            if (!m_VideoProcessorBltFailed) {
+                SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+                             "ID3D11VideoContext::VideoProcessorBlt() failed: %x", hr);
+                m_VideoProcessorBltFailed = true;
+            }
+            return;
+        }
+        m_VideoProcessorBltFailed = false;
 
         srvIndex = 0;
     } else {
@@ -2623,7 +2632,9 @@ bool D3D11VARenderer::initializeVideoProcessor()
 
     ZeroMemory(&m_StreamData, sizeof(m_StreamData));
     m_StreamData.Enable = true;
-    m_StreamData.OutputIndex = m_OutputIndex;
+    // OutputIndex selects a frame within this stream, not a DXGI display.
+    // Progressive input at normal rate produces one output per input frame.
+    m_StreamData.OutputIndex = 0;
     m_StreamData.InputFrameOrField = 0;
     m_StreamData.PastFrames = 0;
     m_StreamData.FutureFrames = 0;
