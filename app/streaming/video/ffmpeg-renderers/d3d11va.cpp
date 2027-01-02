@@ -18,7 +18,7 @@
 #include <atomic>
 
 // Prevent a failed wait from causing a renderer reset loop.
-static std::atomic_bool s_DisableWaitablePacing{false};
+static std::atomic_bool s_DisableWaitablePacing{ false };
 
 using Microsoft::WRL::ComPtr;
 
@@ -740,16 +740,15 @@ bool D3D11VARenderer::initialize(PDECODER_PARAMETERS params)
     // full-screen exclusive mode (SDL_WINDOW_FULLSCREEN), so this actually works out okay.
     auto createSwapChain = [&]() -> HRESULT {
         ComPtr<IDXGISwapChain1> chain;
-        HRESULT result = m_Factory->CreateSwapChainForHwnd(m_RenderDevice.Get(),
-                                                          info.info.win.window,
-                                                          &swapChainDesc,
-                                                          nullptr, nullptr, &chain);
+        HRESULT result = m_Factory->CreateSwapChainForHwnd(
+            m_RenderDevice.Get(), info.info.win.window, &swapChainDesc, nullptr, nullptr, &chain);
         return FAILED(result) ? result : chain.As(&m_SwapChain);
     };
 
     // Limit this swap chain only. Keep Present(0, ALLOW_TEARING) and the
     // existing FIFO, and never combine this wait with the VBlank pacer.
-    if (!params->testOnly && m_AllowTearing && !params->enableFramePacing && !s_DisableWaitablePacing) {
+    if (!params->testOnly && m_AllowTearing && !params->enableFramePacing &&
+        !s_DisableWaitablePacing) {
         swapChainDesc.Flags |= DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
         hr = createSwapChain();
         if (SUCCEEDED(hr)) {
@@ -768,8 +767,7 @@ bool D3D11VARenderer::initialize(PDECODER_PARAMETERS params)
             m_SwapChain.Reset();
             m_RenderDeviceContext->Flush();
             swapChainDesc.Flags &= ~DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
-        }
-        else {
+        } else {
             SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "DXGI waitable pacing enabled (latency 1)");
         }
     }
